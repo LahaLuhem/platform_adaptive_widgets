@@ -2,12 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '/src/models/platform_widget_base.dart';
+import '/src/utils/deprecation_messages.dart';
 
-/// Builds one thing for Material and a different thing for Cupertino, when the 2 have nothing in
-/// common. Only wrapping the same widget differently? [PlatformWidgetBuilder] is the lighter option.
+/// Builds one thing for Material and a different thing for Cupertino.
 ///
-/// Example:
-/// {@example /example/lib/snippets/platform_widget.dart#platform_widget}
+/// {@template platform_adaptive_widgets.builders_deprecated}
+/// The compiler counts both builders as run, so release builds keep whatever the losing one builds
+/// ([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#both-looks-in-one-call)).
+/// A `switch (designLanguage)` drops it
+/// ([how](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)).
+/// {@endtemplate}
+@Deprecated(kUseSwitchMessage)
 class const PlatformWidget({
   /// Builds the Material look.
   @protected required final WidgetBuilder materialBuilder,
@@ -17,6 +22,7 @@ class const PlatformWidget({
   super.key,
 }) extends PlatformWidgetBase {
   /// Creates a platform-adaptive widget with a builder for each platform.
+  @Deprecated(kUseSwitchMessage)
   this;
 
   @override
@@ -30,11 +36,10 @@ class const PlatformWidget({
   Widget buildCupertino(BuildContext context) => cupertinoBuilder(context);
 }
 
-/// Hands one [child] to whichever builder the platform calls for, so you can wrap it in different padding,
-/// decoration or behaviour without writing the child twice.
+/// Hands one [child] to whichever builder the platform calls for.
 ///
-/// Example:
-/// {@example /example/lib/snippets/platform_widget.dart#platform_widget_builder}
+/// {@macro platform_adaptive_widgets.builders_deprecated}
+@Deprecated(kUseSwitchMessage)
 class const PlatformWidgetBuilder({
   @protected
   /// Wraps [child] for Material.
@@ -49,6 +54,7 @@ class const PlatformWidgetBuilder({
   super.key,
 }) extends PlatformWidgetBase {
   /// Creates a platform-adaptive wrapper around a [child].
+  @Deprecated(kUseSwitchMessage)
   this;
 
   @override

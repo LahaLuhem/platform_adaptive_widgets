@@ -68,10 +68,11 @@ platform_adaptive_widgets/
 │       │   └── painting/                       Per-painting-widget *Data classes
 │       │       └── platform_theme.dart         Cross-platform theme accessor
 │       ├── utils/
+│       │   ├── deprecation_messages.dart       Deprecation texts shared across files
 │       │   ├── design_language.dart            `designLanguage`, which look a platform gets
-│       │   └── platform_value.dart             `platformValue` family, size cost in their docs
+│       │   └── platform_value.dart             `platformValue` family, deprecated
 │       └── widgets/                            Concrete widget impls (mirrors models/)
-│           ├── platform_widget.dart            Standalone `PlatformWidget` helper
+│           ├── platform_widget.dart            `PlatformWidget` and its builder twin, deprecated
 │           ├── dialogs/                        `showPlatformXxx` + `PlatformXxx` dialogs
 │           ├── interaction/                    `PlatformButton`/`Switch`/`Slider`/…
 │           ├── layout/                         `PlatformApp` / `Scaffold` / `AppBar` / …
@@ -162,8 +163,7 @@ under `lib/src/models/<category>/platform_xxx_data.dart`. The same sub-categorie
 8. **Inside `lib/src/`, dispatch with an inline `switch (designLanguage)`, one look per case**, each
    arm calling a helper for one look. Never hand both looks to `platformValue` and co, or to a
    helper taking both builders: the loser gets compiled in anyway
-   ([cost](../doc/costs.md#both-looks-in-one-call)). The selectors stay public for callers who
-   accept that. The AST lint in
+   ([cost](../doc/costs.md#both-looks-in-one-call)). The AST lint in
    [`test/guards/aot_pruning.dart`](../test/guards/aot_pruning.dart) and the size
    benchmark over `tool/size_harness/` enforce it on every PR, so don't weaken either without a
    conversation. See [`APPENDIX.md#aot-pruning-rules`](../APPENDIX.md#aot-pruning-rules).

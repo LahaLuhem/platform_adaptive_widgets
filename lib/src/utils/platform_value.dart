@@ -1,43 +1,40 @@
 import 'package:flutter/foundation.dart';
 
+import '/src/utils/deprecation_messages.dart';
 import '/src/utils/design_language.dart';
 
-/// [material] or [cupertino], whichever [designLanguage] picks. Both arms are built before the pick
-/// happens, so the loser is built and thrown away. Fine for cheap values, which is what these are for.
+/// [material] or [cupertino], whichever [designLanguage] picks.
 ///
-/// {@template platform_adaptive_widgets.pruning_size_cost}
-/// **Costs binary size.** Passing both values means both are reachable at the call site before the
-/// internal switch runs. AOT folds the switch away, but the losing argument's expression, and every
-/// platform class it touches, stays lexically reachable and survives tree-shaking. It isn't small, as
-/// [measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#both-looks-in-one-call).
-///
-/// **So inline a `switch (designLanguage)` any time an arm builds a platform widget.** Save these for
-/// colours, enums, `IconData` and other values that drag no code behind them.
+/// {@template platform_adaptive_widgets.both_arms_deprecated}
+/// Both arms exist before the pick, so release builds keep whatever the losing one builds
+/// ([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#both-looks-in-one-call)).
+/// A `switch (designLanguage)` drops it
+/// ([how](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)).
 /// {@endtemplate}
+@Deprecated(kUseSwitchMessage)
 T platformValue<T extends Object>({required T material, required T cupertino}) =>
     _valueProvider(material: material, cupertino: cupertino);
 
 /// [platformValue] where either side may be `null`.
 ///
-/// {@macro platform_adaptive_widgets.pruning_size_cost}
+/// {@macro platform_adaptive_widgets.both_arms_deprecated}
+@Deprecated(kUseSwitchMessage)
 T? platformValueNullable<T extends Object>({T? material, T? cupertino}) =>
     _valueProviderNullable(material: material, cupertino: cupertino);
 
 /// [material] or [cupertino] by [designLanguage], calling only the getter that wins.
 ///
-/// Skips *building* the losing arm, which is worth it when that's expensive. It saves no binary size
-/// at all, though. The harness shipped identical Cupertino symbols either way, since a closure keeps
-/// its body just as reachable as a value does.
-///
-/// {@macro platform_adaptive_widgets.pruning_size_cost}
+/// {@macro platform_adaptive_widgets.both_arms_deprecated}
+@Deprecated(kUseSwitchMessage)
 T platformLazyValue<T extends Object>({
   required ValueGetter<T> material,
   required ValueGetter<T> cupertino,
 }) => _valueProvider(material: material, cupertino: cupertino).call();
 
-/// [platformLazyValue] where either getter may be `null`, in which case you get `null` back.
+/// [platformLazyValue] where either getter may be `null`.
 ///
-/// {@macro platform_adaptive_widgets.pruning_size_cost}
+/// {@macro platform_adaptive_widgets.both_arms_deprecated}
+@Deprecated(kUseSwitchMessage)
 T? platformLazyNullable<T extends Object>({ValueGetter<T>? material, ValueGetter<T>? cupertino}) =>
     _valueProviderNullable(material: material, cupertino: cupertino)?.call();
 

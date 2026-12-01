@@ -249,10 +249,10 @@ packages:
     dependency: transitive
     description:
       name: smooth_sheets
-      sha256: eca93e7f2c8967728f678f7daf22b094bbcab1cf1cfb8e895c6a67aae97caab8
+      sha256: cdaf11bddac1e756a33bd5b5317fa0548cd6344ed2243d1541ac23b9ad1efd43
       url: "https://pub.dev"
     source: hosted
-    version: "1.3.2"
+    version: "1.4.0"
   tint:
     dependency: transitive
     description:

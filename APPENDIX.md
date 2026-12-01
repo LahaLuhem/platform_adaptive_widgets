@@ -508,14 +508,14 @@ field keeps its first read, and debug builds would stop following
 `debugDefaultTargetPlatformOverride`. Whether the other arm drops out depends on the dispatch's
 shape:
 
-| Pattern                                                               | Prunes? | Why                                                                                                                                                                                          |
-|-----------------------------------------------------------------------|---------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Inline `switch (designLanguage)`, one look per case                   | ✓       | The other arm goes, and so does everything only it builds ([cost](./doc/costs.md#design-language-pragma) if it didn't fold).                                                                 |
-| A `_` arm, `\|\|`, `when` or `==` on `designLanguage`                 | ✗       | AOT can't fold that shape early, so what the other arm builds stays. The AST lint fails it in `lib/src/`.                                                                                    |
-| `PlatformWidgetBase.build` calling `buildMaterial` / `buildCupertino` | ✓       | The base's switch folds and the halves devirtualize. With many subclasses, each keeps a `buildCupertino` vtable slot and its name ([cost](./doc/costs.md#base-dispatch)), but the bodies go. |
-| Value selectors (`platformValue` and co)                              | ✗       | Both values are built at the call site, before the selector picks one.                                                                                                                       |
-| A builder closure passed as an argument                               | ✗       | The closure exists whether or not it's called.                                                                                                                                               |
-| A function in a `*Data` record's default                              | ✗       | The record's constant keeps it, and all it builds, though only one look reads the field. Its body switches on `designLanguage` ([cost](./doc/costs.md#plain-widget-read)).                   |
+| Pattern                                                                            | Prunes? | Why                                                                                                                                                                                                                                            |
+|------------------------------------------------------------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Inline `switch (designLanguage)`, one look per case                                | ✓       | The other arm goes, and so does everything only it builds ([cost](./doc/costs.md#design-language-pragma) if it didn't fold).                                                                                                                   |
+| A `_` arm, `\|\|`, `when` or `==` on `designLanguage`                              | ✗       | AOT can't fold that shape early, so what the other arm builds stays. The AST lint fails it in `lib/src/`.                                                                                                                                      |
+| `PlatformWidgetBase.build` calling `buildMaterial` / `buildCupertino`              | ✓       | The base's switch folds and the halves devirtualize. With many subclasses, each keeps a `buildCupertino` vtable slot and its name ([cost](./doc/costs.md#base-dispatch)), but the bodies go.                                                   |
+| Value selectors (`platformValue` and co)                                           | ✗       | Both values are built at the call site, before the selector picks one ([cost](./doc/costs.md#both-looks-in-one-call)).                                                                                                                         |
+| A closure or tear-off passed as an argument (`PlatformWidget`, the lazy selectors) | ✗       | The tree-shaker counts every closure and tear-off as run, even one nothing calls ([source](https://github.com/dart-lang/sdk/blob/fa8c1270c374c1346931583a17c3b7f278d3822d/pkg/vm/lib/transformations/type_flow/summary_collector.dart#L1897)). |
+| A function in a `*Data` record's default                                           | ✗       | The record's constant keeps it, and all it builds, though only one look reads the field. Its body switches on `designLanguage` ([cost](./doc/costs.md#plain-widget-read)).                                                                     |
 
 ### Internal rules the package follows
 
@@ -527,12 +527,12 @@ shape:
    keeps them as metadata and drops them when unused
    ([measured](./doc/costs.md#cupertino-const-defaults)).
 
-### Public value selectors in [`platform_value.dart`](./lib/src/utils/platform_value.dart)
+### Why the both-looks helpers are deprecated
 
-They're kept for cheap values (colours, enums, `IconData`), with the cost in their dartdoc, and
-lint-banned inside `lib/src/`. A widget routed through one stays in the build where an inline switch
-drops it, and the lazy forms keep it too, since a closure keeps its body reachable
-([cost](./doc/costs.md#both-looks-in-one-call)). `context.platformIcon` has its own inline switch.
+`platformValue` and co, `PlatformWidget` and `PlatformWidgetBuilder` take both looks, and no helper
+of that shape prunes (the 2 rows above). A switch keeps the arms just as inline
+([how](./doc/design_language.md)). `context.platformIcon` stays: it compiles to a constant, and the
+other look's glyphs don't ship.
 
 ### Why the `targetPlatform` shim was removed (v2.0.0 breaking change)
 

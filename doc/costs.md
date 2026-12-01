@@ -58,13 +58,19 @@ takes.
 
 ### Both looks handed to one call
 
-A value selector (`platformValue` and co, lazy forms too) or a helper taking both builders. **The
-losing look stays in the release build.**
+A value selector (`platformValue` and co), `PlatformWidget`, or any helper taking both looks. **The
+losing look stays in the release build.** With a date picker per look, the code kept of the look the
+platform doesn't draw:
 
-- **Android:** a `CupertinoDatePicker` routed through one stays at ≈342 KB with what it pulls in,
-  where an inline `switch (designLanguage)` drops it. *Size harness, 2026-06-08.* The example app
-  carried about 192 KB of it. *2026-05-30.*
-- **iOS:** not measured.
+| Shape                                   | Android, Cupertino kept | iOS, Material kept |
+|-----------------------------------------|-------------------------|--------------------|
+| `switch (designLanguage)`               | the base                | 0 B                |
+| The switch in a `Builder`               | +24 B                   | 0 B                |
+| `platformValue`                         | +6.1 KB                 | 203 KB             |
+| `platformLazyValue`                     | +480 B                  | 101 KB             |
+| `PlatformWidget`, closures or tear-offs | +480 B                  | 101 KB             |
+
+A closure nobody calls keeps the same 101 KB on iOS. *Probe app, per-function sizes, 2026-12-01.*
 
 <a id="design-language-pragma"></a>
 

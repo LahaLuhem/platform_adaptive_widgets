@@ -5,11 +5,26 @@ Release builds keep only the look they show, as long as the compiler can tell wh
 
 | You're picking                          | Write                                         |
 |-----------------------------------------|-----------------------------------------------|
-| A widget or value at one call site      | The switch, right there                       |
+| A widget or value at one call site      | [The switch](#one-call-site), right there     |
 | A value you use in many places          | A [static getter](#use-as-is) with the switch |
 | A value you branch on, to pick a widget | That getter [plus a pragma](#branch-on)       |
 
-Both getters switch the same way. What differs is what the caller does with the answer.
+<a id="one-call-site"></a>
+
+## At one call site
+
+```dart
+switch (designLanguage) {
+  .material => CalendarDatePicker(...),
+  .cupertino => CupertinoDatePicker(...),
+}
+```
+
+It replaces `PlatformWidget`. Wrap it in a `Builder` when the arms need their own `BuildContext`,
+and put a child both arms share in a local variable. For a widget you reuse, make it a
+`StatelessWidget` whose `build` is the switch.
+
+Both getters below switch the same way. What differs is what the caller does with the answer.
 
 <a id="use-as-is"></a>
 
@@ -67,13 +82,12 @@ promise. The pragma swaps every read for the constant first, so it always knows
 
 ## Avoid
 
-| Shape                                                 | What goes wrong                                                                                                    |
-|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| A `_` arm, `when`, `\|\|` or `==` on `designLanguage` | Doesn't fold, so what the other arm builds stays ([why](../APPENDIX.md#aot-pruning-rules))                         |
-| `platformValue` and co, handed a widget               | Both arms get built before the pick, so the other look stays ([cost](./costs.md#both-looks-in-one-call))           |
-| A getter returning `platformValue(...)`               | A real call on every read ([cost](./costs.md#value-getter))                                                        |
-| `static final`, pragma or not                         | Debug keeps the first value, so tests can't flip the platform. Without the pragma, every read also checks it's set |
+| Shape                                                                | What goes wrong                                                                                                    |
+|----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| A `_` arm, `when`, `\|\|` or `==` on `designLanguage`                | Doesn't fold, so what the other arm builds stays ([why](../APPENDIX.md#aot-pruning-rules))                         |
+| A helper handed both looks, like `platformValue` or `PlatformWidget` | The other look stays ([why](../APPENDIX.md#aot-pruning-rules), [cost](./costs.md#both-looks-in-one-call))          |
+| `static final`, pragma or not                                        | Debug keeps the first value, so tests can't flip the platform. Without the pragma, every read also checks it's set |
 
-None of these can be `const`, since `designLanguage` isn't a constant expression. A call site that
-was all `const` allocates on every build once it reads a getter, so keep the switch there, with a
-`const` arm per look.
+A getter is never `const`, since `designLanguage` isn't a constant expression. A call site that was
+all `const` allocates on every build once it reads one, so keep the switch there, with a `const` arm
+per look.

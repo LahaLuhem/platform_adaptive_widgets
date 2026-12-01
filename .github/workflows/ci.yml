@@ -26,4 +26,4 @@ jobs:
       coveralls: true
       min-coverage: 20
       coverage-excludes: ""
-      ignored-lints: ""
+      ignored-lints: "deprecated_member_use_from_same_package"

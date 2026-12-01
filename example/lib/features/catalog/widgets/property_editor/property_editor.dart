@@ -5,8 +5,8 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 /// runs.
 ///
 /// Only the knobs for the platform currently being rendered show up, since the preview can only be one
-/// of them at a time. Flip the About tab's platform override to see the other side. With both sets in
-/// play the groups get labelled, otherwise [knobs] render bare.
+/// of them at a time. Flip the About tab's platform override to see the other side. Platform knobs
+/// get labelled groups, otherwise [knobs] render bare.
 class const PropertyEditor({
   /// The widget under edit, rebuilt by the enclosing `Consumer`.
   required final Widget preview,
@@ -23,11 +23,9 @@ class const PropertyEditor({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    // A switch, not platformValue, since a List<Widget> through it trips DCM's avoid-returning-widgets.
-    // The label string below is fine.
-    final platformKnobs = switch (designLanguage) {
-      .material => materialKnobs,
-      .cupertino => cupertinoKnobs,
+    final (platformLabel, platformKnobs) = switch (designLanguage) {
+      .material => ('Material', materialKnobs),
+      .cupertino => ('Cupertino', cupertinoKnobs),
     };
 
     return Column(
@@ -39,10 +37,7 @@ class const PropertyEditor({
           Column(crossAxisAlignment: .stretch, spacing: 8, children: knobs)
         else ...[
           if (knobs.isNotEmpty) _KnobGroup(label: 'Shared', knobs: knobs),
-          _KnobGroup(
-            label: platformValue(material: 'Material', cupertino: 'Cupertino'),
-            knobs: platformKnobs,
-          ),
+          _KnobGroup(label: platformLabel, knobs: platformKnobs),
         ],
       ],
     );

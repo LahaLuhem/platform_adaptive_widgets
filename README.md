@@ -234,6 +234,9 @@ column shows what you can pass to tune each side. See
 
 #### Generic Platform Widgets
 
+Deprecated, since both keep the other look in release builds. Switch on `designLanguage` instead
+([how](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)).
+
 | Widget                  | Description                                                                                        |
 |-------------------------|----------------------------------------------------------------------------------------------------|
 | `PlatformWidget`        | Takes `materialBuilder` and `cupertinoBuilder` callbacks to render any custom widget per platform. |
@@ -253,18 +256,20 @@ column shows what you can pass to tune each side. See
 
 #### Platform value selectors
 
-These build both arms, so the unused one stays in release builds
-([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#both-looks-in-one-call)).
-Prefer an inline `switch (designLanguage)`, one look per case, when an arm builds a widget:
+Switch on `designLanguage`, one look per case, and release builds drop the other look
+([how](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)).
+The value selectors keep it instead
+([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#both-looks-in-one-call)),
+so they're deprecated:
 
-| Helper                                            | Description                                                  |
-|---------------------------------------------------|--------------------------------------------------------------|
-| `designLanguage`                                  | Which look the widgets use. Switch on it to match them.      |
-| `platformValue<T>(material:, cupertino:)`         | Returns the value matching the current platform.             |
-| `platformValueNullable<T>(material:, cupertino:)` | Nullable variant of `platformValue`.                         |
-| `platformLazyValue<T>(material:, cupertino:)`     | Lazily evaluates only the callback for the current platform. |
-| `platformLazyNullable<T>(material:, cupertino:)`  | Nullable variant of `platformLazyValue`.                     |
-| `platformIcon(material:, cupertino:)`             | `BuildContext` extension for platform-specific `IconData`.   |
+| Helper                                            | Description                                                              |
+|---------------------------------------------------|--------------------------------------------------------------------------|
+| `designLanguage`                                  | Which look the widgets use. Switch on it to match them.                  |
+| `platformValue<T>(material:, cupertino:)`         | Deprecated. Returns the value matching the current platform.             |
+| `platformValueNullable<T>(material:, cupertino:)` | Deprecated. Nullable variant of `platformValue`.                         |
+| `platformLazyValue<T>(material:, cupertino:)`     | Deprecated. Lazily evaluates only the callback for the current platform. |
+| `platformLazyNullable<T>(material:, cupertino:)`  | Deprecated. Nullable variant of `platformLazyValue`.                     |
+| `platformIcon(material:, cupertino:)`             | `BuildContext` extension for platform-specific `IconData`.               |
 
 #### Other Extensions
 
