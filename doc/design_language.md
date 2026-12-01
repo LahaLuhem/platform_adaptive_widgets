@@ -1,0 +1,79 @@
+# Working with `designLanguage`
+
+Release builds keep only the look they show, as long as the compiler can tell which arm is dead. A
+`switch (designLanguage)` with one look per case always lets it, at a call site or inside a getter.
+
+| You're picking                          | Write                                         |
+|-----------------------------------------|-----------------------------------------------|
+| A widget or value at one call site      | The switch, right there                       |
+| A value you use in many places          | A [static getter](#use-as-is) with the switch |
+| A value you branch on, to pick a widget | That getter [plus a pragma](#branch-on)       |
+
+Both getters switch the same way. What differs is what the caller does with the answer.
+
+<a id="use-as-is"></a>
+
+## A value you use as is
+
+```dart
+abstract final class ConstSizes {
+  static BorderRadius get curvature => switch (designLanguage) {
+    .material => const .all(.circular(12)),
+    .cupertino => const .all(.circular(10)),
+  };
+}
+
+final decoration = BoxDecoration(borderRadius: ConstSizes.curvature);
+```
+
+Release builds swap each read for the constant, the same code as writing the switch at each call
+site ([measured](./costs.md#value-getter)).
+
+<a id="branch-on"></a>
+
+## A value you branch on
+
+```dart
+abstract final class Shapes {
+  @pragma('vm:platform-const-if', !kDebugMode)
+  static CardShape get card {
+    switch (designLanguage) {
+      case .material:
+        return .round;
+      case .cupertino:
+        return .squircle;
+    }
+  }
+}
+
+Widget build(BuildContext context) => switch (Shapes.card) {
+  .round => const RoundCard(),
+  .squircle => const SquircleCard(),
+};
+```
+
+To drop `SquircleCard` from Android, the compiler has to know the answer at that second switch.
+Without the pragma it only does when it inlines the getter (pastes its body in), which it doesn't
+promise. The pragma swaps every read for the constant first, so it always knows
+([measured](./costs.md#getter-picking-code)).
+
+- **A switch statement, not an expression.** The expression passes in debug and tests, then fails
+  the release build with "cannot evaluate to a constant". A conditional builds, but a new look would
+  land on its `else` side without a compile error.
+- **Keep `!kDebugMode`**, so debug builds follow `debugDefaultTargetPlatformOverride` like
+  `designLanguage` does.
+
+<a id="avoid"></a>
+
+## Avoid
+
+| Shape                                                 | What goes wrong                                                                                                    |
+|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| A `_` arm, `when`, `\|\|` or `==` on `designLanguage` | Doesn't fold, so what the other arm builds stays ([why](../APPENDIX.md#aot-pruning-rules))                         |
+| `platformValue` and co, handed a widget               | Both arms get built before the pick, so the other look stays ([cost](./costs.md#both-looks-in-one-call))           |
+| A getter returning `platformValue(...)`               | A real call on every read ([cost](./costs.md#value-getter))                                                        |
+| `static final`, pragma or not                         | Debug keeps the first value, so tests can't flip the platform. Without the pragma, every read also checks it's set |
+
+None of these can be `const`, since `designLanguage` isn't a constant expression. A call site that
+was all `const` allocates on every build once it reads a getter, so keep the switch there, with a
+`const` arm per look.

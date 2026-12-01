@@ -34,8 +34,8 @@ the full widget catalogue. APPENDIX for design rationale.
   (`docker run --rm -v "$PWD:/work:ro" ghcr.io/lahaluhem/linterpol:latest <tool>`), not
   hand-installed tools. CI runs the checks in `.github/lint-checks.json`, after copying in
   [dartender's default configs](https://github.com/LahaLuhem/dartender/tree/main/actions/lint/defaults)
-  as `.rumdl.toml` and `.yamllint.yaml`, since this repo has neither. Copy them in for a local rumdl
-  or ryl run too. Don't reintroduce `brew` / `pip` / `uv` linter installs.
+  for any the repo lacks. This repo keeps its own `.rumdl.toml` but not `.yamllint.yaml`, so copy
+  that one in for a local ryl run. Don't reintroduce `brew` / `pip` / `uv` linter installs.
 - **Cupertino on iOS and macOS, Material everywhere else.** One getter,
   [`designLanguage`](../lib/src/utils/design_language.dart), makes that call for every dispatch.
 - **Published to pub.dev.** `.pubignore` lists what ships in the tarball, so a new path consumers
@@ -79,6 +79,7 @@ platform_adaptive_widgets/
 ├── example/                                    Runnable Flutter demo (see example/.ai/AGENTS.md)
 ├── tool/                                       Size harness and its check, size-report differ
 ├── doc/costs.md                                What widgets and patterns add to app size
+├── doc/design_language.md                      Which `designLanguage` shapes keep pruning
 ├── analysis_options.yaml                       Includes dartender's shared lints
 ├── pubspec.yaml                                Deps + topics
 ├── .pubignore                                  What `flutter pub publish` ships

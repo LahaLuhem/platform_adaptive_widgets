@@ -129,3 +129,35 @@ builds, though only its own look reads the field. **Switch its body on `designLa
 - **Android:** not measured.
 
 *2026-11-02.*
+
+<a id="value-getter"></a>
+
+### A value per look behind a static getter
+
+Read twice in one `build`, against the same switch written at both reads.
+
+| Shape                                                                                    | Release build                                      |
+|------------------------------------------------------------------------------------------|----------------------------------------------------|
+| Plain getter, switch expression                                                          | Same `build`, each read swapped for the constant   |
+| With `@pragma('vm:platform-const-if', !kDebugMode)`, a switch statement or a conditional | Not one function differs                           |
+| That pragma, a switch expression                                                         | Fails: "cannot evaluate to a constant"             |
+| `static final`                                                                           | A load and a set-yet check per read, `build` +76 B |
+| `static final` with that pragma                                                          | Not one function differs                           |
+| A getter returning `platformValue(...)`                                                  | A call per read, `build` +28 B and 68 B per getter |
+
+Android and iOS alike. The losing value was gone wherever it built, and a shape that changed the
+kernel also moved unrelated framework functions by up to 4 B. *Probe app, per-function sizes,
+2026-12-01.*
+
+<a id="getter-picking-code"></a>
+
+### Switching on your own getter
+
+An enum getter built on `designLanguage`, switched on to pick a widget per look.
+
+- **Plain getter:** the losing widget drops out only while the getter inlines. Under
+  `vm:never-inline` its `build` and text stay, and the switch runs at runtime. Inlined, `Text.build`
+  still came out 24 to 28 B bigger than with the pragma.
+- **With `@pragma('vm:platform-const-if', !kDebugMode)`:** gone either way.
+
+Android and iOS alike. *Probe app, 2026-12-01.*

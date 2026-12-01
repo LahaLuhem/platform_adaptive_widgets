@@ -323,7 +323,10 @@ Since "trust me" is a weak engineering argument, 2 CI checks keep it honest on e
   the other look than a calibrated budget allows.
 
 Want the full mechanism and the actual byte counts? They're in
-[`APPENDIX.md#aot-pruning-rules`](./APPENDIX.md#aot-pruning-rules).
+[`APPENDIX.md#aot-pruning-rules`](./APPENDIX.md#aot-pruning-rules). Branching on the look in your
+own code?
+[`doc/design_language.md`](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)
+shows the shapes that keep it pruned.
 
 ---
 
