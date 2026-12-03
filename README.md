@@ -234,13 +234,15 @@ column shows what you can pass to tune each side. See
 
 #### Generic Platform Widgets
 
-Deprecated, since both keep the other look in release builds. Switch on `designLanguage` instead
+Extend `PlatformWidgetBase` for a widget of your own, or switch on `designLanguage` for a one-off
 ([how](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)).
+The 2 builder widgets keep the other look in release builds, so they're deprecated:
 
-| Widget                  | Description                                                                                        |
-|-------------------------|----------------------------------------------------------------------------------------------------|
-| `PlatformWidget`        | Takes `materialBuilder` and `cupertinoBuilder` callbacks to render any custom widget per platform. |
-| `PlatformWidgetBuilder` | Same as `PlatformWidget` but also passes a shared `child` widget to both builders.                 |
+| Widget                  | Description                                                                                                    |
+|-------------------------|----------------------------------------------------------------------------------------------------------------|
+| `PlatformWidgetBase`    | Fill in `buildMaterial` and `buildCupertino`, and release builds keep only the look they show.                 |
+| `PlatformWidget`        | Deprecated. Takes `materialBuilder` and `cupertinoBuilder` callbacks to render any custom widget per platform. |
+| `PlatformWidgetBuilder` | Deprecated. Same as `PlatformWidget` but also passes a shared `child` widget to both builders.                 |
 
 #### Platform Theme
 

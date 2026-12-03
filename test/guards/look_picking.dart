@@ -14,9 +14,13 @@ import '../support/lib_src.dart';
 
 const _designLanguageHomeBasename = 'design_language.dart';
 
-final _halfNames = {lookHalves.material, lookHalves.cupertino};
+/// The context each half takes, which only the base can make.
+const _halfContexts = {
+  'buildMaterial': 'MaterialBuildContext',
+  'buildCupertino': 'CupertinoBuildContext',
+};
 
-// The analyzer doesn't carry the base's annotations over to overrides.
+// A half on a plain BuildContext needs both, since the analyzer doesn't carry the base's over.
 const _halfLocks = {'protected', 'visibleForOverriding'};
 
 void lookPickingGuard() {
@@ -39,7 +43,7 @@ void lookPickingGuard() {
       ).isEmpty;
     });
 
-    test('every ${_halfNames.join(' / ')} is $_halfLocks', () {
+    test('every ${_halfContexts.keys.join(' / ')} takes its context, or is $_halfLocks', () {
       final visitors = visitAll(units, _HalfLockVisitor.new);
       check(
         because: 'Found no look half at all, so the check below passes on nothing.',
@@ -80,13 +84,15 @@ class _HalfLockVisitor(final LibSrcUnit _unit) extends RecursiveAstVisitor<void>
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
     final name = node.name.lexeme;
-    if (_halfNames.contains(name)) {
+    final context = _halfContexts[name];
+    if (context != null) {
       halfCount++;
+      final takes = node.declaredFragment?.element.formalParameters.firstOrNull?.type.element?.name;
       final missing = _halfLocks.difference(
         node.metadata.map((annotation) => annotation.name.name).toSet(),
       );
-      if (missing.isNotEmpty) {
-        offenders.add('${_unit.locate(node)}: $name misses $missing');
+      if (takes != context && missing.isNotEmpty) {
+        offenders.add('${_unit.locate(node)}: $name takes a $takes and misses $missing');
       }
     }
     super.visitMethodDeclaration(node);

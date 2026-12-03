@@ -93,9 +93,12 @@ A switch on it still drops the losing arm's own code, but not what that arm buil
 
 ### Dispatching through `PlatformWidgetBase`
 
-- **Android:** about 30 B per subclass. Its `buildCupertino` vtable slot and name stay, the body
-  goes. *2026-10-20.*
-- **iOS:** not measured.
+Nothing. The other half goes, name and all: a subclass with a date picker per look keeps the same
+code of the other look as a bare switch, and neither snapshot holds the other half's name. The size
+harness agrees across all 11 package widgets. Halves taking `MaterialBuildContext` /
+`CupertinoBuildContext` change no code either, since those types are gone after compiling.
+
+Android and iOS alike. *Probe app and size harness, 2026-12-03.*
 
 <a id="cupertino-const-defaults"></a>
 

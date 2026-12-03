@@ -3,11 +3,12 @@
 Release builds keep only the look they show, as long as the compiler can tell which arm is dead. A
 `switch (designLanguage)` with one look per case always lets it, at a call site or inside a getter.
 
-| You're picking                          | Write                                         |
-|-----------------------------------------|-----------------------------------------------|
-| A widget or value at one call site      | [The switch](#one-call-site), right there     |
-| A value you use in many places          | A [static getter](#use-as-is) with the switch |
-| A value you branch on, to pick a widget | That getter [plus a pragma](#branch-on)       |
+| You're picking                          | Write                                             |
+|-----------------------------------------|---------------------------------------------------|
+| A widget or value at one call site      | [The switch](#one-call-site), right there         |
+| A widget you reuse                      | A [`PlatformWidgetBase`](#reused-widget) subclass |
+| A value you use in many places          | A [static getter](#use-as-is) with the switch     |
+| A value you branch on, to pick a widget | That getter [plus a pragma](#branch-on)           |
 
 <a id="one-call-site"></a>
 
@@ -20,9 +21,28 @@ switch (designLanguage) {
 }
 ```
 
-It replaces `PlatformWidget`. Wrap it in a `Builder` when the arms need their own `BuildContext`,
-and put a child both arms share in a local variable. For a widget you reuse, make it a
-`StatelessWidget` whose `build` is the switch.
+For a one-off, it replaces `PlatformWidget`. Wrap it in a `Builder` when the arms need their own
+`BuildContext`, and put a child both arms share in a local variable.
+
+<a id="reused-widget"></a>
+
+## A widget you reuse
+
+```dart
+class AppDatePicker extends PlatformWidgetBase {
+  const AppDatePicker({super.key});
+
+  @override
+  Widget buildMaterial(MaterialBuildContext context) => CalendarDatePicker(...);
+
+  @override
+  Widget buildCupertino(CupertinoBuildContext context) => CupertinoDatePicker(...);
+}
+```
+
+Release builds keep only the half they show ([measured](./costs.md#base-dispatch)), and only the
+base can call either half, since only it can make their contexts. Keep those context types in your
+overrides: a half that takes a plain `BuildContext` can be called from anywhere.
 
 Both getters below switch the same way. What differs is what the caller does with the answer.
 

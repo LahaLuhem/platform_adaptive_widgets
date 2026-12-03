@@ -9,10 +9,10 @@ import '/src/utils/deprecation_messages.dart';
 /// {@template platform_adaptive_widgets.builders_deprecated}
 /// The compiler counts both builders as run, so release builds keep whatever the losing one builds
 /// ([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#both-looks-in-one-call)).
-/// A `switch (designLanguage)` drops it
+/// A [PlatformWidgetBase] subclass or a `switch (designLanguage)` drops it
 /// ([how](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)).
 /// {@endtemplate}
-@Deprecated(kUseSwitchMessage)
+@Deprecated(kUseBaseMessage)
 class const PlatformWidget({
   /// Builds the Material look.
   @protected required final WidgetBuilder materialBuilder,
@@ -22,7 +22,7 @@ class const PlatformWidget({
   super.key,
 }) extends PlatformWidgetBase {
   /// Creates a platform-adaptive widget with a builder for each platform.
-  @Deprecated(kUseSwitchMessage)
+  @Deprecated(kUseBaseMessage)
   this;
 
   @override
@@ -39,7 +39,7 @@ class const PlatformWidget({
 /// Hands one [child] to whichever builder the platform calls for.
 ///
 /// {@macro platform_adaptive_widgets.builders_deprecated}
-@Deprecated(kUseSwitchMessage)
+@Deprecated(kUseBaseMessage)
 class const PlatformWidgetBuilder({
   @protected
   /// Wraps [child] for Material.
@@ -54,7 +54,7 @@ class const PlatformWidgetBuilder({
   super.key,
 }) extends PlatformWidgetBase {
   /// Creates a platform-adaptive wrapper around a [child].
-  @Deprecated(kUseSwitchMessage)
+  @Deprecated(kUseBaseMessage)
   this;
 
   @override

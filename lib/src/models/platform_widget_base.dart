@@ -6,10 +6,8 @@ import 'package:flutter/widgets.dart';
 
 import '/src/utils/design_language.dart';
 
-/// Base class for every platform-adaptive widget here.
-///
-/// Override [buildMaterial] and [buildCupertino], never [build], which picks one by [designLanguage].
-@internal
+/// A widget with a look per platform. Fill in [buildMaterial] and [buildCupertino], and release builds
+/// keep only the one [designLanguage] picks.
 abstract class const PlatformWidgetBase({super.key}) extends StatelessWidget {
   /// Creates a platform-adaptive widget.
   this;
@@ -18,20 +16,27 @@ abstract class const PlatformWidgetBase({super.key}) extends StatelessWidget {
   @protected
   @nonVirtual
   Widget build(BuildContext context) => switch (designLanguage) {
-    .material => buildMaterial(context),
-    .cupertino => buildCupertino(context),
+    .material => buildMaterial(MaterialBuildContext._(context)),
+    .cupertino => buildCupertino(CupertinoBuildContext._(context)),
   };
 
-  /// Builds the Material half.
+  /// Builds the Material look.
   @protected
   @visibleForOverriding
-  Widget buildMaterial(BuildContext context);
+  Widget buildMaterial(MaterialBuildContext context);
 
-  /// Builds the Cupertino half.
+  /// Builds the Cupertino look.
   @protected
   @visibleForOverriding
-  Widget buildCupertino(BuildContext context);
+  Widget buildCupertino(CupertinoBuildContext context);
 }
+
+/// What [PlatformWidgetBase.buildMaterial] gets. Only the base makes one, so nothing else can build
+/// that look and skip [designLanguage].
+extension type MaterialBuildContext._(BuildContext _context) implements BuildContext;
+
+/// What [PlatformWidgetBase.buildCupertino] gets, for the same reason.
+extension type CupertinoBuildContext._(BuildContext _context) implements BuildContext;
 
 /// A [PlatformWidgetBase] whose [widgetKey] goes on the platform widget inside, leaving [key] for the
 /// outer one.
