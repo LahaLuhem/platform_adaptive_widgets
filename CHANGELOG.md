@@ -1,6 +1,13 @@
 ## [Unreleased]
+### Added
+- \[#105\] PlatformWidgetBase, for an app widget with a look per platform
+
 ### Changed
 - Require Flutter 3.50 and Dart 3.14
+
+### Deprecated
+- \[#105\] platformValue and co keep both looks in release builds. Switch on designLanguage instead
+- \[#105\] PlatformWidget and PlatformWidgetBuilder, for the same reason. Extend PlatformWidgetBase, or switch on designLanguage for a one-off
 
 ## [3.2.0] - 2026-11-21
 ### Added
