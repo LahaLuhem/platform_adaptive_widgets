@@ -360,32 +360,25 @@ Every `PlatformXxx` widget in `lib/src/widgets/` subclasses one of the 4 base cl
 | `PlatformWidgetBuilderBase`      | Wrapper widget with a required `child`.                        |
 | `PlatformWidgetKeyedBuilderBase` | Wrapper widget needing both `widgetKey` and `child`.           |
 
-Override `buildMaterial(context)` and `buildCupertino(context)`. The base's `@nonVirtual` `build`
-switches on `targetPlatform` and dispatches, **do not override `build` directly.** Why: the base's
-`build` is the only place the dispatch invariant lives, and overriding it forks the invariant per
-widget. See
+Override `buildMaterial` and `buildCupertino`, each with `@protected @visibleForOverriding`, since
+the analyzer doesn't carry them over from the base. The base's `@nonVirtual` `build` switches on
+`designLanguage`, **do not override `build` directly.** Why: the base's `build` is the only place
+the dispatch invariant lives, and overriding it forks the invariant per widget. See
 [`APPENDIX.md#platform-widget-base-hierarchy`](./APPENDIX.md#platform-widget-base-hierarchy).
 
 ```dart
 // Prefer:
-final class PlatformSwitch extends PlatformWidgetBase {
-  // Functional fields (value, callbacks, …) are flat, there is no public
-  // `PlatformSwitchData`. Shared-visual defaults are flat too, per-platform
-  // visual tuning is opt-in via the two records.
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final MaterialSwitchData materialSwitchData;
-  final CupertinoSwitchData cupertinoSwitchData;
-
-  const PlatformSwitch({
-    required this.value,
-    required this.onChanged,
-    this.materialSwitchData = const MaterialSwitchData(),
-    this.cupertinoSwitchData = const CupertinoSwitchData(),
-    super.key,
-  });
-
+class const PlatformSwitch({
+  // Functional fields are flat, shared-visual defaults too. Per-platform tuning goes in the records.
+  required final bool value,
+  required final ValueChanged<bool> onChanged,
+  final MaterialSwitchData materialSwitchData = const MaterialSwitchData(),
+  final CupertinoSwitchData cupertinoSwitchData = const CupertinoSwitchData(),
+  super.key,
+}) extends PlatformWidgetBase {
   @override
+  @protected
+  @visibleForOverriding
   Widget buildMaterial(BuildContext context) => Switch(
     value: value,
     onChanged: onChanged,
@@ -393,6 +386,8 @@ final class PlatformSwitch extends PlatformWidgetBase {
   );
 
   @override
+  @protected
+  @visibleForOverriding
   Widget buildCupertino(BuildContext context) => CupertinoSwitch(
     value: value,
     onChanged: onChanged,

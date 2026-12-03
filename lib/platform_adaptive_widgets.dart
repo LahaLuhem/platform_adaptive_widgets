@@ -33,6 +33,8 @@ export 'src/models/painting/platform_progress_bar_data.dart';
 export 'src/models/painting/platform_progress_indicator_data.dart';
 export 'src/models/painting/platform_theme.dart';
 export 'src/models/platform_adaptive_icons.dart';
+export 'src/models/platform_widget_base.dart'
+    show CupertinoBuildContext, MaterialBuildContext, PlatformWidgetBase;
 export 'src/utils/design_language.dart';
 export 'src/utils/platform_value.dart';
 export 'src/widgets/dialogs/platform_acknowledge.dart';

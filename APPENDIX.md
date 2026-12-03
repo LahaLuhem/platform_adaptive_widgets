@@ -48,11 +48,10 @@ or grep-and-update every caller.
   matching `export 'src/…';` line in `lib/platform_adaptive_widgets.dart` is updated to the new
   path. Moving anything *into or out of* the re-export list is a semver-visible change, minor for
   additions, major for removals or signature changes.
-- **No `show` / `hide` lists today.** The current re-exports are bare `export 'src/<path>';` lines.
-  If a partial-export ever becomes necessary, prefer `show` over `hide`: `show` enumerates the
-  public surface explicitly, `hide` silently re-exposes anything added in the source file. Adding
-  any `show` clause is itself a public-API change (anything currently exported but not in the `show`
-  list becomes a removal).
+- **`show` for a file that mixes in `@internal` code,** like the base's, never `hide`: `show` names
+  the public surface outright, while `hide` lets out anything added to the file later. Adding a
+  `show` to an export that had none is a public-API change, since whatever it leaves out is a
+  removal.
 
 ---
 
@@ -65,12 +64,16 @@ or grep-and-update every caller.
   `@nonVirtual` and switches on `designLanguage`, so subclasses only fill in `buildMaterial` and
   `buildCupertino`.
 - **Why?** Every widget has to pick its look the same way, or "app code doesn't branch on platform"
-  quietly stops being true. A non-virtual `build` makes forking that a compile error.
-- **Locked from outside.** The bases are `@internal`, and every half repeats the base's
-  `@protected @visibleForOverriding`, since the analyzer doesn't carry them to overrides. Otherwise
-  a caller could build one half directly and skip `designLanguage`.
-  [`test/guards/look_picking.dart`](./test/guards/look_picking.dart) catches a half that
-  drops them.
+  quietly stops being true. A non-virtual `build` makes forking that a warning.
+- **Public for apps, `PlatformWidgetBase` only.** An app's widget with a look per platform extends
+  it and fills in the 2 halves. The keyed and builder bases stay `@internal`, since each only adds a
+  field an app can declare itself.
+- **Locked from outside.** The base hands its halves a `MaterialBuildContext` /
+  `CupertinoBuildContext`, which only it can make, so nothing else can build a half and skip
+  `designLanguage`. The package's own halves still take a plain `BuildContext` with
+  `@protected @visibleForOverriding`: moving them breaks app overrides that call `super`, so it
+  waits for a major. The analyzer doesn't carry those 2 over to overrides, so
+  [`test/guards/look_picking.dart`](./test/guards/look_picking.dart) fails a half with neither lock.
 - **Not a function:** it'd lose the widget's own type, so it can't be const or keyed, and DevTools
   shows `Builder` instead of `PlatformButton`.
 - **Not a mixin:** it can't enforce `@nonVirtual` the same way.
@@ -512,7 +515,7 @@ shape:
 |------------------------------------------------------------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Inline `switch (designLanguage)`, one look per case                                | ✓       | The other arm goes, and so does everything only it builds ([cost](./doc/costs.md#design-language-pragma) if it didn't fold).                                                                                                                   |
 | A `_` arm, `\|\|`, `when` or `==` on `designLanguage`                              | ✗       | AOT can't fold that shape early, so what the other arm builds stays. The AST lint fails it in `lib/src/`.                                                                                                                                      |
-| `PlatformWidgetBase.build` calling `buildMaterial` / `buildCupertino`              | ✓       | The base's switch folds and the halves devirtualize. With many subclasses, each keeps a `buildCupertino` vtable slot and its name ([cost](./doc/costs.md#base-dispatch)), but the bodies go.                                                   |
+| `PlatformWidgetBase.build` calling `buildMaterial` / `buildCupertino`              | ✓       | The base's switch folds, and the other half goes, name and all ([cost](./doc/costs.md#base-dispatch)).                                                                                                                                         |
 | Value selectors (`platformValue` and co)                                           | ✗       | Both values are built at the call site, before the selector picks one ([cost](./doc/costs.md#both-looks-in-one-call)).                                                                                                                         |
 | A closure or tear-off passed as an argument (`PlatformWidget`, the lazy selectors) | ✗       | The tree-shaker counts every closure and tear-off as run, even one nothing calls ([source](https://github.com/dart-lang/sdk/blob/fa8c1270c374c1346931583a17c3b7f278d3822d/pkg/vm/lib/transformations/type_flow/summary_collector.dart#L1897)). |
 | A function in a `*Data` record's default                                           | ✗       | The record's constant keeps it, and all it builds, though only one look reads the field. Its body switches on `designLanguage` ([cost](./doc/costs.md#plain-widget-read)).                                                                     |
@@ -530,9 +533,9 @@ shape:
 ### Why the both-looks helpers are deprecated
 
 `platformValue` and co, `PlatformWidget` and `PlatformWidgetBuilder` take both looks, and no helper
-of that shape prunes (the 2 rows above). A switch keeps the arms just as inline
-([how](./doc/design_language.md)). `context.platformIcon` stays: it compiles to a constant, and the
-other look's glyphs don't ship.
+of that shape prunes (the 2 rows above). A switch keeps the arms just as inline, and a
+`PlatformWidgetBase` subclass covers a widget you reuse ([how](./doc/design_language.md)).
+`context.platformIcon` stays: it compiles to a constant, and the other look's glyphs don't ship.
 
 ### Why the `targetPlatform` shim was removed (v2.0.0 breaking change)
 
