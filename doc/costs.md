@@ -72,6 +72,23 @@ platform doesn't draw:
 
 A closure nobody calls keeps the same 101 KB on iOS. *Probe app, per-function sizes, 2026-12-01.*
 
+<a id="one-look-getters"></a>
+
+### Something for one look, in an `if`
+
+A Material date picker as a list element, and what iOS keeps of it:
+
+| Shape                                                                 | iOS keeps                                           |
+|-----------------------------------------------------------------------|-----------------------------------------------------|
+| `if (isMaterial)`, with `!` or `&&` too                               | Nothing                                             |
+| `...switch (designLanguage)`, `const []` for the other look           | Nothing                                             |
+| `final show = isMaterial;`, then `if (show)`                          | No Material, but the app grows 43 KB                |
+| `if (designLanguage == .material)` or `case .material`, `else` or not | 101 KB of Material, and the app grows 450 to 540 KB |
+| A getter on the value, like `designLanguage.isMaterial`               | 101 KB of Material, and the app grows 538 KB        |
+
+On Android, `if (isCupertino)` keeps no Cupertino at all. *Probe app, per-function sizes,
+2026-12-08.*
+
 <a id="design-language-pragma"></a>
 
 ### `designLanguage` without its pragma

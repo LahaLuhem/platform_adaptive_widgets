@@ -258,7 +258,8 @@ The 2 builder widgets keep the other look in release builds, so they're deprecat
 
 #### Platform value selectors
 
-Switch on `designLanguage`, one look per case, and release builds drop the other look
+Switch on `designLanguage`, one look per case, or read `isMaterial` / `isCupertino` right in an
+`if`, and release builds drop the other look
 ([how](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)).
 The value selectors keep it instead
 ([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#both-looks-in-one-call)),
@@ -267,6 +268,7 @@ so they're deprecated:
 | Helper                                            | Description                                                              |
 |---------------------------------------------------|--------------------------------------------------------------------------|
 | `designLanguage`                                  | Which look the widgets use. Switch on it to match them.                  |
+| `isMaterial`, `isCupertino`                       | Whether the widgets draw that look, for something only it gets.          |
 | `platformValue<T>(material:, cupertino:)`         | Deprecated. Returns the value matching the current platform.             |
 | `platformValueNullable<T>(material:, cupertino:)` | Deprecated. Nullable variant of `platformValue`.                         |
 | `platformLazyValue<T>(material:, cupertino:)`     | Deprecated. Lazily evaluates only the callback for the current platform. |

@@ -29,4 +29,29 @@ void main() {
           () => check(designLanguage).equals(context.example.val(lookKey) as DesignLanguage),
         ),
       );
+
+  const isMaterialKey = 'isMaterial';
+  const isCupertinoKey = 'isCupertino';
+
+  Bdd(designLanguageFeature)
+      .scenario('Only the look the app draws answers yes')
+      .given('the app runs on <$platformKey>')
+      .when('code asks which look it draws')
+      .then('isMaterial is <$isMaterialKey> and isCupertino is <$isCupertinoKey>')
+      .example(
+        val(platformKey, TargetPlatform.iOS),
+        val(isMaterialKey, false),
+        val(isCupertinoKey, true),
+      )
+      .example(
+        val(platformKey, TargetPlatform.android),
+        val(isMaterialKey, true),
+        val(isCupertinoKey, false),
+      )
+      .run(
+        (context) => onPlatform(context.example.val(platformKey) as TargetPlatform, () {
+          check(isMaterial).equals(context.example.val(isMaterialKey) as bool);
+          check(isCupertino).equals(context.example.val(isCupertinoKey) as bool);
+        }),
+      );
 }
