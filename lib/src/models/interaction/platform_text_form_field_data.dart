@@ -20,8 +20,8 @@ const kDefaultCupertinoTextFormFieldPlaceholderStyle = TextStyle(
 );
 
 /// Material-side settings for [PlatformTextFormField]. Its look comes from the app's
-/// [InputDecorationTheme], so this holds only what the package doesn't draw, and what iOS's row lacks or
-/// only Android reads.
+/// [InputDecorationTheme], outlined where that picks no variant, so this holds only what the package
+/// doesn't draw, and what iOS's row lacks or only Android reads.
 final class const MaterialTextFormFieldData({
   /// M3's supporting text. Forwards to [InputDecoration.helperText].
   final String? helperText,

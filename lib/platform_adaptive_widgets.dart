@@ -17,6 +17,7 @@ export 'src/models/dialogs/platform_unsaved_changes.dart';
 export 'src/models/interaction/platform_button_data.dart';
 export 'src/models/interaction/platform_button_emphasis.dart';
 export 'src/models/interaction/platform_expansion_tile_data.dart';
+export 'src/models/interaction/platform_form_section_data.dart';
 export 'src/models/interaction/platform_scrollbar_data.dart';
 export 'src/models/interaction/platform_search_bar_data.dart';
 export 'src/models/interaction/platform_segment_button_data.dart';

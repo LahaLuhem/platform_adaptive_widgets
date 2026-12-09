@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show OverlayVisibilityMode;
 import 'package:flutter/widgets.dart';
+import 'package:minted_contact/minted_contact.dart' show Email;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
@@ -10,6 +11,7 @@ final class TextDemoViewModel() extends ViewModel {
   var _searchQuery = '';
 
   final accountFormKey = GlobalKey<FormState>();
+  MaterialTextFieldVariant? _fieldVariant;
 
   final playgroundController = TextEditingController(text: 'Sample text');
   var _hintText = 'Placeholder';
@@ -23,6 +25,8 @@ final class TextDemoViewModel() extends ViewModel {
   var _clearButtonMode = OverlayVisibilityMode.editing;
 
   String get searchQuery => _searchQuery;
+
+  MaterialTextFieldVariant? get fieldVariant => _fieldVariant;
 
   String get hintText => _hintText;
 
@@ -43,10 +47,10 @@ final class TextDemoViewModel() extends ViewModel {
   OverlayVisibilityMode get clearButtonMode => _clearButtonMode;
 
   String? validateEmail(String? email) =>
-      (email ?? '').contains('@') ? null : 'Enter an email address';
+      Email.tryParse(email ?? '') != null ? null : 'Enter an email address';
 
   String? validatePassword(String? password) =>
-      (password ?? '').length < 8 ? 'Use at least 8 characters' : null;
+      (password ?? '').length >= 8 ? null : 'Use at least 8 characters';
 
   void onSearchChanged(String query) {
     _searchQuery = query;
@@ -58,6 +62,11 @@ final class TextDemoViewModel() extends ViewModel {
 
   void onCheckAccountPressed() {
     accountFormKey.currentState?.validate();
+  }
+
+  void onFieldVariantSelected(MaterialTextFieldVariant? variant) {
+    _fieldVariant = variant;
+    notifyListeners();
   }
 
   void onHintTextChanged(String value) {

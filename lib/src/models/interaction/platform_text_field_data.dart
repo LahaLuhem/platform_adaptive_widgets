@@ -74,7 +74,8 @@ enum CupertinoTextFieldStyle() {
 }
 
 /// Material-side settings for [PlatformTextField]. Its look comes from the app's
-/// [InputDecorationTheme], so this holds only what the package doesn't draw, and what only Android reads.
+/// [InputDecorationTheme], outlined where that picks no variant, so this holds only what the package
+/// doesn't draw, and what only Android reads.
 final class const MaterialTextFieldData({
   /// M3's supporting text. Forwards to [InputDecoration.helperText].
   final String? helperText,
@@ -94,9 +95,10 @@ final class const MaterialTextFieldData({
   /// Left out, the theme's error colour.
   final Color? cursorErrorColor,
 
-  /// The rest of Material's look. Its own slots beat the flat ones.
+  /// Does nothing. The package and the app's [InputDecorationTheme] draw the look.
   @Deprecated(
-    "Use helperText, prefixText and suffixText, and the app's InputDecorationTheme for the look.",
+    "Ignored. Use helperText, prefixText and suffixText, and the app's InputDecorationTheme for "
+    'the look.',
   )
   final InputDecoration decoration = kDefaultMaterialTextFieldDecoration,
 
@@ -134,8 +136,8 @@ final class const CupertinoTextFieldData({
   /// Its look outside a [PlatformFormSection].
   final CupertinoTextFieldStyle style = .bordered,
 
-  /// Any box outside a [PlatformFormSection]. `BoxDecoration()` draws none.
-  @Deprecated("Use style, SwiftUI's own looks.") final BoxDecoration? decoration,
+  /// Does nothing. [style] picks the look.
+  @Deprecated("Ignored. Use style, SwiftUI's own looks.") final BoxDecoration? decoration,
 
   /// When the clear (x) button shows up. Never, out of the box.
   final OverlayVisibilityMode clearButtonMode = kDefaultCupertinoTextFieldClearButtonMode,

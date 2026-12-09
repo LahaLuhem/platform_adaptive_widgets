@@ -1,0 +1,23 @@
+// Named after the widget it serves, not after its first declaration.
+// ignore_for_file: prefer-match-file-name
+
+/// @docImport '/src/widgets/interaction/platform_form_section.dart';
+library;
+
+/// M3's 2 text field variants. A form shouldn't mix them.
+enum MaterialTextFieldVariant() {
+  /// A tinted box with a line under it.
+  filled,
+
+  /// A line around the field.
+  outlined,
+}
+
+/// Material-side settings for [PlatformFormSection].
+final class const MaterialFormSectionData({
+  /// The variant every field in the section draws in. Left out, the app's.
+  final MaterialTextFieldVariant? fieldVariant,
+}) {
+  /// Creates Material-side settings for [PlatformFormSection].
+  this;
+}

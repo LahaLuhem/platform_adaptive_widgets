@@ -22,6 +22,7 @@ dependencies:
   multi_value_listenable_builder_typed: ^0.2.1
   platform_icons: ^0.1.1
   pmvvm: ^4.0.1
+  minted_contact: ^1.2.1
 
 flutter:
   uses-material-design: true
