@@ -161,6 +161,61 @@ smooth_sheets, and the size check counts it there.
 
 ---
 
+<a id="outside-label"></a>
+
+## A label outside the field
+
+`labelPosition: .outside` draws what each platform's guideline shows, and where a guideline is
+silent, what its native SDK does ([principles 4 and 5](#pairing-principles)).
+
+**Material: above the field, as M3's figure.** M3's text lines an
+[adjacent label](https://m3.material.io/components/text-fields/guidelines#a2c6b301-66b1-412f-991a-bf9b7ad0a012)
+up with the container's leading edge. Its
+[figure](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flx32132w-15.png?alt=media)
+puts the label about 4dp in, its baseline about 12dp above the box (measured, the figure isn't
+quite to scale), at 12sp in On Surface, dark while the field is focused. So the package draws it
+4dp in, 8dp under a `bodySmall` line box, in a steady On Surface that fades only with a disabled
+field. Compose's `TextFieldLabelPosition.Above` differs on 2 counts: 4dp under the line box, and
+the floating label's state colours, since it reuses that label
+([type](https://github.com/androidx/androidx/blob/d246ec4ae9bba4cd43744f7abb5483c61cd34f20/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt#L2356-L2376),
+[padding](https://github.com/androidx/androidx/blob/d246ec4ae9bba4cd43744f7abb5483c61cd34f20/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt#L439-L448),
+[values](https://github.com/androidx/androidx/blob/d246ec4ae9bba4cd43744f7abb5483c61cd34f20/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt#L2350-L2365),
+[screenshot](https://android.googlesource.com/platform/frameworks/support-golden/+/0a415c3b5d060cc51ece00616ee8d2db020e093c/compose/material3/material3/outlinedTextField_labelPositionAbove_withIcons_andPlaceholder_andSupporting_emulator.png)).
+The guideline wins. material_ui has no such position.
+
+**iOS: before the field, in its form row's prefix**, as SwiftUI's
+[`LabeledContent`](https://developer.apple.com/documentation/swiftui/labeledcontent) puts it:
+centred, in body text, 8pt away, on its own and in a `Form` alike. The
+[HIG](https://developer.apple.com/design/human-interface-guidelines/text-fields) only says a
+separate label helps, since a placeholder goes once there's text. cupertino_ui's row leaves no
+gap after its prefix
+([source](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/form_row.dart#L131-L139)),
+so off a section, where the package draws the bordered field itself, it adds SwiftUI's 8pt. In a
+section the field's own inset leaves 7, upstream's, along with its other iOS 14 form spacing.
+
+**Screen readers hear it once, as the field's name.** M3 makes a field's label its
+[accessibility label](https://m3.material.io/components/text-fields/accessibility#101b7337-c788-41c8-8027-7884da77bc89).
+Nothing in Flutter ties a label outside a field to it, and cupertino_ui's row folds its prefix
+into the field's name only by chance: through a form field's wrapper, or inside a section. So on
+both platforms the visible label is hidden from screen readers, and the field carries it as its
+own semantic label. Merging the 2 instead would fold a trailing button, like a password toggle,
+into the field. Compose gets this for free, its label sitting in the field's merged node
+([source](https://github.com/androidx/androidx/blob/d246ec4ae9bba4cd43744f7abb5483c61cd34f20/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/text/input/internal/TextFieldDecoratorModifier.kt#L546-L547)).
+SwiftUI reads its label as a stop of its own, and names a text field by its placeholder alone,
+which goes once there's text (read through the app's accessibility runtime, on iOS 18.5 and
+26.2).
+
+**Left upstream:** material_ui's filled field without a label is 48dp, where M3 and Compose keep
+56
+([source](https://github.com/flutter/packages/blob/afdf7d4fb272f623427013a8bac436cfb18fa7bf/packages/material_ui/lib/src/input_decorator.dart#L2661-L2674)),
+and TalkBack drops a filled field's label wherever it sits
+([flutter/flutter#185266](https://github.com/flutter/flutter/issues/185266)).
+
+The probes behind these numbers, with their pass rules, are with the research linked from
+[#109](https://github.com/LahaLuhem/platform_adaptive_widgets/issues/109).
+
+---
+
 <a id="field-classification"></a>
 
 ## Field classification: functional vs visual
@@ -325,8 +380,10 @@ Fields whose name or type differs from the upstream parameter they feed, like `a
 | `PlatformTextField`     | `cursorRadius`               | `TextField.cursorRadius` (`Radius?`)                                   | `CupertinoTextField.cursorRadius` (`Radius`, non-null, default `Radius.circular(2)`)               | Package exposes `Radius?`, `null` by default. Material passes it through, which leaves the cursor square. Cupertino reads `const CupertinoTextField().cursorRadius` when null.       |
 | `PlatformTextField`     | `cursorOpacityAnimates`      | `TextField.cursorOpacityAnimates` (`bool?`)                            | `CupertinoTextField.cursorOpacityAnimates` (`bool`, non-null, default `true`)                      | Package exposes `bool?`, `null` by default. Material passes it through, which blinks. Cupertino reads `const CupertinoTextField().cursorOpacityAnimates` when null.                  |
 | `PlatformTextField`     | `label`                      | `TextField.decoration.labelText` (`String?` in `InputDecoration`)      | `CupertinoTextField.placeholder` (`String?`)                                                       | Optional until the next major. Cupertino shows it as the placeholder unless there's a `hintText`, and names the field with it.                                                       |
+| `PlatformTextField`     | `labelPosition`              | `decoration.labelText` inside, a label above the field outside         | the placeholder inside, `CupertinoFormRow.prefix` outside                                          | Outside takes a `label`. An expanding field sits in no row on Cupertino, so it can't put one there. [Why](#outside-label).                                                           |
 | `PlatformTextField`     | `validity`                   | `TextField.decoration.errorText` (`String?`)                           | `CupertinoFormRow.error` (`Widget?`)                                                               | An invalid one's message, while enabled. Once one's passed, Material keeps a line for it. Cupertino keeps the field in its row either way, so an error doesn't rebuild it.           |
 | `PlatformTextFormField` | `label`                      | `TextFormField.decoration.labelText` (`String?` in `InputDecoration`)  | `CupertinoTextFormFieldRow.placeholder` (`String?`)                                                | Required. Cupertino shows it as the placeholder unless there's a `hintText`, and always names the row with it, since the placeholder stops naming a filled field.                    |
+| `PlatformTextFormField` | `labelPosition`              | `decoration.labelText` inside, a label above the field outside         | the placeholder inside, `CupertinoTextFormFieldRow.prefix` outside                                 | [Why](#outside-label).                                                                                                                                                               |
 | `PlatformTextFormField` | `hintText`                   | `TextFormField.decoration.hintText` (`String?` in `InputDecoration`)   | `CupertinoTextFormFieldRow.placeholder` (`String?`)                                                | On Cupertino it takes the label's place as the placeholder.                                                                                                                          |
 | `PlatformTextFormField` | `isEnabled`                  | `TextFormField.enabled` (`bool?`, `null` means enabled)                | `CupertinoTextFormFieldRow.enabled` (`bool?`, `null` means enabled)                                | One non-null `bool`. While it's false, neither look gets the validator, since Flutter's `Form` validates a disabled field anyway.                                                    |
 | `PlatformTextFormField` | `enableInteractiveSelection` | `TextFormField.enableInteractiveSelection` (`bool?`)                   | `CupertinoTextFormFieldRow.enableInteractiveSelection` (`bool`, default `true`)                    | Package exposes `bool?`. Material passes it through, Cupertino substitutes `true` when null.                                                                                         |

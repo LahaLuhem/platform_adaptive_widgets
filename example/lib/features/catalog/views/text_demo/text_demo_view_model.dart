@@ -12,6 +12,7 @@ final class TextDemoViewModel() extends ViewModel {
 
   final accountFormKey = GlobalKey<FormState>();
   MaterialTextFieldVariant? _fieldVariant;
+  var _formLabelPosition = PlatformLabelPosition.inside;
 
   final playgroundController = TextEditingController(text: 'Sample text');
   var _hintText = 'Placeholder';
@@ -20,6 +21,7 @@ final class TextDemoViewModel() extends ViewModel {
   var _shouldObscure = false;
   var _textAlign = TextAlign.start;
   var _textFieldLabel = 'Label';
+  var _textFieldLabelPosition = PlatformLabelPosition.inside;
   var _shouldFailCheck = false;
   var _textFieldStyle = CupertinoTextFieldStyle.bordered;
   var _clearButtonMode = OverlayVisibilityMode.editing;
@@ -27,6 +29,8 @@ final class TextDemoViewModel() extends ViewModel {
   String get searchQuery => _searchQuery;
 
   MaterialTextFieldVariant? get fieldVariant => _fieldVariant;
+
+  PlatformLabelPosition get formLabelPosition => _formLabelPosition;
 
   String get hintText => _hintText;
 
@@ -39,6 +43,10 @@ final class TextDemoViewModel() extends ViewModel {
   TextAlign get textAlign => _textAlign;
 
   String get textFieldLabel => _textFieldLabel;
+
+  /// An empty label has nothing to put outside the field, so it stays in.
+  PlatformLabelPosition get textFieldLabelPosition =>
+      _textFieldLabel.isEmpty ? .inside : _textFieldLabelPosition;
 
   bool get shouldFailCheck => _shouldFailCheck;
 
@@ -69,6 +77,11 @@ final class TextDemoViewModel() extends ViewModel {
     notifyListeners();
   }
 
+  void onFormLabelPositionSelected(PlatformLabelPosition position) {
+    _formLabelPosition = position;
+    notifyListeners();
+  }
+
   void onHintTextChanged(String value) {
     _hintText = value;
     notifyListeners();
@@ -96,6 +109,11 @@ final class TextDemoViewModel() extends ViewModel {
 
   void onTextFieldLabelChanged(String value) {
     _textFieldLabel = value;
+    notifyListeners();
+  }
+
+  void onTextFieldLabelPositionSelected(PlatformLabelPosition position) {
+    _textFieldLabelPosition = position;
     notifyListeners();
   }
 

@@ -30,7 +30,8 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
               controller: viewModel.playgroundController,
               isEnabled: shouldEnable,
               label: viewModel.textFieldLabel.isEmpty ? null : viewModel.textFieldLabel,
-              hintText: viewModel.hintText,
+              labelPosition: viewModel.textFieldLabelPosition,
+              hintText: viewModel.hintText.isEmpty ? null : viewModel.hintText,
               validity: viewModel.shouldFailCheck ? const .invalid('Try another') : const .valid(),
               cursorColor: viewModel.cursorColor,
               cursorWidth: viewModel.cursorWidth,
@@ -46,6 +47,12 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                 label: 'label',
                 value: viewModel.textFieldLabel,
                 onChanged: viewModel.onTextFieldLabelChanged,
+              ),
+              EnumKnob<PlatformLabelPosition>(
+                label: 'labelPosition',
+                value: viewModel.textFieldLabelPosition,
+                values: PlatformLabelPosition.values.toSet(),
+                onChanged: viewModel.onTextFieldLabelPositionSelected,
               ),
               StringKnob(
                 label: 'hintText',
@@ -118,12 +125,14 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                     children: [
                       PlatformTextFormField(
                         label: 'Email',
+                        labelPosition: viewModel.formLabelPosition,
                         keyboardType: .emailAddress,
                         validator: viewModel.validateEmail,
                         isEnabled: shouldEnable,
                       ),
                       PlatformTextFormField(
                         label: 'Password',
+                        labelPosition: viewModel.formLabelPosition,
                         obscureText: true,
                         validator: viewModel.validatePassword,
                         isEnabled: shouldEnable,
@@ -139,7 +148,14 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                 ],
               ),
             ),
-            knobs: const [],
+            knobs: [
+              EnumKnob<PlatformLabelPosition>(
+                label: 'labelPosition',
+                value: viewModel.formLabelPosition,
+                values: PlatformLabelPosition.values.toSet(),
+                onChanged: viewModel.onFormLabelPositionSelected,
+              ),
+            ],
             materialKnobs: [
               EnumKnob<MaterialTextFieldVariant>(
                 label: 'fieldVariant',
