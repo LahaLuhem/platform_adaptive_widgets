@@ -15,8 +15,7 @@ import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
 import 'containers_demo_view_model.dart';
 
-/// The Lists & containers section of the Catalog accordion, list tile, form section, scrollbar,
-/// progress-indicator and expansion-tile playgrounds.
+/// The Catalog's Lists & containers section.
 class const ContainersDemoView({required final bool shouldEnable, super.key})
     extends StatelessWidget {
   @override

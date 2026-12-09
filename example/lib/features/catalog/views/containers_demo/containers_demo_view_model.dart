@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart' show ListTileTitleAlignment;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
-/// State for the Lists & containers demos: the expansion tile's and scrollbar's controllers, plus every
-/// playground's editable properties.
+/// State for the Lists & containers demos: their controllers and every playground's properties.
 final class ContainersDemoViewModel() extends ViewModel {
   final expansibleController = ExpansibleController()..expand();
   final scrollController = ScrollController();

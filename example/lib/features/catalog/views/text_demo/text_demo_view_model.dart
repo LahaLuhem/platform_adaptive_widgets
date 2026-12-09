@@ -3,12 +3,13 @@ import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
-/// State for the Text & search demos: the controllers the views bind to, the live query, and the text
-/// field playground's editable properties.
+/// State for the Text & search demos: their controllers, the live query and the playground's properties.
 final class TextDemoViewModel() extends ViewModel {
   final searchController = TextEditingController();
   final textFieldController = TextEditingController();
   var _searchQuery = '';
+
+  final accountFormKey = GlobalKey<FormState>();
 
   final playgroundController = TextEditingController(text: 'Sample text');
   var _hintText = 'Placeholder';
@@ -35,6 +36,12 @@ final class TextDemoViewModel() extends ViewModel {
 
   OverlayVisibilityMode get clearButtonMode => _clearButtonMode;
 
+  String? validateEmail(String? email) =>
+      (email ?? '').contains('@') ? null : 'Enter an email address';
+
+  String? validatePassword(String? password) =>
+      (password ?? '').length < 8 ? 'Use at least 8 characters' : null;
+
   void onSearchChanged(String query) {
     _searchQuery = query;
     notifyListeners();
@@ -42,6 +49,10 @@ final class TextDemoViewModel() extends ViewModel {
 
   Future<void> onTextSubmitted(String value) =>
       showPlatformToast(context: context, message: 'Submitted: $value');
+
+  void onCheckAccountPressed() {
+    accountFormKey.currentState?.validate();
+  }
 
   void onHintTextChanged(String value) {
     _hintText = value;

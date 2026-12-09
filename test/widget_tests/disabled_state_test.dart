@@ -168,6 +168,12 @@ final _paths = <String, _Path>{
         _InBody(PlatformTextField(hintText: _label, onTap: onUse, isEnabled: isEnabled)),
     target: (data) => data.flagsCollection.isTextField,
   ),
+  'text form field': _Path(
+    owner: 'PlatformTextFormField',
+    screen: ({required isEnabled, onUse = noop}) =>
+        _InBody(PlatformTextFormField(label: _label, onTap: onUse, isEnabled: isEnabled)),
+    target: (data) => data.flagsCollection.isTextField,
+  ),
   'search bar': _Path(
     owner: 'PlatformSearchBar',
     screen: ({required isEnabled, onUse = noop}) => _InBody(

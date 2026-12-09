@@ -11,18 +11,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '/src/models/interaction/platform_text_field_data.dart';
 import '/src/models/platform_widget_base.dart';
-import '/src/utils/design_language.dart';
+import '/src/widgets/interaction/internal/upstream_context_menu.dart';
 
 /// [TextField] on Material, [CupertinoTextField] on Cupertino.
 ///
-/// [hintText], [prefix] and [suffix] sit flat on the widget rather than behind a data record, since
-/// those 3 come up constantly and routing them through per-platform records is the boilerplate this
-/// package is meant to spare you. They land on Material's `decoration.hintText` / `prefixIcon` / `suffixIcon`
-/// and Cupertino's `placeholder` / `prefix` / `suffix`.
-///
-/// Set the same slot on [materialTextFieldData] or [cupertinoTextFieldData] and that wins for its own
-/// branch. So the flat value is the cross-platform default and the record is the per-platform override.
-/// See `APPENDIX.md#cross-platform-field-mappings` and `APPENDIX.md#field-classification`.
+/// [hintText], [prefix] and [suffix] sit flat, since they come up constantly. A record's own slot beats the
+/// flat one on its look.
 ///
 /// Known Flutter gap: on Cupertino, the `editing` and `notEditing` modes for the clear button, prefix
 /// and suffix go by the text, not focus ([flutter/flutter#195410](https://github.com/flutter/flutter/issues/195410)).
@@ -55,7 +49,7 @@ class const PlatformTextField({
   /// {@macro flutter.widgets.undoHistory.controller}
   final UndoHistoryController? undoController,
 
-  /// One boolean for both, though Material's own `enabled` is nullable. See `APPENDIX.md#cross-platform-field-mappings`.
+  /// Material's nullable `enabled`, as one boolean.
   final bool isEnabled = true,
 
   /// Still selectable and focusable, just not editable, unlike [isEnabled].
@@ -135,8 +129,7 @@ class const PlatformTextField({
   /// Forwards to [TextField.maxLength] on Material and [CupertinoTextField.maxLength] on Cupertino.
   final int? maxLength,
 
-  /// Whether going over [maxLength] is blocked outright or merely flagged. Left out, upstream picks
-  /// per platform.
+  /// Blocks or only flags going over [maxLength]. Left out, upstream picks per platform.
   final MaxLengthEnforcement? maxLengthEnforcement,
 
   /// {@macro flutter.widgets.editableText.inputFormatters}
@@ -155,8 +148,7 @@ class const PlatformTextField({
   /// Left out, upstream's own per look: square on Material, rounded on Cupertino.
   final Radius? cursorRadius,
 
-  /// Whether the cursor fades in and out rather than blinking. Left out, upstream's own per look:
-  /// Material blinks, Cupertino fades.
+  /// Fades the cursor instead of blinking it. Left out, Material blinks and Cupertino fades.
   final bool? cursorOpacityAnimates,
 
   /// Forwards to [TextField.cursorColor] on Material and [CupertinoTextField.cursorColor] on Cupertino.
@@ -171,8 +163,7 @@ class const PlatformTextField({
   /// on Cupertino.
   final BoxWidthStyle? selectionWidthStyle,
 
-  /// Lets the user select and copy text at all. Left out, upstream allows it except in a read-only
-  /// password field.
+  /// Lets the user select and copy text. Left out, upstream allows it but in a read-only password field.
   final bool? enableInteractiveSelection,
 
   /// {@macro flutter.widgets.editableText.selectAllOnFocus}
@@ -182,8 +173,7 @@ class const PlatformTextField({
   final TextSelectionControls? selectionControls,
 
   // ---- Callbacks ------------------------------------------------------------
-  /// Optional, since plenty of fields are controller-driven and just read `controller.text` at the end.
-  /// Same shape as Flutter's own [TextField.onChanged].
+  /// Forwards to [TextField.onChanged] on Material and [CupertinoTextField.onChanged] on Cupertino.
   final ValueChanged<String>? onChanged,
 
   /// {@macro flutter.widgets.editableText.onEditingComplete}
@@ -200,8 +190,7 @@ class const PlatformTextField({
   /// On Material, forwards to [TextField.onTapOutside].
   final TapRegionCallback? onTapOutside,
 
-  /// Cupertino hands its version a [PointerDownEvent] where the type says [PointerUpEvent], so the build
-  /// site fakes up the right event. That way one [TapRegionUpCallback] works on both platforms.
+  /// Cupertino passes a [PointerDownEvent] despite the name, so the build hands over a [PointerUpEvent].
   final TapRegionUpCallback? onTapUpOutside,
 
   // ---- Scrolling / layout ---------------------------------------------------
@@ -231,7 +220,7 @@ class const PlatformTextField({
   final String? restorationId,
 
   /// Left out, each look shows its own upstream menu. `null` turns it off.
-  final EditableTextContextMenuBuilder? contextMenuBuilder = _upstreamContextMenu,
+  final EditableTextContextMenuBuilder? contextMenuBuilder = upstreamContextMenu,
 
   /// Forwards to [TextField.spellCheckConfiguration] on Material and [CupertinoTextField.spellCheckConfiguration]
   /// on Cupertino.
@@ -241,12 +230,11 @@ class const PlatformTextField({
   final TextMagnifierConfiguration? magnifierConfiguration,
 
   // ---- Per-platform records -------------------------------------------------
-  /// Material-branch overrides, plus the knobs Cupertino has no answer for. Its `decoration` slots beat
-  /// the flat [hintText] / [prefix] / [suffix] here.
+  /// Material's overrides and its own settings. Its `decoration` slots beat the flat ones.
   final MaterialTextFieldData materialTextFieldData = const MaterialTextFieldData(),
 
-  /// Cupertino-branch overrides, plus the knobs Material has no answer for. Its `placeholder` / `prefix`
-  /// / `suffix` beat the flat ones here.
+  /// Cupertino's overrides and its own settings. Its `placeholder`, `prefix` and `suffix` beat the flat
+  /// ones.
   final CupertinoTextFieldData cupertinoTextFieldData = const CupertinoTextFieldData(),
   super.widgetKey,
   super.key,
@@ -392,7 +380,7 @@ class const PlatformTextField({
     selectionControls: selectionControls,
     onTap: onTap,
     onTapOutside: onTapOutside,
-    // Binding the callback to a local keeps it non-null inside the closure, which a field read wouldn't.
+    // A local stays non-null inside the closure, where a field read wouldn't.
     onTapUpOutside: switch (onTapUpOutside) {
       null => null,
       final onTapUpOutsideCallback => (event) => onTapUpOutsideCallback(event.toPointerUpEvent()),
@@ -423,8 +411,8 @@ class const PlatformTextField({
   );
 }
 
-/// Works around an upstream bug: Cupertino's `onTapUpOutside` is typed for a tap-down event despite
-/// the name. Copies the pointer metadata across so callers get the [PointerUpEvent] they asked for.
+/// Cupertino's `onTapUpOutside` passes a tap-down event, so this copies it into the [PointerUpEvent] the
+/// callback promises.
 extension _PointerEventConversionExtension on PointerDownEvent {
   PointerUpEvent toPointerUpEvent() => PointerUpEvent(
     pointer: pointer,
@@ -450,12 +438,3 @@ extension _PointerEventConversionExtension on PointerDownEvent {
     viewId: viewId,
   );
 }
-
-// Upstream keeps each look's menu builder private, so this calls it through the plain widget.
-// The parameter takes a function, which a widget class can't stand in for.
-// ignore: avoid-returning-widgets
-Widget _upstreamContextMenu(BuildContext context, EditableTextState editableTextState) =>
-    switch (designLanguage) {
-      .material => const TextField().contextMenuBuilder!(context, editableTextState),
-      .cupertino => const CupertinoTextField().contextMenuBuilder!(context, editableTextState),
-    };

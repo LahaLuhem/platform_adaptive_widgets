@@ -18,6 +18,8 @@ const _mediumButton =
     '(https://github.com/flutter/flutter/issues/196373).';
 const _screenReaderDismiss =
     "Follows the barrier. Upstream's false leaves screen readers no way out.";
+const _formFieldMenu =
+    "The form widget keeps its builder private, so this hands over to its plain field's, the same menu.";
 
 /// The package's own picks, which stay.
 const _ownPicks = {
@@ -38,6 +40,15 @@ const _ownPicks = {
   'platform_tab_scaffold.dart: Scaffold.resizeToAvoidBottomInset': _ownBool,
   'platform_text_field.dart: TextField.autocorrect': _ownBool,
   'platform_text_field.dart: TextField.enabled': _ownBool,
+  'platform_text_form_field.dart: CupertinoTextFormFieldRow.contextMenuBuilder': _formFieldMenu,
+  'platform_text_form_field.dart: CupertinoTextFormFieldRow.decoration':
+      "Outside a section the row draws a plain bordered field, the look SwiftUI's text field takes "
+      'there.',
+  'platform_text_form_field.dart: CupertinoTextFormFieldRow.enabled': _ownBool,
+  'platform_text_form_field.dart: TextFormField.autovalidateMode':
+      "The package's own non-null mode, which upstream reads the same as its null.",
+  'platform_text_form_field.dart: TextFormField.contextMenuBuilder': _formFieldMenu,
+  'platform_text_form_field.dart: TextFormField.enabled': _ownBool,
 };
 
 /// Each `DesignLanguage` look's upstream package.

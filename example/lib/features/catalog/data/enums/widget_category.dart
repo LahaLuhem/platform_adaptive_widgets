@@ -14,7 +14,7 @@ enum WidgetCategory({
   /// Multi-select list, switch, slider, segmented button, single-select list, menu picker.
   selection(label: 'Selection controls'),
 
-  /// Text field and search bar.
+  /// Text field, form field and search bar.
   text(label: 'Text & search'),
 
   /// List tile, form section, expansion tile, scrollbar, progress indicator.
