@@ -16,6 +16,10 @@ final class ContainersDemoViewModel() extends ViewModel {
   Color? _listTileTextColor;
   ListTileTitleAlignment? _listTileTitleAlignment;
 
+  var _sectionHeader = 'Notifications';
+  var _sectionFooter = 'Calls still ring.';
+  var _shouldSilenceNotifications = false;
+
   var _shouldShowScrollbarThumb = true;
   double _scrollbarThickness = 8;
   var _shouldShowScrollbarTrack = false;
@@ -42,6 +46,12 @@ final class ContainersDemoViewModel() extends ViewModel {
   Color? get listTileTextColor => _listTileTextColor;
 
   ListTileTitleAlignment? get listTileTitleAlignment => _listTileTitleAlignment;
+
+  String get sectionHeader => _sectionHeader;
+
+  String get sectionFooter => _sectionFooter;
+
+  bool get shouldSilenceNotifications => _shouldSilenceNotifications;
 
   bool get shouldShowScrollbarThumb => _shouldShowScrollbarThumb;
 
@@ -107,6 +117,21 @@ final class ContainersDemoViewModel() extends ViewModel {
 
   void onListTileTitleAlignmentSelected(ListTileTitleAlignment? alignment) {
     _listTileTitleAlignment = alignment;
+    notifyListeners();
+  }
+
+  void onSectionHeaderChanged(String text) {
+    _sectionHeader = text;
+    notifyListeners();
+  }
+
+  void onSectionFooterChanged(String text) {
+    _sectionFooter = text;
+    notifyListeners();
+  }
+
+  void onSilenceNotificationsToggled({required bool value}) {
+    _shouldSilenceNotifications = value;
     notifyListeners();
   }
 

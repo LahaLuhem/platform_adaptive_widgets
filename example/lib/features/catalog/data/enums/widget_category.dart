@@ -17,7 +17,7 @@ enum WidgetCategory({
   /// Text field and search bar.
   text(label: 'Text & search'),
 
-  /// List tile, expansion tile, scrollbar, progress indicator.
+  /// List tile, form section, expansion tile, scrollbar, progress indicator.
   containers(label: 'Lists & containers'),
 
   /// Dialogs, alerts, toast, bottom sheet, choices, actions menu, date & time pickers.
