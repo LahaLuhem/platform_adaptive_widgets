@@ -18,6 +18,8 @@ final class TextDemoViewModel() extends ViewModel {
   var _shouldObscure = false;
   var _textAlign = TextAlign.start;
   var _textFieldLabel = 'Label';
+  var _shouldFailCheck = false;
+  var _textFieldStyle = CupertinoTextFieldStyle.bordered;
   var _clearButtonMode = OverlayVisibilityMode.editing;
 
   String get searchQuery => _searchQuery;
@@ -33,6 +35,10 @@ final class TextDemoViewModel() extends ViewModel {
   TextAlign get textAlign => _textAlign;
 
   String get textFieldLabel => _textFieldLabel;
+
+  bool get shouldFailCheck => _shouldFailCheck;
+
+  CupertinoTextFieldStyle get textFieldStyle => _textFieldStyle;
 
   OverlayVisibilityMode get clearButtonMode => _clearButtonMode;
 
@@ -81,6 +87,16 @@ final class TextDemoViewModel() extends ViewModel {
 
   void onTextFieldLabelChanged(String value) {
     _textFieldLabel = value;
+    notifyListeners();
+  }
+
+  void onFailCheckToggled({required bool value}) {
+    _shouldFailCheck = value;
+    notifyListeners();
+  }
+
+  void onTextFieldStyleSelected(CupertinoTextFieldStyle style) {
+    _textFieldStyle = style;
     notifyListeners();
   }
 

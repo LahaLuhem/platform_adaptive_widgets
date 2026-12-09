@@ -1,11 +1,10 @@
-// Per-platform records for PlatformTextField (no shared private base. Material
-// concentrates its decoration in a single InputDecoration blob while Cupertino
-// exposes individual placeholder/prefix/suffix/padding/etc. fields, so nothing
-// overlaps in type).
+// Both looks' records, named after their widget.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
+///
+/// @docImport '/src/widgets/interaction/platform_form_section.dart';
 /// @docImport '/src/widgets/interaction/platform_text_field.dart';
 library;
 
@@ -14,8 +13,8 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show InputCounterWidgetBuilder, InputDecoration;
 
-/// Starting point the widget's flat [PlatformTextField.hintText] / `prefix` / `suffix` get merged into.
-/// Matches upstream's own `const InputDecoration()`.
+/// Upstream's own `const InputDecoration()`.
+@Deprecated('Goes with MaterialTextFieldData.decoration.')
 const kDefaultMaterialTextFieldDecoration = InputDecoration();
 
 /// Default value for [MaterialTextFieldData.canRequestFocus]. Matches upstream.
@@ -24,8 +23,8 @@ const kDefaultMaterialTextFieldCanRequestFocus = true;
 /// Default value for [MaterialTextFieldData.onTapAlwaysCalled]. Matches upstream.
 const kDefaultMaterialTextFieldOnTapAlwaysCalled = false;
 
-/// Default value for [CupertinoTextFieldData.decoration]. Matches upstream `CupertinoTextField`'s rounded border,
-/// which it keeps private.
+/// `CupertinoTextField`'s rounded border, which upstream keeps private. What
+/// [CupertinoTextFieldStyle.bordered] draws.
 const kDefaultCupertinoTextFieldDecoration = BoxDecoration(
   color: CupertinoDynamicColor.withBrightness(
     color: CupertinoColors.white,
@@ -64,33 +63,56 @@ const kDefaultCupertinoTextFieldPrefixMode = OverlayVisibilityMode.always;
 /// Default value for [CupertinoTextFieldData.suffixMode]. Matches upstream.
 const kDefaultCupertinoTextFieldSuffixMode = OverlayVisibilityMode.always;
 
-/// Material-side settings for [PlatformTextField], passed as `materialTextFieldData`. Everything declared
-/// here has no Cupertino counterpart at all, since Material puts its whole look in [InputDecoration]
-/// where Cupertino uses separate placeholder / prefix / suffix / padding fields.
-///
-/// The everyday slots stay flat on the widget: [PlatformTextField.hintText], `prefix` and `suffix`.
-/// Reach for [decoration] for the rest of Material's surface (border, label, helper and error text,
-/// counter). Set `hintText` / `prefixIcon` / `suffixIcon` on it and yours beat the flat ones.
+/// A Cupertino text field's look outside a [PlatformFormSection], from SwiftUI's own text field styles.
+/// Inside one, the section's row wins.
+enum CupertinoTextFieldStyle() {
+  /// A rounded border, SwiftUI's `bordered`.
+  bordered,
+
+  /// No border, SwiftUI's `plain`.
+  plain,
+}
+
+/// Material-side settings for [PlatformTextField]. Its look comes from the app's
+/// [InputDecorationTheme], so this holds only what the package doesn't draw, and what only Android reads.
 final class const MaterialTextFieldData({
+  /// M3's supporting text. Forwards to [InputDecoration.helperText].
+  final String? helperText,
+
+  /// Forwards to [InputDecoration.prefixText].
+  final String? prefixText,
+
+  /// Forwards to [InputDecoration.suffixText].
+  final String? suffixText,
+
   /// Forwards to [TextField.buildCounter].
   final InputCounterWidgetBuilder? buildCounter,
 
   /// Forwards to [TextField.canRequestFocus].
   final bool canRequestFocus = kDefaultMaterialTextFieldCanRequestFocus,
 
-  /// Falls through to the theme's `colorScheme.error` when left out.
+  /// Left out, the theme's error colour.
   final Color? cursorErrorColor,
 
-  /// Everything the flat widget fields don't cover. See the note above on which side wins.
+  /// The rest of Material's look. Its own slots beat the flat ones.
+  @Deprecated(
+    "Use helperText, prefixText and suffixText, and the app's InputDecorationTheme for the look.",
+  )
   final InputDecoration decoration = kDefaultMaterialTextFieldDecoration,
 
-  /// Picks locale-specific glyph shapes for the hint. Rarely needed.
+  /// Lets the keyboard learn from what gets typed here.
+  final bool enableIMEPersonalizedLearning = true,
+
+  /// {@macro flutter.services.TextInputConfiguration.enableSuggestions}
+  final bool enableSuggestions = true,
+
+  /// Tells the keyboard which languages to expect.
   final List<Locale>? hintLocales,
 
   /// Left out, Material works it out from `enabled`.
   final bool? ignorePointers,
 
-  /// [CupertinoTextField] takes no top-level cursor, so this one is Material's alone.
+  /// Forwards to [TextField.mouseCursor].
   final MouseCursor? mouseCursor,
 
   /// {@macro flutter.widgets.editableText.onAppPrivateCommand}
@@ -106,15 +128,14 @@ final class const MaterialTextFieldData({
   this;
 }
 
-/// Cupertino-side settings for [PlatformTextField], passed as `cupertinoTextFieldData`. Everything declared
-/// here has no Material counterpart at all, which Material folds into [InputDecoration] on [MaterialTextFieldData].
-///
-/// The everyday slots stay flat on the widget: [PlatformTextField.hintText], `prefix` and `suffix`.
-/// [placeholder], [prefix] and [suffix] here are for when Cupertino wants something different, shorter
-/// copy say, and they beat the flat ones when set.
+/// Cupertino-side settings for [PlatformTextField], the ones only iOS reads. [placeholder], [prefix] and
+/// [suffix] beat the flat ones, for shorter copy say.
 final class const CupertinoTextFieldData({
-  /// Left out, you get Cupertino's rounded rectangle border. `BoxDecoration()` draws none.
-  final BoxDecoration? decoration,
+  /// Its look outside a [PlatformFormSection].
+  final CupertinoTextFieldStyle style = .bordered,
+
+  /// Any box outside a [PlatformFormSection]. `BoxDecoration()` draws none.
+  @Deprecated("Use style, SwiftUI's own looks.") final BoxDecoration? decoration,
 
   /// When the clear (x) button shows up. Never, out of the box.
   final OverlayVisibilityMode clearButtonMode = kDefaultCupertinoTextFieldClearButtonMode,
@@ -124,6 +145,12 @@ final class const CupertinoTextFieldData({
 
   /// Forwards to [CupertinoTextField.crossAxisAlignment].
   final CrossAxisAlignment crossAxisAlignment = kDefaultCupertinoTextFieldCrossAxisAlignment,
+
+  /// The keyboard's inline predictions, on iOS 17 and later. Left out, iOS keeps them off.
+  final bool? enableInlinePrediction,
+
+  /// Forwards to [CupertinoTextField.keyboardAppearance].
+  final Brightness? keyboardAppearance,
 
   /// Forwards to [CupertinoTextField.padding].
   final EdgeInsetsGeometry padding = kDefaultCupertinoTextFieldPadding,
@@ -139,6 +166,12 @@ final class const CupertinoTextFieldData({
 
   /// Forwards to [CupertinoTextField.prefixMode].
   final OverlayVisibilityMode prefixMode = kDefaultCupertinoTextFieldPrefixMode,
+
+  /// {@macro flutter.services.TextInputConfiguration.smartDashesType}
+  final SmartDashesType? smartDashesType,
+
+  /// {@macro flutter.services.TextInputConfiguration.smartQuotesType}
+  final SmartQuotesType? smartQuotesType,
 
   /// Sits after the input. [suffixMode] decides when it's on screen.
   final Widget? suffix,

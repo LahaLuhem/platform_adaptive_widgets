@@ -1,6 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, OverlayVisibilityMode;
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons, InputDecoration;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
@@ -29,23 +29,33 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
             preview: PlatformTextField(
               controller: viewModel.playgroundController,
               isEnabled: shouldEnable,
+              label: viewModel.textFieldLabel.isEmpty ? null : viewModel.textFieldLabel,
               hintText: viewModel.hintText,
+              validity: viewModel.shouldFailCheck ? const .invalid('Try another') : null,
               cursorColor: viewModel.cursorColor,
               cursorWidth: viewModel.cursorWidth,
               obscureText: viewModel.shouldObscure,
               textAlign: viewModel.textAlign,
-              materialTextFieldData: MaterialTextFieldData(
-                decoration: InputDecoration(labelText: viewModel.textFieldLabel),
-              ),
               cupertinoTextFieldData: CupertinoTextFieldData(
+                style: viewModel.textFieldStyle,
                 clearButtonMode: viewModel.clearButtonMode,
               ),
             ),
             knobs: [
               StringKnob(
+                label: 'label',
+                value: viewModel.textFieldLabel,
+                onChanged: viewModel.onTextFieldLabelChanged,
+              ),
+              StringKnob(
                 label: 'hintText',
                 value: viewModel.hintText,
                 onChanged: viewModel.onHintTextChanged,
+              ),
+              BoolKnob(
+                label: 'validity: invalid',
+                value: viewModel.shouldFailCheck,
+                onChanged: (value) => viewModel.onFailCheckToggled(value: value),
               ),
               ColorKnob(
                 label: 'cursorColor',
@@ -74,14 +84,13 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                 onChanged: viewModel.onTextAlignSelected,
               ),
             ],
-            materialKnobs: [
-              StringKnob(
-                label: 'labelText',
-                value: viewModel.textFieldLabel,
-                onChanged: viewModel.onTextFieldLabelChanged,
-              ),
-            ],
             cupertinoKnobs: [
+              EnumKnob<CupertinoTextFieldStyle>(
+                label: 'style',
+                value: viewModel.textFieldStyle,
+                values: CupertinoTextFieldStyle.values.toSet(),
+                onChanged: viewModel.onTextFieldStyleSelected,
+              ),
               EnumKnob<OverlayVisibilityMode>(
                 label: 'clearButtonMode',
                 value: viewModel.clearButtonMode,

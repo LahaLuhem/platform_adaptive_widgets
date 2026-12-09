@@ -1,19 +1,28 @@
 // The decoration merge reads base's own slots so they beat the flat ones.
 // ignore_for_file: avoid-passing-self-as-argument
 
+/// @docImport '/src/widgets/interaction/platform_form_section.dart';
+library;
+
 import 'dart:ui' show BoxHeightStyle, BoxWidthStyle;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoFormRow, CupertinoTextField;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/src/models/interaction/platform_text_field_data.dart';
+import '/src/models/interaction/platform_validity.dart';
 import '/src/models/platform_widget_base.dart';
+import '/src/utils/deprecation_messages.dart';
+import '/src/widgets/interaction/internal/form_section_scope.dart';
+import '/src/widgets/interaction/internal/material_section.dart';
 import '/src/widgets/interaction/internal/upstream_context_menu.dart';
 
-/// [TextField] on Material, [CupertinoTextField] on Cupertino.
+/// [TextField] on Material, [CupertinoTextField] on Cupertino, as a row in a [PlatformFormSection] and in
+/// its [CupertinoTextFieldData.style] elsewhere. [validity] shows the verdict of whichever form library
+/// checks it.
 ///
 /// [hintText], [prefix] and [suffix] sit flat, since they come up constantly. A record's own slot beats the
 /// flat one on its look.
@@ -21,11 +30,14 @@ import '/src/widgets/interaction/internal/upstream_context_menu.dart';
 /// Known Flutter gap: on Cupertino, the `editing` and `notEditing` modes for the clear button, prefix
 /// and suffix go by the text, not focus ([flutter/flutter#195410](https://github.com/flutter/flutter/issues/195410)).
 ///
+/// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
+/// [HIG text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields#Best-practices).
+///
 /// Example:
 /// {@example /example/lib/snippets/interaction/platform_text_field.dart#platform_text_field}
 class const PlatformTextField({
   // ---- Common content slots (flat shared) ----------------------------------
-  /// Shown while the field is empty. Cupertino calls it the placeholder.
+  /// Shown while the field is empty, in the label's place on Cupertino.
   final String? hintText,
 
   /// Sits before the input, usually an icon. Cupertino keeps it visible at all times by default.
@@ -33,6 +45,14 @@ class const PlatformTextField({
 
   /// Sits after the input, usually an icon. Cupertino keeps it visible at all times by default.
   final Widget? suffix,
+
+  /// Names the field. Material floats it, Cupertino shows it as the placeholder unless there's a
+  /// [hintText]. Screen readers read it either way. Required from the next major.
+  final String? label,
+
+  /// Whether the value passed its checks. An invalid one's message shows under the field while it's
+  /// enabled, except on an iOS field that [expands]. Leave it out until the field is checked.
+  final PlatformValidity? validity,
 
   // ---- Controllers / focus / state -----------------------------------------
   /// Groups this field's undo history with other editors sharing the same id.
@@ -69,29 +89,28 @@ class const PlatformTextField({
   final TextCapitalization textCapitalization = .none,
 
   /// {@macro flutter.services.TextInputConfiguration.smartDashesType}
-  final SmartDashesType? smartDashesType,
+  @Deprecated(kOnlyIosReadsMessage) final SmartDashesType? smartDashesType,
 
   /// {@macro flutter.services.TextInputConfiguration.smartQuotesType}
-  final SmartQuotesType? smartQuotesType,
+  @Deprecated(kOnlyIosReadsMessage) final SmartQuotesType? smartQuotesType,
 
   /// {@macro flutter.services.TextInputConfiguration.enableSuggestions}
-  final bool enableSuggestions = true,
+  @Deprecated(kOnlyAndroidReadsMessage) final bool enableSuggestions = true,
 
   /// `true` to match Cupertino's own default. Material can't tell `true` from `null` anyway.
   final bool autocorrect = true,
 
   /// Lets the keyboard learn from what gets typed here.
-  final bool enableIMEPersonalizedLearning = true,
+  @Deprecated(kOnlyAndroidReadsMessage) final bool enableIMEPersonalizedLearning = true,
 
   /// The keyboard's inline predictions, on iOS 17 and later. Left out, iOS keeps them off.
-  final bool? enableInlinePrediction,
+  @Deprecated(kOnlyIosReadsMessage) final bool? enableInlinePrediction,
 
   /// {@macro flutter.widgets.editableText.stylusHandwritingEnabled}
   final bool stylusHandwritingEnabled = true,
 
-  /// Forwards to [TextField.keyboardAppearance] on Material and [CupertinoTextField.keyboardAppearance]
-  /// on Cupertino.
-  final Brightness? keyboardAppearance,
+  /// Forwards to [CupertinoTextField.keyboardAppearance].
+  @Deprecated(kOnlyIosReadsMessage) final Brightness? keyboardAppearance,
 
   // ---- Text rendering -------------------------------------------------------
   /// Forwards to [TextField.style] on Material and [CupertinoTextField.style] on Cupertino.
@@ -230,11 +249,10 @@ class const PlatformTextField({
   final TextMagnifierConfiguration? magnifierConfiguration,
 
   // ---- Per-platform records -------------------------------------------------
-  /// Material's overrides and its own settings. Its `decoration` slots beat the flat ones.
+  /// Material's own settings.
   final MaterialTextFieldData materialTextFieldData = const MaterialTextFieldData(),
 
-  /// Cupertino's overrides and its own settings. Its `placeholder`, `prefix` and `suffix` beat the flat
-  /// ones.
+  /// Cupertino's own settings.
   final CupertinoTextFieldData cupertinoTextFieldData = const CupertinoTextFieldData(),
   super.widgetKey,
   super.key,
@@ -247,13 +265,7 @@ class const PlatformTextField({
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
     final baseDecoration = materialTextFieldData.decoration;
-    final mergedDecoration = baseDecoration.copyWith(
-      hintText: baseDecoration.hintText ?? hintText,
-      prefixIcon: baseDecoration.prefixIcon ?? prefix,
-      suffixIcon: baseDecoration.suffixIcon ?? suffix,
-    );
-
-    return TextField(
+    final field = TextField(
       key: widgetKey,
       groupId: groupId,
       controller: controller,
@@ -273,9 +285,7 @@ class const PlatformTextField({
       obscuringCharacter: obscuringCharacter,
       obscureText: obscureText,
       autocorrect: autocorrect,
-      smartDashesType: smartDashesType,
-      smartQuotesType: smartQuotesType,
-      enableSuggestions: enableSuggestions,
+      enableSuggestions: materialTextFieldData.enableSuggestions && enableSuggestions,
       maxLines: maxLines,
       minLines: minLines,
       expands: expands,
@@ -293,7 +303,6 @@ class const PlatformTextField({
       cursorColor: cursorColor,
       selectionHeightStyle: selectionHeightStyle,
       selectionWidthStyle: selectionWidthStyle,
-      keyboardAppearance: keyboardAppearance,
       scrollPadding: scrollPadding,
       dragStartBehavior: dragStartBehavior,
       enableInteractiveSelection: enableInteractiveSelection,
@@ -309,15 +318,24 @@ class const PlatformTextField({
       clipBehavior: clipBehavior,
       restorationId: restorationId,
       stylusHandwritingEnabled: stylusHandwritingEnabled,
-      enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
-      enableInlinePrediction: enableInlinePrediction,
+      enableIMEPersonalizedLearning:
+          materialTextFieldData.enableIMEPersonalizedLearning && enableIMEPersonalizedLearning,
       contextMenuBuilder: contextMenuBuilder,
       spellCheckConfiguration: spellCheckConfiguration,
       magnifierConfiguration: magnifierConfiguration,
       buildCounter: materialTextFieldData.buildCounter,
       canRequestFocus: materialTextFieldData.canRequestFocus,
       cursorErrorColor: materialTextFieldData.cursorErrorColor,
-      decoration: mergedDecoration,
+      decoration: baseDecoration.copyWith(
+        labelText: baseDecoration.labelText ?? label,
+        hintText: baseDecoration.hintText ?? hintText,
+        helperText: materialTextFieldData.helperText ?? baseDecoration.helperText,
+        prefixText: materialTextFieldData.prefixText ?? baseDecoration.prefixText,
+        suffixText: materialTextFieldData.suffixText ?? baseDecoration.suffixText,
+        prefixIcon: baseDecoration.prefixIcon ?? prefix,
+        suffixIcon: baseDecoration.suffixIcon ?? suffix,
+        errorText: _shownError ?? baseDecoration.errorText,
+      ),
       hintLocales: materialTextFieldData.hintLocales,
       ignorePointers: materialTextFieldData.ignorePointers,
       mouseCursor: materialTextFieldData.mouseCursor,
@@ -325,90 +343,134 @@ class const PlatformTextField({
       onTapAlwaysCalled: materialTextFieldData.onTapAlwaysCalled,
       statesController: materialTextFieldData.statesController,
     );
+
+    // Rows pad themselves in a section, as Android's own list rows do.
+    return FormSectionScope.contains(context)
+        ? Padding(padding: kFormSectionInset, child: field)
+        : field;
   }
 
   @override
   @protected
   @visibleForOverriding
-  Widget buildCupertino(BuildContext context) => CupertinoTextField(
-    key: widgetKey,
-    groupId: groupId,
-    controller: controller,
-    focusNode: focusNode,
-    undoController: undoController,
-    keyboardType: keyboardType,
-    textInputAction: textInputAction,
-    textCapitalization: textCapitalization,
-    style: style,
-    strutStyle: strutStyle,
-    textAlign: textAlign,
-    textAlignVertical: textAlignVertical,
-    textDirection: textDirection,
-    readOnly: readOnly,
-    showCursor: showCursor,
-    autofocus: autofocus,
-    obscuringCharacter: obscuringCharacter,
-    obscureText: obscureText,
-    autocorrect: autocorrect,
-    smartDashesType: smartDashesType,
-    smartQuotesType: smartQuotesType,
-    enableSuggestions: enableSuggestions,
-    maxLines: maxLines,
-    minLines: minLines,
-    expands: expands,
-    maxLength: maxLength,
-    maxLengthEnforcement: maxLengthEnforcement,
-    onChanged: onChanged,
-    onEditingComplete: onEditingComplete,
-    onSubmitted: onSubmitted,
-    inputFormatters: inputFormatters,
-    enabled: isEnabled,
-    cursorWidth: cursorWidth,
-    cursorHeight: cursorHeight,
-    // cupertino_ui takes no null for these 2.
-    cursorRadius: cursorRadius ?? const CupertinoTextField().cursorRadius,
-    cursorOpacityAnimates:
-        cursorOpacityAnimates ?? const CupertinoTextField().cursorOpacityAnimates,
-    cursorColor: cursorColor,
-    selectionHeightStyle: selectionHeightStyle,
-    selectionWidthStyle: selectionWidthStyle,
-    keyboardAppearance: keyboardAppearance,
-    scrollPadding: scrollPadding,
-    dragStartBehavior: dragStartBehavior,
-    enableInteractiveSelection: enableInteractiveSelection,
-    selectAllOnFocus: selectAllOnFocus,
-    selectionControls: selectionControls,
-    onTap: onTap,
-    onTapOutside: onTapOutside,
-    // A local stays non-null inside the closure, where a field read wouldn't.
-    onTapUpOutside: switch (onTapUpOutside) {
-      null => null,
-      final onTapUpOutsideCallback => (event) => onTapUpOutsideCallback(event.toPointerUpEvent()),
-    },
-    scrollController: scrollController,
-    scrollPhysics: scrollPhysics,
-    autofillHints: autofillHints,
-    contentInsertionConfiguration: contentInsertionConfiguration,
-    clipBehavior: clipBehavior,
-    restorationId: restorationId,
-    stylusHandwritingEnabled: stylusHandwritingEnabled,
-    enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
-    enableInlinePrediction: enableInlinePrediction,
-    contextMenuBuilder: contextMenuBuilder,
-    spellCheckConfiguration: spellCheckConfiguration,
-    magnifierConfiguration: magnifierConfiguration,
-    decoration: cupertinoTextFieldData.decoration ?? kDefaultCupertinoTextFieldDecoration,
-    clearButtonMode: cupertinoTextFieldData.clearButtonMode,
-    clearButtonSemanticLabel: cupertinoTextFieldData.clearButtonSemanticLabel,
-    crossAxisAlignment: cupertinoTextFieldData.crossAxisAlignment,
-    padding: cupertinoTextFieldData.padding,
-    placeholder: cupertinoTextFieldData.placeholder ?? hintText,
-    placeholderStyle: cupertinoTextFieldData.placeholderStyle,
-    prefix: cupertinoTextFieldData.prefix ?? prefix,
-    prefixMode: cupertinoTextFieldData.prefixMode,
-    suffix: cupertinoTextFieldData.suffix ?? suffix,
-    suffixMode: cupertinoTextFieldData.suffixMode,
-  );
+  Widget buildCupertino(BuildContext context) {
+    final isInSection = FormSectionScope.contains(context);
+    final label = this.label;
+    final shownError = _shownError;
+    final field = CupertinoTextField(
+      key: widgetKey,
+      groupId: groupId,
+      controller: controller,
+      focusNode: focusNode,
+      undoController: undoController,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      textCapitalization: textCapitalization,
+      style: style,
+      strutStyle: strutStyle,
+      textAlign: textAlign,
+      textAlignVertical: textAlignVertical,
+      textDirection: textDirection,
+      readOnly: readOnly,
+      showCursor: showCursor,
+      autofocus: autofocus,
+      obscuringCharacter: obscuringCharacter,
+      obscureText: obscureText,
+      autocorrect: autocorrect,
+      smartDashesType: cupertinoTextFieldData.smartDashesType ?? smartDashesType,
+      smartQuotesType: cupertinoTextFieldData.smartQuotesType ?? smartQuotesType,
+      maxLines: maxLines,
+      minLines: minLines,
+      expands: expands,
+      maxLength: maxLength,
+      maxLengthEnforcement: maxLengthEnforcement,
+      onChanged: onChanged,
+      onEditingComplete: onEditingComplete,
+      onSubmitted: onSubmitted,
+      inputFormatters: inputFormatters,
+      enabled: isEnabled,
+      cursorWidth: cursorWidth,
+      cursorHeight: cursorHeight,
+      // cupertino_ui takes no null for these 2.
+      cursorRadius: cursorRadius ?? const CupertinoTextField().cursorRadius,
+      cursorOpacityAnimates:
+          cursorOpacityAnimates ?? const CupertinoTextField().cursorOpacityAnimates,
+      cursorColor: cursorColor,
+      selectionHeightStyle: selectionHeightStyle,
+      selectionWidthStyle: selectionWidthStyle,
+      keyboardAppearance: cupertinoTextFieldData.keyboardAppearance ?? keyboardAppearance,
+      scrollPadding: scrollPadding,
+      dragStartBehavior: dragStartBehavior,
+      enableInteractiveSelection: enableInteractiveSelection,
+      selectAllOnFocus: selectAllOnFocus,
+      selectionControls: selectionControls,
+      onTap: onTap,
+      onTapOutside: onTapOutside,
+      // A local stays non-null inside the closure, where a field read wouldn't.
+      onTapUpOutside: switch (onTapUpOutside) {
+        null => null,
+        final onTapUpOutsideCallback => (event) => onTapUpOutsideCallback(event.toPointerUpEvent()),
+      },
+      scrollController: scrollController,
+      scrollPhysics: scrollPhysics,
+      autofillHints: autofillHints,
+      contentInsertionConfiguration: contentInsertionConfiguration,
+      clipBehavior: clipBehavior,
+      restorationId: restorationId,
+      stylusHandwritingEnabled: stylusHandwritingEnabled,
+      enableInlinePrediction:
+          cupertinoTextFieldData.enableInlinePrediction ?? enableInlinePrediction,
+      contextMenuBuilder: contextMenuBuilder,
+      spellCheckConfiguration: spellCheckConfiguration,
+      magnifierConfiguration: magnifierConfiguration,
+      // In a section its row draws the field.
+      decoration: isInSection
+          ? null
+          : cupertinoTextFieldData.decoration ??
+                switch (cupertinoTextFieldData.style) {
+                  .bordered => kDefaultCupertinoTextFieldDecoration,
+                  .plain => null,
+                },
+      clearButtonMode: cupertinoTextFieldData.clearButtonMode,
+      clearButtonSemanticLabel: cupertinoTextFieldData.clearButtonSemanticLabel,
+      crossAxisAlignment: cupertinoTextFieldData.crossAxisAlignment,
+      padding: cupertinoTextFieldData.padding,
+      placeholder: cupertinoTextFieldData.placeholder ?? hintText ?? label,
+      placeholderStyle: cupertinoTextFieldData.placeholderStyle,
+      prefix: cupertinoTextFieldData.prefix ?? prefix,
+      prefixMode: cupertinoTextFieldData.prefixMode,
+      suffix: cupertinoTextFieldData.suffix ?? suffix,
+      suffixMode: cupertinoTextFieldData.suffixMode,
+    );
+
+    final Widget placed;
+    if (expands) {
+      assert(
+        validity == null,
+        "An expanding field can't show an error on iOS: cupertino_ui's form row stops it expanding.",
+      );
+      placed = field;
+    } else {
+      // The row keeps the field in one place whether or not an error shows, so typing isn't lost.
+      final row = CupertinoFormRow(
+        padding: isInSection ? null : .zero,
+        error: shownError == null ? null : Text(shownError),
+        child: field,
+      );
+      // Off a section the row would stretch to fill bounded space.
+      placed = isInSection ? row : Column(mainAxisSize: .min, children: [row]);
+    }
+
+    // cupertino_ui names the field by its placeholder alone, which drops out once there's text.
+    return label == null ? placed : Semantics(label: label, child: placed);
+  }
+
+  /// An invalid [validity]'s message, while the field is enabled.
+  String? get _shownError {
+    final validity = this.validity;
+
+    return isEnabled && validity is InvalidValidity ? validity.message : null;
+  }
 }
 
 /// Cupertino's `onTapUpOutside` passes a tap-down event, so this copies it into the [PointerUpEvent] the

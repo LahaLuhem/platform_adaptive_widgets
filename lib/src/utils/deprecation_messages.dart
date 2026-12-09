@@ -4,6 +4,14 @@ import 'package:flutter/foundation.dart';
 @internal
 const kUseSwitchMessage = 'Switch on designLanguage instead.';
 
+/// The deprecation for a flat text field setting that only iOS reads.
+@internal
+const kOnlyIosReadsMessage = 'Only iOS reads it, so it moved to cupertinoTextFieldData.';
+
+/// The deprecation for a flat text field setting that only Android reads.
+@internal
+const kOnlyAndroidReadsMessage = 'Only Android reads it, so it moved to materialTextFieldData.';
+
 /// The deprecation for the widgets taking a builder per look.
 @internal
 const kUseBaseMessage =

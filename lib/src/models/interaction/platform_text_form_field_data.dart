@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart' show InputCounterWidgetBuilder;
 /// Default value for [CupertinoTextFormFieldData.placeholderStyle]. Matches upstream
 /// `CupertinoTextFormFieldRow.placeholderStyle`.
 const kDefaultCupertinoTextFormFieldPlaceholderStyle = TextStyle(
-  fontWeight: FontWeight.w400,
+  fontWeight: .w400,
   color: CupertinoColors.placeholderText,
 );
 
