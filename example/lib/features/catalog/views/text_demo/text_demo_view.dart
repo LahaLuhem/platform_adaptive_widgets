@@ -31,7 +31,7 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
               isEnabled: shouldEnable,
               label: viewModel.textFieldLabel.isEmpty ? null : viewModel.textFieldLabel,
               hintText: viewModel.hintText,
-              validity: viewModel.shouldFailCheck ? const .invalid('Try another') : null,
+              validity: viewModel.shouldFailCheck ? const .invalid('Try another') : const .valid(),
               cursorColor: viewModel.cursorColor,
               cursorWidth: viewModel.cursorWidth,
               obscureText: viewModel.shouldObscure,

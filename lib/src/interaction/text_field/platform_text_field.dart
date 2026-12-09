@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/src/foundation/platform_widget_base.dart';
-import '/src/interaction/internal/field_variant.dart';
+import '/src/interaction/internal/field_decoration.dart';
 import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/upstream_context_menu.dart';
@@ -41,7 +41,8 @@ class const PlatformTextField({
   /// Sits before the input, usually an icon. Cupertino keeps it visible at all times by default.
   final Widget? prefix,
 
-  /// Sits after the input, usually an icon. Cupertino keeps it visible at all times by default.
+  /// Sits after the input, usually an icon, in the error icon's place on Material. Cupertino keeps it
+  /// visible at all times by default.
   final Widget? suffix,
 
   /// Names the field. Material floats it, Cupertino shows it as the placeholder unless there's a
@@ -49,7 +50,8 @@ class const PlatformTextField({
   final String? label,
 
   /// Whether the value passed its checks. An invalid one's message shows under the field while it's
-  /// enabled, except on an iOS field that [expands]. Leave it out until the field is checked.
+  /// enabled, except on an iOS field that [expands]. Leave it out until the field is checked. Once it's
+  /// passed, Material keeps a line free for the message.
   final PlatformValidity? validity,
 
   // ---- Controllers / focus / state -----------------------------------------
@@ -323,17 +325,21 @@ class const PlatformTextField({
       buildCounter: materialTextFieldData.buildCounter,
       canRequestFocus: materialTextFieldData.canRequestFocus,
       cursorErrorColor: materialTextFieldData.cursorErrorColor,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hintText,
-        helperText: materialTextFieldData.helperText,
-        prefixText: materialTextFieldData.prefixText,
-        suffixText: materialTextFieldData.suffixText,
-        prefixIcon: prefix,
-        suffixIcon: suffix,
-        errorText: _shownError,
-        border: fallbackBorder(context),
-      ),
+      decoration:
+          InputDecoration(
+            labelText: label,
+            hintText: hintText,
+            helperText: materialTextFieldData.helperText,
+            prefixText: materialTextFieldData.prefixText,
+            suffixText: materialTextFieldData.suffixText,
+            prefixIcon: prefix,
+            suffixIcon: suffix,
+            errorText: _shownError,
+          ).withPackageLook(
+            context,
+            keepsSupportingLine: validity != null,
+            hasError: _shownError != null,
+          ),
       hintLocales: materialTextFieldData.hintLocales,
       ignorePointers: materialTextFieldData.ignorePointers,
       mouseCursor: materialTextFieldData.mouseCursor,

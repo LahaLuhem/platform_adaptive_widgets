@@ -104,6 +104,7 @@ void main() {
       tester,
       const PlatformTextField(validity: .invalid(_message), isEnabled: false),
     );
+    await pumpTransition(tester);
 
     check(because: 'enabled', enabledErrors).equals(1);
     check(because: 'disabled', find.text(_message).evaluate()).isEmpty;

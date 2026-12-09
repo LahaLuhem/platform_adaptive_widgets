@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart'
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/form_section/platform_form_section_data.dart';
-import '/src/interaction/internal/field_variant.dart';
+import '/src/interaction/internal/field_decoration.dart';
 import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/section_header.dart';
