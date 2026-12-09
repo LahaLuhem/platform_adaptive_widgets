@@ -40,6 +40,17 @@ void internalLockGuard() {
             ),
       ).isEmpty;
     });
+
+    test("a file sits in an internal/ folder exactly when the barrel doesn't export it", () {
+      check(
+        because:
+            "A file's folder says whether it's public (APPENDIX.md#src-layout). Move it into its "
+            "category's internal/ or out of it, or change the barrel.",
+        units
+            .where((unit) => unit.path.contains('/internal/') == isExportedFile(unit.path))
+            .map((unit) => unit.path),
+      ).isEmpty;
+    });
   });
 }
 

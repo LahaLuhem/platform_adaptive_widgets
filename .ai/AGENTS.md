@@ -58,25 +58,16 @@ platform_adaptive_widgets/
 ├── lib/
 │   ├── platform_adaptive_widgets.dart         Public entry; `export 'src/…'` only
 │   └── src/
+│       ├── foundation/                         The base class hierarchy (see APPENDIX)
+│       ├── dialogs/                            `showPlatformXxx` + `PlatformXxx` dialogs
+│       ├── interaction/                        `PlatformButton` / `Switch` / `Slider` / …
+│       │   ├── button/                         A folder per widget: it, its *Data, its own types
+│       │   ├── …
+│       │   └── internal/                       What the barrel doesn't export, one per category
+│       ├── layout/                             `PlatformApp` / `Scaffold` / `AppBar` / …
+│       ├── painting/                           `PlatformListTile` / `ProgressIndicator`, theme, icons
 │       ├── extensions/                         BuildContext / DateTime / TimeOfDay
-│       ├── models/                             Value types + per-widget *Data records
-│       │   ├── platform_widget_base.dart       Abstract base hierarchy (see APPENDIX)
-│       │   ├── platform_adaptive_icons.dart    Icon mapping helper
-│       │   ├── dialogs/                        Per-dialog *Data classes + consts
-│       │   ├── interaction/                    Per-interaction-widget *Data classes
-│       │   ├── layout/                         Per-layout-widget *Data classes
-│       │   └── painting/                       Per-painting-widget *Data classes
-│       │       └── platform_theme.dart         Cross-platform theme accessor
-│       ├── utils/
-│       │   ├── deprecation_messages.dart       Deprecation texts shared across files
-│       │   ├── design_language.dart            `designLanguage`, which look a platform gets
-│       │   └── platform_value.dart             `platformValue` family, deprecated
-│       └── widgets/                            Concrete widget impls (mirrors models/)
-│           ├── platform_widget.dart            `PlatformWidget` and its builder twin, deprecated
-│           ├── dialogs/                        `showPlatformXxx` + `PlatformXxx` dialogs
-│           ├── interaction/                    `PlatformButton`/`Switch`/`Slider`/…
-│           ├── layout/                         `PlatformApp` / `Scaffold` / `AppBar` / …
-│           └── painting/                       `PlatformListTile` / `ProgressIndicator`
+│       └── utils/                              `designLanguage`, `platformValue` (deprecated)
 ├── example/                                    Runnable Flutter demo (see example/.ai/AGENTS.md)
 ├── tool/                                       Size harness and its check, size-report differ
 ├── doc/costs.md                                What widgets and patterns add to app size
@@ -96,17 +87,16 @@ platform_adaptive_widgets/
 └── .ai/                                        This file + CLAUDE.md (symlinked)
 ```
 
-**`models/` and `widgets/` mirror each other.** Every concrete widget under
-`lib/src/widgets/<category>/platform_xxx.dart` has a matching data class (or family of data classes)
-under `lib/src/models/<category>/platform_xxx_data.dart`. The same sub-categories, `dialogs/`,
-`interaction/`, `layout/`, `painting/`: appear in both trees. When adding a new widget, add its
-`*Data` siblings under the same category in `models/` (see
-[`APPENDIX.md#models-widgets-mirror-layout`](../APPENDIX.md#models-widgets-mirror-layout)).
+**A folder per widget, `internal/` for the rest.** A widget, its `*Data` records and the types only
+its API takes share `lib/src/<category>/<widget>/`. A public type several widgets take sits at the
+category's root, and a file the barrel doesn't export goes in the category's `internal/`, which a
+guard checks. Tests and snippets mirror these paths (see
+[`APPENDIX.md#src-layout`](../APPENDIX.md#src-layout)).
 
 **The widget pattern (every `PlatformXxx`):**
 
 1. Extends one of the 4 bases in
-   [`lib/src/models/platform_widget_base.dart`](../lib/src/models/platform_widget_base.dart).
+   [`lib/src/foundation/platform_widget_base.dart`](../lib/src/foundation/platform_widget_base.dart).
 2. Overrides `buildMaterial` and `buildCupertino`, never `build`, each marked
    `@protected @visibleForOverriding` (the analyzer doesn't carry the base's over, so a guard
    checks).

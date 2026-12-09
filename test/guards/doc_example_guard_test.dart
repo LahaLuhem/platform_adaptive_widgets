@@ -17,7 +17,7 @@ void main() {
       check(
         because:
             'Fence code is never compiled, so it rots silently. Move the example to '
-            'example/lib/snippets/ (mirroring its lib/src/widgets/ path) and reference '
+            'example/lib/snippets/ (mirroring its lib/src/ path) and reference '
             'it with {@example <path>#<region>}.',
         dartFilesUnder('lib').expand(_dartFences),
       ).isEmpty;

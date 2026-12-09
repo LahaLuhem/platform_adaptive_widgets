@@ -53,6 +53,9 @@ bool isExported(String path, String name) =>
     !name.startsWith('_') &&
     (_routes[_fromRoot(path)]?.any((route) => route.letsOut(name)) ?? false);
 
+/// Whether the barrel exports anything from the `lib/` file at [path].
+bool isExportedFile(String path) => _routes.containsKey(_fromRoot(path));
+
 /// `path:line` for [offset] in the file at [path], the path from the package root.
 String pathLine(String path, LineInfo lineInfo, int offset) =>
     '${_fromRoot(path)}:${lineInfo.getLocation(offset).lineNumber}';

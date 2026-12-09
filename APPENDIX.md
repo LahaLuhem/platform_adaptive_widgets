@@ -46,7 +46,7 @@ link to it.
 ## `PlatformWidgetBase` is an abstract base, not a function or mixin
 
 - **Chosen:** every `PlatformXxx` extends one of the 4 bases in
-  [`platform_widget_base.dart`](./lib/src/models/platform_widget_base.dart). Their `build` is
+  [`platform_widget_base.dart`](./lib/src/foundation/platform_widget_base.dart). Their `build` is
   `@nonVirtual` and switches on `designLanguage`, so subclasses only fill in `buildMaterial` and
   `buildCupertino`.
 - **Why?** Every widget has to pick its look the same way, or "app code doesn't branch on platform"
@@ -287,7 +287,7 @@ each widget with a `_PlatformXxxData` base:
    drops the override.
 3. **Every record field is read** somewhere in `lib/src/`, for every record. An unread one drops
    what the caller set. Deprecated fields are skipped.
-4. **Finds a base**, so a future analyzer-AST change or a `lib/src/models/` move can't quietly
+4. **Finds a base**, so a future analyzer-AST change or a file move can't quietly
    reduce 1 and 2 to a vacuous pass.
 5. **Finds fields on every base**, since a new way of declaring them hides them all: the move to
    primary constructors did, and 1 and 2 passed on nothing until this one.
@@ -383,18 +383,19 @@ like a closure or a widget, aren't checked. It also fails a record parameter tha
 
 ---
 
-<a id="models-widgets-mirror-layout"></a>
+<a id="src-layout"></a>
 
-## `lib/src/models/` mirrors `lib/src/widgets/`
+## A folder per widget, `internal/` for the rest
 
-- **Chosen:** both trees share the categories (`dialogs/`, `interaction/`, `layout/`, `painting/`),
-  and a widget's `*_data.dart` sits in the same category as the widget, paired by name.
-- **Why?** A record is a parameter of its widget, so the 2 ship and break together, and one is a
-  category hop from the other.
-- **Why 2 trees?** Some categories have shared constants and helpers (`dialogs/const_values.dart`)
-  that belong beside the records rather than any one widget.
-- **Rules out:** files at the top of either tree, and a new category for a one-off widget. Pick the
-  closest one, or ask first.
+- **Chosen:** each category (`dialogs/`, `interaction/`, `layout/`, `painting/`) holds a folder per
+  widget, named without `platform_`, with the widget, its records and the types only its API takes.
+  A public type several widgets take sits at the category's root, like
+  `dialogs/platform_action_kind.dart`. Every file the barrel doesn't export sits in its category's
+  `internal/`, one per category even for a helper one widget uses. The base classes sit in
+  `foundation/`. Tests and snippets mirror these paths exactly.
+- **Why?** A record ships and breaks with its widget, so they share a folder, and a file's folder
+  says whether it's public. The internal-lock guard fails a file whose folder and export disagree.
+- **Rules out:** a new category for a one-off widget. Pick the closest one, or ask first.
 
 ---
 

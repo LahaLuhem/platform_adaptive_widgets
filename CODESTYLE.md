@@ -207,12 +207,9 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
   Strong format-string conventions (`hh`/`mm`/`ss` in a timestamp formatter, etc.) override this,
   the rule targets *type ambiguity*, not all short names.
 
-- **Widget files mirror class names.** `PlatformButton` lives in `platform_button.dart`,
-  `PlatformAlertDialogData` in `platform_alert_dialog_data.dart`. The model file always sits at
-  `lib/src/models/<category>/<widget>_data.dart` and the widget file at
-  `lib/src/widgets/<category>/<widget>.dart`: the linter enforces `file_names`, but the *category*
-  placement is by convention (see
-  [`APPENDIX.md#models-widgets-mirror-layout`](./APPENDIX.md#models-widgets-mirror-layout)).
+- **Widget files mirror class names.** `PlatformButton` lives in `platform_button.dart`, its
+  records in `platform_button_data.dart`, both in `lib/src/interaction/button/`. The linter enforces
+  `file_names`, and the folder follows [`APPENDIX.md#src-layout`](./APPENDIX.md#src-layout).
 
 ---
 
@@ -245,10 +242,10 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
 
 - **No magic numbers in `lib/` code.** Pull constants to named `static const`s with a descriptive
   identifier. Most existing examples sit on the `*Data` class itself
-  (`static const _shrunkCupertinoButtonData = CupertinoButtonData(padding: .zero);`) or in a
-  dedicated `const_values.dart` next to the model (e.g.
-  [`lib/src/models/dialogs/const_values.dart`](./lib/src/models/dialogs/const_values.dart)).
-- **Cross-cutting defaults belong in a `const_values.dart` co-located with their consumers.** When
+  (`static const _shrunkCupertinoButtonData = CupertinoButtonData(padding: .zero);`) or in their
+  category's `internal/const_values.dart` (e.g.
+  [`lib/src/dialogs/internal/const_values.dart`](./lib/src/dialogs/internal/const_values.dart)).
+- **Cross-cutting defaults belong in their category's `internal/const_values.dart`.** When
   more than one widget in the same category needs the same default, promote it. When only one widget
   needs it, keep it as a `static const` on that widget's `*Data` class. The reference package's
   `Values` god-class is **not** the pattern here. Flutter packages get a thicker per-category const
@@ -275,8 +272,8 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
   - A `build*` branch substituting the constant when a per-platform record's field is `null` (the
     literal would otherwise appear in both the data class default and the build branch).
   - Multiple constructors / call sites in different files reading the same upstream-Flutter
-    sentinel, e.g. [`kDefaultUseRootNavigator`](./lib/src/models/dialogs/const_values.dart) feeding
-    the dialog and picker helpers.
+    sentinel, e.g. [`kDefaultUseRootNavigator`](./lib/src/dialogs/internal/const_values.dart)
+    feeding the dialog and picker helpers.
 
   Does **not** count:
   - A dartdoc reference (`Defaults to [kDefaultXxx]`), that's documentation of the value, not a
@@ -350,8 +347,8 @@ data-class composition shape.
 
 ### Subclass `PlatformWidgetBase`, override the 2 builders
 
-Every `PlatformXxx` widget in `lib/src/widgets/` subclasses one of the 4 base classes in
-[`lib/src/models/platform_widget_base.dart`](./lib/src/models/platform_widget_base.dart):
+Every `PlatformXxx` widget subclasses one of the 4 base classes in
+[`lib/src/foundation/platform_widget_base.dart`](./lib/src/foundation/platform_widget_base.dart):
 
 | Base                             | Use when                                                       |
 |----------------------------------|----------------------------------------------------------------|
@@ -936,10 +933,10 @@ regular `import`: that pulls the dependency into the runtime import graph and hi
 Dart's dartdoc-only directive instead:
 
 ```dart
-/// @docImport '../widgets/layout/platform_app.dart';
+/// @docImport '/src/layout/app/platform_app.dart';
 library;
 
-import '../models/layout/platform_app_data.dart'; // Real code import.
+import '/src/layout/scaffold/platform_scaffold_data.dart'; // Real code import.
 ```
 
 **Why.** A regular `import` declares a runtime dependency. If the only reason is

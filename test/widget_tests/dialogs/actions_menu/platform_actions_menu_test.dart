@@ -1,0 +1,212 @@
+// Named after what it tests, not after its helper page.
+// ignore_for_file: prefer-match-file-name
+
+import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
+import 'package:checks/checks.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+import '../../../support/support.dart';
+
+const _more = 'More';
+const _under = 'Under';
+const _share = 'Share';
+const _print = 'Print';
+const _delete = 'Delete List';
+const _confirmMessage = 'Its reminders go too.';
+const _shareIcon = Icons.share;
+const _printIcon = Icons.print;
+const _deleteIcon = Icons.delete;
+
+// The menu's button on top, and another button well clear of the open menu.
+class const _Page({
+  required final Set<PlatformMenuAction> actions,
+  final VoidCallback? onUnderPressed,
+}) extends StatelessWidget {
+  @override
+  // A Stack, not a Column, so a refused menu's error box has room to lay out.
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Align(
+        alignment: .topCenter,
+        child: PlatformActionsMenu(
+          builder: (_, onPressed) =>
+              PlatformButton(onPressed: onPressed, emphasis: .medium, child: const Text(_more)),
+          actions: actions,
+        ),
+      ),
+      if (onUnderPressed case final onPressed?)
+        Align(
+          alignment: .bottomCenter,
+          child: PlatformButton(onPressed: onPressed, emphasis: .medium, child: const Text(_under)),
+        ),
+    ],
+  );
+}
+
+// Share, Print and Delete List. Each notes its label when it runs.
+Set<PlatformMenuAction> _actions(List<String> pressedLabels, {bool withIcons = false}) => {
+  PlatformMenuAction.normal(
+    label: _share,
+    iconData: withIcons ? _shareIcon : null,
+    onPressed: () => pressedLabels.add(_share),
+  ),
+  PlatformMenuAction.normal(
+    label: _print,
+    iconData: withIcons ? _printIcon : null,
+    onPressed: () => pressedLabels.add(_print),
+  ),
+  PlatformMenuAction.delete(
+    label: _delete,
+    confirmMessage: _confirmMessage,
+    iconData: withIcons ? _deleteIcon : null,
+    onPressed: () => pressedLabels.add(_delete),
+  ),
+};
+
+Future<void> _pump(WidgetTester tester, _Page page) => pumpInPlatformScaffold(tester, page);
+
+Future<void> _tap(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label).last);
+  await pumpTransition(tester);
+}
+
+// The actions only exist while the menu is open.
+bool _isOpen() => find.text(_share).evaluate().isNotEmpty;
+
+void main() {
+  final feature = BddFeature('PlatformActionsMenu');
+
+  Bdd(feature)
+      .scenario('opens from its button and closes on a second press')
+      .runWidgets((tester) async {
+        await _pump(tester, _Page(actions: _actions([])));
+
+        await _tap(tester, _more);
+        check(_isOpen()).isTrue;
+
+        await _tap(tester, _more);
+        check(_isOpen()).isFalse;
+      });
+
+  Bdd(feature).scenario('runs a picked action').runWidgets((tester) async {
+    final pressedLabels = <String>[];
+    await _pump(tester, _Page(actions: _actions(pressedLabels)));
+    await _tap(tester, _more);
+
+    await _tap(tester, _share);
+
+    check(pressedLabels).deepEquals([_share]);
+  });
+
+  Bdd(feature).scenario('only closes when tapped outside').runWidgets((tester) async {
+    var underPressCount = 0;
+    await _pump(tester, _Page(actions: _actions([]), onUnderPressed: () => underPressCount++));
+    await _tap(tester, _more);
+
+    await _tap(tester, _under);
+
+    check(_isOpen()).isFalse;
+    check(underPressCount).equals(0);
+    // With the menu closed, the same tap reaches the button.
+    await _tap(tester, _under);
+    check(underPressCount).equals(1);
+  });
+
+  // A delete and a discard ask the same way.
+  Bdd(feature)
+      .scenario('asks before a destructive action runs')
+      .runOutlineWidgets<bool>(
+        examples: {'confirmed': true, 'cancelled': false},
+        outline: (tester, runs) async {
+          final pressedLabels = <String>[];
+          await _pump(tester, _Page(actions: _actions(pressedLabels)));
+          await _tap(tester, _more);
+
+          await _tap(tester, _delete);
+
+          check(find.text(_confirmMessage).evaluate()).isNotEmpty;
+          check(pressedLabels).isEmpty;
+
+          await _tap(tester, runs ? _delete : 'Cancel');
+
+          check(pressedLabels).deepEquals([if (runs) _delete]);
+        },
+      );
+
+  Bdd(feature)
+      .scenario("draws a destructive action in its platform's red")
+      .runWidgets((tester) async {
+        await _pump(tester, _Page(actions: _actions([], withIcons: true)));
+        await _tap(tester, _more);
+        final redArgb = destructiveArgbOf(tester.element(find.byType(PlatformActionsMenu)));
+
+        check(argbOf(labelStyle(tester, _delete))).equals(redArgb);
+        check(
+          tester
+              .widget<RichText>(
+                find.descendant(of: find.byIcon(_deleteIcon), matching: find.byType(RichText)),
+              )
+              .text
+              .style!
+              .color!
+              .toARGB32(),
+        ).equals(redArgb);
+        check(argbOf(labelStyle(tester, _share))).not(.it()..equals(redArgb));
+      });
+
+  Bdd(feature)
+      .scenario('draws a disabled destructive action like any disabled one on Android')
+      .runWidgets((tester) async {
+        await _pump(
+          tester,
+          const _Page(
+            actions: {
+              PlatformMenuAction.normal(label: _share, isEnabled: false, onPressed: noop),
+              PlatformMenuAction.delete(
+                label: _delete,
+                confirmMessage: _confirmMessage,
+                isEnabled: false,
+                onPressed: noop,
+              ),
+            },
+          ),
+        );
+        await _tap(tester, _more);
+
+        check(argbOf(labelStyle(tester, _delete))).equals(argbOf(labelStyle(tester, _share)));
+      }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario("puts an action's icon on its platform's side of the label")
+      .runWidgets((tester) async {
+        await _pump(tester, _Page(actions: _actions([], withIcons: true)));
+        await _tap(tester, _more);
+
+        final iconX = tester.getCenter(find.byIcon(_shareIcon)).dx;
+        final labelX = tester.getCenter(find.text(_share)).dx;
+        // Before it on Material, after it on iOS.
+        check(iconX < labelX).equals(designLanguage == .material);
+      });
+
+  Bdd(feature)
+      .scenario('refuses a menu the guidelines rule out')
+      .runOutlineWidgets<Set<PlatformMenuAction>>(
+        // The icon rule refuses an empty menu too.
+        examples: {
+          'with icons on only some actions': {
+            _actions([], withIcons: true).first,
+            ..._actions([]).skip(1),
+          },
+          // 2 separate Share actions, which a person couldn't tell apart.
+          'with 2 actions sharing a label': {_actions([]).first, _actions([]).first},
+        },
+        outline: (tester, actions) async {
+          await _pump(tester, _Page(actions: actions));
+
+          check(tester.takeException()).isA<AssertionError>();
+        },
+      );
+}

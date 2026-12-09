@@ -142,7 +142,7 @@ Set<FieldElement> _recordFields(List<LibSrcUnit> units) {
   return owners.expand((owner) => owner.fields).where((field) => !field.isStatic).toSet();
 }
 
-Iterable<_Base> _collectBases(List<LibSrcUnit> units) => _under(units, 'lib/src/models/').expand(
+Iterable<_Base> _collectBases(List<LibSrcUnit> units) => units.expand(
   (unit) => unit.ast.declarations
       .whereType<ClassDeclaration>()
       .map((declaration) => (declaration: declaration, name: declaration.namePart.typeName.lexeme))
@@ -160,7 +160,7 @@ Iterable<_Base> _collectBases(List<LibSrcUnit> units) => _under(units, 'lib/src/
 );
 
 Map<String, _Widget> _collectWidgetClasses(List<LibSrcUnit> units) => Map.fromEntries(
-  _under(units, 'lib/src/widgets/').expand(
+  units.expand(
     (unit) => unit.ast.declarations.whereType<ClassDeclaration>().map(
       (declaration) => MapEntry(
         declaration.namePart.typeName.lexeme,
@@ -176,9 +176,6 @@ Map<String, _Widget> _collectWidgetClasses(List<LibSrcUnit> units) => Map.fromEn
     ),
   ),
 );
-
-Iterable<LibSrcUnit> _under(List<LibSrcUnit> units, String folder) =>
-    units.where((unit) => unit.path.startsWith(folder));
 
 /// [node]'s half for [look], the first of [names] it declares, and what that merges.
 _Half _half(ClassDeclaration node, String look, Set<String> names) {
