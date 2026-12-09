@@ -1,6 +1,3 @@
-// The decoration merge reads base's own slots so they beat the flat ones.
-// ignore_for_file: avoid-passing-self-as-argument
-
 /// @docImport '/src/widgets/interaction/platform_form_section.dart';
 library;
 
@@ -16,6 +13,7 @@ import '/src/models/interaction/platform_text_field_data.dart';
 import '/src/models/interaction/platform_validity.dart';
 import '/src/models/platform_widget_base.dart';
 import '/src/utils/deprecation_messages.dart';
+import '/src/widgets/interaction/internal/field_variant.dart';
 import '/src/widgets/interaction/internal/form_section_scope.dart';
 import '/src/widgets/interaction/internal/material_section.dart';
 import '/src/widgets/interaction/internal/upstream_context_menu.dart';
@@ -264,7 +262,6 @@ class const PlatformTextField({
   @protected
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
-    final baseDecoration = materialTextFieldData.decoration;
     final field = TextField(
       key: widgetKey,
       groupId: groupId,
@@ -326,15 +323,16 @@ class const PlatformTextField({
       buildCounter: materialTextFieldData.buildCounter,
       canRequestFocus: materialTextFieldData.canRequestFocus,
       cursorErrorColor: materialTextFieldData.cursorErrorColor,
-      decoration: baseDecoration.copyWith(
-        labelText: baseDecoration.labelText ?? label,
-        hintText: baseDecoration.hintText ?? hintText,
-        helperText: materialTextFieldData.helperText ?? baseDecoration.helperText,
-        prefixText: materialTextFieldData.prefixText ?? baseDecoration.prefixText,
-        suffixText: materialTextFieldData.suffixText ?? baseDecoration.suffixText,
-        prefixIcon: baseDecoration.prefixIcon ?? prefix,
-        suffixIcon: baseDecoration.suffixIcon ?? suffix,
-        errorText: _shownError ?? baseDecoration.errorText,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hintText,
+        helperText: materialTextFieldData.helperText,
+        prefixText: materialTextFieldData.prefixText,
+        suffixText: materialTextFieldData.suffixText,
+        prefixIcon: prefix,
+        suffixIcon: suffix,
+        errorText: _shownError,
+        border: fallbackBorder(context),
       ),
       hintLocales: materialTextFieldData.hintLocales,
       ignorePointers: materialTextFieldData.ignorePointers,
@@ -426,11 +424,10 @@ class const PlatformTextField({
       // In a section its row draws the field.
       decoration: isInSection
           ? null
-          : cupertinoTextFieldData.decoration ??
-                switch (cupertinoTextFieldData.style) {
-                  .bordered => kDefaultCupertinoTextFieldDecoration,
-                  .plain => null,
-                },
+          : switch (cupertinoTextFieldData.style) {
+              .bordered => kDefaultCupertinoTextFieldDecoration,
+              .plain => null,
+            },
       clearButtonMode: cupertinoTextFieldData.clearButtonMode,
       clearButtonSemanticLabel: cupertinoTextFieldData.clearButtonSemanticLabel,
       crossAxisAlignment: cupertinoTextFieldData.crossAxisAlignment,

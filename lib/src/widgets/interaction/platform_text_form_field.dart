@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '/src/models/interaction/platform_text_field_data.dart';
 import '/src/models/interaction/platform_text_form_field_data.dart';
 import '/src/models/platform_widget_base.dart';
+import '/src/widgets/interaction/internal/field_variant.dart';
 import '/src/widgets/interaction/internal/form_section_scope.dart';
 import '/src/widgets/interaction/internal/material_section.dart';
 import '/src/widgets/interaction/internal/upstream_context_menu.dart';
@@ -246,6 +247,7 @@ class const PlatformTextFormField({
         suffixText: materialTextFormFieldData.suffixText,
         prefixIcon: materialTextFormFieldData.prefixIcon,
         suffixIcon: materialTextFormFieldData.suffixIcon,
+        border: fallbackBorder(context),
       ),
       buildCounter: materialTextFormFieldData.buildCounter,
       canRequestFocus: materialTextFormFieldData.canRequestFocus,

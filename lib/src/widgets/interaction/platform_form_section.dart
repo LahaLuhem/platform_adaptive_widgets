@@ -5,8 +5,12 @@ library;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoFormSection;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart'
+    show InputDecorationTheme, OutlineInputBorder, UnderlineInputBorder;
 
+import '/src/models/interaction/platform_form_section_data.dart';
 import '/src/models/platform_widget_base.dart';
+import '/src/widgets/interaction/internal/field_variant.dart';
 import '/src/widgets/interaction/internal/form_section_scope.dart';
 import '/src/widgets/interaction/internal/material_section.dart';
 import '/src/widgets/interaction/internal/section_header.dart';
@@ -29,6 +33,9 @@ class const PlatformFormSection({
 
   /// Says more about the group, under its rows.
   final Widget? footer,
+
+  /// Material's own settings.
+  final MaterialFormSectionData materialFormSectionData = const MaterialFormSectionData(),
   super.widgetKey,
   super.key,
 }) extends PlatformWidgetKeyedBase {
@@ -38,15 +45,39 @@ class const PlatformFormSection({
   @override
   @protected
   @visibleForOverriding
-  Widget buildMaterial(BuildContext context) => FormSectionScope(
-    child: MaterialSection(
-      key: widgetKey,
-      textInset: kFormSectionInset,
-      header: header,
-      footer: footer,
-      rows: children,
-    ),
-  );
+  Widget buildMaterial(BuildContext context) {
+    final section = FormSectionScope(
+      child: MaterialSection(
+        key: widgetKey,
+        textInset: kFormSectionInset,
+        header: header,
+        footer: footer,
+        rows: children,
+      ),
+    );
+    final fieldVariant = materialFormSectionData.fieldVariant;
+    if (fieldVariant == null) return section;
+    final theme = InputDecorationTheme.of(context);
+    final isAppsOwn = switch (fieldVariant) {
+      .filled => theme.filled,
+      .outlined =>
+        (!theme.filled && theme.border is OutlineInputBorder) || leavesVariantOpen(theme),
+    };
+    // Left alone, so the app's own radius and the like stay.
+    if (isAppsOwn) return section;
+
+    return InputDecorationTheme(
+      // Scoped like the app's own theme, so every field inside takes it.
+      data: theme.copyWith(
+        filled: fieldVariant == .filled,
+        border: switch (fieldVariant) {
+          .filled => const UnderlineInputBorder(),
+          .outlined => const OutlineInputBorder(),
+        },
+      ),
+      child: section,
+    );
+  }
 
   @override
   @protected

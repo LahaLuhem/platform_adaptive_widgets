@@ -4,7 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:material_ui/material_ui.dart' show InputDecoration, InputDecorator, TextField;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../support/support.dart';
@@ -18,6 +18,12 @@ typedef _KeyboardSetting = ({PlatformTextField field, String key, Object value})
 
 BoxDecoration? _drawnDecoration(WidgetTester tester) =>
     tester.widget<CupertinoTextField>(find.byType(CupertinoTextField)).decoration;
+
+/// What the field draws its box from, on either look.
+Object? _drawnBox(WidgetTester tester) => switch (designLanguage) {
+  .material => tester.widget<InputDecorator>(find.byType(InputDecorator)).decoration,
+  .cupertino => _drawnDecoration(tester),
+};
 
 SemanticsData _fieldNode() => find.semantics
     .byPredicate((node) => node.getSemanticsData().flagsCollection.isTextField)
@@ -35,14 +41,22 @@ Future<void> _checkKeyboardGets(WidgetTester tester, _KeyboardSetting setting) a
 void main() {
   final feature = BddFeature('PlatformTextField');
 
-  Bdd(feature).scenario('draws a decoration it was given instead').runWidgets((tester) async {
-    await pumpPlatformWidget(
-      tester,
-      const PlatformTextField(cupertinoTextFieldData: CupertinoTextFieldData(decoration: _box)),
-    );
+  Bdd(feature)
+      .scenario('draws the same with or without a deprecated decoration')
+      .runWidgets((tester) async {
+        await pumpInPlatformScaffold(tester, const PlatformTextField());
+        final plain = _drawnBox(tester);
 
-    check(_drawnDecoration(tester)).equals(_box);
-  }, variant: iosOnly);
+        await pumpInPlatformScaffold(
+          tester,
+          const PlatformTextField(
+            materialTextFieldData: MaterialTextFieldData(decoration: InputDecoration(filled: true)),
+            cupertinoTextFieldData: CupertinoTextFieldData(decoration: _box),
+          ),
+        );
+
+        check(_drawnBox(tester)).equals(plain);
+      });
 
   Bdd(feature)
       .scenario('draws as a row inside a section, and in its style outside one')
@@ -50,13 +64,6 @@ void main() {
         examples: {
           'inside a section': (
             field: const PlatformTextField(),
-            isInSection: true,
-            isBordered: false,
-          ),
-          'with a decoration, inside a section': (
-            field: const PlatformTextField(
-              cupertinoTextFieldData: CupertinoTextFieldData(decoration: _box),
-            ),
             isInSection: true,
             isBordered: false,
           ),

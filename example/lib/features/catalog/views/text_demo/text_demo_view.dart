@@ -103,37 +103,52 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
         DemoCard(
           title: 'PlatformTextFormField',
           description: 'Validates through a Form. Rows in a section on iOS. A disabled field shows no error.',
-          child: Form(
-            key: viewModel.accountFormKey,
-            child: Column(
-              crossAxisAlignment: .stretch,
-              spacing: 16,
-              children: [
-                PlatformFormSection(
-                  header: const Text('Account'),
-                  children: [
-                    PlatformTextFormField(
-                      label: 'Email',
-                      keyboardType: .emailAddress,
-                      validator: viewModel.validateEmail,
-                      isEnabled: shouldEnable,
+          child: PropertyEditor(
+            preview: Form(
+              key: viewModel.accountFormKey,
+              child: Column(
+                crossAxisAlignment: .stretch,
+                spacing: 16,
+                children: [
+                  PlatformFormSection(
+                    header: const Text('Account'),
+                    materialFormSectionData: MaterialFormSectionData(
+                      fieldVariant: viewModel.fieldVariant,
                     ),
-                    PlatformTextFormField(
-                      label: 'Password',
-                      obscureText: true,
-                      validator: viewModel.validatePassword,
-                      isEnabled: shouldEnable,
-                    ),
-                  ],
-                ),
-                // Stays live, so a check shows a disabled field keeps no error.
-                PlatformButton(
-                  onPressed: viewModel.onCheckAccountPressed,
-                  emphasis: .medium,
-                  child: const Text('Check'),
-                ),
-              ],
+                    children: [
+                      PlatformTextFormField(
+                        label: 'Email',
+                        keyboardType: .emailAddress,
+                        validator: viewModel.validateEmail,
+                        isEnabled: shouldEnable,
+                      ),
+                      PlatformTextFormField(
+                        label: 'Password',
+                        obscureText: true,
+                        validator: viewModel.validatePassword,
+                        isEnabled: shouldEnable,
+                      ),
+                    ],
+                  ),
+                  // Stays live, so a check shows a disabled field keeps no error.
+                  PlatformButton(
+                    onPressed: viewModel.onCheckAccountPressed,
+                    emphasis: .medium,
+                    child: const Text('Check'),
+                  ),
+                ],
+              ),
             ),
+            knobs: const [],
+            materialKnobs: [
+              EnumKnob<MaterialTextFieldVariant>(
+                label: 'fieldVariant',
+                value: viewModel.fieldVariant,
+                values: MaterialTextFieldVariant.values.toSet(),
+                onChanged: viewModel.onFieldVariantSelected,
+                onCleared: () => viewModel.onFieldVariantSelected(null),
+              ),
+            ],
           ),
         ),
         DemoCard(

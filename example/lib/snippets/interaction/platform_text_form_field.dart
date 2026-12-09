@@ -2,6 +2,7 @@
 // ignore_for_file: prefer-match-file-name
 
 import 'package:flutter/widgets.dart';
+import 'package:minted_contact/minted_contact.dart' show Email;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 class const PlatformTextFormFieldSnippet({super.key}) extends StatelessWidget {
@@ -16,7 +17,8 @@ class const PlatformTextFormFieldSnippet({super.key}) extends StatelessWidget {
               label: 'Email',
               keyboardType: .emailAddress,
               autofillHints: const [AutofillHints.email],
-              validator: (email) => (email ?? '').contains('@') ? null : 'Enter an email address',
+              validator: (email) =>
+                  Email.tryParse(email ?? '') == null ? 'Enter an email address' : null,
             ),
             PlatformTextFormField(
               label: 'Password',
