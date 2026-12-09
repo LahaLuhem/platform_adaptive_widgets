@@ -90,9 +90,9 @@ triggers an automated publish).
 - You're overriding a shared lint in `analysis_options.yaml`. Lint posture is project-wide. Any
   toggle deserves a written reason in APPENDIX.
 - You're adding a new `PlatformXxx` widget. The pattern is load-bearing (`PlatformWidgetBase`
-  subclass + paired `*Data` classes + matching `models/` ↔ `widgets/` location). Plan the shape
+  subclass + paired `*Data` classes in the widget's own folder). Plan the shape
   against the existing pattern before writing code.
-- You're touching anything in `lib/src/models/platform_widget_base.dart`. The abstract base
+- You're touching anything in `lib/src/foundation/platform_widget_base.dart`. The abstract base
   hierarchy is the dispatch invariant for every widget in the package. See
   [`APPENDIX.md#platform-widget-base-hierarchy`](../APPENDIX.md#platform-widget-base-hierarchy).
 

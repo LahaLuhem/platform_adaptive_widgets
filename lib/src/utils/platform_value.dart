@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '/src/utils/deprecation_messages.dart';
 import '/src/utils/design_language.dart';
+import '/src/utils/internal/deprecation_messages.dart';
 
 /// [material] or [cupertino], whichever [designLanguage] picks.
 ///

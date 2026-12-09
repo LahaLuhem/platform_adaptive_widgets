@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '/src/painting/platform_adaptive_icons.dart';
 import '/src/utils/design_language.dart';
-import '../models/platform_adaptive_icons.dart';
 
 /// Icon helpers hung off [BuildContext].
 // Purely for name-spacing collisions
