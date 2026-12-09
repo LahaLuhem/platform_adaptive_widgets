@@ -24,6 +24,7 @@ export 'src/models/interaction/platform_slider_data.dart';
 export 'src/models/interaction/platform_switch_data.dart';
 export 'src/models/interaction/platform_text_field_data.dart';
 export 'src/models/interaction/platform_text_form_field_data.dart';
+export 'src/models/interaction/platform_validity.dart' show PlatformValidity;
 export 'src/models/layout/platform_app_bar_data.dart';
 export 'src/models/layout/platform_app_data.dart';
 export 'src/models/layout/platform_bar_action.dart' show PlatformBarAction;

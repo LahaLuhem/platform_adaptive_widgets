@@ -136,6 +136,20 @@ void main() {
         },
       );
 
+  Bdd(feature).scenario('keeps its own height outside a section').runWidgets((tester) async {
+    await pumpPlatformWidget(
+      tester,
+      const PlatformScaffold(
+        body: Center(
+          child: SizedBox(width: 300, child: PlatformTextFormField(label: _label)),
+        ),
+      ),
+    );
+
+    check(tester.getSize(find.byType(PlatformTextFormField)).height)
+        .equals(tester.getSize(find.byType(CupertinoTextField)).height);
+  }, variant: iosOnly);
+
   Bdd(feature)
       .scenario("lines up with the section's header inside a section")
       .runWidgets((tester) async {
