@@ -1,12 +1,9 @@
 # APPENDIX, `platform_adaptive_widgets`
 
-Consolidated source of truth for design decisions, rejected paths, and non-obvious technical
-trade-offs.
+Why the package is built the way it is: decisions, rejected options and trade-offs.
 
-READMEs and `.ai/AGENTS.md` reference sections here by anchor (e.g.
-`APPENDIX.md#platform-widget-base-hierarchy`). **Headings below are load-bearing**, each carries an
-explicit `<a id="…">` anchor immediately above it. When renaming a heading, keep the anchor stable
-or grep-and-update every caller.
+Other docs link here by anchor, so keep a heading's `<a id="…">` when renaming it, or update every
+link to it.
 
 ---
 
@@ -14,17 +11,11 @@ or grep-and-update every caller.
 
 ## `AGENTS.md` and `CLAUDE.md` are symlinks into `.ai/`
 
-- **Decision:** the canonical text for both files lives under `.ai/`. The repo root holds symlinks
-  (`AGENTS.md → .ai/AGENTS.md`, `CLAUDE.md → .ai/CLAUDE.md`). The example subdirectory follows the
-  same pattern (`example/AGENTS.md → example/.ai/AGENTS.md`).
-- **Why:** Claude Code (and most other coding agents) auto-discover `CLAUDE.md` / `AGENTS.md` at the
-  project root, but 2 more loose Markdown files at the root add visual noise to the file tree.
-  Scoping the agent-guidance files under `.ai/` keeps them together. The root symlinks preserve
-  auto-discovery.
-- **Cross-platform note:** symlinks survive `git clone` on macOS/Linux. On Windows hosts without
-  symlink support enabled, the file may show up as a small text file containing the link target. If
-  that ever bites a contributor, the fallback is to drop the symlinks and keep real files at root,
-  hand-syncing the content (or to delete the duplicates under `.ai/`).
+- **Decision:** both files live under `.ai/`. A contributor who uses a coding agent adds gitignored
+  root symlinks to them (`AGENTS.md`, `CLAUDE.md`, `example/AGENTS.md`), as the README shows.
+- **Why:** agents look for these files at the root, but 2 more loose Markdown files per level
+  clutter the tree. Under `.ai/` they sit together, and the symlinks keep them findable for whoever
+  wants that.
 
 ---
 
@@ -32,22 +23,17 @@ or grep-and-update every caller.
 
 ## Public API funnelled through `lib/platform_adaptive_widgets.dart`
 
-- **Chosen:** `lib/platform_adaptive_widgets.dart` is the only file callers import. Implementation
-  lives in `lib/src/`. Nothing in `src/` is intended to be imported directly. The entry file
-  consists entirely of `export 'src/…';` lines.
-- **Why:** Dart doesn't have a hard public/private boundary between library files, anything under
-  `lib/` is importable. The single-entry + `lib/src/` convention is how the ecosystem signals
-  private intent. It also gives one place to audit the public surface when planning a release, and
-  one place to control re-exports.
+- **Chosen:** callers import only `lib/platform_adaptive_widgets.dart`, which is all
+  `export 'src/…';` lines.
+- **Why:** Dart has no hard boundary inside `lib/`, so `lib/src/` is how the ecosystem says private,
+  and one file shows the whole public surface.
 - **Locked with `@internal`.** Anything public in `src/` that the entry file doesn't export, like
   a route helper or a row 2 widgets share, carries `@internal`. Another package that imports it
   anyway gets a warning, and so does an `export` of it here.
   [`test/guards/internal_lock.dart`](./test/guards/internal_lock.dart) fails on one that
   misses it.
-- **Implication for refactors:** moving code *within* `lib/src/` is free (private), as long as the
-  matching `export 'src/…';` line in `lib/platform_adaptive_widgets.dart` is updated to the new
-  path. Moving anything *into or out of* the re-export list is a semver-visible change, minor for
-  additions, major for removals or signature changes.
+- **Refactors:** moving code inside `lib/src/` is free once its export line follows. Adding an
+  export is minor, removing one or changing its signature is major.
 - **`show` for a file that mixes in `@internal` code,** like the base's, never `hide`: `show` names
   the public surface outright, while `hide` lets out anything added to the file later. Adding a
   `show` to an export that had none is a public-API change, since whatever it leaves out is a
@@ -86,13 +72,11 @@ or grep-and-update every caller.
 
 ## Real SDK widgets, not Flutter's `.adaptive` constructors
 
-- **Chosen:** each `PlatformXxx` builds the actual Material widget on Android and the actual
-  Cupertino widget on iOS. Nothing goes through `Switch.adaptive`, `AlertDialog.adaptive` and
-  friends.
-- **Why:** an `.adaptive` constructor bolts iOS onto a Material widget. It keeps the whole Material
-  parameter list, so plenty of params quietly do nothing on iOS and nothing tells you which.
-  Building the real widget per platform keeps every param meaningful where it's offered, see
-  [field classification](#field-classification).
+- **Chosen:** each `PlatformXxx` builds the real Material widget on Android and the real Cupertino
+  one on iOS, never `Switch.adaptive` and friends.
+- **Why:** an `.adaptive` constructor bolts iOS onto a Material widget and keeps its whole parameter
+  list, so plenty of params quietly do nothing on iOS. The real widget per platform keeps every
+  param meaningful ([field classification](#field-classification)).
 
 ---
 
@@ -181,14 +165,13 @@ smooth_sheets, and the size check counts it there.
 
 ## Field classification: functional vs visual
 
-Every parameter on a `PlatformXxx` widget (or `showPlatformXxx` helper) falls into exactly one of 3
-buckets. The bucket determines where the field lives and whether per-platform override is possible.
+Every parameter of a `PlatformXxx` or `showPlatformXxx` falls in one of 3 buckets, which decide
+where it lives and whether one look can override it.
 
 ### Buckets
 
-- **Functional**: identity, control, callbacks, state-gating, input data, behavioral tuning. Things
-  that should never differ by platform, the library's value proposition is "same behavior, different
-  look".
+- **Functional**: what should never differ by platform, since the promise is the same behaviour in a
+  different look.
   - Identity / control: `widgetKey`, `key`, `focusNode`, `controller`, `undoController`,
     `scrollController`, `restorationId`, `groupId`.
   - Callbacks: `onPressed`, `onChanged`, `onTap`, `onFocusChange`, `onSubmitted`,
@@ -197,18 +180,14 @@ buckets. The bucket determines where the field lives and whether per-platform ov
   - Input data: `value`, `child`, `placeholder`, `text`.
   - Behavioral tuning: `autocorrect`, `enableSuggestions`, `dragStartBehavior`, `maxLines`,
     `maxLength`, `keyboardType`, `textInputAction`, `textCapitalization`.
-- **Visual, shared across platforms**: visual concept that exists on both platforms' underlying
-  widgets (possibly under different parameter names or types. See
-  [`#cross-platform-field-mappings`](#cross-platform-field-mappings)). E.g. `activeThumbColor`,
-  `activeTrackColor`, `padding`, `cursorColor`. Per-platform override is possible, callers may want
-  different shades on iOS vs Android.
-- **Platform-only**: concept (visual or functional) exists on one platform's underlying widget with
-  no equivalent on the other. Visual examples: Material's `ButtonStyle`, `MaterialTapTargetSize`,
-  `splashRadius`. Cupertino's `applyTheme`, `onLabelColor`, `crossAxisAlignment`,
-  `CupertinoButtonSize`. Functional example: `CupertinoProgressIndicatorData.animating` (toggle for
-  Cupertino's spinner, no Material equivalent). When a concept has no equivalent on the other
-  platform, there's nothing to keep in sync, it belongs on the per-platform record regardless of
-  whether it would otherwise be visual or functional.
+- **Visual, shared across platforms**: a look both underlying widgets have, maybe under another name
+  or type ([mappings](#cross-platform-field-mappings)), like `activeThumbColor`, `padding` or
+  `cursorColor`. Each look can override it.
+- **Platform-only**: a concept, visual or functional, that only one platform's widget has, like
+  Material's `ButtonStyle` or `CupertinoProgressIndicatorData.animating`. With nothing to keep in
+  sync, it goes on that platform's record. So does a setting the other widget takes but ignores,
+  like a text field's `keyboardAppearance`, which only iOS reads
+  ([principle 2](#pairing-principles)).
 
 ### Where each bucket lives
 
@@ -227,52 +206,34 @@ Build-method resolution:
 
 ### Why this shape
 
-- **Functional flat on the widget.** Callers write `PlatformSwitch(value: …, onChanged: …)`: reads
-  like a normal Flutter widget. There is no public `PlatformXxxData` class to construct at call
-  sites. The type system forbids passing actions through per-platform records.
-- **Shared visual flat + overridable.** Default reads ergonomically
-  (`activeThumbColor: Colors.green` once), and callers wanting different shades per platform reach
-  for `materialXxxData` / `cupertinoXxxData`.
-- **Private `_PlatformXxxData` base, not public.** Exists only so per-platform records inherit
-  shared-visual fields via `super.x` forwarding, compile-time-checked, no codegen needed for that
-  edge. (The other 2 edges, the widget mirroring the base's fields, and the `??` build-method
-  wiring, are *not* compiler-checked. They're held by the parity guard, see
-  [*Enforcement*](#field-classification) below.) Never exported from
-  [`lib/platform_adaptive_widgets.dart`](./lib/platform_adaptive_widgets.dart), so callers never see
-  it.
+- **Functional flat on the widget,** so `PlatformSwitch(value: …, onChanged: …)` reads like any
+  Flutter widget, and no action can travel through a record.
+- **Shared visual flat and overridable:** set once, and reach for a record only to differ per look.
+- **A private `_PlatformXxxData` base** lets the records inherit the shared fields through
+  `super.x`, which the compiler checks. The parity guard checks the rest
+  ([enforcement](#parity-guard)). Callers never see it.
 
 ### Rule of thumb for new fields
 
-1. Does the concept exist on both platforms' underlying widgets (possibly under different parameter
-   names or types. See [`#cross-platform-field-mappings`](#cross-platform-field-mappings))?
-   - **No** → platform-only, lives on `MaterialXxxData` or `CupertinoXxxData` (whichever platform
-     exposes the concept). Visual or functional doesn't matter, there's no cross-platform sync to
-     enforce. Skip to #3.
-   - **Yes** → continue to #2.
-2. Could this field's value reasonably differ by platform on the same caller's app screen?
-   - **No** → functional, flat `const` param on the widget.
-   - **Yes** → shared visual, on `_PlatformXxxData` base + flat widget param.
-3. **Don't invent a unifying abstraction** for fields that are only superficially similar. If
-   `MaterialFoo.color` paints fill and `CupertinoFoo.tint` paints border, they're 2 platform-only
-   fields, not a shared visual.
+1. Do both underlying widgets have it, and both act on it?
+   - **No** → platform-only, on that platform's record. Skip to 3.
+   - **Yes** → go on to 2.
+2. Could its value reasonably differ by platform on one screen?
+   - **No** → functional, flat on the widget.
+   - **Yes** → shared visual, on the `_PlatformXxxData` base and flat on the widget.
+3. **Don't unify look-alikes.** If `MaterialFoo.color` fills and `CupertinoFoo.tint` borders,
+   they're 2 platform-only fields.
 
 <a id="callback-nullability"></a>
 
 ### Callback nullability
 
-For function-typed fields (callbacks, listeners), the functional-bucket rule forks based on whether
-the callback is essential to the widget:
+- **Essential callbacks**, without which the widget means nothing (`PlatformSwitch.onChanged`), are
+  `required` and non-null.
+- **Callbacks that only observe** (`onFocusChange`, `onHover`) are nullable.
 
-- **Essential callbacks**: the widget is meaningless without them (`PlatformSwitch.onChanged`,
-  `PlatformButton.onPressed`). Declared as `required ValueChanged<T>` / `required VoidCallback`:
-  non-null. The caller must provide one.
-- **Optional observation callbacks**: the widget works without them. The caller opts in to be
-  notified (`onFocusChange`, `onHover`, image error listeners). Declared as `ValueChanged<T>?` /
-  `VoidCallback?`: nullable, no `required`.
-
-**Never** use callback nullability to encode "disabled" state. `isEnabled: bool` is the only
-disabling mechanism, the underlying platform widget receives a `null` callback when
-`isEnabled: false`, but the package's public API keeps the 2 concerns separate.
+**Never** disable by nulling a callback. `isEnabled` is the only switch, and the package nulls the
+upstream callback itself.
 
 On Cupertino, a `null` callback isn't always enough. Some cupertino_ui widgets never tell VoiceOver
 they're disabled, so `DisabledSemantics` adds that half, which stays right once upstream catches up.
@@ -281,82 +242,57 @@ stand-in would double up once upstream draws one.
 [`disabled_state_test.dart`](./test/widget_tests/disabled_state_test.dart) checks both halves on
 every disable path, and its canaries go red when upstream closes a gap.
 
-This is a deliberate deviation from Flutter's `Widget.onChanged: null = disabled` convention. The
-trade-off, more explicit at call sites, no nullability dance, no ambiguity between "no callback
-registered" and "widget disabled", is worth the divergence for a package whose value proposition is
-explicit, behavior-stable adaptation.
-
-When a widget is fundamentally interactive but a caller wants a display-only variant, the right
-answer is to use a different widget (e.g. `Text` instead of `PlatformButton` with a no-op callback),
-not to make the callback nullable.
+That departs from Flutter's `onChanged: null` convention on purpose: "no callback" never reads as
+"disabled". For a display-only look, use another widget, like `Text` over a `PlatformButton` with a
+no-op.
 
 ### Carve-outs
 
-- **Callbacks tightly coupled to a single visual field** (e.g. `onActiveThumbImageError` for
-  `activeThumbImage`) follow that visual field's bucket, not the general "callbacks are functional"
-  rule. They're a parameter of the visual field, not an independent action.
+- **A callback tied to one visual field** (`onActiveThumbImageError` for `activeThumbImage`) follows
+  that field's bucket.
 - **Emphasis and action kind** (`PlatformButton.emphasis`, `.actionKind`) change the look, yet live
   flat on the widget with no per-platform override, like functional fields. Both platforms read the
   one value, so a button can't rank differently on each, or turn destructive on one only.
 - **Bar content is shared as data, raw widgets per platform.** `PlatformAppBar.actions` and
-  `.primaryAction` take `PlatformBarAction`s, which the bar builds into each platform's own bar
-  button, so none can misfit the bar. A raw widget goes only in a per-platform slot
-  (`MaterialAppBarData.leading` and `.actions`, `CupertinoNavigationBarData.leading` and
-  `.trailing`), which replaces that side's own. The leading has no shared slot, since both bars fill
-  it themselves: back, a full-screen dialog's or a sheet's close or Cancel, Material's drawer
-  button. The rule is about what the bar draws, not how that moves.
-- **`showPlatformXxx` helpers** apply the same rule: functional params flat on the function
-  signature. Visual via per-platform records.
-- **Platform-only *capabilities*, not just fields.** A whole feature can exist on one platform and
-  be disallowed on the other, then it's a platform-only field with no shared/common form.
-  `MaterialTabScaffoldData.appBar` is the worked example: Material permits a persistent top app bar
-  above tab content (a `Scaffold` with *both* `appBar` and `bottomNavigationBar`), but iOS's HIG
-  structures each tab as its own navigation stack with its own nav bar and `CupertinoTabScaffold`
-  has no top-bar slot, so the unified tab app bar is Material-only by design, never a shared param.
-  (Contrast `bottomNavigationBar`, which `PlatformTabScaffold` *owns*, it builds the tab bar, so
-  that slot is exposed on neither record.)
+  `.primaryAction` take `PlatformBarAction`s, which the bar builds into each platform's own button.
+  A raw widget goes only in a per-platform slot (`MaterialAppBarData.leading` and `.actions`,
+  `CupertinoNavigationBarData.leading` and `.trailing`), replacing that side's own. The leading has
+  no shared slot, since both bars fill it themselves: back, close, Cancel or the drawer button.
+- **`showPlatformXxx` helpers** follow the same rule.
+- **A whole feature one platform disallows** is platform-only too. `MaterialTabScaffoldData.appBar`
+  exists because Material allows a top bar above tabs, while iOS gives each tab its own navigation
+  bar and `CupertinoTabScaffold` has no slot for one. The bottom bar is the package's own, so
+  neither record exposes it.
 
 ### What this rules out
 
-- A public `PlatformXxxData` class, the shared-visual base is private.
-- **Cross-platform** functional fields (callbacks, controllers, value, state-gating that exist on
-  both platforms) on `MaterialXxxData` or `CupertinoXxxData`. If the concept exists on both, it must
-  be flat on the widget, never in a per-platform record. (Platform-only functional fields, e.g.
-  `MaterialProgressIndicatorData.value`, are the exception: they have no other home since the
-  concept doesn't exist on the other side.)
-- Direct passthrough to `Switch` / `CupertinoSwitch` constructor signatures. The widget still owns
-  its public API. Per-platform records do not leak the underlying widget's full surface.
+- A public `PlatformXxxData` class.
+- A functional field both platforms have, on a record. Only a platform-only one goes there, like
+  `MaterialProgressIndicatorData.value`.
+- Passing an upstream widget or settings blob straight through, like a raw `InputDecoration`. The
+  widget owns its API, one field at a time.
 
 <a id="parity-guard"></a>
 
 ### Enforcement: the data ↔ widget parity guard
 
-The 2 halves of this contract the Dart compiler does **not** check are guarded by a static AST test
-that runs on every PR (in CI's Tests job, `ci / Tests`, from
-[dartender's `ci.yml`](https://github.com/LahaLuhem/dartender/blob/main/.github/workflows/ci.yml)):
-[`test/guards/data_widget_parity.dart`](./test/guards/data_widget_parity.dart). For every canonical
-widget, those whose shared-visual fields live on a private `_PlatformXxxData` base, it checks:
+What the compiler doesn't check,
+[`test/guards/data_widget_parity.dart`](./test/guards/data_widget_parity.dart) does on every PR. For
+each widget with a `_PlatformXxxData` base:
 
-1. **Field-set parity**: every field on the `_PlatformXxxData` base also exists as a flat field on
-   the matching `PlatformXxx` widget. Dart already checks `super.x` forwarding (base → records) and
-   constructor-params → field declarations, but nothing forces the widget to mirror the base: a base
-   field with no flat twin compiles, yet can never be set at the call site.
-2. **Build-method wiring**: every base field is merged via `materialXxxData.field ?? field` in
-   `buildMaterial` *and* `cupertinoXxxData.field ?? field` in `buildCupertino` (the resolution
-   idiom from [*Where each bucket lives*](#field-classification)). A forgotten or misdirected
-   fallback compiles, type-checks, and silently drops the per-platform override, the more dangerous
-   edge, and the one the compiler is blindest to.
-3. **Every record field is read**: every field of every `MaterialXxxData` and `CupertinoXxxData`,
-   canonical widget or not, is read somewhere in `lib/src/`. A field nothing reads compiles, yet
-   drops what the caller set. Deprecated fields are skipped, since they may do nothing.
+1. **Field-set parity**: every base field is flat on the widget too. One without a flat twin
+   compiles, yet can't be set.
+2. **Build wiring**: every base field merges as `materialXxxData.field ?? field` in `buildMaterial`
+   and `cupertinoXxxData.field ?? field` in `buildCupertino`. A missed one compiles and silently
+   drops the override.
+3. **Every record field is read** somewhere in `lib/src/`, for every record. An unread one drops
+   what the caller set. Deprecated fields are skipped.
 4. **Finds a base**, so a future analyzer-AST change or a `lib/src/models/` move can't quietly
    reduce 1 and 2 to a vacuous pass.
 5. **Finds fields on every base**, since a new way of declaring them hides them all: the move to
    primary constructors did, and 1 and 2 passed on nothing until this one.
 
-1 to 3 catch the *mechanical* drift modes (a new shared field left unmirrored, wired in only one
-builder, or read nowhere). They don't adjudicate whether a field *belongs* on the shared base vs a
-per-platform record. That's the human judgement the buckets above describe.
+They catch mechanical drift. Which bucket a field belongs in stays a judgement call.
 
 ---
 
@@ -364,97 +300,84 @@ per-platform record. That's the human judgement the buckets above describe.
 
 ## Cross-platform field mappings
 
-Shared-visual fields where the package's unified surface diverges from the underlying widget
-parameter on one or both platforms, either by **name** (e.g. `activeThumbColor` ↔ `thumbColor`) or
-by **type / nullability** (e.g. the package's `Color?` passed to a `Color` non-null Cupertino
-parameter). Each row maps a single package field to its native counterparts.
+Fields whose name or type differs from the upstream parameter they feed, like `activeThumbColor` ↔
+`thumbColor`, or a `Color?` fed to Cupertino's non-null `Color`.
 
-| Widget                  | Package field           | Material maps to                                                       | Cupertino maps to                                                                                  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-|-------------------------|-------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `PlatformSwitch`        | `activeThumbColor`      | `Switch.activeThumbColor`                                              | `CupertinoSwitch.thumbColor`                                                                       | Cupertino's `thumbColor` represents the active-state thumb color (no inactive equivalent on Cupertino's single-thumb design). The package's `active` prefix disambiguates.                                                                                                                                                                                                                                                               |
-| `PlatformSwitch`        | `mouseCursor`           | `Switch.mouseCursor` (`MouseCursor?`)                                  | `CupertinoSwitch.mouseCursor` (`WidgetStateProperty<MouseCursor>?`)                                | Package unifies as `WidgetStateProperty<MouseCursor>?`. Material branch resolves to a single `MouseCursor` via `.resolve({.selected, .hovered, .focused, .disabled})` at build time.                                                                                                                                                                                                                                                     |
-| `PlatformSlider`        | `thumbColor`            | `Slider.thumbColor` (`Color?`)                                         | `CupertinoSlider.thumbColor` (`Color`, non-null, default `CupertinoColors.white`)                  | Package exposes `Color?`. Material branch passes through (theme fallback intact when null). Cupertino branch falls back to `kDefaultCupertinoSliderThumbColor = CupertinoColors.white` when null.                                                                                                                                                                                                                                        |
-| `PlatformProgressBar`   | `height`                | `LinearProgressIndicator.minHeight` (`double?`)                        | `CupertinoLinearActivityIndicator.height` (`double`, non-null, default `4.5`)                      | Package exposes `double?`. Material passes through (theme fallback intact when null). Cupertino branch substitutes `kDefaultCupertinoProgressBarHeight` when null.                                                                                                                                                                                                                                                                       |
-| `PlatformListTile`      | `title`                 | `ListTile.title` (`Widget?`)                                           | `CupertinoListTile.title` (`Widget`, required non-null)                                            | Package requires `Widget title` non-null to satisfy Cupertino's stricter contract. The previous package crashed at runtime when both `title` and `materialListTileData?.title` were null on iOS.                                                                                                                                                                                                                                         |
-| `PlatformListTile`      | `leadingWidth`          | `ListTile.minLeadingWidth` (`double?`)                                 | `CupertinoListTile.leadingSize` (`double`, non-null, default `28.0` for base / `30.0` for notched) | Package exposes `double?`. Material passes through. Cupertino branch substitutes `kDefaultCupertinoListTileLeadingSize` for the base variant or `kDefaultCupertinoNotchedListTileLeadingSize` for the notched variant when null.                                                                                                                                                                                                         |
-| `PlatformListTile`      | `color`                 | `ListTile.tileColor` (`Color?`)                                        | `CupertinoListTile.backgroundColor` (`Color?`)                                                     | Same `Color?` nullability on both, differ only by parameter name. Package's `color` chosen for brevity.                                                                                                                                                                                                                                                                                                                                  |
-| `PlatformListTile`      | `padding`               | `ListTile.contentPadding` (`EdgeInsetsGeometry?`)                      | `CupertinoListTile.padding` (`EdgeInsetsGeometry?`)                                                | Same `EdgeInsetsGeometry?` nullability on both, differ only by parameter name.                                                                                                                                                                                                                                                                                                                                                           |
-| `PlatformExpansionTile` | `child`                 | `ExpansionTile.children` (`List<Widget>`, default `<Widget>[]`)        | `CupertinoExpansionTile.child` (`Widget`, required non-null)                                       | Package exposes a single `Widget child` (required non-null) since Cupertino requires it. Material branch wraps as `[child]`. Callers wanting multiple Material children wrap with `Column` at the call site.                                                                                                                                                                                                                             |
-| `PlatformSearchBar`     | `hintText`              | `SearchBar.hintText` (`String?`)                                       | `CupertinoSearchTextField.placeholder` (`String?`)                                                 | Same `String?` nullability on both, differ only by parameter name. Package's `hintText` chosen to mirror Material's term and the package's own `PlatformTextField.hintText`.                                                                                                                                                                                                                                                             |
-| `PlatformSearchBar`     | `leading`               | `SearchBar.leading` (`Widget?`)                                        | `CupertinoSearchTextField.prefixIcon` (`Widget`, non-null, default `Icon(CupertinoIcons.search)`)  | Package exposes `Widget?`. Material passes through. Cupertino branch substitutes `kDefaultCupertinoSearchBarLeading` when null.                                                                                                                                                                                                                                                                                                          |
-| `PlatformSearchBar`     | `autoFocus`             | `SearchBar.autoFocus` (`bool`, default `false`)                        | `CupertinoSearchTextField.autofocus` (`bool`, default `false`). Note lower-`f`                     | Same `bool` default `false` on both, differ only by `F`/`f` case. Package picks Material's `autoFocus` (camelCase) as the canonical spelling.                                                                                                                                                                                                                                                                                            |
-| `PlatformSearchBar`     | `isEnabled`             | `SearchBar.enabled` (`bool`, default `true`)                           | `CupertinoSearchTextField.enabled` (`bool?`, `null` means enabled)                                 | Package collapses both to a single non-null `bool` named `isEnabled` per the package convention (see `#callback-nullability`). Cupertino's tri-state is reduced to the same boolean.                                                                                                                                                                                                                                                     |
-| `PlatformTextField`     | `hintText`              | `TextField.decoration.hintText` (`String?` inside `InputDecoration`)   | `CupertinoTextField.placeholder` (`String?`, top-level)                                            | Material has no top-level placeholder, it lives inside the [InputDecoration] blob. The package surfaces a flat `hintText: String?` on the widget, merged into Material's decoration via `decoration.copyWith(hintText: …)` at build time (data-class `decoration.hintText` wins when set, flat fills the gap), and passed directly to Cupertino's top-level `placeholder` (with `cupertinoTextFieldData.placeholder` override when set). |
-| `PlatformTextField`     | `prefix`                | `TextField.decoration.prefixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.prefix` (`Widget?`, top-level, visibility via `prefixMode`)                    | Maps to Material's `prefixIcon` (always-visible icon slot), *not* `decoration.prefix` (focus-dependent visibility). The flat slot is merged into Material's decoration the same way as `hintText`. Same data-class-wins precedence on each side.                                                                                                                                                                                         |
-| `PlatformTextField`     | `suffix`                | `TextField.decoration.suffixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.suffix` (`Widget?`, top-level, visibility via `suffixMode`)                    | Symmetric to `prefix`: maps to Material's `suffixIcon`.                                                                                                                                                                                                                                                                                                                                                                                  |
-| `PlatformTextField`     | `isEnabled`             | `TextField.enabled` (`bool?`, `null` means enabled)                    | `CupertinoTextField.enabled` (`bool`, default `true`)                                              | Package collapses both to a single non-null `bool` named `isEnabled` per the package convention. Material's nullable accepts the non-null `bool` straight through.                                                                                                                                                                                                                                                                       |
-| `PlatformTextField`     | `cursorRadius`          | `TextField.cursorRadius` (`Radius?`)                                   | `CupertinoTextField.cursorRadius` (`Radius`, non-null, default `Radius.circular(2)`)               | Package exposes `Radius?`, `null` by default. Material passes it through, which leaves the cursor square. Cupertino reads `const CupertinoTextField().cursorRadius` when null.                                                                                                                                                                                                                                                           |
-| `PlatformTextField`     | `cursorOpacityAnimates` | `TextField.cursorOpacityAnimates` (`bool?`)                            | `CupertinoTextField.cursorOpacityAnimates` (`bool`, non-null, default `true`)                      | Package exposes `bool?`, `null` by default. Material passes it through, which blinks. Cupertino reads `const CupertinoTextField().cursorOpacityAnimates` when null.                                                                                                                                                                                                                                                                      |
+| Widget                  | Package field                | Material maps to                                                       | Cupertino maps to                                                                                  | Notes                                                                                                                                                                                |
+|-------------------------|------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `PlatformSwitch`        | `activeThumbColor`           | `Switch.activeThumbColor`                                              | `CupertinoSwitch.thumbColor`                                                                       | Cupertino's `thumbColor` represents the active-state thumb color (no inactive equivalent on Cupertino's single-thumb design). The package's `active` prefix disambiguates.           |
+| `PlatformSwitch`        | `mouseCursor`                | `Switch.mouseCursor` (`MouseCursor?`)                                  | `CupertinoSwitch.mouseCursor` (`WidgetStateProperty<MouseCursor>?`)                                | Package unifies as `WidgetStateProperty<MouseCursor>?`. Material branch resolves to a single `MouseCursor` via `.resolve({.selected, .hovered, .focused, .disabled})` at build time. |
+| `PlatformSlider`        | `thumbColor`                 | `Slider.thumbColor` (`Color?`)                                         | `CupertinoSlider.thumbColor` (`Color`, non-null, default `CupertinoColors.white`)                  | `Color?`. Material passes it through, keeping the theme's. Cupertino falls back to `kDefaultCupertinoSliderThumbColor`.                                                              |
+| `PlatformProgressBar`   | `height`                     | `LinearProgressIndicator.minHeight` (`double?`)                        | `CupertinoLinearActivityIndicator.height` (`double`, non-null, default `4.5`)                      | Package exposes `double?`. Material passes through (theme fallback intact when null). Cupertino branch substitutes `kDefaultCupertinoProgressBarHeight` when null.                   |
+| `PlatformListTile`      | `title`                      | `ListTile.title` (`Widget?`)                                           | `CupertinoListTile.title` (`Widget`, required non-null)                                            | Required, as Cupertino needs one.                                                                                                                                                    |
+| `PlatformListTile`      | `leadingWidth`               | `ListTile.minLeadingWidth` (`double?`)                                 | `CupertinoListTile.leadingSize` (`double`, non-null, default `28.0` for base / `30.0` for notched) | `double?`. Material passes it through. Cupertino falls back to `kDefaultCupertinoListTileLeadingSize`, or `kDefaultCupertinoNotchedListTileLeadingSize` when notched.                |
+| `PlatformListTile`      | `color`                      | `ListTile.tileColor` (`Color?`)                                        | `CupertinoListTile.backgroundColor` (`Color?`)                                                     | Same `Color?` nullability on both, differ only by parameter name. Package's `color` chosen for brevity.                                                                              |
+| `PlatformListTile`      | `padding`                    | `ListTile.contentPadding` (`EdgeInsetsGeometry?`)                      | `CupertinoListTile.padding` (`EdgeInsetsGeometry?`)                                                | Same `EdgeInsetsGeometry?` nullability on both, differ only by parameter name.                                                                                                       |
+| `PlatformExpansionTile` | `child`                      | `ExpansionTile.children` (`List<Widget>`, default `<Widget>[]`)        | `CupertinoExpansionTile.child` (`Widget`, required non-null)                                       | One required `child`, as Cupertino needs. Material wraps it as `[child]`.                                                                                                            |
+| `PlatformSearchBar`     | `hintText`                   | `SearchBar.hintText` (`String?`)                                       | `CupertinoSearchTextField.placeholder` (`String?`)                                                 | Same `String?` nullability on both, differ only by parameter name. Package's `hintText` chosen to mirror Material's term and the package's own `PlatformTextField.hintText`.         |
+| `PlatformSearchBar`     | `leading`                    | `SearchBar.leading` (`Widget?`)                                        | `CupertinoSearchTextField.prefixIcon` (`Widget`, non-null, default `Icon(CupertinoIcons.search)`)  | Package exposes `Widget?`. Material passes through. Cupertino branch substitutes `kDefaultCupertinoSearchBarLeading` when null.                                                      |
+| `PlatformSearchBar`     | `autoFocus`                  | `SearchBar.autoFocus` (`bool`, default `false`)                        | `CupertinoSearchTextField.autofocus` (`bool`, default `false`). Note lower-`f`                     | Same `bool` default `false` on both, differ only by `F`/`f` case. Package picks Material's `autoFocus` (camelCase) as the canonical spelling.                                        |
+| `PlatformSearchBar`     | `isEnabled`                  | `SearchBar.enabled` (`bool`, default `true`)                           | `CupertinoSearchTextField.enabled` (`bool?`, `null` means enabled)                                 | Package collapses both to a single non-null `bool` named `isEnabled` per the package convention (see `#callback-nullability`). Cupertino's tri-state is reduced to the same boolean. |
+| `PlatformTextField`     | `hintText`                   | `TextField.decoration.hintText` (`String?` inside `InputDecoration`)   | `CupertinoTextField.placeholder` (`String?`, top-level)                                            | Merged into Material's decoration and passed as Cupertino's `placeholder`. A record's own slot wins on its look.                                                                     |
+| `PlatformTextField`     | `prefix`                     | `TextField.decoration.prefixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.prefix` (`Widget?`, top-level, visibility via `prefixMode`)                    | Material's `prefixIcon`, which always shows, not `prefix`, which waits for focus. Merged like `hintText`.                                                                            |
+| `PlatformTextField`     | `suffix`                     | `TextField.decoration.suffixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.suffix` (`Widget?`, top-level, visibility via `suffixMode`)                    | Symmetric to `prefix`: maps to Material's `suffixIcon`.                                                                                                                              |
+| `PlatformTextField`     | `isEnabled`                  | `TextField.enabled` (`bool?`, `null` means enabled)                    | `CupertinoTextField.enabled` (`bool`, default `true`)                                              | Package collapses both to a single non-null `bool` named `isEnabled` per the package convention. Material's nullable accepts the non-null `bool` straight through.                   |
+| `PlatformTextField`     | `cursorRadius`               | `TextField.cursorRadius` (`Radius?`)                                   | `CupertinoTextField.cursorRadius` (`Radius`, non-null, default `Radius.circular(2)`)               | Package exposes `Radius?`, `null` by default. Material passes it through, which leaves the cursor square. Cupertino reads `const CupertinoTextField().cursorRadius` when null.       |
+| `PlatformTextField`     | `cursorOpacityAnimates`      | `TextField.cursorOpacityAnimates` (`bool?`)                            | `CupertinoTextField.cursorOpacityAnimates` (`bool`, non-null, default `true`)                      | Package exposes `bool?`, `null` by default. Material passes it through, which blinks. Cupertino reads `const CupertinoTextField().cursorOpacityAnimates` when null.                  |
+| `PlatformTextFormField` | `label`                      | `TextFormField.decoration.labelText` (`String?` in `InputDecoration`)  | `CupertinoTextFormFieldRow.placeholder` (`String?`)                                                | Required. Cupertino shows it as the placeholder unless there's a `hintText`, and always names the row with it, since the placeholder stops naming a filled field.                    |
+| `PlatformTextFormField` | `hintText`                   | `TextFormField.decoration.hintText` (`String?` in `InputDecoration`)   | `CupertinoTextFormFieldRow.placeholder` (`String?`)                                                | On Cupertino it takes the label's place as the placeholder.                                                                                                                          |
+| `PlatformTextFormField` | `isEnabled`                  | `TextFormField.enabled` (`bool?`, `null` means enabled)                | `CupertinoTextFormFieldRow.enabled` (`bool?`, `null` means enabled)                                | One non-null `bool`. While it's false, neither look gets the validator, since Flutter's `Form` validates a disabled field anyway.                                                    |
+| `PlatformTextFormField` | `enableInteractiveSelection` | `TextFormField.enableInteractiveSelection` (`bool?`)                   | `CupertinoTextFormFieldRow.enableInteractiveSelection` (`bool`, default `true`)                    | Package exposes `bool?`. Material passes it through, Cupertino substitutes `true` when null.                                                                                         |
 
 ### When to add an entry
 
-During a widget's review phase, every shared-visual field where the underlying parameter diverges
-from the package's chosen unified surface, either by name or by type / nullability, gets a row here.
-**Same fact, 3 places to repeat it**: this table, the dartdoc on the widget's flat field, and the
-dartdoc on `_PlatformXxxData`'s field. All 3 say "maps to `UnderlyingWidget.nativeParam` on iOS /
-Android", and where the type diverges, name the conversion the build method performs.
+Every field whose name or type differs from upstream's gets a row, and its dartdoc says what it maps
+to, naming the conversion where the type differs.
 
 ### Choosing the unified surface
 
 When the 2 underlying parameters diverge:
 
-- **Names differ.** Prefer the less ambiguous name, `activeThumbColor` beats `thumbColor` because
-  the latter silently raises "active or inactive?".
-- **Names match, types / nullability differ.** Prefer the looser type so neither platform's full
-  surface is lost: Material `Color?` + Cupertino `Color` → package exposes `Color?` and the
-  Cupertino branch supplies Cupertino's own default when null (see
-  [what a left-out field sends](#left-out-fields)). Material `MouseCursor?` + Cupertino
-  `WidgetStateProperty<MouseCursor>?` → package exposes the richer
-  `WidgetStateProperty<MouseCursor>?` and the Material branch resolves at build time.
-- Don't invent a third name unless both native names are bad. Pick one, document the mapping for the
-  other side.
-- If the 2 native parameters agree on both name and type (e.g. `activeTrackColor: Color?` on both
-  sides), no mapping is needed and no row goes here.
+- **Names differ:** take the clearer one. `activeThumbColor` beats `thumbColor`, which leaves
+  "active or inactive?" open.
+- **Types differ:** take the looser one, so neither side loses anything. Material `Color?` and
+  Cupertino `Color` make `Color?`, Cupertino filling in its own default
+  ([left-out fields](#left-out-fields)). `MouseCursor?` and `WidgetStateProperty<MouseCursor>?` make
+  the latter, resolved on Material.
+- A third name only when both are bad.
+- Same name and type on both, no row.
 
 ### Why centralise
 
-Per-field dartdoc handles the dev writing one `PlatformSwitch(activeThumbColor: …)` call. The table
-is for the **maintainer**: when a Flutter SDK update renames a parameter, this is the canonical list
-of fields whose mapping could silently break. Without it, a renamed underlying parameter slips
-through as a runtime mismatch.
+The dartdoc serves callers. The table serves the maintainer: when an SDK update renames a parameter,
+it lists the mappings that could break.
 
 <a id="left-out-fields"></a>
 
 ### What a left-out field sends
 
-A wrapper writes every argument, and Dart applies a default only to one that's left out. So the
-package decides what each left-out field becomes, and it picks upstream's: the parameter's type,
-its default, and what its `null` means. A widget set up plainly then acts like the plain upstream
-widget. Where the 2 platforms' defaults disagree (`cursorRadius`), the field is nullable and `null`
-gets each side its own.
+A wrapper passes every argument, so the package decides what a left-out field becomes, and it picks
+upstream's: the type, the default and what `null` means. A plain widget then acts like the plain
+upstream one. Where the 2 platforms' defaults disagree (`cursorRadius`), the field is nullable and
+`null` gets each side its own.
 
-Where upstream's default is a function it keeps private, like a text field's menu builder, the field
-defaults to a hand-over: a package function that calls the plain widget's own,
-`const TextField().contextMenuBuilder!(…)`, so `null` still turns the menu off. It switches on
-`designLanguage`, which gives each look its own builder and lets the other look's build drop it
+Where upstream's default is a private function, like a text field's menu builder, the field defaults
+to a hand-over that calls the plain widget's own, `const TextField().contextMenuBuilder!(…)`, so
+`null` still turns the menu off. It switches on `designLanguage`, so the other look's builder drops
+out
 ([AOT pruning](#aot-pruning-rules)).
 
-A record is never absent: each `materialXxxData` and `cupertinoXxxData` defaults to its `const`
-empty record. So a record left out and a field left out send the same thing, and a caller's own
-`null` keeps the meaning upstream gives it.
+A record defaults to its `const` empty one, never `null`, so a left-out record and a left-out field
+send the same thing.
 
-Same everywhere first. A field that should do better than upstream, say by reading a theme that
-upstream's default skips, is a change of its own, with its reason next to its row on the guard's
-list.
+A field that does better than upstream, say by reading a theme upstream skips, is a change of its
+own, with its reason on the guard's list.
 
-**Enforcement:** the
-[upstream-default guard](./test/guards/upstream_defaults.dart) follows each value the package
-sends to an optional material_ui or cupertino_ui parameter back to the field's default, and fails
-where that isn't upstream's own. A hand-over counts as the builder it calls, each arm only for its
-own look. The package's own picks sit on its list, each with its reason. CI resolves the newest
-material_ui and cupertino_ui, so a copy goes red on the first run after upstream moves. A value the
-package builds in code, such as a closure or a widget, isn't checked. The same guard fails a record
-parameter that can be null.
+**Enforcement:** the [upstream-default guard](./test/guards/upstream_defaults.dart) traces each
+value sent to an optional material_ui or cupertino_ui parameter back to the field's default, and
+fails where it isn't upstream's, unless it's on the list of the package's own picks with its reason.
+CI resolves the newest upstream, so a copy goes red as soon as upstream moves. Values built in code,
+like a closure or a widget, aren't checked. It also fails a record parameter that can be null.
 
 ---
 
@@ -462,22 +385,14 @@ parameter that can be null.
 
 ## `lib/src/models/` mirrors `lib/src/widgets/`
 
-- **Chosen:** the `models/` and `widgets/` trees use the same sub-categories (`dialogs/`,
-  `interaction/`, `layout/`, `painting/`). Every `*_data.dart` lives in `models/<category>/` and
-  every widget impl lives in `widgets/<category>/`: paired by name (`platform_button.dart` in
-  `widgets/interaction/`, `platform_button_data.dart` in `models/interaction/`).
-- **Why?** Each `*Data` record is conceptually a *parameter* of its widget, they ship together,
-  version together, and break together. Co-locating them by category means a reader can navigate
-  from a widget to its config classes (and vice versa) without grepping. The duplication of category
-  names is intentional: it's the navigational handle.
-- **Why 2 trees instead of one folder per widget?** Some categories (`dialogs/`) carry cross-cutting
-  consts (`const_values.dart`) and standalone helpers that don't fit under a single widget. Keeping
-  models and widgets in separate trees lets these helpers sit in `models/<category>/` where they
-  belong (next to the data classes that consume them) without polluting the widget tree.
-- **What this rules out:** dropping new widgets at the top of `lib/src/widgets/` or
-  `lib/src/models/` (everything goes under a category), and inventing new category names for one-off
-  widgets (pick the closest existing category, or open the question before introducing a new one,
-  `interaction/` vs. `painting/` is not always obvious for visual-feedback widgets).
+- **Chosen:** both trees share the categories (`dialogs/`, `interaction/`, `layout/`, `painting/`),
+  and a widget's `*_data.dart` sits in the same category as the widget, paired by name.
+- **Why?** A record is a parameter of its widget, so the 2 ship and break together, and one is a
+  category hop from the other.
+- **Why 2 trees?** Some categories have shared constants and helpers (`dialogs/const_values.dart`)
+  that belong beside the records rather than any one widget.
+- **Rules out:** files at the top of either tree, and a new category for a one-off widget. Pick the
+  closest one, or ask first.
 
 ---
 
@@ -504,17 +419,16 @@ parameter that can be null.
 
 ## AOT pruning: which patterns prune, which leak
 
-Release builds should carry only the look they show. `designLanguage` carries the same
-`@pragma('vm:platform-const-if', !kDebugMode)` as `defaultTargetPlatform`, so AOT turns it into a
-constant early, before it works out which code the app can reach. It's a getter, not a field: a
-field keeps its first read, and debug builds would stop following
-`debugDefaultTargetPlatformOverride`. Whether the other arm drops out depends on the dispatch's
-shape:
+Release builds should carry only the look they show. `designLanguage` has the same
+`@pragma('vm:platform-const-if', !kDebugMode)` as `defaultTargetPlatform`, so AOT folds it to a
+constant before working out what the app can reach. It's a getter, since a field would keep its
+first read and debug builds would stop following `debugDefaultTargetPlatformOverride`. Whether the
+other arm drops out depends on the dispatch's shape:
 
 | Pattern                                                                            | Prunes? | Why                                                                                                                                                                                                                                            |
 |------------------------------------------------------------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Inline `switch (designLanguage)`, one look per case                                | ✓       | The other arm goes, and so does everything only it builds ([cost](./doc/costs.md#design-language-pragma) if it didn't fold).                                                                                                                   |
-| A `_` arm, `\|\|`, `when`, `==` or `if-case` on `designLanguage`                   | ✗       | AOT can't fold that shape early, so what the other arm builds stays. The AST lint fails it in `lib/src/`.                                                                                                                                      |
+| A `_` arm, `\                                                                      | \       | `, `when`, `==` or `if-case` on `designLanguage` |  |  |
 | `isMaterial` / `isCupertino`, read right in an `if`                                | ✓       | They carry the same pragma, so the `if` folds ([cost](./doc/costs.md#one-look-getters)). A getter on the value, like `designLanguage.isMaterial`, can't take the pragma, so the package ships none.                                            |
 | `PlatformWidgetBase.build` calling `buildMaterial` / `buildCupertino`              | ✓       | The base's switch folds, and the other half goes, name and all ([cost](./doc/costs.md#base-dispatch)).                                                                                                                                         |
 | Value selectors (`platformValue` and co)                                           | ✗       | Both values are built at the call site, before the selector picks one ([cost](./doc/costs.md#both-looks-in-one-call)).                                                                                                                         |
@@ -525,44 +439,36 @@ shape:
 
 1. **`showPlatformXxx` functions switch on `designLanguage` first**, and each arm calls an internal
    helper for one look, so the other helper is unreachable.
-2. **Widgets dispatch through `PlatformWidgetBase`.** See
-   [`#platform-widget-base-hierarchy`](#platform-widget-base-hierarchy).
-3. **`static const` defaults in `*Data` classes that name Cupertino types don't leak code.** AOT
-   keeps them as metadata and drops them when unused
-   ([measured](./doc/costs.md#cupertino-const-defaults)).
+2. **Widgets dispatch through [`PlatformWidgetBase`](#platform-widget-base-hierarchy).**
+3. **`static const` defaults naming Cupertino types don't leak.** AOT keeps them as metadata and
+   drops them when unused ([measured](./doc/costs.md#cupertino-const-defaults)).
 
 ### Why the both-looks helpers are deprecated
 
-`platformValue` and co, `PlatformWidget` and `PlatformWidgetBuilder` take both looks, and no helper
-of that shape prunes (the 2 rows above). A switch keeps the arms just as inline, and a
-`PlatformWidgetBase` subclass covers a widget you reuse ([how](./doc/design_language.md)).
-`context.platformIcon` stays: it compiles to a constant, and the other look's glyphs don't ship.
+`platformValue` and co, `PlatformWidget` and `PlatformWidgetBuilder` take both looks, so they never
+prune. A switch is just as short, and a `PlatformWidgetBase` subclass covers a reused widget
+([how](./doc/design_language.md)). `context.platformIcon` stays, since it compiles to a constant.
 
 ### Why the `targetPlatform` shim was removed (v2.0.0 breaking change)
 
-It re-exported `defaultTargetPlatform` for test seams and forward-compat nobody used, and put a
-layer between callers and the folding pragma. Direct use costs nothing
-([measured](./doc/costs.md#target-platform-shim)), so import `defaultTargetPlatform` from
-`package:flutter/foundation.dart` instead. Its `isAndroid` / `isIOS` getters later went for
-[`designLanguage`](#android-ios-only), since app code branches on the look, and `isIOS` picked the
-wrong one on macOS.
+It re-exported `defaultTargetPlatform`, which costs nothing used directly
+([measured](./doc/costs.md#target-platform-shim)). Its `isAndroid` / `isIOS` gave way to
+[`designLanguage`](#android-ios-only), since apps branch on the look, and `isIOS` picked the wrong
+one on macOS.
 
 ### Enforcement: regression guards on every PR
 
-1. **AST lint**, [`test/guards/aot_pruning.dart`](./test/guards/aot_pruning.dart),
-   in `ci / Tests`. Fails if a call in `lib/src/` hands arguments to both a `material*` and a
-   `cupertino*` parameter, the package's `*Data` records aside (a value selector, or a helper taking
-   both builders), or reads `designLanguage` anywhere but a switch with one look per case, the usual
-   ways dispatch slips.
+1. **AST lint**, [`test/guards/aot_pruning.dart`](./test/guards/aot_pruning.dart): fails a call in
+   `lib/src/` that hands both a `material*` and a `cupertino*` argument (records aside), and any
+   read of `designLanguage` but a switch with one look per case.
 2. **Size benchmark**, [`tool/check_size_regression.dart`](./tool/check_size_regression.dart) over
-   [`tool/size_harness/`](./tool/size_harness/), in `size-regression.yml`. Builds the harness for
-   Android and iOS, and fails once either keeps more of the look it doesn't draw than its budget at
-   the top of the script. The harness touches every dispatch surface, so a leak the lint misses
-   still trips it.
+   [`tool/size_harness/`](./tool/size_harness/): builds for Android and iOS, and fails once either
+   keeps more of the other look than its budget. The harness covers every dispatch shape, so a leak
+   the lint misses still trips it.
 
-Raise a budget only when an SDK update grows its baseline, never to quiet a leak. A whole file that
-a widget the package builds holds onto, like the Cupertino `.adaptive` arms of material_ui's `Radio`
-and `Checkbox`, goes in that build's excluded files instead, with the widget named beside it.
+Raise a budget only when an SDK update grows the baseline, never to quiet a leak. A file an upstream
+widget drags in, like the Cupertino `.adaptive` arms of material_ui's `Radio` and `Checkbox`, goes
+in that build's excluded files, with the widget named beside it.
 
 ---
 
@@ -570,24 +476,14 @@ and `Checkbox`, goes in that build's excluded files instead, with the widget nam
 
 ## Entry points in `example/`: `main.dart` and `main_go_router.dart`
 
-- **Chosen:** the demo app under `example/lib/` ships 2 `main()` functions:
-  - [`example/lib/main.dart`](./example/lib/main.dart), boots `PlatformApp` with a scaffold-managed
-    tab structure (Catalog / Under the hood / About) where `PlatformTabScaffold` owns the
-    selected-index state.
-  - [`example/lib/main_go_router.dart`](./example/lib/main_go_router.dart), boots
-    `PlatformApp.router` with `go_router`'s `StatefulNavigationShell`, where tab selection is driven
-    by the router rather than the scaffold.
-- **Why 2 entry points instead of one?** `PlatformApp` and `PlatformApp.router` are *both* part of
-  the public API, and they exercise meaningfully different navigation invariants. A single entry
-  point would force a choice between the router-less ergonomic demo and the router-integrated
-  showcase. Shipping both as separate `main` files keeps the example honest about both modes.
-  `flutter run -t lib/main.dart` and `flutter run -t lib/main_go_router.dart` pick between them.
-- **What stays shared.** The `features/` tree, `features/core/data/constants/const_theme.dart`, and
-  the feature view-models are reused across both entry points. Only the bootstrap and the
-  `app/router/` subtree are router-specific. New features should work under both entry points where
-  the navigation shape allows. `AppArgs.isUsingGoRouter`
-  ([`example/lib/features/core/data/models/app_args.dart`](./example/lib/features/core/data/models/app_args.dart))
-  carries which backend is active. The About tab surfaces it in its "This build" readout.
-- **Verification implication.** When changing anything that touches `PlatformApp`,
-  `PlatformTabScaffold`, or navigation state more broadly, run *both* entry points on both Android
-  and iOS before claiming the change is done.
+- **Chosen:** the example has 2 entry points. [`main.dart`](./example/lib/main.dart) boots
+  `PlatformApp`, and `PlatformTabScaffold` owns the tab.
+  [`main_go_router.dart`](./example/lib/main_go_router.dart) boots `PlatformApp.router`, and
+  go_router's `StatefulNavigationShell` owns it.
+- **Why?** Both constructors are public API and navigate differently, so one entry point would leave
+  one untried.
+- **Shared:** everything under `features/`. Only the bootstrap and `app/router/` differ, and
+  [`AppArgs.isUsingGoRouter`](./example/lib/features/core/data/models/app_args.dart) says which
+  runs.
+- **Checking a change:** anything touching `PlatformApp`, `PlatformTabScaffold` or navigation runs
+  both, on Android and iOS.

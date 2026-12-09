@@ -9,13 +9,11 @@
 [![GitHub pull requests](https://img.shields.io/github/issues-pr/LahaLuhem/platform_adaptive_widgets.svg)](https://github.com/LahaLuhem/platform_adaptive_widgets/pulls)
 [![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/LahaLuhem/platform_adaptive_widgets.svg)](https://github.com/LahaLuhem/platform_adaptive_widgets/pulls?q=is%3Apr+is%3Aclosed)
 
-One set of widgets that feels native everywhere, **Cupertino** on iOS and macOS, **Material** on
-everything else, without a single `Platform.isIOS` check in your own code.
+Widgets that feel native everywhere, **Cupertino** on iOS and macOS, **Material** on everything
+else, with no `Platform.isIOS` in your code.
 
-You write `PlatformButton` once. Android users get a real Material button, iOS users get a real
-`CupertinoButton`, and neither group feels like they wandered into the other platform's app. When a
-platform genuinely needs special treatment, there's a typed knob for it, used only when you reach
-for one.
+Write `PlatformButton` once. Android gets a real Material button, iOS a real `CupertinoButton`.
+Where one platform needs something special, there's a typed setting for it.
 
 <img src="https://raw.githubusercontent.com/LahaLuhem/platform_adaptive_widgets/master/doc/screenshots/property_editor.webp" width="480" alt="The live property editor on the same button, Material and Cupertino side by side">
 
@@ -54,26 +52,19 @@ for one.
 
 ## Why you'd want it
 
-Flutter ships both Material and Cupertino widgets, but it leaves the choosing to you. So apps tend
-to drift one of 2 ways: all-Material everywhere (which looks a little off on iOS), or a slowly
-growing tangle of `if (Platform.isIOS)` branches you'll be maintaining for years.
+Flutter ships Material and Cupertino but leaves the choice to you, so apps end up all-Material (a
+bit off on iOS) or full of `if (Platform.isIOS)` branches. Each `PlatformXxx` makes that call and
+builds the native widget, so the branching lives in one tested place.
 
-This package makes that call for you, one widget at a time. Each `PlatformXxx` checks the platform
-and builds the right native widget underneath, so your tree stays readable and the branching lives
-in one tested place instead of sprinkled across the codebase.
+It picks by the job too. Confirming a delete, offering choices or picking from a list each get the
+component the platform's guidelines name, with the details they ask for: where Cancel goes, a red
+destructive action, a confirm before it runs.
 
-It also picks by the job, not just the look. Asking before a delete, offering a few choices or
-picking from a list each get the component that platform's guidelines name for it, and the package
-handles the details they ask for: where Cancel goes, a destructive action turning red, a confirm
-before it runs.
+It avoids 2 things:
 
-2 things it goes out of its way to avoid:
-
-- **Lock-in.** The shared parts (your callbacks, values, controllers) sit right on the widget.
-  Anything platform-specific goes in optional `MaterialXxxData` / `CupertinoXxxData` records you can
-  happily ignore until you actually want to tweak one side.
-- **Dead weight.** Release builds leave behind the platform you're not on: no Cupertino code tags
-  along on Android, no Material code on iOS. And that isn't wishful thinking. CI
+- **Lock-in.** Callbacks, values and controllers sit on the widget. Platform tweaks go in optional
+  `MaterialXxxData` / `CupertinoXxxData` records.
+- **Dead weight.** Release builds drop the other platform's code, and CI
   [checks it on every PR](#compile-time-platform-pruning-verified).
 
 ```dart
@@ -93,20 +84,17 @@ PlatformButton(onPressed: _save, emphasis: .high, child: const Text('Save'));
 
 ## How it compares
 
-Flutter ships Material *and* Cupertino but won't pick between them for you, and the packages that
-fill that gap fall into 2 camps. **Pure-Dart dispatch** renders Flutter's own Material/Cupertino
-widgets per platform. **Native bridging** embeds real platform UI through platform views and method
-channels. This package is firmly pure-Dart.
+Packages for this come in 2 kinds. **Pure-Dart dispatch** renders Flutter's own Material and
+Cupertino widgets per platform. **Native bridging** embeds real platform UI through platform views
+and method channels. This package is pure Dart.
 
-The trade is architectural rather than better-or-worse. Bridging gets you pixel-authentic native
-chrome that Flutter's Cupertino widgets can't reproduce, and pays for it with platform-view
-compositing, channel round-trips, an OS-version gate, native setup, and a dependency that can't be
-tree-shaken. This package takes the other side: Flutter's Cupertino rather than real UIKit, no
-channels, no native setup, and the unused platform pruned out of your binary.
+Bridging gets pixel-exact native chrome, at the cost of platform-view compositing, channel
+round-trips, an OS-version gate, native setup and a dependency that can't be tree-shaken. This
+package uses Flutter's Cupertino instead of UIKit, with no channels, no native setup, and the unused
+platform pruned.
 
-Want the latest *native* iOS chrome? Go native. Want a light, no-bridge, prunable adaptive layer
-across a broad widget set? That's this. For who's active in either camp right now, search
-[pub.dev](https://pub.dev/packages?q=platform+adaptive).
+Want the newest native iOS chrome? Go native. Want a light, prunable adaptive layer over a broad
+widget set? That's this. [pub.dev](https://pub.dev/packages?q=platform+adaptive) lists both kinds.
 
 ---
 
@@ -116,8 +104,8 @@ across a broad widget set? That's this. For who's active in either camp right no
 flutter pub add platform_adaptive_widgets
 ```
 
-Wrap your app in a `PlatformApp` and start using `PlatformXxx` widgets anywhere you'd normally reach
-for a Material or Cupertino one:
+Wrap your app in a `PlatformApp`, then use `PlatformXxx` widgets where you'd reach for Material or
+Cupertino ones:
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -145,39 +133,33 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-Run that on an Android phone, and it's Material from top to bottom. Run the exact same code on an
-iPhone and it's Cupertino. That's the whole trick.
+The same code is Material on an Android phone and Cupertino on an iPhone.
 
-> **Heads up:** iOS and macOS get Cupertino, every other platform gets Material, and on the web it
-> goes by the browser's OS. [`APPENDIX.md`](./APPENDIX.md#android-ios-only) has the reasoning.
+> **Heads up:** iOS and macOS get Cupertino, everything else Material, and the web goes by the
+> browser's OS ([why](./APPENDIX.md#android-ios-only)).
 
 ---
 
 ## See it live
 
-Honestly, the quickest way to get a feel for it is to play with it. The [`example/`](./example) app
-is a little interactive catalog: every widget gets its own card, and most come with a built-in
-**property editor** so you can flip `isEnabled`, drag a slider, or pick a color and watch the widget
-react right there on the device. There's also an **About** tab that swaps the rendered platform and
-theme on the fly, which makes it easy to hold Material and Cupertino up next to each other without
-ever rebuilding.
+The [`example/`](./example) app is an interactive catalog: a card per widget, most with a **property
+editor** to flip `isEnabled`, drag a slider or pick a colour and watch it react. Its **About** tab
+switches platform and theme live, to compare Material and Cupertino without rebuilding.
 
 ```sh
 cd example
 flutter run
 ```
 
-It comes with 2 entry points, depending on how you like to route:
-[`lib/main.dart`](./example/lib/main.dart) for plain navigator routing, and
-[`lib/main_go_router.dart`](./example/lib/main_go_router.dart) for the declarative router.
+It has 2 entry points: [`lib/main.dart`](./example/lib/main.dart) routes with the plain navigator,
+[`lib/main_go_router.dart`](./example/lib/main_go_router.dart) with go_router.
 
 ---
 
 ## Widget catalog
 
-Here's everything in the box. Each widget renders the native counterpart listed, and the `*Data`
-column shows what you can pass to tune each side. See
-[Customizing per platform](#customizing-per-platform) for how those work.
+Each widget renders the native counterpart listed. The `*Data` column is what tunes each side
+([how](#customizing-per-platform)).
 
 ### Dialogs
 
@@ -212,6 +194,7 @@ column shows what you can pass to tune each side. See
 | `PlatformSlider`                            | `Slider`                                                                                                                                                                                                                                                    | `CupertinoSlider`                                                                                                                                                                                                            | `MaterialSliderData`, `CupertinoSliderData`               |
 | `PlatformSwitch`                            | `Switch`                                                                                                                                                                                                                                                    | `CupertinoSwitch`                                                                                                                                                                                                            | `MaterialSwitchData`, `CupertinoSwitchData`               |
 | `PlatformTextField`                         | `TextField`                                                                                                                                                                                                                                                 | `CupertinoTextField`                                                                                                                                                                                                         | `MaterialTextFieldData`, `CupertinoTextFieldData`         |
+| `PlatformTextFormField`                     | `TextFormField`, its label floating. A disabled field shows no error                                                                                                                                                                                        | `CupertinoTextFormFieldRow`: a row in a `PlatformFormSection`, a bordered field outside one                                                                                                                                  | `MaterialTextFormFieldData`, `CupertinoTextFormFieldData` |
 
 ### Layout
 
@@ -239,15 +222,15 @@ Extend `PlatformWidgetBase` for a widget of your own, or switch on `designLangua
 ([how](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)).
 The 2 builder widgets keep the other look in release builds, so they're deprecated:
 
-| Widget                  | Description                                                                                                    |
-|-------------------------|----------------------------------------------------------------------------------------------------------------|
-| `PlatformWidgetBase`    | Fill in `buildMaterial` and `buildCupertino`, and release builds keep only the look they show.                 |
-| `PlatformWidget`        | Deprecated. Takes `materialBuilder` and `cupertinoBuilder` callbacks to render any custom widget per platform. |
-| `PlatformWidgetBuilder` | Deprecated. Same as `PlatformWidget` but also passes a shared `child` widget to both builders.                 |
+| Widget                  | Description                                                                                    |
+|-------------------------|------------------------------------------------------------------------------------------------|
+| `PlatformWidgetBase`    | Fill in `buildMaterial` and `buildCupertino`, and release builds keep only the look they show. |
+| `PlatformWidget`        | Deprecated. A builder per platform.                                                            |
+| `PlatformWidgetBuilder` | Deprecated. `PlatformWidget` with a shared `child`.                                            |
 
 #### Platform Theme
 
-`PlatformTheme.of(context)`: provides unified access to theme properties across platforms:
+`PlatformTheme.of(context)` reads these on either platform:
 
 | Property                  | Material                                        | Cupertino                                            |
 |---------------------------|-------------------------------------------------|------------------------------------------------------|
@@ -266,15 +249,15 @@ The value selectors keep it instead
 ([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#both-looks-in-one-call)),
 so they're deprecated:
 
-| Helper                                            | Description                                                              |
-|---------------------------------------------------|--------------------------------------------------------------------------|
-| `designLanguage`                                  | Which look the widgets use. Switch on it to match them.                  |
-| `isMaterial`, `isCupertino`                       | Whether the widgets draw that look, for something only it gets.          |
-| `platformValue<T>(material:, cupertino:)`         | Deprecated. Returns the value matching the current platform.             |
-| `platformValueNullable<T>(material:, cupertino:)` | Deprecated. Nullable variant of `platformValue`.                         |
-| `platformLazyValue<T>(material:, cupertino:)`     | Deprecated. Lazily evaluates only the callback for the current platform. |
-| `platformLazyNullable<T>(material:, cupertino:)`  | Deprecated. Nullable variant of `platformLazyValue`.                     |
-| `platformIcon(material:, cupertino:)`             | `BuildContext` extension for platform-specific `IconData`.               |
+| Helper                                            | Description                                                     |
+|---------------------------------------------------|-----------------------------------------------------------------|
+| `designLanguage`                                  | Which look the widgets use. Switch on it to match them.         |
+| `isMaterial`, `isCupertino`                       | Whether the widgets draw that look, for something only it gets. |
+| `platformValue<T>(material:, cupertino:)`         | Deprecated. The value for the current platform.                 |
+| `platformValueNullable<T>(material:, cupertino:)` | Deprecated. Nullable variant of `platformValue`.                |
+| `platformLazyValue<T>(material:, cupertino:)`     | Deprecated. Calls only the current platform's callback.         |
+| `platformLazyNullable<T>(material:, cupertino:)`  | Deprecated. Nullable variant of `platformLazyValue`.            |
+| `platformIcon(material:, cupertino:)`             | `BuildContext` extension for platform-specific `IconData`.      |
 
 #### Other Extensions
 
@@ -287,7 +270,7 @@ so they're deprecated:
 | Model                      | Description                                                                                                                                                                                              |
 |----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Date`, `Month`, `Weekday` | Calendar value types taken by `showPlatformDatePicker`. Re-exported from [`minted_chronology`](https://pub.dev/packages/minted_chronology), which refuses impossible dates instead of rolling them over. |
-| `PlatformAdaptiveIcons`    | A class that provides adaptive icons based on the current platform.                                                                                                                                      |
+| `PlatformAdaptiveIcons`    | Icons that match the current platform.                                                                                                                                                                   |
 
 </details>
 
@@ -295,12 +278,10 @@ so they're deprecated:
 
 ## Customizing per platform
 
-The mental model is short. Whatever both platforms share, your callbacks, values, controllers, plus
-the odd visual that genuinely means the same thing on each side (a tint color, say), lives right on
-the widget, so there's one source of truth and nothing to keep in sync. Whatever is truly
-platform-specific lives in optional typed records: hand a `MaterialXxxData` to the Material branch,
-a `CupertinoXxxData` to the Cupertino one. For most widgets, most of the time, you'll touch neither,
-they're there for the moments you want one platform to behave a little differently.
+What both platforms share sits on the widget, one source of truth: callbacks, values, controllers,
+and visuals that mean the same on each side, like a tint. What's platform-specific goes in optional
+records, a `MaterialXxxData` for Material and a `CupertinoXxxData` for Cupertino. Most of the time
+you'll touch neither.
 
 ```dart
 PlatformButton.icon(
@@ -312,81 +293,65 @@ PlatformButton.icon(
 )
 ```
 
-If you're ever unsure where a given property belongs,
-[`APPENDIX.md`](./APPENDIX.md#field-classification) spells out the rule the package follows.
+[`APPENDIX.md`](./APPENDIX.md#field-classification) has the rule for where a property goes.
 
 ---
 
 ## Compile-time platform pruning, verified
 
-This is the part people tend not to believe at first: the platform you're not on actually disappears
-from your release build. Under AOT, `designLanguage` is a compile-time constant, so on Android the
-Cupertino branches are dead code that the compiler tree-shakes away, and the same in reverse on iOS.
+The platform you're not on is gone from your release build. Under AOT `designLanguage` is a
+compile-time constant, so the other look's branches are dead code the compiler drops.
 
-Since "trust me" is a weak engineering argument, 2 CI checks keep it honest on every PR:
+2 CI checks hold it on every PR:
 
-- a **static AST guard**
-  ([`test/guards/aot_pruning.dart`](./test/guards/aot_pruning.dart)) that fails
-  the build if anyone reintroduces the closure-style dispatch that quietly defeats pruning, and
-- a **real size benchmark** ([`tool/check_size_regression.dart`](./tool/check_size_regression.dart))
-  that builds an app for Android and iOS with `--analyze-size`, and trips if either keeps more of
-  the other look than a calibrated budget allows.
+- a **static AST guard** ([`test/guards/aot_pruning.dart`](./test/guards/aot_pruning.dart)) fails on
+  dispatch shapes that defeat pruning, and
+- a **size benchmark** ([`tool/check_size_regression.dart`](./tool/check_size_regression.dart))
+  builds for Android and iOS with `--analyze-size`, and fails if either keeps more of the other look
+  than its budget.
 
-Want the full mechanism and the actual byte counts? They're in
-[`APPENDIX.md#aot-pruning-rules`](./APPENDIX.md#aot-pruning-rules). Branching on the look in your
-own code?
+The mechanism and byte counts are in [`APPENDIX.md`](./APPENDIX.md#aot-pruning-rules). Branching on
+the look yourself?
 [`doc/design_language.md`](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)
-shows the shapes that keep it pruned.
+shows the shapes that stay pruned.
 
 ---
 
 ## Coming from flutter_platform_widgets?
 
-You'll feel right at home. This package is a spiritual continuation of
-[flutter_platform_widgets](https://pub.dev/packages/flutter_platform_widgets), and the `PlatformXxx`
-naming carries straight over. The biggest change is that some jobs have their own entry point
-instead of a generic dialog or sheet: `showPlatformConfirm`, `showPlatformChoices`,
-`PlatformActionsMenu`. Per-platform tweaks go through typed `MaterialXxxData` / `CupertinoXxxData`
-records (see [Customizing per platform](#customizing-per-platform)), the scope is intentionally
-Material and Cupertino only, and the AOT-pruning promise is checked by CI rather than taken on
-faith. Skim the [widget catalog](#widget-catalog) to find the equivalent of whatever you're using
-today.
+This package continues
+[flutter_platform_widgets](https://pub.dev/packages/flutter_platform_widgets), with the same
+`PlatformXxx` names. What changed:
+
+- Some jobs get their own entry point instead of a generic dialog or sheet: `showPlatformConfirm`,
+  `showPlatformChoices`, `PlatformActionsMenu`.
+- Per-platform tweaks go through typed records ([how](#customizing-per-platform)).
+- It covers Material and Cupertino only, and CI checks the pruning.
+
+The [widget catalog](#widget-catalog) maps what you use today.
 
 ---
 
 ## Contributing
 
-Issues and PRs welcome at <https://github.com/LahaLuhem/platform_adaptive_widgets>. Before sending a
-non-trivial change, read [`CODESTYLE.md`](./CODESTYLE.md) for the house style,
-[`.ai/AGENTS.md`](./.ai/AGENTS.md) for the hard rules and contributor / AI-agent guidelines, and
-[`APPENDIX.md`](./APPENDIX.md) for the design rationale.
+Issues and PRs welcome. Before a bigger change, read [`CODESTYLE.md`](./CODESTYLE.md) for the style,
+[`.ai/AGENTS.md`](./.ai/AGENTS.md) for the hard rules and [`APPENDIX.md`](./APPENDIX.md) for the
+reasons behind the design.
 
 ### Optional: AI-agent discovery symlinks
 
-The canonical text for `AGENTS.md` and `CLAUDE.md` lives under `.ai/`. The repo root holds
-**gitignored symlinks** (`AGENTS.md → .ai/AGENTS.md`, `CLAUDE.md → .ai/CLAUDE.md`,
-`example/AGENTS.md → example/.ai/AGENTS.md`) so coding agents that auto-discover root-level guidance
-files (Claude Code, Codex, Cursor, Copilot, …) find them without polluting the file tree with 2
-extra Markdown files at each level. The arrangement is opt-in per contributor:
+`AGENTS.md` and `CLAUDE.md` live under `.ai/`. Coding agents look for them at the root, so if you
+use one, add the gitignored symlinks once:
 
-- **If you use a coding agent**, set the symlinks up once from the repo root:
+```bash
+ln -s .ai/AGENTS.md AGENTS.md
+ln -s .ai/CLAUDE.md CLAUDE.md
+ln -s .ai/AGENTS.md example/AGENTS.md
+```
 
-  ```bash
-  ln -s .ai/AGENTS.md AGENTS.md
-  ln -s .ai/CLAUDE.md CLAUDE.md
-  ln -s .ai/AGENTS.md example/AGENTS.md
-  ```
-
-- **If you don't use one**, skip the step entirely. The canonical files under `.ai/` are committed.
-  Nothing in the build, lint, or test pipeline depends on the symlinks existing.
-- **If you want different agent guidance for your own workflow**, drop a real `AGENTS.md` or
-  `CLAUDE.md` at the repo root. A real file beats the symlink convention, your agent reads the root
-  file you put there instead of the canonical one under `.ai/`. The committed `.ai/` copies remain
-  the project default for everyone else.
-
-The `CODESTYLE.md` files are not symlinked, they sit directly at the repo root and at `example/`,
-since style serves humans and agents alike and is not AI-specific. See
-[`APPENDIX.md`](./APPENDIX.md#ai-files-symlinked) for the rationale behind the `.ai/` arrangement.
+Nothing in the build or CI needs them. A real `AGENTS.md` or `CLAUDE.md` at the root wins, for
+guidance of your own. The `CODESTYLE.md` files aren't under `.ai/`, since style is for people too
+([why `.ai/`](./APPENDIX.md#ai-files-symlinked)).
 
 ## Contributors
 
@@ -402,9 +367,5 @@ Made with [contrib.rocks](https://contrib.rocks).
 
 ## Used By
 
-This project is used by the following companies:
-
 - Didata Automatisering B.V
 - Dimerce B.V
-</content>
-</invoke>

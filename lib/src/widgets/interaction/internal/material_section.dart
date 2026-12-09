@@ -8,25 +8,28 @@ import '/src/widgets/interaction/internal/section_header.dart';
 @internal
 const kSelectListTextInset = EdgeInsetsDirectional.only(start: 72, end: 24);
 
+/// M3's compact margin, shared by a form section's fields and header.
+@internal
+const kFormSectionInset = EdgeInsets.symmetric(horizontal: 16);
+
 /// What androidx Preference and Android Settings put around a group's header.
 const _kHeaderSpacing = EdgeInsets.only(top: 24, bottom: 8);
 
-/// Nothing on Android has a footer under one group, so this follows Android Settings' end-of-page one.
+/// Android has no group footer, so this borrows Settings' end-of-page one.
 const _kFooterSpacing = EdgeInsets.symmetric(vertical: 16);
 
-/// A section's rows on Material, between its header and footer. The rows pad themselves, as
-/// Android's own list rows do.
+/// A section on Material. Its rows pad themselves, as Android's list rows do.
 @internal
 final class const MaterialSection({
   required final List<Widget> rows,
 
-  /// Where the header and footer text sits sideways, lined up with the rows.
+  /// Lines the header and footer up with the rows.
   required final EdgeInsetsGeometry textInset,
   final Widget? header,
   final Widget? footer,
   super.key,
 }) extends StatelessWidget {
-  /// Creates the Material frame around a section's rows.
+  /// Creates a Material section.
   this;
 
   @override
