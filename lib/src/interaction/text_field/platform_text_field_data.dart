@@ -74,8 +74,8 @@ enum CupertinoTextFieldStyle() {
 }
 
 /// Material-side settings for [PlatformTextField]. Its look comes from the app's
-/// [InputDecorationTheme], outlined where that picks no variant, so this holds only what the package
-/// doesn't draw, and what only Android reads.
+/// [InputDecorationTheme], outlined where that picks no variant, its messages wrapping unless that caps
+/// their lines. So this holds only what the package doesn't draw, and what only Android reads.
 final class const MaterialTextFieldData({
   /// M3's supporting text. Forwards to [InputDecoration.helperText].
   final String? helperText,
