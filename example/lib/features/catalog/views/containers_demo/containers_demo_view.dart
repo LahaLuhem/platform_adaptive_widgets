@@ -12,10 +12,11 @@ import '/features/catalog/widgets/property_editor/double_knob.dart';
 import '/features/catalog/widgets/property_editor/enum_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
+import '/features/catalog/widgets/property_editor/string_knob.dart';
 import 'containers_demo_view_model.dart';
 
-/// The Lists & containers section of the Catalog accordion, list tile, scrollbar, progress-indicator
-/// and expansion-tile playgrounds.
+/// The Lists & containers section of the Catalog accordion, list tile, form section, scrollbar,
+/// progress-indicator and expansion-tile playgrounds.
 class const ContainersDemoView({required final bool shouldEnable, super.key})
     extends StatelessWidget {
   @override
@@ -86,6 +87,38 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                 values: const {.threeLine, .titleHeight, .top, .bottom},
                 onChanged: viewModel.onListTileTitleAlignmentSelected,
                 onCleared: () => viewModel.onListTileTitleAlignmentSelected(null),
+              ),
+            ],
+          ),
+        ),
+        DemoCard(
+          title: 'PlatformFormSection',
+          description: 'A headed group on Material · an inset-grouped CupertinoFormSection.',
+          child: PropertyEditor(
+            preview: PlatformFormSection(
+              header: viewModel.sectionHeader.isEmpty ? null : Text(viewModel.sectionHeader),
+              footer: viewModel.sectionFooter.isEmpty ? null : Text(viewModel.sectionFooter),
+              children: [
+                PlatformListTile(
+                  title: const Text('Silence notifications'),
+                  trailing: PlatformSwitch(
+                    value: viewModel.shouldSilenceNotifications,
+                    onChanged: (value) => viewModel.onSilenceNotificationsToggled(value: value),
+                    isEnabled: shouldEnable,
+                  ),
+                ),
+              ],
+            ),
+            knobs: [
+              StringKnob(
+                label: 'header',
+                value: viewModel.sectionHeader,
+                onChanged: viewModel.onSectionHeaderChanged,
+              ),
+              StringKnob(
+                label: 'footer',
+                value: viewModel.sectionFooter,
+                onChanged: viewModel.onSectionFooterChanged,
               ),
             ],
           ),

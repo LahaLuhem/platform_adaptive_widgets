@@ -8,7 +8,8 @@ import 'package:material_ui/material_ui.dart' show RadioListTile;
 
 import '/src/models/platform_widget_base.dart';
 import '/src/widgets/interaction/internal/cupertino_checkmark_row.dart';
-import '/src/widgets/interaction/internal/select_list_section.dart';
+import '/src/widgets/interaction/internal/material_section.dart';
+import '/src/widgets/interaction/internal/section_header.dart';
 
 const _kSelectedMissingMessage = 'Pass one of the options as selected, or nothing shows picked.';
 
@@ -52,14 +53,16 @@ class const PlatformSingleSelectList<T extends Object>({
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
     assert(options.contains(selected), _kSelectedMissingMessage);
+    final header = this.header;
 
     return RadioGroup<T>(
       key: widgetKey,
       groupValue: selected,
       // No row is toggleable, so a pick is never cleared to null.
       onChanged: (option) => onChanged(option!),
-      child: MaterialSelectListSection(
-        header: header,
+      child: MaterialSection(
+        textInset: kSelectListTextInset,
+        header: header == null ? null : Text(header),
         rows: [
           for (final option in options)
             RadioListTile<T>(
@@ -81,7 +84,7 @@ class const PlatformSingleSelectList<T extends Object>({
 
     return CupertinoListSection.insetGrouped(
       key: widgetKey,
-      header: header == null ? null : SelectListHeader(text: header),
+      header: header == null ? null : SectionHeader(child: Text(header)),
       hasLeading: false,
       children: [
         for (final option in options)

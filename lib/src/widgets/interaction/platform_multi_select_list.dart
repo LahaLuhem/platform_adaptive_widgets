@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart' show CheckboxListTile;
 
 import '/src/models/platform_widget_base.dart';
 import '/src/widgets/interaction/internal/cupertino_checkmark_row.dart';
-import '/src/widgets/interaction/internal/select_list_section.dart';
+import '/src/widgets/interaction/internal/material_section.dart';
+import '/src/widgets/interaction/internal/section_header.dart';
 
 const _kSelectedOutsideMessage =
     'Pass only options as selected. The rest never shows, and drops out on the next tap.';
@@ -49,10 +50,12 @@ class const PlatformMultiSelectList<T extends Object>({
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
     assert(options.containsAll(selected), _kSelectedOutsideMessage);
+    final header = this.header;
 
-    return MaterialSelectListSection(
+    return MaterialSection(
       key: widgetKey,
-      header: header,
+      textInset: kSelectListTextInset,
+      header: header == null ? null : Text(header),
       rows: [
         for (final option in options)
           CheckboxListTile(
@@ -76,7 +79,7 @@ class const PlatformMultiSelectList<T extends Object>({
 
     return CupertinoListSection.insetGrouped(
       key: widgetKey,
-      header: header == null ? null : SelectListHeader(text: header),
+      header: header == null ? null : SectionHeader(child: Text(header)),
       hasLeading: false,
       children: [
         for (final option in options)
