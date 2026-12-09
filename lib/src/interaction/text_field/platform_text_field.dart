@@ -10,10 +10,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/src/foundation/platform_widget_base.dart';
+import '/src/interaction/internal/cupertino_outside_label.dart';
 import '/src/interaction/internal/field_decoration.dart';
 import '/src/interaction/internal/form_section_scope.dart';
+import '/src/interaction/internal/material_outside_label.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/upstream_context_menu.dart';
+import '/src/interaction/platform_label_position.dart';
 import '/src/interaction/text_field/platform_text_field_data.dart';
 import '/src/interaction/text_field/platform_validity.dart';
 import '/src/utils/internal/deprecation_messages.dart';
@@ -45,9 +48,13 @@ class const PlatformTextField({
   /// visible at all times by default.
   final Widget? suffix,
 
-  /// Names the field. Material floats it, Cupertino shows it as the placeholder unless there's a
-  /// [hintText]. Screen readers read it either way. Required from the next major.
+  /// Names the field. In it, Material floats it and Cupertino shows it as the placeholder unless there's
+  /// a [hintText]. Screen readers read it wherever [labelPosition] puts it. Required from the next major.
   final String? label,
+
+  /// Where [label] sits: in the field, or outside it with only [hintText] inside. Outside takes a
+  /// [label], and Cupertino can't put one outside a field that [expands], which sits in no form row.
+  final PlatformLabelPosition labelPosition = .inside,
 
   /// Whether the value passed its checks. An invalid one's message shows under the field while it's
   /// enabled, except on an iOS field that [expands]. Leave it out until the field is checked. Once it's
@@ -258,12 +265,15 @@ class const PlatformTextField({
   super.key,
 }) extends PlatformWidgetKeyedBase {
   /// Creates a platform-adaptive text field.
-  this;
+  this
+    : assert(labelPosition == .inside || label != null, 'A label outside the field needs a label.');
 
   @override
   @protected
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
+    final outsideLabel = _outsideLabel;
+
     final field = TextField(
       key: widgetKey,
       groupId: groupId,
@@ -327,7 +337,7 @@ class const PlatformTextField({
       cursorErrorColor: materialTextFieldData.cursorErrorColor,
       decoration:
           InputDecoration(
-            labelText: label,
+            labelText: outsideLabel != null ? null : label,
             hintText: hintText,
             helperText: materialTextFieldData.helperText,
             prefixText: materialTextFieldData.prefixText,
@@ -347,11 +357,14 @@ class const PlatformTextField({
       onTapAlwaysCalled: materialTextFieldData.onTapAlwaysCalled,
       statesController: materialTextFieldData.statesController,
     );
+    final labelled = outsideLabel == null
+        ? field
+        : MaterialOutsideLabel(label: outsideLabel, isEnabled: isEnabled, field: field);
 
     // Rows pad themselves in a section, as Android's own list rows do.
-    return FormSectionScope.contains(context)
-        ? Padding(padding: kFormSectionInset, child: field)
-        : field;
+    return !FormSectionScope.contains(context)
+        ? labelled
+        : Padding(padding: kFormSectionInset, child: labelled);
   }
 
   @override
@@ -360,7 +373,11 @@ class const PlatformTextField({
   Widget buildCupertino(BuildContext context) {
     final isInSection = FormSectionScope.contains(context);
     final label = this.label;
+    final outsideLabel = _outsideLabel;
     final shownError = _shownError;
+    // A local stays non-null inside the closure, where a field read wouldn't.
+    final onTapUpOutside = this.onTapUpOutside;
+
     final field = CupertinoTextField(
       key: widgetKey,
       groupId: groupId,
@@ -410,11 +427,9 @@ class const PlatformTextField({
       selectionControls: selectionControls,
       onTap: onTap,
       onTapOutside: onTapOutside,
-      // A local stays non-null inside the closure, where a field read wouldn't.
-      onTapUpOutside: switch (onTapUpOutside) {
-        null => null,
-        final onTapUpOutsideCallback => (event) => onTapUpOutsideCallback(event.toPointerUpEvent()),
-      },
+      onTapUpOutside: onTapUpOutside == null
+          ? null
+          : (event) => onTapUpOutside(event.toPointerUpEvent()),
       scrollController: scrollController,
       scrollPhysics: scrollPhysics,
       autofillHints: autofillHints,
@@ -428,17 +443,15 @@ class const PlatformTextField({
       spellCheckConfiguration: spellCheckConfiguration,
       magnifierConfiguration: magnifierConfiguration,
       // In a section its row draws the field.
-      decoration: isInSection
+      decoration: isInSection || cupertinoTextFieldData.style != .bordered
           ? null
-          : switch (cupertinoTextFieldData.style) {
-              .bordered => kDefaultCupertinoTextFieldDecoration,
-              .plain => null,
-            },
+          : kDefaultCupertinoTextFieldDecoration,
       clearButtonMode: cupertinoTextFieldData.clearButtonMode,
       clearButtonSemanticLabel: cupertinoTextFieldData.clearButtonSemanticLabel,
       crossAxisAlignment: cupertinoTextFieldData.crossAxisAlignment,
       padding: cupertinoTextFieldData.padding,
-      placeholder: cupertinoTextFieldData.placeholder ?? hintText ?? label,
+      placeholder:
+          cupertinoTextFieldData.placeholder ?? hintText ?? (outsideLabel == null ? label : null),
       placeholderStyle: cupertinoTextFieldData.placeholderStyle,
       prefix: cupertinoTextFieldData.prefix ?? prefix,
       prefixMode: cupertinoTextFieldData.prefixMode,
@@ -452,11 +465,19 @@ class const PlatformTextField({
         validity == null,
         "An expanding field can't show an error on iOS: cupertino_ui's form row stops it expanding.",
       );
+      assert(
+        labelPosition == .inside,
+        "An expanding field can't take a label outside it on iOS: cupertino_ui's form row stops it "
+        'expanding.',
+      );
       placed = field;
     } else {
       // The row keeps the field in one place whether or not an error shows, so typing isn't lost.
       final row = CupertinoFormRow(
         padding: isInSection ? null : .zero,
+        prefix: outsideLabel == null
+            ? null
+            : CupertinoOutsideLabel(label: outsideLabel, isInSection: isInSection),
         error: shownError == null ? null : Text(shownError),
         child: field,
       );
@@ -468,11 +489,14 @@ class const PlatformTextField({
     return label == null ? placed : Semantics(label: label, child: placed);
   }
 
+  /// [label] while it sits outside the field.
+  String? get _outsideLabel => labelPosition != .outside ? null : label;
+
   /// An invalid [validity]'s message, while the field is enabled.
   String? get _shownError {
     final validity = this.validity;
 
-    return isEnabled && validity is InvalidValidity ? validity.message : null;
+    return !isEnabled || validity is! InvalidValidity ? null : validity.message;
   }
 }
 

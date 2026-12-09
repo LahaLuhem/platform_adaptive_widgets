@@ -37,6 +37,7 @@ export 'src/interaction/expansion_tile/platform_expansion_tile_data.dart';
 export 'src/interaction/form_section/platform_form_section.dart';
 export 'src/interaction/form_section/platform_form_section_data.dart';
 export 'src/interaction/multi_select_list/platform_multi_select_list.dart';
+export 'src/interaction/platform_label_position.dart';
 export 'src/interaction/scrollbar/platform_scrollbar.dart';
 export 'src/interaction/scrollbar/platform_scrollbar_data.dart';
 export 'src/interaction/search_bar/platform_search_bar.dart';

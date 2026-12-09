@@ -9,11 +9,14 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/src/foundation/platform_widget_base.dart';
+import '/src/interaction/internal/cupertino_outside_label.dart';
 import '/src/interaction/internal/error_state_builder.dart';
 import '/src/interaction/internal/field_decoration.dart';
 import '/src/interaction/internal/form_section_scope.dart';
+import '/src/interaction/internal/material_outside_label.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/upstream_context_menu.dart';
+import '/src/interaction/platform_label_position.dart';
 import '/src/interaction/text_field/platform_text_field_data.dart';
 import '/src/interaction/text_form_field/platform_text_form_field_data.dart';
 
@@ -26,12 +29,15 @@ import '/src/interaction/text_form_field/platform_text_form_field_data.dart';
 /// Example:
 /// {@example /example/lib/snippets/interaction/text_form_field/platform_text_form_field.dart#platform_text_form_field}
 class const PlatformTextFormField({
-  /// Names the field. Material floats it, Cupertino shows it as the placeholder unless there's a
-  /// [hintText]. Screen readers read it either way.
+  /// Names the field. In it, Material floats it and Cupertino shows it as the placeholder unless there's
+  /// a [hintText]. Screen readers read it wherever [labelPosition] puts it.
   required final String label,
 
   /// Shown while the field is empty, in the label's place on Cupertino.
   final String? hintText,
+
+  /// Where [label] sits: in the field, or outside it with only [hintText] inside.
+  final PlatformLabelPosition labelPosition = .inside,
 
   // ---- Form -----------------------------------------------------------------
   /// Forwards to [TextFormField.controller] on Material and [CupertinoTextFormFieldRow.controller] on
@@ -194,6 +200,7 @@ class const PlatformTextFormField({
   @protected
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
+    final isLabelOutside = labelPosition == .outside;
     final field = ErrorStateBuilder(
       statesController: materialTextFormFieldData.statesController,
       builder: (statesController, hasError) => TextFormField(
@@ -243,7 +250,7 @@ class const PlatformTextFormField({
         contextMenuBuilder: contextMenuBuilder,
         spellCheckConfiguration: spellCheckConfiguration,
         decoration: InputDecoration(
-          labelText: label,
+          labelText: isLabelOutside ? null : label,
           hintText: hintText,
           helperText: materialTextFormFieldData.helperText,
           prefixText: materialTextFormFieldData.prefixText,
@@ -278,11 +285,14 @@ class const PlatformTextFormField({
         undoController: materialTextFormFieldData.undoController,
       ),
     );
+    final labelled = !isLabelOutside
+        ? field
+        : MaterialOutsideLabel(label: label, isEnabled: isEnabled, field: field);
 
     // Rows pad themselves in a section, as Android's own list rows do.
-    return FormSectionScope.contains(context)
-        ? Padding(padding: kFormSectionInset, child: field)
-        : field;
+    return !FormSectionScope.contains(context)
+        ? labelled
+        : Padding(padding: kFormSectionInset, child: labelled);
   }
 
   @override
@@ -290,9 +300,11 @@ class const PlatformTextFormField({
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) {
     final isInSection = FormSectionScope.contains(context);
+    final isLabelOutside = labelPosition == .outside;
 
     final row = CupertinoTextFormFieldRow(
       key: widgetKey,
+      prefix: isLabelOutside ? CupertinoOutsideLabel(label: label, isInSection: isInSection) : null,
       controller: controller,
       initialValue: initialValue,
       // Flutter's Form validates disabled fields too.
@@ -338,7 +350,7 @@ class const PlatformTextFormField({
       restorationId: restorationId,
       contextMenuBuilder: contextMenuBuilder,
       spellCheckConfiguration: spellCheckConfiguration,
-      placeholder: hintText ?? label,
+      placeholder: isLabelOutside ? hintText : hintText ?? label,
       // Outside a section, SwiftUI's plain bordered field.
       decoration: isInSection ? null : kDefaultCupertinoTextFieldDecoration,
       padding: isInSection ? null : .zero,
