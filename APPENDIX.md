@@ -191,7 +191,8 @@ separate label helps, since a placeholder goes once there's text. cupertino_ui's
 gap after its prefix
 ([source](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/form_row.dart#L131-L139)),
 so off a section, where the package draws the bordered field itself, it adds SwiftUI's 8pt. In a
-section the field's own inset leaves 7, upstream's, along with its other iOS 14 form spacing.
+section the field's own inset leaves 7, upstream's, along with its other iOS 14 form spacing
+([flutter/flutter#198327](https://github.com/flutter/flutter/issues/198327)).
 
 **Screen readers hear it once, as the field's name.** M3 makes a field's label its
 [accessibility label](https://m3.material.io/components/text-fields/accessibility#101b7337-c788-41c8-8027-7884da77bc89).
@@ -207,7 +208,7 @@ which goes once there's text (read through the app's accessibility runtime, on i
 
 **Left upstream:** material_ui's filled field without a label is 48dp, where M3 and Compose keep
 56
-([source](https://github.com/flutter/packages/blob/afdf7d4fb272f623427013a8bac436cfb18fa7bf/packages/material_ui/lib/src/input_decorator.dart#L2661-L2674)),
+([flutter/flutter#198334](https://github.com/flutter/flutter/issues/198334)),
 and TalkBack drops a filled field's label wherever it sits
 ([flutter/flutter#185266](https://github.com/flutter/flutter/issues/185266)).
 

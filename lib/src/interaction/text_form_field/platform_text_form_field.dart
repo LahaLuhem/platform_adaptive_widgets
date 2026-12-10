@@ -23,6 +23,17 @@ import '/src/interaction/text_form_field/platform_text_form_field_data.dart';
 /// Validates through Flutter's [Form]: [TextFormField] on Material, [CupertinoTextFormFieldRow] on
 /// Cupertino, as a row in a [PlatformFormSection] and a bordered field elsewhere, as SwiftUI's does.
 ///
+/// Known Flutter gaps:
+///
+/// - On Cupertino, the form row takes only part of its text field's settings, the clear button among
+///   them ([flutter/flutter#198329](https://github.com/flutter/flutter/issues/198329)).
+/// - On Cupertino, an empty field with its label inside and no [hintText] reads the label twice
+///   ([flutter/flutter#198330](https://github.com/flutter/flutter/issues/198330)).
+/// - On Material, an outlined field's floated label sticks out above it
+///   ([flutter/flutter#198332](https://github.com/flutter/flutter/issues/198332)).
+/// - On Material, a filled field with its label outside is 48 tall, not 56
+///   ([flutter/flutter#198334](https://github.com/flutter/flutter/issues/198334)).
+///
 /// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
 /// [HIG text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields#Best-practices).
 ///
@@ -207,7 +218,7 @@ class const PlatformTextFormField({
         key: widgetKey,
         controller: controller,
         initialValue: initialValue,
-        // Flutter's Form validates disabled fields too.
+        // Flutter's Form validates disabled fields too (https://github.com/flutter/flutter/issues/198331).
         validator: isEnabled ? validator : null,
         onSaved: onSaved,
         autovalidateMode: autovalidateMode,
@@ -307,7 +318,8 @@ class const PlatformTextFormField({
       prefix: isLabelOutside ? CupertinoOutsideLabel(label: label, isInSection: isInSection) : null,
       controller: controller,
       initialValue: initialValue,
-      // Flutter's Form validates disabled fields too.
+      // Flutter's Form validates disabled fields too (https://github.com/flutter/flutter/issues/198331),
+      // and the row never tells its FormField it's disabled (https://github.com/flutter/flutter/issues/198328).
       validator: isEnabled ? validator : null,
       onSaved: onSaved,
       autovalidateMode: autovalidateMode,
@@ -361,7 +373,8 @@ class const PlatformTextFormField({
     );
 
     return Semantics(
-      // cupertino_ui names the field by its placeholder alone, which drops out once there's text.
+      // cupertino_ui names the field by its placeholder alone, which drops out once there's text
+      // (https://github.com/flutter/flutter/issues/198330).
       label: label,
       // Off a section the row would stretch to fill bounded space.
       child: isInSection ? row : Column(mainAxisSize: .min, children: [row]),
