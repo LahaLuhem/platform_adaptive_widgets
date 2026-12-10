@@ -66,7 +66,7 @@ final class const MaterialTextFormFieldData({
   /// Lets the keyboard learn from what gets typed here.
   final bool enableIMEPersonalizedLearning = true,
 
-  /// {@macro flutter.services.TextInputConfiguration.enableSuggestions}
+  /// Forwards to [TextField.enableSuggestions].
   final bool enableSuggestions = true,
 
   /// Groups this field's undo history with other editors sharing the same id.
@@ -93,7 +93,7 @@ final class const MaterialTextFormFieldData({
   /// Fires [PlatformTextFormField.onTap] even on a field that already has focus.
   final bool onTapAlwaysCalled = false,
 
-  /// {@macro flutter.widgets.editableText.onTapOutside}
+  /// Forwards to [TextField.onTapOutside].
   final TapRegionCallback? onTapOutside,
 
   /// Forwards to [TextField.onTapUpOutside].
@@ -126,10 +126,10 @@ final class const CupertinoTextFormFieldData({
   /// `null` draws it like the typed text.
   final TextStyle? placeholderStyle = kDefaultCupertinoTextFormFieldPlaceholderStyle,
 
-  /// {@macro flutter.services.TextInputConfiguration.smartDashesType}
+  /// Forwards to [CupertinoTextField.smartDashesType].
   final SmartDashesType? smartDashesType,
 
-  /// {@macro flutter.services.TextInputConfiguration.smartQuotesType}
+  /// Forwards to [CupertinoTextField.smartQuotesType].
   final SmartQuotesType? smartQuotesType,
 }) {
   /// Creates Cupertino-side settings for [PlatformTextFormField].

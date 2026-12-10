@@ -169,7 +169,8 @@ class const PlatformTextFormField({
   /// Forwards to [TextField.onTap] on Material and [CupertinoTextField.onTap] on Cupertino.
   final GestureTapCallback? onTap,
 
-  /// {@macro flutter.widgets.editableText.onEditingComplete}
+  /// Forwards to [TextField.onEditingComplete] on Material and [CupertinoTextField.onEditingComplete] on
+  /// Cupertino.
   final VoidCallback? onEditingComplete,
 
   /// Forwards to [TextField.onSubmitted] on Material and [CupertinoTextField.onSubmitted] on Cupertino.
