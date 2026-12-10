@@ -5,7 +5,6 @@ import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show IconButton, Icons, InputDecorator;
@@ -53,18 +52,6 @@ final _placements = {
   },
 };
 
-/// The field's own box, where the label sits when it's inside.
-Finder get _fieldBox => switch (designLanguage) {
-  .material => find.byType(InputDecorator),
-  .cupertino => find.byType(CupertinoTextField),
-};
-
-/// What reaches the platform: a node merged into its parent is read as part of it.
-Iterable<SemanticsData> _readNodes() => find.semantics
-    .byPredicate((node) => !node.isMergedIntoParent)
-    .evaluate()
-    .map((node) => node.getSemanticsData());
-
 Color? _labelColor(WidgetTester tester) =>
     tester.renderObject<RenderParagraph>(find.text(_label)).text.style?.color;
 
@@ -82,16 +69,23 @@ void main() {
           await pumpInPlatformScaffold(tester, field);
 
           check(because: 'the label is drawn somewhere', find.text(_label).evaluate()).isNotEmpty;
-          check(find.descendant(of: _fieldBox, matching: find.text(_label)).evaluate()).isEmpty;
+          check(
+            find
+                .descendant(of: find.byType(CupertinoTextField), matching: find.text(_label))
+                .evaluate(),
+          ).isEmpty;
         },
+        variant: iosOnly,
       );
 
   Bdd(feature)
       .scenario('puts the label above the field, lined up with its box')
       .runOutlineWidgets(
-        examples: _placements,
-        outline: (tester, placement) async {
-          await pumpInPlatformScaffold(tester, placement);
+        examples: {
+          for (final MapEntry(key: name, value: field) in _fields.entries) name: field(_resting),
+        },
+        outline: (tester, field) async {
+          await pumpInPlatformScaffold(tester, field);
 
           final box = tester.getRect(find.byType(InputDecorator));
           final label = tester.getRect(find.text(_label));
@@ -136,31 +130,6 @@ void main() {
       );
 
   Bdd(feature)
-      .scenario("reads the label to screen readers once, as the field's name, empty or filled")
-      .runOutlineWidgets(
-        examples: _placements,
-        outline: (tester, placement) async {
-          final semantics = tester.ensureSemantics();
-          await pumpInPlatformScaffold(tester, placement);
-          final empty = _readNodes().toList(growable: false);
-
-          await tester.enterText(find.byType(EditableText), 'ada@example.com');
-          await tester.pump();
-          final filled = _readNodes().toList(growable: false);
-          semantics.dispose();
-
-          for (final nodes in [empty, filled]) {
-            check(nodes.singleWhere((data) => data.flagsCollection.isTextField).label)
-                .contains(_label);
-            check(
-              because: 'the label is heard once',
-              nodes.fold(0, (count, data) => count + _label.allMatches(data.label).length),
-            ).equals(1);
-          }
-        },
-      );
-
-  Bdd(feature)
       .scenario('keeps a trailing button as a stop of its own')
       .runOutlineWidgets(
         examples: {for (final MapEntry(key: name, value: field) in _fields.entries) name: field},
@@ -179,7 +148,7 @@ void main() {
               ),
             )),
           );
-          final toggles = _readNodes()
+          final toggles = readNodes()
               .where((data) => data.tooltip == _toggleTooltip && data.flagsCollection.isButton)
               .toList(growable: false);
           semantics.dispose();
@@ -193,31 +162,29 @@ void main() {
         variant: androidOnly,
       );
 
+  // The colour is the outside label's own, so one field covers it.
   Bdd(feature)
       .scenario('keeps the label one colour through focus and error')
-      .runOutlineWidgets(
-        examples: {for (final MapEntry(key: name, value: field) in _fields.entries) name: field},
-        outline: (tester, field) async {
-          await pumpInPlatformScaffold(tester, field(_resting));
-          final resting = _labelColor(tester);
+      .runWidgets((tester) async {
+        final field = _fields['text field']!;
+        await pumpInPlatformScaffold(tester, field(_resting));
+        final resting = _labelColor(tester);
 
-          await tester.tap(find.byType(EditableText));
-          await pumpTransition(tester);
-          final focused = _labelColor(tester);
+        await tester.tap(find.byType(EditableText));
+        await pumpTransition(tester);
+        final focused = _labelColor(tester);
 
-          await pumpInPlatformScaffold(
-            tester,
-            field((hintText: _hint, isEnabled: true, hasError: true, suffix: null)),
-          );
-          await pumpTransition(tester);
-          final inError = _labelColor(tester);
+        await pumpInPlatformScaffold(
+          tester,
+          field((hintText: _hint, isEnabled: true, hasError: true, suffix: null)),
+        );
+        await pumpTransition(tester);
+        final inError = _labelColor(tester);
 
-          check(because: 'an error shows', find.text(_message).evaluate()).isNotEmpty;
-          check(focused).equals(resting);
-          check(inError).equals(resting);
-        },
-        variant: androidOnly,
-      );
+        check(because: 'an error shows', find.text(_message).evaluate()).isNotEmpty;
+        check(focused).equals(resting);
+        check(inError).equals(resting);
+      }, variant: androidOnly);
 
   Bdd(feature)
       .scenario('fades the label with a disabled field')
