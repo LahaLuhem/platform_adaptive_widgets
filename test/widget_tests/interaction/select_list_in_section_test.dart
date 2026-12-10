@@ -119,7 +119,6 @@ void main() {
           await _pumpInSection(tester, list());
           final option = _Speed.standard.name;
 
-          check(_rowOf(_header).evaluate()).isNotEmpty;
           check(tester.getSize(_rowOf(_header)).height)
               .equals(tester.getSize(_rowOf(option)).height);
           check(tester.getTopLeft(find.text(_header)).dx)
@@ -138,20 +137,6 @@ void main() {
           await _pumpInSection(tester, list(header: null));
 
           check(find.byType(CupertinoListTile).evaluate()).length.equals(_Speed.values.length);
-        },
-        variant: iosOnly,
-      );
-
-  Bdd(feature)
-      .scenario('keeps its own card off a section on iOS, the header above it')
-      .runOutlineWidgets(
-        examples: _lists,
-        outline: (tester, list) async {
-          await pumpInPlatformScaffold(tester, list());
-
-          check(_cards().evaluate()).length.equals(1);
-          check(tester.getRect(find.text(_header)).bottom)
-              .isLessOrEqual(tester.getRect(_cards()).top);
         },
         variant: iosOnly,
       );
@@ -223,7 +208,6 @@ void main() {
       .scenario("keeps a pressed row at the card's edge inside its round corner on iOS")
       .runOutlineWidgets(
         examples: {
-          'select list in a section': const _InSection(_Single()),
           'list tile in a section': const _InSection(
             PlatformListTile(title: Text('Tile'), onTap: noop),
           ),

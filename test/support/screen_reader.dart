@@ -11,6 +11,12 @@ FinderBase<SemanticsNode> buttonsNamed(String name) => find.semantics.byPredicat
   return data.flagsCollection.isButton && (data.label == name || data.tooltip == name);
 });
 
+/// What reaches the platform: a node merged into its parent is read as part of it.
+Iterable<SemanticsData> readNodes() => find.semantics
+    .byPredicate((node) => !node.isMergedIntoParent)
+    .evaluate()
+    .map((node) => node.getSemanticsData());
+
 /// Whether a screen reader hears [data] as picked: a checked control on Material, a selected row on iOS.
 bool readsAsPicked(SemanticsData data) => switch (designLanguage) {
   .material => data.flagsCollection.isChecked == CheckedState.isTrue,

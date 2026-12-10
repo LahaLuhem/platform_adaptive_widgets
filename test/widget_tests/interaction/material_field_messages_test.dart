@@ -24,8 +24,6 @@ typedef _Step = Future<void> Function(WidgetTester tester);
 
 String? _failing(String? _) => _message;
 
-String? _failingLong(String? _) => _long;
-
 Finder get _errorIcon => find.byIcon(Icons.error);
 
 Future<void> _pump(
@@ -202,23 +200,15 @@ void main() {
         variant: androidOnly,
       );
 
+  // The line caps live in the decoration both fields share, so one field covers them.
   Bdd(feature)
       .scenario('wraps long errors and supporting text uncut')
       .runOutlineWidgets(
         examples: {
-          'text field error': const PlatformTextField(label: _label, validity: .invalid(_long)),
-          'text field supporting text': const PlatformTextField(
+          'errors': const PlatformTextField(label: _label, validity: .invalid(_long)),
+          'supporting text': const PlatformTextField(
             label: _label,
             materialTextFieldData: MaterialTextFieldData(helperText: _long),
-          ),
-          'text form field error': const PlatformTextFormField(
-            label: _label,
-            validator: _failingLong,
-            autovalidateMode: .always,
-          ),
-          'text form field supporting text': const PlatformTextFormField(
-            label: _label,
-            materialTextFormFieldData: MaterialTextFormFieldData(helperText: _long),
           ),
         },
         outline: (tester, field) async {

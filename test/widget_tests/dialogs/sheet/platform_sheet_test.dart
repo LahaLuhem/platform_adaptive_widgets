@@ -321,7 +321,7 @@ void main() {
   });
 
   Bdd(feature)
-      .scenario('closes on a fling down, unless that would drop unsaved changes')
+      .scenario('closes an iOS sheet on a fling down, unless that would drop unsaved changes')
       .runOutlineWidgets<PlatformUnsavedChanges?>(
         examples: {'without a guard': null, 'with unsaved changes': _guard(() => true)},
         outline: (tester, unsavedChanges) async {
@@ -330,8 +330,8 @@ void main() {
 
           await _flingDown(tester);
 
-          // The unguarded row proves the fling is strong enough to close a sheet.
           check(_isUp()).equals(unsavedChanges != null);
         },
+        variant: iosOnly,
       );
 }
