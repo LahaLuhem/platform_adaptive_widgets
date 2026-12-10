@@ -45,9 +45,8 @@ import '/src/utils/design_language.dart';
 ///   ([flutter/flutter#169832](https://github.com/flutter/flutter/issues/169832)).
 /// - On Material, long content opens up to the full screen, where M3 opens at half and pulls to full
 ///   ([flutter/flutter#195041](https://github.com/flutter/flutter/issues/195041)).
-/// - A sheet with [unsavedChanges] can't be swiped closed, since a swipe wouldn't ask
-///   ([flutter/flutter#171878](https://github.com/flutter/flutter/issues/171878) on iOS,
-///   [flutter/flutter#152120](https://github.com/flutter/flutter/issues/152120) on Android).
+/// - On iOS, a sheet with [unsavedChanges] can't be swiped closed, since a swipe wouldn't ask
+///   ([flutter/flutter#171878](https://github.com/flutter/flutter/issues/171878)).
 ///
 /// Guidelines: [M3 bottom sheets](https://m3.material.io/components/bottom-sheets/guidelines),
 /// [HIG sheets](https://developer.apple.com/design/human-interface-guidelines/sheets).
@@ -71,7 +70,6 @@ Future<T?> showPlatformSheet<T>({
     useRootNavigator: true,
     // A handle moves a sheet between its heights, and this one has a single height.
     showDragHandle: false,
-    enableDrag: unsavedChanges == null,
     backgroundColor: backgroundColor,
     routeSettings: routeSettings,
     builder: (context) => _UnsavedChangesScope(
@@ -97,6 +95,7 @@ Future<T?> showPlatformSheet<T>({
   .cupertino => showCupertinoSheet<T>(
     context: context,
     settings: routeSettings,
+    // Unlike Material's, a swipe here closes without asking the PopScope.
     enableDrag: unsavedChanges == null,
     // Not handed the sheet's scroll controller: cupertino_ui's scroll path ignores `enableDrag`, so a
     // guarded sheet could still close through a list.

@@ -87,6 +87,11 @@ Finder _wayOut(WidgetTester tester) => switch (designLanguage) {
 Finder _askCancel(WidgetTester tester) =>
     find.text(cancelLabel(tester.element(find.byKey(_bodyKey)))).last;
 
+Future<void> _flingDown(WidgetTester tester) async {
+  await tester.flingFrom(tester.getCenter(find.byKey(_bodyKey)), const Offset(0, 500), 2000);
+  await pumpTransition(tester);
+}
+
 Future<double> _sheetHeightAround(WidgetTester tester, double bodyHeight) async {
   unawaited(
     _open(
@@ -237,6 +242,17 @@ void main() {
         check(_isUp()).isTrue;
       }, variant: androidOnly);
 
+  Bdd(feature)
+      .scenario('asks before a fling closes it with unsaved changes')
+      .runWidgets((tester) async {
+        unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => true)));
+        await pumpTransition(tester);
+
+        await _flingDown(tester);
+
+        check(_isAsking()).isTrue;
+      }, variant: androidOnly);
+
   Bdd(feature).scenario('stays up when the person keeps their changes').runWidgets((tester) async {
     unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => true)));
     await pumpTransition(tester);
@@ -312,12 +328,7 @@ void main() {
           unawaited(_open(await _pumpPhone(tester), unsavedChanges: unsavedChanges));
           await pumpTransition(tester);
 
-          await tester.flingFrom(
-            tester.getCenter(find.byKey(_bodyKey)),
-            const Offset(0, 500),
-            2000,
-          );
-          await pumpTransition(tester);
+          await _flingDown(tester);
 
           // The unguarded row proves the fling is strong enough to close a sheet.
           check(_isUp()).equals(unsavedChanges != null);

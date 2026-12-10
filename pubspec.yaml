@@ -36,8 +36,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.11.1
-  cupertino_ui: ^1.1.7
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
   minted_chronology: ^1.1.0
   smooth_sheets: ^1.4.0
 
