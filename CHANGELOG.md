@@ -1,13 +1,31 @@
 ## [Unreleased]
 ### Added
-- \[#105\] PlatformWidgetBase, for an app widget with a look per platform
+- \[#105\] PlatformWidgetBase: for an app widget with a look per platform
+- \[#109\] PlatformTextFormField: a text field that validates through Flutter's Form
+- \[#109\] PlatformFormSection: which groups a form's rows: inset-grouped on iOS, a headed section on Android
+- \[#109\] labelPosition on both text fields, to put the label outside the field
+- \[#109\] PlatformTextField.label, its name, and PlatformTextField.validity, the error to show
+- \[#109\] CupertinoTextFieldData.style, bordered or plain, and MaterialFormSectionData.fieldVariant, filled or outlined fields in a section
+- \[#109\] CupertinoFormSectionData.backgroundColor, the colour around a form section's card on iOS
 
 ### Changed
 - Require Flutter 3.50 and Dart 3.14
+- \[#109\] Bumps cupertino\_ui to 1.1.8 and material\_ui to 1.13.0
+- \[#109\] Material text fields go outlined where the app's theme picks no variant
+- \[#109\] Material text field errors keep their line, wrap uncut and show an error icon
+- \[#109\] On iOS, PlatformTextField is a row in a PlatformFormSection, and screen readers always hear its label
+- \[#109\] On iOS, select lists head like a form section, and join one they sit in
+- \[#109\] A disabled text field shows no error
 
 ### Deprecated
 - \[#105\] platformValue and co keep both looks in release builds. Switch on designLanguage instead
 - \[#105\] PlatformWidget and PlatformWidgetBuilder, for the same reason. Extend PlatformWidgetBase, or switch on designLanguage for a one-off
+- \[#109\] PlatformTextField's one-platform settings, like smartDashesType and enableSuggestions. Set them on CupertinoTextFieldData and MaterialTextFieldData
+- \[#109\] The text field records' decoration, ignored from now. The app's InputDecorationTheme draws Material's look, CupertinoTextFieldData.style iOS's
+
+### Fixed
+- \[#109\] A sheet with unsaved changes asks before an Android swipe closes it
+- \[#109\] Select list headers read to screen readers on their own, as headings
 
 ## [3.2.0] - 2026-11-21
 ### Added
