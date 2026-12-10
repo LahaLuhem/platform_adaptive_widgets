@@ -1,10 +1,16 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListSection;
+/// @docImport 'package:cupertino_ui/cupertino_ui.dart';
+///
+/// @docImport '/src/interaction/form_section/platform_form_section.dart';
+library;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show CheckboxListTile;
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_checkmark_row.dart';
+import '/src/interaction/internal/cupertino_select_section.dart';
+import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/section_header.dart';
 
@@ -12,6 +18,7 @@ const _kSelectedOutsideMessage =
     'Pass only options as selected. The rest never shows, and drops out on the next tap.';
 
 /// [CheckboxListTile]s on Material, checkmark rows in an inset-grouped [CupertinoListSection] on Cupertino.
+/// In a [PlatformFormSection] the rows join the section's, the header a row above them on Cupertino.
 ///
 /// A tap on a row adds its option or drops it.
 ///
@@ -51,14 +58,17 @@ class const PlatformMultiSelectList<T extends Object>({
   Widget buildMaterial(BuildContext context) {
     assert(options.containsAll(selected), _kSelectedOutsideMessage);
     final header = this.header;
+    final isInSection = FormSectionScope.contains(context);
 
     // The list's node, named by the header, as the single list's radio group is.
     return Semantics(
       container: true,
       child: MaterialSection(
         key: widgetKey,
-        textInset: kSelectListTextInset,
-        header: header == null ? null : Text(header),
+        textInset: !isInSection ? kSelectListTextInset : kFormSectionInset,
+        header: header == null
+            ? null
+            : SectionHeader(isInSection: isInSection, child: Text(header)),
         rows: [
           for (final option in options)
             CheckboxListTile(
@@ -79,25 +89,20 @@ class const PlatformMultiSelectList<T extends Object>({
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) {
     assert(options.containsAll(selected), _kSelectedOutsideMessage);
-    final header = this.header;
 
-    // As on Material.
-    return Semantics(
-      container: true,
-      child: CupertinoListSection.insetGrouped(
-        key: widgetKey,
-        header: header == null ? null : SectionHeader(child: Text(header)),
-        hasLeading: false,
-        children: [
-          for (final option in options)
-            CupertinoCheckmarkRow(
-              label: label(option),
-              isPicked: selected.contains(option),
-              onTap: () => onChanged(_toggled(option)),
-              isEnabled: isEnabled,
-            ),
-        ],
-      ),
+    return CupertinoSelectSection(
+      key: widgetKey,
+      header: header,
+      isEnabled: isEnabled,
+      rows: [
+        for (final option in options)
+          CupertinoCheckmarkRow(
+            label: label(option),
+            isPicked: selected.contains(option),
+            onTap: () => onChanged(_toggled(option)),
+            isEnabled: isEnabled,
+          ),
+      ],
     );
   }
 

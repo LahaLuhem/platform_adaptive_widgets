@@ -1,19 +1,25 @@
+/// @docImport 'package:cupertino_ui/cupertino_ui.dart';
+///
 /// @docImport '/src/dialogs/menu_picker/platform_menu_picker.dart';
+/// @docImport '/src/interaction/form_section/platform_form_section.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListSection;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show RadioListTile;
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_checkmark_row.dart';
+import '/src/interaction/internal/cupertino_select_section.dart';
+import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/section_header.dart';
 
 const _kSelectedMissingMessage = 'Pass one of the options as selected, or nothing shows picked.';
 
 /// [RadioListTile]s on Material, checkmark rows in an inset-grouped [CupertinoListSection] on Cupertino.
+/// In a [PlatformFormSection] the rows join the section's, the header a row above them on Cupertino,
+/// as in SwiftUI's inline picker.
 ///
 /// One option is always picked, so a tap on the picked row does nothing. Past 5 options, M3 suggests
 /// a menu, so use [PlatformMenuPicker].
@@ -54,6 +60,7 @@ class const PlatformSingleSelectList<T extends Object>({
   Widget buildMaterial(BuildContext context) {
     assert(options.contains(selected), _kSelectedMissingMessage);
     final header = this.header;
+    final isInSection = FormSectionScope.contains(context);
 
     // The radio group is the list's node, named by the header, as M3 asks.
     return RadioGroup<T>(
@@ -62,8 +69,10 @@ class const PlatformSingleSelectList<T extends Object>({
       // No row is toggleable, so a pick is never cleared to null.
       onChanged: (option) => onChanged(option!),
       child: MaterialSection(
-        textInset: kSelectListTextInset,
-        header: header == null ? null : Text(header),
+        textInset: !isInSection ? kSelectListTextInset : kFormSectionInset,
+        header: header == null
+            ? null
+            : SectionHeader(isInSection: isInSection, child: Text(header)),
         rows: [
           for (final option in options)
             RadioListTile<T>(
@@ -81,27 +90,22 @@ class const PlatformSingleSelectList<T extends Object>({
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) {
     assert(options.contains(selected), _kSelectedMissingMessage);
-    final header = this.header;
 
-    // The list's node, named by the header, as Material's radio group is.
-    return Semantics(
-      container: true,
-      child: CupertinoListSection.insetGrouped(
-        key: widgetKey,
-        header: header == null ? null : SectionHeader(child: Text(header)),
-        hasLeading: false,
-        children: [
-          for (final option in options)
-            CupertinoCheckmarkRow(
-              label: label(option),
-              isPicked: option == selected,
-              onTap: () {
-                if (option != selected) onChanged(option);
-              },
-              isEnabled: isEnabled,
-            ),
-        ],
-      ),
+    return CupertinoSelectSection(
+      key: widgetKey,
+      header: header,
+      isEnabled: isEnabled,
+      rows: [
+        for (final option in options)
+          CupertinoCheckmarkRow(
+            label: label(option),
+            isPicked: option == selected,
+            onTap: () {
+              if (option != selected) onChanged(option);
+            },
+            isEnabled: isEnabled,
+          ),
+      ],
     );
   }
 }

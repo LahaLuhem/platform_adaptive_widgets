@@ -10,3 +10,8 @@ Future<({Uint8List rgba, int width})> pixelsOf(WidgetTester tester, Finder finde
 
   return (rgba: rgba, width: width);
 }
+
+/// The pixel at [point], in physical pixels, as RGBA packed into one int.
+int rgbaAt(({Uint8List rgba, int width}) pixels, Offset point) =>
+    ByteData.sublistView(pixels.rgba)
+        .getUint32((point.dy.round() * pixels.width + point.dx.round()) * 4);

@@ -201,7 +201,7 @@ class const PlatformTextFormField({
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
     final isLabelOutside = labelPosition == .outside;
-    final field = ErrorStateBuilder(
+    final materialTextFormField = ErrorStateBuilder(
       statesController: materialTextFormFieldData.statesController,
       builder: (statesController, hasError) => TextFormField(
         key: widgetKey,
@@ -286,8 +286,8 @@ class const PlatformTextFormField({
       ),
     );
     final labelled = !isLabelOutside
-        ? field
-        : MaterialOutsideLabel(label: label, isEnabled: isEnabled, field: field);
+        ? materialTextFormField
+        : MaterialOutsideLabel(label: label, isEnabled: isEnabled, field: materialTextFormField);
 
     // Rows pad themselves in a section, as Android's own list rows do.
     return !FormSectionScope.contains(context)

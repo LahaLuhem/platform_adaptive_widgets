@@ -274,7 +274,7 @@ class const PlatformTextField({
   Widget buildMaterial(BuildContext context) {
     final outsideLabel = _outsideLabel;
 
-    final field = TextField(
+    final materialTextField = TextField(
       key: widgetKey,
       groupId: groupId,
       controller: controller,
@@ -358,8 +358,8 @@ class const PlatformTextField({
       statesController: materialTextFieldData.statesController,
     );
     final labelled = outsideLabel == null
-        ? field
-        : MaterialOutsideLabel(label: outsideLabel, isEnabled: isEnabled, field: field);
+        ? materialTextField
+        : MaterialOutsideLabel(label: outsideLabel, isEnabled: isEnabled, field: materialTextField);
 
     // Rows pad themselves in a section, as Android's own list rows do.
     return !FormSectionScope.contains(context)
@@ -375,10 +375,9 @@ class const PlatformTextField({
     final label = this.label;
     final outsideLabel = _outsideLabel;
     final shownError = _shownError;
-    // A local stays non-null inside the closure, where a field read wouldn't.
     final onTapUpOutside = this.onTapUpOutside;
 
-    final field = CupertinoTextField(
+    final cupertinoTextField = CupertinoTextField(
       key: widgetKey,
       groupId: groupId,
       controller: controller,
@@ -470,7 +469,7 @@ class const PlatformTextField({
         "An expanding field can't take a label outside it on iOS: cupertino_ui's form row stops it "
         'expanding.',
       );
-      placed = field;
+      placed = cupertinoTextField;
     } else {
       // The row keeps the field in one place whether or not an error shows, so typing isn't lost.
       final row = CupertinoFormRow(
@@ -479,7 +478,7 @@ class const PlatformTextField({
             ? null
             : CupertinoOutsideLabel(label: outsideLabel, isInSection: isInSection),
         error: shownError == null ? null : Text(shownError),
-        child: field,
+        child: cupertinoTextField,
       );
       // Off a section the row would stretch to fill bounded space.
       placed = isInSection ? row : Column(mainAxisSize: .min, children: [row]);
