@@ -227,7 +227,8 @@ picker does, on Android as Google's own settings group them
 **iOS: rows in the section's card, the header a row above them.** Inside a section, SwiftUI's
 [inline picker](https://developer.apple.com/documentation/swiftui/inlinepickerstyle) turns its
 label into a row drawn like its options, which VoiceOver reads as a heading. Straight in a `Form`
-the label heads a section of its own instead, the list's look off a section. Without a label, as
+the label heads a section of its own instead, in the form's header style. So off a section the
+list is cupertino_ui's form section, as a `PlatformFormSection` is. Without a label, as
 with [`labelsHidden()`](https://developer.apple.com/documentation/swiftui/view/labelshidden()),
 there's no row. Disabled, the options grey out and the label row doesn't, but VoiceOver hears all
 of them dimmed. The [HIG](https://developer.apple.com/design/human-interface-guidelines/pickers)

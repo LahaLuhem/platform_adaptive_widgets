@@ -17,7 +17,7 @@ import '/src/interaction/internal/section_header.dart';
 
 const _kSelectedMissingMessage = 'Pass one of the options as selected, or nothing shows picked.';
 
-/// [RadioListTile]s on Material, checkmark rows in an inset-grouped [CupertinoListSection] on Cupertino.
+/// [RadioListTile]s on Material, checkmark rows in an inset-grouped [CupertinoFormSection] on Cupertino.
 /// In a [PlatformFormSection] the rows join the section's, the header a row above them on Cupertino,
 /// as in SwiftUI's inline picker.
 ///
