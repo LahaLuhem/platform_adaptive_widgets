@@ -2,7 +2,7 @@
 /// @docImport '/src/painting/list_tile/platform_list_tile.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoFormSection;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoColors, CupertinoFormSection;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
@@ -39,6 +39,9 @@ class const PlatformFormSection({
 
   /// Material's own settings.
   final MaterialFormSectionData materialFormSectionData = const MaterialFormSectionData(),
+
+  /// Cupertino's own settings.
+  final CupertinoFormSectionData cupertinoFormSectionData = const CupertinoFormSectionData(),
   super.widgetKey,
   super.key,
 }) extends PlatformWidgetKeyedBase {
@@ -101,6 +104,9 @@ class const PlatformFormSection({
           key: widgetKey,
           header: header == null ? null : SectionHeader(child: header),
           footer: footer,
+          // cupertino_ui's own default, since the parameter takes no null.
+          backgroundColor:
+              cupertinoFormSectionData.backgroundColor ?? CupertinoColors.systemGroupedBackground,
           // As cupertino_ui's list section does, so a pressed row keeps the card's round corners.
           clipBehavior: .hardEdge,
           children: children,

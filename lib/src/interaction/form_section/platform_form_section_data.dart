@@ -1,8 +1,11 @@
 // Named after the widget it serves, not after its first declaration.
 // ignore_for_file: prefer-match-file-name
 
+/// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
 library;
+
+import 'package:flutter/widgets.dart';
 
 /// M3's 2 text field variants. A form shouldn't mix them.
 enum MaterialTextFieldVariant() {
@@ -19,5 +22,15 @@ final class const MaterialFormSectionData({
   final MaterialTextFieldVariant? fieldVariant,
 }) {
   /// Creates Material-side settings for [PlatformFormSection].
+  this;
+}
+
+/// Cupertino-side settings for [PlatformFormSection].
+final class const CupertinoFormSectionData({
+  /// Forwards to [CupertinoFormSection.backgroundColor], around the card. Left out, cupertino_ui's
+  /// grouped grey.
+  final Color? backgroundColor,
+}) {
+  /// Creates Cupertino-side settings for [PlatformFormSection].
   this;
 }
