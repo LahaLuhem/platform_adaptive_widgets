@@ -1,7 +1,8 @@
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListSection, CupertinoListTile;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoFormSection, CupertinoListSection, CupertinoListTile;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -28,9 +29,11 @@ final class const CupertinoSelectSection({
     return Semantics(
       container: true,
       child: !FormSectionScope.contains(context)
-          ? CupertinoListSection.insetGrouped(
+          // A form section, header and all, as SwiftUI's picker heads a section of its own.
+          ? CupertinoFormSection.insetGrouped(
               header: header == null ? null : SectionHeader(child: Text(header)),
-              hasLeading: false,
+              // As in a PlatformFormSection, so a pressed row keeps the card's round corners.
+              clipBehavior: .hardEdge,
               children: rows,
             )
           : CupertinoListSection.insetGrouped(

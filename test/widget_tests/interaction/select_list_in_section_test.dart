@@ -53,21 +53,21 @@ const Map<String, Widget Function({bool isEnabled, String? header})> _lists = {
   'multi select list': _Multi.new,
 };
 
-/// [list] last in a headed section under a field, in a list item, where forms usually sit.
-Future<void> _pumpInSection(WidgetTester tester, Widget list) => pumpInPlatformScaffold(
-  tester,
-  ListView(
+/// [list] last in a headed section under a field.
+class const _InSection(final Widget list) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => PlatformFormSection(
+    header: const Text('Delivery'),
     children: [
-      PlatformFormSection(
-        header: const Text('Delivery'),
-        children: [
-          const PlatformTextFormField(label: 'Address'),
-          list,
-        ],
-      ),
+      const PlatformTextFormField(label: 'Address'),
+      list,
     ],
-  ),
-);
+  );
+}
+
+/// [list] in a section, in a list item, where forms usually sit.
+Future<void> _pumpInSection(WidgetTester tester, Widget list) =>
+    pumpInPlatformScaffold(tester, ListView(children: [_InSection(list)]));
 
 /// The rounded cards cupertino_ui's sections draw.
 Finder _cards() => find.byWidgetPredicate(
@@ -223,11 +223,14 @@ void main() {
       .scenario("keeps a pressed row at the card's edge inside its round corner on iOS")
       .runOutlineWidgets(
         examples: {
-          'select list': const _Single(),
-          'list tile': const PlatformListTile(title: Text('Tile'), onTap: noop),
+          'select list in a section': const _InSection(_Single()),
+          'list tile in a section': const _InSection(
+            PlatformListTile(title: Text('Tile'), onTap: noop),
+          ),
+          'select list on its own': const _Single(),
         },
-        outline: (tester, row) async {
-          await _pumpInSection(tester, row);
+        outline: (tester, tree) async {
+          await pumpInPlatformScaffold(tester, ListView(children: [tree]));
           final card = tester.getRect(_cards());
           // The last row, pressed.
           final gesture = await tester.startGesture(card.bottomCenter - const Offset(0, 4));

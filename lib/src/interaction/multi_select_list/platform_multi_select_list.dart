@@ -17,7 +17,7 @@ import '/src/interaction/internal/section_header.dart';
 const _kSelectedOutsideMessage =
     'Pass only options as selected. The rest never shows, and drops out on the next tap.';
 
-/// [CheckboxListTile]s on Material, checkmark rows in an inset-grouped [CupertinoListSection] on Cupertino.
+/// [CheckboxListTile]s on Material, checkmark rows in an inset-grouped [CupertinoFormSection] on Cupertino.
 /// In a [PlatformFormSection] the rows join the section's, the header a row above them on Cupertino.
 ///
 /// A tap on a row adds its option or drops it.
