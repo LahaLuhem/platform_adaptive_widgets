@@ -3,6 +3,7 @@
 
 import 'package:bdd_framework/flutter_widget_test.dart';
 import 'package:checks/checks.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
@@ -75,4 +76,26 @@ void main() {
           check(timesHeard.filled).equals(1);
         },
       );
+
+  final untilUpstream = BddFeature("A field's name for screen readers, until upstream");
+
+  Bdd(
+    untilUpstream,
+  ).scenario("cupertino_ui's text field loses its placeholder's name once filled").runWidgets((
+    tester,
+  ) async {
+    final names = await _emptyAndFilled(
+      tester,
+      const CupertinoTextField(placeholder: _label),
+      () => readNodes().singleWhere((data) => data.flagsCollection.isTextField).label,
+    );
+
+    check(because: 'the placeholder names it while empty', names.empty).equals(_label);
+    check(
+      because:
+          'Upstream keeps it now (https://github.com/flutter/flutter/issues/198330). Drop the '
+          "fields' `Semantics` label where the placeholder is the label, so it isn't read twice.",
+      names.filled,
+    ).isEmpty;
+  }, variant: iosOnly);
 }

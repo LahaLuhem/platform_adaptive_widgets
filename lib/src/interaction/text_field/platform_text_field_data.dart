@@ -105,7 +105,7 @@ final class const MaterialTextFieldData({
   /// Lets the keyboard learn from what gets typed here.
   final bool enableIMEPersonalizedLearning = true,
 
-  /// {@macro flutter.services.TextInputConfiguration.enableSuggestions}
+  /// Forwards to [TextField.enableSuggestions].
   final bool enableSuggestions = true,
 
   /// Tells the keyboard which languages to expect.
@@ -169,10 +169,10 @@ final class const CupertinoTextFieldData({
   /// Forwards to [CupertinoTextField.prefixMode].
   final OverlayVisibilityMode prefixMode = kDefaultCupertinoTextFieldPrefixMode,
 
-  /// {@macro flutter.services.TextInputConfiguration.smartDashesType}
+  /// Forwards to [CupertinoTextField.smartDashesType].
   final SmartDashesType? smartDashesType,
 
-  /// {@macro flutter.services.TextInputConfiguration.smartQuotesType}
+  /// Forwards to [CupertinoTextField.smartQuotesType].
   final SmartQuotesType? smartQuotesType,
 
   /// Sits after the input. [suffixMode] decides when it's on screen.
