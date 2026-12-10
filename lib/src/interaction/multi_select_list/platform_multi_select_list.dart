@@ -52,21 +52,25 @@ class const PlatformMultiSelectList<T extends Object>({
     assert(options.containsAll(selected), _kSelectedOutsideMessage);
     final header = this.header;
 
-    return MaterialSection(
-      key: widgetKey,
-      textInset: kSelectListTextInset,
-      header: header == null ? null : Text(header),
-      rows: [
-        for (final option in options)
-          CheckboxListTile(
-            value: selected.contains(option),
-            onChanged: (_) => onChanged(_toggled(option)),
-            enabled: isEnabled ? null : false,
-            title: Text(label(option)),
-            // Where the single list's radios sit, which the header lines up with.
-            controlAffinity: .leading,
-          ),
-      ],
+    // The list's node, named by the header, as the single list's radio group is.
+    return Semantics(
+      container: true,
+      child: MaterialSection(
+        key: widgetKey,
+        textInset: kSelectListTextInset,
+        header: header == null ? null : Text(header),
+        rows: [
+          for (final option in options)
+            CheckboxListTile(
+              value: selected.contains(option),
+              onChanged: (_) => onChanged(_toggled(option)),
+              enabled: isEnabled ? null : false,
+              title: Text(label(option)),
+              // Where the single list's radios sit, which the header lines up with.
+              controlAffinity: .leading,
+            ),
+        ],
+      ),
     );
   }
 
@@ -77,19 +81,23 @@ class const PlatformMultiSelectList<T extends Object>({
     assert(options.containsAll(selected), _kSelectedOutsideMessage);
     final header = this.header;
 
-    return CupertinoListSection.insetGrouped(
-      key: widgetKey,
-      header: header == null ? null : SectionHeader(child: Text(header)),
-      hasLeading: false,
-      children: [
-        for (final option in options)
-          CupertinoCheckmarkRow(
-            label: label(option),
-            isPicked: selected.contains(option),
-            onTap: () => onChanged(_toggled(option)),
-            isEnabled: isEnabled,
-          ),
-      ],
+    // As on Material.
+    return Semantics(
+      container: true,
+      child: CupertinoListSection.insetGrouped(
+        key: widgetKey,
+        header: header == null ? null : SectionHeader(child: Text(header)),
+        hasLeading: false,
+        children: [
+          for (final option in options)
+            CupertinoCheckmarkRow(
+              label: label(option),
+              isPicked: selected.contains(option),
+              onTap: () => onChanged(_toggled(option)),
+              isEnabled: isEnabled,
+            ),
+        ],
+      ),
     );
   }
 

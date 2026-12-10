@@ -16,7 +16,7 @@ import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/section_header.dart';
 
 /// Groups a form's rows: an inset-grouped [CupertinoFormSection] on Cupertino, a headed column on
-/// Material, which has no section. A [PlatformTextFormField] inside draws as a row.
+/// Material. A [PlatformTextFormField] inside draws as a row.
 ///
 /// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
@@ -47,12 +47,16 @@ class const PlatformFormSection({
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
     final section = FormSectionScope(
-      child: MaterialSection(
-        key: widgetKey,
-        textInset: kFormSectionInset,
-        header: header,
-        footer: footer,
-        rows: children,
+      // A node each for the header, footer and rows, or the header gets read with whatever's beside it.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: MaterialSection(
+          key: widgetKey,
+          textInset: kFormSectionInset,
+          header: header,
+          footer: footer,
+          rows: children,
+        ),
       ),
     );
     final fieldVariant = materialFormSectionData.fieldVariant;
@@ -86,11 +90,15 @@ class const PlatformFormSection({
     final header = this.header;
 
     return FormSectionScope(
-      child: CupertinoFormSection.insetGrouped(
-        key: widgetKey,
-        header: header == null ? null : SectionHeader(child: header),
-        footer: footer,
-        children: children,
+      // As on Material.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: CupertinoFormSection.insetGrouped(
+          key: widgetKey,
+          header: header == null ? null : SectionHeader(child: header),
+          footer: footer,
+          children: children,
+        ),
       ),
     );
   }
