@@ -40,7 +40,10 @@ class const PlatformButtonIconOnlySnippet({required final VoidCallback onSharePr
       PlatformButton.iconOnly(
         onPressed: onSharePressed,
         emphasis: .low,
-        icon: Icon(context.platformIcon(material: Icons.share, cupertino: CupertinoIcons.share)),
+        icon: Icon(switch (designLanguage) {
+          .material => Icons.share,
+          .cupertino => CupertinoIcons.share,
+        }),
         label: 'Share',
       );
   // #endregion

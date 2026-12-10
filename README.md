@@ -257,7 +257,7 @@ so they're deprecated:
 | `platformValueNullable<T>(material:, cupertino:)` | Deprecated. Nullable variant of `platformValue`.                |
 | `platformLazyValue<T>(material:, cupertino:)`     | Deprecated. Calls only the current platform's callback.         |
 | `platformLazyNullable<T>(material:, cupertino:)`  | Deprecated. Nullable variant of `platformLazyValue`.            |
-| `platformIcon(material:, cupertino:)`             | `BuildContext` extension for platform-specific `IconData`.      |
+| `platformIcon(material:, cupertino:)`             | Deprecated. The `IconData` for the current platform.            |
 
 #### Other Extensions
 
@@ -270,7 +270,7 @@ so they're deprecated:
 | Model                      | Description                                                                                                                                                                                              |
 |----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Date`, `Month`, `Weekday` | Calendar value types taken by `showPlatformDatePicker`. Re-exported from [`minted_chronology`](https://pub.dev/packages/minted_chronology), which refuses impossible dates instead of rolling them over. |
-| `PlatformAdaptiveIcons`    | Icons that match the current platform.                                                                                                                                                                   |
+| `PlatformAdaptiveIcons`    | Deprecated. A holder for an app's icon getters. Static getters that switch on `designLanguage` do the same.                                                                                              |
 | `PlatformValidity`         | Whether a `PlatformTextField`'s value passed its checks, from any form library.                                                                                                                          |
 | `PlatformLabelPosition`    | Where a text field's label sits: in the field, or outside it.                                                                                                                                            |
 | `CupertinoTextFieldStyle`  | A Cupertino text field's look off a section, SwiftUI's `bordered` or `plain`.                                                                                                                            |

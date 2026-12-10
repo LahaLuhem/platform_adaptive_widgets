@@ -1,17 +1,15 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
-import 'package:platform_icons/platform_icons.dart';
 import 'package:pmvvm/pmvvm.dart';
 
 import '/features/catalog/data/enums/menu_picker_length.dart';
-import '/features/catalog/data/extensions/platform_adaptive_icons_extension.dart';
 import '/features/catalog/widgets/demo_card.dart';
 import '/features/catalog/widgets/property_editor/color_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
+import '/features/core/data/constants/const_icon_data.dart';
+import '/features/core/data/constants/const_icons.dart';
 import 'selection_demo_view_model.dart';
 
 /// The Catalog's Selection controls section.
@@ -172,14 +170,14 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
                 onSelected: viewModel.onDirectionChanged,
                 isEnabled: shouldEnable,
                 labelText: 'Direction',
-                leadingIcon: const PlatformIcon(.crop),
+                leadingIcon: ConstIcons.crop,
                 menuPickerItemTransformer: (direction) => MenuPickerItem(
                   label: direction.name,
                   iconData: switch (direction) {
-                    .left => context.platformAdaptiveIcons.arrowLeft,
-                    .right => context.platformAdaptiveIcons.arrowRight,
-                    .up => context.platformAdaptiveIcons.arrowUpward,
-                    .down => context.platformAdaptiveIcons.arrowDownward,
+                    .left => ConstIconData.arrowLeft,
+                    .right => ConstIconData.arrowRight,
+                    .up => ConstIconData.arrowUpward,
+                    .down => ConstIconData.arrowDownward,
                   },
                 ),
               ),
@@ -202,13 +200,8 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
               onSelected: viewModel.onPickerItemSelected,
               isEnabled: shouldEnable,
               labelText: 'Item',
-              menuPickerItemTransformer: (item) => MenuPickerItem(
-                label: 'Item $item',
-                iconData: context.platformIcon(
-                  material: Icons.star,
-                  cupertino: CupertinoIcons.star,
-                ),
-              ),
+              menuPickerItemTransformer: (item) =>
+                  MenuPickerItem(label: 'Item $item', iconData: ConstIconData.star),
             ),
             knobs: const [],
             cupertinoKnobs: [

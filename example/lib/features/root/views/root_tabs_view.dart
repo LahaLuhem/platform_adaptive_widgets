@@ -17,8 +17,8 @@ class const RootTabsView({super.key}) extends StatelessWidget {
     tabDestinations: [
       for (final tab in RootTab.values)
         TabDestination(
-          inactiveIcon: tab.inactiveIcon(context),
-          activeIcon: tab.activeIcon(context),
+          inactiveIcon: tab.inactiveIcon,
+          activeIcon: tab.activeIcon,
           label: tab.label,
           view: switch (tab) {
             .catalog => const CatalogView(),

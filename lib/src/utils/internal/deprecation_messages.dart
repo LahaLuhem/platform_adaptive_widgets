@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 @internal
 const kUseSwitchMessage = 'Switch on designLanguage instead.';
 
+/// The deprecation for the icon holder and its `BuildContext` getter.
+@internal
+const kUseIconGettersMessage = 'Keep app icons in static getters that switch on designLanguage.';
+
 /// The deprecation for a flat text field setting that only iOS reads.
 @internal
 const kOnlyIosReadsMessage = 'Only iOS reads it, so it moved to cupertinoTextFieldData.';

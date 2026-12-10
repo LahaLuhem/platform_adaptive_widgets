@@ -4,12 +4,12 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
 import '/features/catalog/data/enums/widget_category.dart';
-import '/features/catalog/data/extensions/platform_adaptive_icons_extension.dart';
 import '/features/catalog/views/buttons_demo/buttons_demo_view.dart';
 import '/features/catalog/views/containers_demo/containers_demo_view.dart';
 import '/features/catalog/views/dialogs_demo/dialogs_demo_view.dart';
 import '/features/catalog/views/selection_demo/selection_demo_view.dart';
 import '/features/catalog/views/text_demo/text_demo_view.dart';
+import '/features/core/data/constants/const_icons.dart';
 import 'catalog_view_model.dart';
 
 /// Every widget the library offers, in expandable sections you can poke in place. Expand all for one
@@ -29,22 +29,18 @@ class const CatalogView({super.key}) extends StatelessWidget {
               if (viewModel.isAnySectionExpanded)
                 PlatformBarAction(
                   label: 'Collapse all',
-                  icon: Icon(context.platformAdaptiveIcons.collapseAll),
+                  icon: ConstIcons.collapseAll,
                   onPressed: viewModel.onCollapseAllPressed,
                 )
               else
                 PlatformBarAction(
                   label: 'Expand all',
-                  icon: Icon(context.platformAdaptiveIcons.expandAll),
+                  icon: ConstIcons.expandAll,
                   onPressed: viewModel.onExpandAllPressed,
                 ),
               PlatformBarAction(
                 label: shouldEnable ? 'Disable widgets' : 'Enable widgets',
-                icon: Icon(
-                  shouldEnable
-                      ? context.platformAdaptiveIcons.disable
-                      : context.platformAdaptiveIcons.enable,
-                ),
+                icon: shouldEnable ? ConstIcons.disable : ConstIcons.enable,
                 onPressed: viewModel.onEnableTogglePressed,
               ),
             ],
@@ -62,7 +58,7 @@ class const CatalogView({super.key}) extends StatelessWidget {
                   ),
                   title: Row(
                     children: [
-                      category.icon(context),
+                      category.icon,
                       // 12: icon-to-label gap, between the 8 and 16 grid steps.
                       const Gap(12),
                       Text(category.label),

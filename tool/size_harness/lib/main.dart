@@ -4,7 +4,6 @@
 // Goal: exercise every public dispatching entry point on the package so a future refactor that re-introduces
 // deferred-dispatch (closures-as-args passed into a sub-helper) fails the size check where it broke.
 
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:minted_chronology/minted_chronology.dart' show DateConstants;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
@@ -180,9 +179,6 @@ class _Surfaces extends StatelessWidget {
         emphasis: .low,
         child: const Text('choices'),
       ),
-
-      // context.platformIcon, its own inline switch.
-      Icon(context.platformIcon(material: Icons.home, cupertino: CupertinoIcons.home)),
 
       // designLanguage, switched on in app code.
       switch (designLanguage) {

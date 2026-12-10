@@ -89,6 +89,24 @@ A Material date picker as a list element, and what iOS keeps of it:
 On Android, `if (isCupertino)` keeps no Cupertino at all. *Probe app, per-function sizes,
 2026-12-08.*
 
+<a id="icon-per-look"></a>
+
+### An icon per look
+
+Each shape ships only the platform's own icon font. What it adds over a bare switch:
+
+| Shape                                            | Release build                                                            |
+|--------------------------------------------------|--------------------------------------------------------------------------|
+| A static getter with the switch                  | Nothing                                                                  |
+| The same, with a `const Icon` per arm            | About 40 B less per use, and a parent's rebuild skips the icon           |
+| `.icon` read off that getter, for an `IconData`  | About 50 B per read                                                      |
+| `context.platformIcon(...)`                      | 280 B, once per app: `IconData` and `TextStyle` compare less efficiently |
+| `context.platformAdaptiveIcons.x`, an app getter | The same 280 B, and an allocation on every read                          |
+
+The other look's `IconData` reaches the compiler's type analysis before it's dropped. A switch drops
+it first. The `context` rows are Android only, the rest both platforms. *Probe app, per-function
+sizes, 2026-12-10 and 2026-12-11.*
+
 <a id="design-language-pragma"></a>
 
 ### `designLanguage` without its pragma

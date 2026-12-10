@@ -1,14 +1,15 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show Icons, ThemeMode;
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '/app/platform_scope.dart';
 import '/app/theme_scope.dart';
 import '/features/about/widgets/labeled_section.dart';
+import '/features/core/data/constants/const_icon_data.dart';
+import '/features/core/data/constants/const_icons.dart';
 import '/features/core/data/models/app_args.dart';
 
 /// The About tab: what the library is, a theme-mode control that dogfoods [PlatformSegmentButton], and
@@ -35,14 +36,7 @@ class const AboutView({
             Column(
               spacing: 8,
               children: [
-                Icon(
-                  context.platformIcon(
-                    material: Icons.layers,
-                    cupertino: CupertinoIcons.square_stack_3d_up_fill,
-                  ),
-                  size: 56,
-                  color: primaryColor,
-                ),
+                Icon(ConstIconData.layers, size: 56, color: primaryColor),
                 const Text(
                   'platform_adaptive_widgets',
                   textAlign: .center,
@@ -94,12 +88,7 @@ class const AboutView({
               child: Column(
                 children: [
                   PlatformListTile(
-                    leading: Icon(
-                      context.platformIcon(
-                        material: Icons.alt_route,
-                        cupertino: CupertinoIcons.arrow_branch,
-                      ),
-                    ),
+                    leading: ConstIcons.route,
                     title: const Text('Navigation'),
                     subtitle: Text(
                       args.isUsingGoRouter
@@ -108,12 +97,7 @@ class const AboutView({
                     ),
                   ),
                   PlatformListTile(
-                    leading: Icon(
-                      context.platformIcon(
-                        material: Icons.phone_android,
-                        cupertino: CupertinoIcons.device_phone_portrait,
-                      ),
-                    ),
+                    leading: ConstIcons.phone,
                     title: const Text('Rendering'),
                     subtitle: Text(_platformLabel),
                   ),

@@ -81,6 +81,10 @@ final decoration = BoxDecoration(borderRadius: ConstSizes.curvature);
 Release builds swap each read for the constant, the same code as writing the switch at each call
 site ([measured](./costs.md#value-getter)).
 
+A getter can hand back a widget too, with a `const` one per arm, like `const Icon(Icons.add)`. Every
+read is then the same instance, so a parent's rebuild skips it, as it would a `const` at the call
+site ([measured](./costs.md#icon-per-look)).
+
 <a id="branch-on"></a>
 
 ## A value you branch on

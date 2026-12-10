@@ -1,6 +1,4 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
@@ -10,6 +8,7 @@ import '/features/catalog/widgets/property_editor/bool_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
+import '/features/core/data/constants/const_icon_data.dart';
 import 'dialogs_demo_view_model.dart';
 
 /// The Dialogs & pickers section of the Catalog accordion. Dialogs open from a function call, not as a
@@ -168,27 +167,18 @@ class const DialogsDemoView({required final bool shouldEnable, super.key}) exten
             actions: {
               PlatformMenuAction.normal(
                 label: 'Share List',
-                iconData: context.platformIcon(
-                  material: Icons.share_outlined,
-                  cupertino: CupertinoIcons.square_arrow_up,
-                ),
+                iconData: ConstIconData.share,
                 onPressed: viewModel.onShareListPressed,
               ),
               PlatformMenuAction.normal(
                 label: 'Print',
-                iconData: context.platformIcon(
-                  material: Icons.print_outlined,
-                  cupertino: CupertinoIcons.printer,
-                ),
+                iconData: ConstIconData.printer,
                 onPressed: viewModel.onPrintPressed,
               ),
               PlatformMenuAction.delete(
                 label: 'Delete List',
                 confirmMessage: 'This deletes the list and its reminders.',
-                iconData: context.platformIcon(
-                  material: Icons.delete_outline,
-                  cupertino: CupertinoIcons.trash,
-                ),
+                iconData: ConstIconData.delete,
                 onPressed: viewModel.onDeleteListPressed,
               ),
             },

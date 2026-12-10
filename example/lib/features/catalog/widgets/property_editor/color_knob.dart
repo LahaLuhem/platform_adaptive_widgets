@@ -1,7 +1,6 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
-import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+import '/features/core/data/constants/const_icon_data.dart';
 
 /// [ColorKnob]'s palette when the caller passes no other: recognisable hues, plus black and white.
 const _defaultSwatches = <Color>[
@@ -79,12 +78,7 @@ final class const _Swatch({required final Color? color, required final bool isSe
               : const BorderSide(color: Color(0x33000000)),
         ),
       ),
-      child: color == null
-          ? Icon(
-              context.platformIcon(material: Icons.block, cupertino: CupertinoIcons.nosign),
-              size: 16,
-            )
-          : null,
+      child: color == null ? Icon(ConstIconData.noColor, size: 16) : null,
     );
   }
 }

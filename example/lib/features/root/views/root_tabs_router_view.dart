@@ -22,8 +22,8 @@ class const RootTabsRouterView({
     tabDestinations: [
       for (final tab in RootTab.values)
         TabDestination(
-          inactiveIcon: tab.inactiveIcon(context),
-          activeIcon: tab.activeIcon(context),
+          inactiveIcon: tab.inactiveIcon,
+          activeIcon: tab.activeIcon,
           label: tab.label,
         ),
     ],

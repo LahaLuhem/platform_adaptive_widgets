@@ -557,7 +557,13 @@ other arm drops out depends on the dispatch's shape:
 
 `platformValue` and co, `PlatformWidget` and `PlatformWidgetBuilder` take both looks, so they never
 prune. A switch is just as short, and a `PlatformWidgetBase` subclass covers a reused widget
-([how](./doc/design_language.md)). `context.platformIcon` stays, since it compiles to a constant.
+([how](./doc/design_language.md)).
+
+`context.platformIcon` keeps only the platform's own icon, but passing both still costs a little
+code ([measured](./doc/costs.md#icon-per-look)). `PlatformAdaptiveIcons`, the holder behind
+`context.platformAdaptiveIcons`, also clashes with material_ui's class of the same name. Static
+getters that switch on `designLanguage` replace both, and an app that wants the old shape can write
+the extension itself.
 
 ### Why the `targetPlatform` shim was removed (v2.0.0 breaking change)
 

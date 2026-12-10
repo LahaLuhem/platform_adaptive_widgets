@@ -25,14 +25,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.1"
-  cupertino_icons:
-    dependency: transitive
-    description:
-      name: cupertino_icons
-      sha256: "41e005c33bd814be4d3096aff55b1908d419fde52ca656c8c47719ec745873cd"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.9"
   cupertino_ui:
     dependency: "direct main"
     description:
@@ -58,14 +50,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.0"
-  fluentui_system_icons:
-    dependency: transitive
-    description:
-      name: fluentui_system_icons
-      sha256: "1592ae32dae75fb66741ab2c0607bc6554ef086f1c457e27ef937fb4901d33da"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.273"
   flutter:
     dependency: "direct main"
     description: flutter
@@ -248,14 +232,6 @@ packages:
       relative: true
     source: path
     version: "3.2.0"
-  platform_icons:
-    dependency: "direct main"
-    description:
-      name: platform_icons
-      sha256: "57a48d4ae5e59d68da3837a847ca1b15639d119eb0213c403728956b4032859a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.1.1"
   pmvvm:
     dependency: "direct main"
     description:
@@ -272,14 +248,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.5+1"
-  simplewidgets_platform_helper_packages:
-    dependency: transitive
-    description:
-      name: simplewidgets_platform_helper_packages
-      sha256: c6fdcb1f72c3f4e51ce99096618af9dee87619c07d574af6c55328765c2d8a81
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.1"
   sky_engine:
     dependency: transitive
     description: flutter

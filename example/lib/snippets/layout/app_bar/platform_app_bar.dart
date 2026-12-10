@@ -13,18 +13,19 @@ class const PlatformAppBarSnippet({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      PlatformScaffold(appBarData: _appBar(context), body: const SizedBox.shrink());
+      PlatformScaffold(appBarData: _appBar(), body: const SizedBox.shrink());
 
-  PlatformAppBar _appBar(BuildContext context) =>
+  PlatformAppBar _appBar() =>
       // #region platform_app_bar
       PlatformAppBar(
         title: const Text('Note'),
         actions: [
           PlatformBarAction(
             label: 'Share',
-            icon: Icon(
-              context.platformIcon(material: Icons.share, cupertino: CupertinoIcons.share),
-            ),
+            icon: Icon(switch (designLanguage) {
+              .material => Icons.share,
+              .cupertino => CupertinoIcons.share,
+            }),
             onPressed: onSharePressed,
           ),
         ],

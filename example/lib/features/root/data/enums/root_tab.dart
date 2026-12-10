@@ -18,23 +18,21 @@ enum RootTab({
   about(label: 'About');
 
   /// While selected.
-  Icon activeIcon(BuildContext context) => Icon(_iconData(context, isActive: true));
+  Icon get activeIcon => Icon(_iconData(isActive: true));
 
   /// The rest of the time.
-  Icon inactiveIcon(BuildContext context) => Icon(_iconData(context, isActive: false));
+  Icon get inactiveIcon => Icon(_iconData(isActive: false));
 
-  IconData _iconData(BuildContext context, {required bool isActive}) => switch (this) {
-    .catalog => context.platformIcon(
-      material: isActive ? Icons.widgets : Icons.widgets_outlined,
-      cupertino: CupertinoIcons.square_grid_2x2,
-    ),
-    .showcase => context.platformIcon(
-      material: isActive ? Icons.engineering : Icons.engineering_outlined,
-      cupertino: CupertinoIcons.gear,
-    ),
-    .about => context.platformIcon(
-      material: isActive ? Icons.info : Icons.info_outline,
-      cupertino: CupertinoIcons.info_circle,
-    ),
+  IconData _iconData({required bool isActive}) => switch (designLanguage) {
+    .material => switch (this) {
+      .catalog => isActive ? Icons.widgets : Icons.widgets_outlined,
+      .showcase => isActive ? Icons.engineering : Icons.engineering_outlined,
+      .about => isActive ? Icons.info : Icons.info_outline,
+    },
+    .cupertino => switch (this) {
+      .catalog => CupertinoIcons.square_grid_2x2,
+      .showcase => CupertinoIcons.gear,
+      .about => CupertinoIcons.info_circle,
+    },
   };
 }

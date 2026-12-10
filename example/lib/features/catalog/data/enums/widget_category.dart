@@ -24,28 +24,22 @@ enum WidgetCategory({
   dialogs(label: 'Dialogs & pickers');
 
   /// Adapted per platform.
-  Icon icon(BuildContext context) => Icon(_iconData(context));
+  Icon get icon => Icon(_iconData);
 
-  IconData _iconData(BuildContext context) => switch (this) {
-    .buttons => context.platformIcon(
-      material: Icons.smart_button,
-      cupertino: CupertinoIcons.hand_draw,
-    ),
-    .selection => context.platformIcon(
-      material: Icons.tune,
-      cupertino: CupertinoIcons.slider_horizontal_3,
-    ),
-    .text => context.platformIcon(
-      material: Icons.text_fields,
-      cupertino: CupertinoIcons.textformat,
-    ),
-    .containers => context.platformIcon(
-      material: Icons.view_list,
-      cupertino: CupertinoIcons.square_list,
-    ),
-    .dialogs => context.platformIcon(
-      material: Icons.chat_bubble_outline,
-      cupertino: CupertinoIcons.chat_bubble_2,
-    ),
+  IconData get _iconData => switch (designLanguage) {
+    .material => switch (this) {
+      .buttons => Icons.smart_button,
+      .selection => Icons.tune,
+      .text => Icons.text_fields,
+      .containers => Icons.view_list,
+      .dialogs => Icons.chat_bubble_outline,
+    },
+    .cupertino => switch (this) {
+      .buttons => CupertinoIcons.hand_draw,
+      .selection => CupertinoIcons.slider_horizontal_3,
+      .text => CupertinoIcons.textformat,
+      .containers => CupertinoIcons.square_list,
+      .dialogs => CupertinoIcons.chat_bubble_2,
+    },
   };
 }

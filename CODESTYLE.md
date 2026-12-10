@@ -133,7 +133,7 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
   callback params are out, *except* symmetric pair-wise params in comparators / reducers where
   `(a, b)` is the genre convention. Regular method parameters follow the local-variable rule, not
   the callback exemption. **When a domain type exists, the suffix is the type name**,
-  `cupertinoButtonData` (not `cupertinoData`), `platformAdaptiveIcons` (not `icons`),
+  `cupertinoButtonData` (not `cupertinoData`), `designLanguage` (not `look`),
   `tabDestinations` (not `destinations`). Generic suffixes (`Data`, `Info`, `Result`) lose the
   disambiguation the rule is meant to provide.
 

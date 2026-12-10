@@ -1,13 +1,12 @@
 /// @docImport '/app/router/app_router.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '/app/router/app_route.dart';
+import '/features/core/data/constants/const_icon_data.dart';
 
 /// The `errorBuilder` target for [AppRouter]. Not a route, so it has no [AppRoute] case: unmatched locations
 /// land here instead of the framework's red error page.
@@ -30,14 +29,7 @@ class const ErrorView({
               mainAxisSize: .min,
               spacing: 16,
               children: [
-                Icon(
-                  context.platformIcon(
-                    material: Icons.error_outline,
-                    cupertino: CupertinoIcons.exclamationmark_triangle,
-                  ),
-                  size: 56,
-                  color: PlatformTheme.of(context).primaryColor,
-                ),
+                Icon(ConstIconData.error, size: 56, color: PlatformTheme.of(context).primaryColor),
                 const Text(
                   "That route doesn't exist",
                   textAlign: .center,
