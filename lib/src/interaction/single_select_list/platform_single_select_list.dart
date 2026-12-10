@@ -55,6 +55,7 @@ class const PlatformSingleSelectList<T extends Object>({
     assert(options.contains(selected), _kSelectedMissingMessage);
     final header = this.header;
 
+    // The radio group is the list's node, named by the header, as M3 asks.
     return RadioGroup<T>(
       key: widgetKey,
       groupValue: selected,
@@ -82,21 +83,25 @@ class const PlatformSingleSelectList<T extends Object>({
     assert(options.contains(selected), _kSelectedMissingMessage);
     final header = this.header;
 
-    return CupertinoListSection.insetGrouped(
-      key: widgetKey,
-      header: header == null ? null : SectionHeader(child: Text(header)),
-      hasLeading: false,
-      children: [
-        for (final option in options)
-          CupertinoCheckmarkRow(
-            label: label(option),
-            isPicked: option == selected,
-            onTap: () {
-              if (option != selected) onChanged(option);
-            },
-            isEnabled: isEnabled,
-          ),
-      ],
+    // The list's node, named by the header, as Material's radio group is.
+    return Semantics(
+      container: true,
+      child: CupertinoListSection.insetGrouped(
+        key: widgetKey,
+        header: header == null ? null : SectionHeader(child: Text(header)),
+        hasLeading: false,
+        children: [
+          for (final option in options)
+            CupertinoCheckmarkRow(
+              label: label(option),
+              isPicked: option == selected,
+              onTap: () {
+                if (option != selected) onChanged(option);
+              },
+              isEnabled: isEnabled,
+            ),
+        ],
+      ),
     );
   }
 }

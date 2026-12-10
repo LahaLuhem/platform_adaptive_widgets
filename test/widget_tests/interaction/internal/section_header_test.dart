@@ -18,7 +18,7 @@ void main() {
   final feature = BddFeature('Section header');
 
   Bdd(feature)
-      .scenario('makes the header a heading for screen readers')
+      .scenario('reads the header on its own, as a heading')
       .runOutlineWidgets(
         examples: {
           'single select list': PlatformSingleSelectList<_Fruit>(
@@ -35,19 +35,32 @@ void main() {
             onChanged: (_) => noop(),
             header: 'Fruit',
           ),
-          'form section': const PlatformFormSection(
+          'form section with a footer': const PlatformFormSection(
             header: Text('Fruit'),
+            footer: Text('Pick a few'),
             children: [Text('Apple')],
+          ),
+          'form section with one field': const PlatformFormSection(
+            header: Text('Fruit'),
+            children: [PlatformTextFormField(label: 'Favourite')],
           ),
         },
         outline: (tester, section) async {
           final semantics = tester.ensureSemantics();
-          await pumpInPlatformScaffold(tester, section);
+          // A list item is one node unless split, so a loose header gets read with the text beside it.
+          await pumpInPlatformScaffold(
+            tester,
+            ListView(
+              children: [
+                Column(children: [const Text('Fruit stand'), section]),
+              ],
+            ),
+          );
 
           final header = tester.getSemantics(find.text('Fruit')).getSemanticsData();
           semantics.dispose();
 
-          // Its own node, so the rows aren't read as part of it.
+          // Nothing else in its node: no row, footer or text beside it.
           check(header.label).equals('Fruit');
           check(header.headingLevel).isGreaterThan(0);
         },
