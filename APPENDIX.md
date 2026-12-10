@@ -216,6 +216,54 @@ The probes behind these numbers, with their pass rules, are with the research li
 
 ---
 
+<a id="select-list-in-section"></a>
+
+## A select list in a form section
+
+In a `PlatformFormSection` a select list's rows join the section's: on iOS as SwiftUI's inline
+picker does, on Android as Google's own settings group them
+([principles 5 and 6](#pairing-principles)).
+
+**iOS: rows in the section's card, the header a row above them.** Inside a section, SwiftUI's
+[inline picker](https://developer.apple.com/documentation/swiftui/inlinepickerstyle) turns its
+label into a row drawn like its options, which VoiceOver reads as a heading. Straight in a `Form`
+the label heads a section of its own instead, the list's look off a section. Without a label, as
+with [`labelsHidden()`](https://developer.apple.com/documentation/swiftui/view/labelshidden()),
+there's no row. Disabled, the options grey out and the label row doesn't, but VoiceOver hears all
+of them dimmed. The [HIG](https://developer.apple.com/design/human-interface-guidelines/pickers)
+says nothing about it.
+
+cupertino_ui's section draws dividers only between its own children
+([source](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/list_section.dart#L461-L466)),
+so a list inside one builds the same section without its card, and cupertino_ui draws its
+dividers just as the section's. The section clips its card, as cupertino_ui's list section does
+and its form section doesn't
+([list](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/list_section.dart#L317),
+[form](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/form_section.dart#L153)),
+since a pressed row paints a plain rectangle
+([source](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/list_tile.dart#L319-L334)).
+
+**Android: the section header's look, at the section's 16dp.** M3 names a radio group by its
+title
+([accessibility](https://m3.material.io/components/radio-button/accessibility#786b2b90-c001-4eeb-98d7-a320dc31b235))
+but draws none inside another group. Google's own code never nests one. A titled group is a
+section of its own
+([Settings](https://android.googlesource.com/platform/frameworks/base/+/008444ab4b0b846a884dcbe6de97d8d5cd4e7451/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/preference/RadioPreferences.kt#51)),
+and a pick-one inside a headed section turns into a dropdown
+([Dark theme](https://android.googlesource.com/platform/packages/apps/Settings/+/b4105a769c098f3a9e80f4f97487cde1118c9ffd/src/com/android/settings/display/darkmode/DarkModeSchedulePreference.kt#111)).
+On Android a section is only its header, so inside one the list's title keeps that look, lined up
+with the section's. Firefox and Nextcloud, the 2 surveyed apps that nest one, do the same
+([Firefox](https://github.com/mozilla-firefox/firefox/blob/260512a35473da3c4aff4d6032c1c103667527db/mobile/android/fenix/app/src/main/res/xml/customization_preferences.xml#L50-L75),
+[Nextcloud](https://github.com/nextcloud/android/blob/4a105838fa10a4c6445f6113569bda8d748e5c95/app/src/main/res/layout/file_details_sharing_process_fragment.xml#L19-L146)).
+
+**Screen readers:** inside a section the title is a heading a level under the section's, and
+names the list's node, so the radio group carries its title as M3 asks.
+
+The probes and the survey, with their pass rules, are with the research linked from
+[#109](https://github.com/LahaLuhem/platform_adaptive_widgets/issues/109).
+
+---
+
 <a id="field-classification"></a>
 
 ## Field classification: functional vs visual

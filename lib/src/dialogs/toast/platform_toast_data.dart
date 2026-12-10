@@ -3,6 +3,7 @@
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
+///
 /// @docImport '/src/dialogs/toast/platform_toast.dart';
 library;
 
@@ -72,7 +73,7 @@ final class const MaterialToastData({
   final DismissDirection? dismissDirection,
 
   /// Forwards to [SnackBar.clipBehavior].
-  final Clip clipBehavior = Clip.hardEdge,
+  final Clip clipBehavior = .hardEdge,
 }) {
   /// Creates Material-side settings for `showPlatformToast`.
   this;

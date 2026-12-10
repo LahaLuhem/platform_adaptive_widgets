@@ -48,6 +48,32 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
           ),
         ),
         DemoCard(
+          title: 'Select lists in a PlatformFormSection',
+          description:
+              'Their rows join the section. On iOS the header becomes a row, as in SwiftUI.',
+          child: PlatformFormSection(
+            header: const Text('Preferences'),
+            children: [
+              PlatformSingleSelectList(
+                options: AxisDirection.values.toSet(),
+                selected: viewModel.selectedDirection,
+                label: (direction) => direction.name,
+                onChanged: viewModel.onDirectionChanged,
+                isEnabled: shouldEnable,
+                header: 'Direction',
+              ),
+              PlatformMultiSelectList(
+                options: Weekday.values.toSet(),
+                selected: viewModel.repeatDays,
+                label: (day) => day.name,
+                onChanged: viewModel.onRepeatDaysChanged,
+                isEnabled: shouldEnable,
+                header: 'Repeat',
+              ),
+            ],
+          ),
+        ),
+        DemoCard(
           title: 'PlatformSwitch',
           description: 'Material Switch · CupertinoSwitch.',
           child: PropertyEditor(

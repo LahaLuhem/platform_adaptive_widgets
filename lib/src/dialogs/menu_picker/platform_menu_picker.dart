@@ -281,7 +281,7 @@ final class _CupertinoMenuPickerState() extends State<_CupertinoMenuPicker> {
   @override
   Widget build(BuildContext context) {
     final snapshot = widget.pickerSnapshot;
-    final field = _CupertinoPickerField(
+    final cupertinoPickerField = _CupertinoPickerField(
       selectedIndex: snapshot.selectedIndex,
       menuPickerItems: snapshot.menuPickerItems,
       labelText: widget.labelText,
@@ -291,7 +291,7 @@ final class _CupertinoMenuPickerState() extends State<_CupertinoMenuPicker> {
       useIconButton: widget.useIconButton,
       onTap: _open,
     );
-    if (!_showsMenu) return field;
+    if (!_showsMenu) return cupertinoPickerField;
 
     return CupertinoMenuAnchor(
       controller: _menuController,
@@ -311,7 +311,7 @@ final class _CupertinoMenuPickerState() extends State<_CupertinoMenuPicker> {
         ),
         growable: false,
       ),
-      child: field,
+      child: cupertinoPickerField,
     );
   }
 

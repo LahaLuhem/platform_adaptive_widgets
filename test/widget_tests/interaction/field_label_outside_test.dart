@@ -112,10 +112,10 @@ void main() {
         outline: (tester, placement) async {
           await pumpInPlatformScaffold(tester, placement);
 
-          final field = tester.getRect(find.byType(CupertinoTextField));
+          final cupertinoTextField = tester.getRect(find.byType(CupertinoTextField));
           final label = tester.getRect(find.text(_label));
-          check(label.right).isLessOrEqual(field.left);
-          check((label.center.dy - field.center.dy).abs()).isLessThan(0.5);
+          check(label.right).isLessOrEqual(cupertinoTextField.left);
+          check((label.center.dy - cupertinoTextField.center.dy).abs()).isLessThan(0.5);
         },
         variant: iosOnly,
       );

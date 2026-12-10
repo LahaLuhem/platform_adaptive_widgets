@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show AppBar, BottomSheet, CloseButton;
@@ -102,11 +101,6 @@ Future<double> _sheetHeightAround(WidgetTester tester, double bodyHeight) async 
   return height;
 }
 
-/// The pixel at [point], in physical pixels, as RGBA packed into one int.
-int _rgbaAt(({Uint8List rgba, int width}) pixels, Offset point) =>
-    ByteData.sublistView(pixels.rgba)
-        .getUint32((point.dy.round() * pixels.width + point.dx.round()) * 4);
-
 void main() {
   final feature = BddFeature('showPlatformSheet');
 
@@ -177,8 +171,8 @@ void main() {
         final ratio = tester.view.devicePixelRatio;
 
         // Past the title, where the bar draws nothing of its own.
-        final barColor = _rgbaAt(pixels, Offset(bar.right - 16, bar.center.dy) * ratio);
-        final bodyColor = _rgbaAt(pixels, body.center * ratio);
+        final barColor = rgbaAt(pixels, Offset(bar.right - 16, bar.center.dy) * ratio);
+        final bodyColor = rgbaAt(pixels, body.center * ratio);
 
         check(barColor).equals(bodyColor);
       }, variant: androidOnly);

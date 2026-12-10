@@ -46,6 +46,7 @@ class const PlatformFormSection({
   @protected
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
+    final header = this.header;
     final section = FormSectionScope(
       // A node each for the header, footer and rows, or the header gets read with whatever's beside it.
       child: Semantics(
@@ -53,7 +54,7 @@ class const PlatformFormSection({
         child: MaterialSection(
           key: widgetKey,
           textInset: kFormSectionInset,
-          header: header,
+          header: header == null ? null : SectionHeader(child: header),
           footer: footer,
           rows: children,
         ),
@@ -62,13 +63,13 @@ class const PlatformFormSection({
     final fieldVariant = materialFormSectionData.fieldVariant;
     if (fieldVariant == null) return section;
     final theme = InputDecorationTheme.of(context);
-    final isAppsOwn = switch (fieldVariant) {
+    final isAppOwned = switch (fieldVariant) {
       .filled => theme.filled,
       .outlined =>
         (!theme.filled && theme.border is OutlineInputBorder) || leavesVariantOpen(theme),
     };
     // Left alone, so the app's own radius and the like stay.
-    if (isAppsOwn) return section;
+    if (isAppOwned) return section;
 
     return InputDecorationTheme(
       // Scoped like the app's own theme, so every field inside takes it.
@@ -97,6 +98,8 @@ class const PlatformFormSection({
           key: widgetKey,
           header: header == null ? null : SectionHeader(child: header),
           footer: footer,
+          // As cupertino_ui's list section does, so a pressed row keeps the card's round corners.
+          clipBehavior: .hardEdge,
           children: children,
         ),
       ),

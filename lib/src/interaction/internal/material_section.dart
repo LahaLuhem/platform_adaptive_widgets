@@ -25,6 +25,8 @@ final class const MaterialSection({
 
   /// Lines the header and footer up with the rows.
   required final EdgeInsetsGeometry textInset,
+
+  /// A [SectionHeader].
   final Widget? header,
   final Widget? footer,
   super.key,
@@ -47,7 +49,7 @@ final class const MaterialSection({
             padding: textInset.add(_kHeaderSpacing),
             child: DefaultTextStyle.merge(
               style: themeData.textTheme.titleSmall?.copyWith(color: themeData.colorScheme.primary),
-              child: SectionHeader(child: header),
+              child: header,
             ),
           ),
         ...rows,
