@@ -28,8 +28,16 @@ import '/src/utils/internal/deprecation_messages.dart';
 /// [hintText], [prefix] and [suffix] sit flat, since they come up constantly. A record's own slot beats the
 /// flat one on its look.
 ///
-/// Known Flutter gap: on Cupertino, the `editing` and `notEditing` modes for the clear button, prefix
-/// and suffix go by the text, not focus ([flutter/flutter#195410](https://github.com/flutter/flutter/issues/195410)).
+/// Known Flutter gaps:
+///
+/// - On Cupertino, the `editing` and `notEditing` modes for the clear button, prefix and suffix go by
+///   the text, not focus ([flutter/flutter#195410](https://github.com/flutter/flutter/issues/195410)).
+/// - On Cupertino, an empty field with its label inside and no [hintText] reads the label twice
+///   ([flutter/flutter#198330](https://github.com/flutter/flutter/issues/198330)).
+/// - On Material, an outlined field's floated label sticks out above it
+///   ([flutter/flutter#198332](https://github.com/flutter/flutter/issues/198332)).
+/// - On Material, a filled field with no label inside it is 48 tall, not 56
+///   ([flutter/flutter#198334](https://github.com/flutter/flutter/issues/198334)).
 ///
 /// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
 /// [HIG text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields#Best-practices).
@@ -484,7 +492,8 @@ class const PlatformTextField({
       placed = isInSection ? row : Column(mainAxisSize: .min, children: [row]);
     }
 
-    // cupertino_ui names the field by its placeholder alone, which drops out once there's text.
+    // cupertino_ui names the field by its placeholder alone, which drops out once there's text
+    // (https://github.com/flutter/flutter/issues/198330).
     return label == null ? placed : Semantics(label: label, child: placed);
   }
 

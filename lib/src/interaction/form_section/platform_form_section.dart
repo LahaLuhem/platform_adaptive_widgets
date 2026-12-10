@@ -18,6 +18,9 @@ import '/src/interaction/internal/section_header.dart';
 /// Groups a form's rows: an inset-grouped [CupertinoFormSection] on Cupertino, a headed column on
 /// Material. A [PlatformTextFormField] inside draws as a row.
 ///
+/// Known Flutter gap: on Cupertino, rows and sections keep iOS 14's spacing, a few points off SwiftUI's
+/// ([flutter/flutter#198327](https://github.com/flutter/flutter/issues/198327)).
+///
 /// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
 ///
