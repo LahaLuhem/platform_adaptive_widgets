@@ -20,8 +20,15 @@ import '/src/interaction/internal/section_header.dart';
 /// Groups a form's rows: an inset-grouped [CupertinoFormSection] on Cupertino, a headed column on
 /// Material. A [PlatformTextFormField] inside draws as a row.
 ///
+/// Rows that come and go fade in place on Cupertino, as in SwiftUI, and grow in and out on Material,
+/// as with Compose's `AnimatedVisibility`. None of it when the device asks for less motion. Key a row
+/// that comes and goes before others of its type, so each keeps its state.
+///
 /// Known Flutter gap: on Cupertino, rows and sections keep iOS 14's spacing, a few points off SwiftUI's
 /// ([flutter/flutter#198327](https://github.com/flutter/flutter/issues/198327)).
+///
+/// Known Flutter gap: on Cupertino, a row fades without its card and separator, which iOS fades too
+/// ([flutter/flutter#198465](https://github.com/flutter/flutter/issues/198465)).
 ///
 /// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
@@ -106,26 +113,50 @@ class const PlatformFormSection({
       // As on Material.
       child: Semantics(
         explicitChildNodes: true,
-        child: CupertinoFormSection.insetGrouped(
-          key: widgetKey,
-          header: header == null ? null : SectionHeader(child: header),
-          footer: footer,
-          // cupertino_ui's own default, since the parameter takes no null.
-          backgroundColor:
-              cupertinoFormSectionData.backgroundColor ?? CupertinoColors.systemGroupedBackground,
-          // As cupertino_ui's list section does, so a pressed row keeps the card's round corners.
-          clipBehavior: .hardEdge,
-          children: children,
+        child: AnimatedRows(
+          rows: children,
+          motion: const _CupertinoRowMotion(),
+          builder: (rows) => CupertinoFormSection.insetGrouped(
+            key: widgetKey,
+            header: header == null ? null : SectionHeader(child: header),
+            footer: footer,
+            // cupertino_ui's own default, since the parameter takes no null.
+            backgroundColor:
+                cupertinoFormSectionData.backgroundColor ?? CupertinoColors.systemGroupedBackground,
+            // As cupertino_ui's list section does, so a pressed row keeps the card's round corners.
+            clipBehavior: .hardEdge,
+            children: rows,
+          ),
         ),
       ),
     );
   }
 }
 
-/// Compose's `AnimatedVisibility` in a column: a row fades in as it grows down from under the one
-/// above, and leaves the same way back.
+/// SwiftUI's `Form` on iOS 18.5: a row fades in and out in place, at full height.
+final class const _CupertinoRowMotion() implements RowMotion {
+  // As measured. The probe saw slow ends but couldn't pin the curve, so easeInOut is ours.
+  static const _duration = Duration(milliseconds: 250);
+
+  @override
+  Widget transition(Animation<double> animation, Widget row) =>
+      FadeTransition(opacity: animation, child: row);
+
+  @override
+  TickerFuture run(AnimationController controller, {required bool isComingIn}) {
+    // On the controller, so a row turned back halfway takes half the time.
+    controller.duration = _duration;
+
+    return isComingIn
+        ? controller.animateTo(1, curve: Curves.easeInOut)
+        : controller.animateBack(0, curve: Curves.easeInOut);
+  }
+}
+
+/// Compose's `AnimatedVisibility` in a column: a row fades in as it grows from under the one above,
+/// and back out.
 final class const _MaterialRowMotion() implements RowMotion {
-  // Compose's spring(stiffness = Spring.StiffnessMediumLow), which doesn't bounce by default.
+  // Compose's spring(stiffness = Spring.StiffnessMediumLow), no bounce.
   static final _spring = SpringDescription.withDampingRatio(mass: 1, stiffness: 400);
   // Compose's Spring.DefaultDisplacementThreshold.
   static const _tolerance = Tolerance(distance: 0.01);

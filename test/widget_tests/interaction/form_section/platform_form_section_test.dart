@@ -14,8 +14,16 @@ const _addedKey = Key('added');
 const _belowKey = Key('below');
 const _nameKey = Key('name');
 const _emailKey = Key('email');
-const _shown = ColoredBox(key: _shownKey, color: Color(0xFFCC6633), child: SizedBox(height: 44));
-const _added = ColoredBox(key: _addedKey, color: _color, child: SizedBox(height: 44));
+const _shown = ColoredBox(
+  key: _shownKey,
+  color: Color(0xFFCC6633),
+  child: SizedBox(width: double.infinity, height: 44),
+);
+const _added = ColoredBox(
+  key: _addedKey,
+  color: _color,
+  child: SizedBox(width: double.infinity, height: 44),
+);
 // No motion here is done by then.
 const _partway = Duration(milliseconds: 100);
 
@@ -65,7 +73,7 @@ void main() {
             .equals(rgbaAt(pixels, tester.getCenter(find.byKey(_swatchKey)) * ratio));
       }, variant: iosOnly);
 
-  Bdd(feature).scenario('grows and fades in a row added after it shows').runWidgets((tester) async {
+  Bdd(feature).scenario('grows and fades in an added row').runWidgets((tester) async {
     await _pumpRows(tester, const [_shown]);
     final without = _bottomOfRows(tester);
 
@@ -87,23 +95,55 @@ void main() {
       ..not(.it()..equals(background));
   }, variant: androidOnly);
 
+  Bdd(feature).scenario('shrinks away a removed row before dropping it').runWidgets((tester) async {
+    await _pumpRows(tester, const [_shown, _added]);
+    final withRow = _bottomOfRows(tester);
+    final without = tester.getBottomLeft(find.byKey(_shownKey)).dy;
+
+    await _pumpRows(tester, const [_shown]);
+    await tester.pump(_partway);
+    final partway = _bottomOfRows(tester);
+    await tester.pumpAndSettle();
+
+    check(because: 'it gives its room back gradually', partway)
+      ..isGreaterThan(without)
+      ..isLessThan(withRow);
+    check(because: 'gone once out', find.byKey(_addedKey).evaluate()).isEmpty;
+  }, variant: androidOnly);
+
+  Bdd(feature).scenario('fades in an added row at full height').runWidgets((tester) async {
+    await _pumpRows(tester, const [_shown]);
+
+    await _pumpRows(tester, const [_shown, _added]);
+    final ratio = tester.view.devicePixelRatio;
+    final inTheRow = tester.getCenter(find.byKey(_addedKey)) * ratio;
+    final firstFrame = rgbaAt(await pixelsOf(tester, find.byType(PlatformApp)), inTheRow);
+    await tester.pump(_partway);
+    final partway = _bottomOfRows(tester);
+    final partwayPixel = rgbaAt(await pixelsOf(tester, find.byType(PlatformApp)), inTheRow);
+    await tester.pumpAndSettle();
+    final settledPixel = rgbaAt(await pixelsOf(tester, find.byType(PlatformApp)), inTheRow);
+
+    check(because: 'at full height from the start', partway).equals(_bottomOfRows(tester));
+    check(because: 'it shows through partly', partwayPixel)
+      ..not(.it()..equals(firstFrame))
+      ..not(.it()..equals(settledPixel));
+  }, variant: iosOnly);
+
   Bdd(feature)
-      .scenario('shrinks a removed row away before letting it go')
+      .scenario('fades out a removed row in place before dropping it')
       .runWidgets((tester) async {
         await _pumpRows(tester, const [_shown, _added]);
         final withRow = _bottomOfRows(tester);
-        final without = tester.getBottomLeft(find.byKey(_shownKey)).dy;
 
         await _pumpRows(tester, const [_shown]);
         await tester.pump(_partway);
         final partway = _bottomOfRows(tester);
         await tester.pumpAndSettle();
 
-        check(because: 'it gives its room back gradually', partway)
-          ..isGreaterThan(without)
-          ..isLessThan(withRow);
+        check(because: 'it keeps its room while it fades', partway).equals(withRow);
         check(because: 'gone once out', find.byKey(_addedKey).evaluate()).isEmpty;
-      }, variant: androidOnly);
+      }, variant: iosOnly);
 
   Bdd(feature).scenario('shows the rows it starts with at once').runWidgets((tester) async {
     await _pumpRows(tester, const [_shown, _added]);
@@ -117,20 +157,20 @@ void main() {
       .scenario("keeps a row's state as another one comes in beside it")
       .runOutlineWidgets<({Widget name, Widget newcomer, bool isBefore})>(
         examples: const {
-          'keyed, one of its own type coming in after': (
-            name: PlatformTextFormField(key: _nameKey, label: 'Name'),
-            newcomer: PlatformTextFormField(key: _emailKey, label: 'Email'),
-            isBefore: false,
-          ),
-          'unkeyed, one of another type coming in after': (
-            name: PlatformTextFormField(label: 'Name'),
-            newcomer: ColoredBox(color: _color, child: SizedBox(height: 44)),
-            isBefore: false,
-          ),
           'keyed, one of its own type coming in before': (
             name: PlatformTextFormField(key: _nameKey, label: 'Name'),
             newcomer: PlatformTextFormField(key: _emailKey, label: 'Email'),
             isBefore: true,
+          ),
+          'unkeyed, one of another type coming in before': (
+            name: PlatformTextFormField(label: 'Name'),
+            newcomer: ColoredBox(color: _color, child: SizedBox(height: 44)),
+            isBefore: true,
+          ),
+          'unkeyed, one of its own type coming in after': (
+            name: PlatformTextFormField(label: 'Name'),
+            newcomer: PlatformTextFormField(label: 'Email'),
+            isBefore: false,
           ),
         },
         outline: (tester, rows) async {
@@ -149,7 +189,7 @@ void main() {
       );
 
   Bdd(feature)
-      .scenario('brings back a row that returns on its way out, rather than a copy of it')
+      .scenario('brings back a leaving row that returns, not a copy')
       .runWidgets((tester) async {
         await _pumpRows(tester, const [_shown, _added]);
         await _pumpRows(tester, const [_shown]);

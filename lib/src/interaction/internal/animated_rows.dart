@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 
 import '/src/utils/internal/less_motion.dart';
 
-/// Moves the rows that come and go between builds with [motion], keeping a leaving one until it's
-/// out. Rows match across builds the way Flutter matches widgets, by type and key.
+/// Animates rows that come and go with [motion], keeping a leaving one until it's out. Rows match as
+/// Flutter's children do, by type and key.
 @internal
 final class const AnimatedRows({
   required final List<Widget> rows,
@@ -22,10 +22,10 @@ final class const AnimatedRows({
 /// How a row comes in and goes out.
 @internal
 abstract interface class RowMotion {
-  /// Draws [row] at [animation], from 0 gone to 1 all the way in.
+  /// Draws [row] at [animation], 0 gone and 1 in.
   Widget transition(Animation<double> animation, Widget row);
 
-  /// Runs [controller] to 1 for a row coming in, or to 0 for one going out.
+  /// Runs [controller] to 1 coming in, 0 going out.
   TickerFuture run(AnimationController controller, {required bool isComingIn});
 }
 
@@ -41,17 +41,33 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
   void didUpdateWidget(AnimatedRows oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    final oldRows = oldWidget.rows;
+    final rows = widget.rows;
+    // Ends first, as Flutter matches children. The diff alone pairs unkeyed rows from the end, which
+    // hands a row's state to a newcomer after it.
+    var start = 0;
+    while (start < oldRows.length &&
+        start < rows.length &&
+        Widget.canUpdate(oldRows[start], rows[start])) {
+      start++;
+    }
+    var oldEnd = oldRows.length;
+    var end = rows.length;
+    while (oldEnd > start && end > start && Widget.canUpdate(oldRows[oldEnd - 1], rows[end - 1])) {
+      oldEnd--;
+      end--;
+    }
     calculateListDiff<Widget>(
-      oldWidget.rows,
-      widget.rows,
+      oldRows.sublist(start, oldEnd),
+      rows.sublist(start, end),
       detectMoves: false,
       equalityChecker: Widget.canUpdate,
     ).getUpdatesWithData().forEach((update) {
       switch (update) {
         case DataInsert(:final position, :final data):
-          _comeIn(position, data);
+          _comeIn(start + position, data);
         case DataRemove(:final position):
-          _goOut(position);
+          _goOut(start + position);
         // A kept row takes its new widget below.
         case DataChange() || DataMove():
           break;
@@ -72,15 +88,14 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
     super.dispose();
   }
 
-  /// Where the shown row at [position] sits in [_rows], leaving ones included, or the end for one
-  /// past the last.
+  /// The index in [_rows] of the shown row at [position], or the end past the last.
   int _indexOfShown(int position) =>
       _rows.indexed.where((entry) => !entry.$2.isLeaving).elementAtOrNull(position)?.$1 ??
       _rows.length;
 
   void _comeIn(int position, Widget widget) {
     final index = _indexOfShown(position);
-    // One on its way out from that spot comes back from where it is, rather than as a copy.
+    // A row leaving from that spot comes back, rather than a copy.
     final returning = _rows.reversed
         .skip(_rows.length - index)
         .takeWhile((row) => row.isLeaving)
@@ -110,7 +125,7 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
       value: isComingIn ? 0 : 1,
     );
     final running = widget.motion.run(controller, isComingIn: isComingIn);
-    // A run that's stopped or disposed never completes, so a row brought back on its way out stays.
+    // A stopped run never completes, so a row brought back stays.
     unawaited(isComingIn ? running : running.then((_) => setState(() => _remove(row))));
   }
 
@@ -123,7 +138,7 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
   Widget build(BuildContext context) => widget.builder([
     for (final row in _rows)
       KeyedSubtree(
-        // Its own key, so a row keeps its state as others come and go around it.
+        // So a row keeps its state as others come and go.
         key: ObjectKey(row),
         child: widget.motion.transition(row.controller ?? kAlwaysCompleteAnimation, row.widget),
       ),
