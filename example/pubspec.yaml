@@ -20,8 +20,9 @@ dependencies:
   material_ui: ^1.13.0
   minted_chronology: ^1.2.0
   multi_value_listenable_builder_typed: ^0.2.1
-  pmvvm: ^4.0.1
   minted_contact: ^1.2.1
+  pmvvm: ^4.0.1
+  cupertino_icons: ^2.0.0
 
 flutter:
   uses-material-design: true

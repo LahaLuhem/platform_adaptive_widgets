@@ -1,0 +1,3 @@
+ignore:
+  # cupertino_ui seems to export it, but its font is not exported: missing icons on iOS otherwise
+  - cupertino_icons

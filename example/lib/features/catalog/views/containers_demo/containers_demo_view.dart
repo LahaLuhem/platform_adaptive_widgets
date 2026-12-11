@@ -86,7 +86,9 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
         ),
         DemoCard(
           title: 'PlatformFormSection',
-          description: 'A headed group on Material · an inset-grouped CupertinoFormSection.',
+          description:
+              'A headed group on Material · an inset-grouped CupertinoFormSection. Silencing adds '
+              'a row.',
           child: PropertyEditor(
             preview: PlatformFormSection(
               header: viewModel.sectionHeader.isEmpty ? null : Text(viewModel.sectionHeader),
@@ -100,6 +102,8 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                     isEnabled: shouldEnable,
                   ),
                 ),
+                if (viewModel.shouldSilenceNotifications)
+                  const PlatformListTile(title: Text('Until'), trailing: Text('7:00')),
               ],
             ),
             knobs: [

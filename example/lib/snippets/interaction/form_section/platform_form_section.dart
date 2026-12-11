@@ -26,6 +26,8 @@ class _PlatformFormSectionSnippetState() extends State<PlatformFormSectionSnippe
               onChanged: (value) => setState(() => _shouldSilence = value),
             ),
           ),
+          // Animates in and out with the switch.
+          if (_shouldSilence) const PlatformListTile(title: Text('Until'), trailing: Text('7:00')),
         ],
       );
   // #endregion
