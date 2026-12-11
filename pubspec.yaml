@@ -40,6 +40,7 @@ dependencies:
   cupertino_ui: ^1.1.8
   minted_chronology: ^1.1.0
   smooth_sheets: ^1.4.0
+  diffutil_dart: ^5.0.0
 
 
 

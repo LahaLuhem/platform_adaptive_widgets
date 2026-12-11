@@ -4,12 +4,14 @@ library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoColors, CupertinoFormSection;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/physics.dart' show SpringSimulation;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
     show InputDecorationTheme, OutlineInputBorder, UnderlineInputBorder;
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/form_section/platform_form_section_data.dart';
+import '/src/interaction/internal/animated_rows.dart';
 import '/src/interaction/internal/field_decoration.dart';
 import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
@@ -57,12 +59,16 @@ class const PlatformFormSection({
       // A node each for the header, footer and rows, or the header gets read with whatever's beside it.
       child: Semantics(
         explicitChildNodes: true,
-        child: MaterialSection(
-          key: widgetKey,
-          textInset: kFormSectionInset,
-          header: header == null ? null : SectionHeader(child: header),
-          footer: footer,
+        child: AnimatedRows(
           rows: children,
+          motion: const _MaterialRowMotion(),
+          builder: (rows) => MaterialSection(
+            key: widgetKey,
+            textInset: kFormSectionInset,
+            header: header == null ? null : SectionHeader(child: header),
+            footer: footer,
+            rows: rows,
+          ),
         ),
       ),
     );
@@ -113,5 +119,39 @@ class const PlatformFormSection({
         ),
       ),
     );
+  }
+}
+
+/// Compose's `AnimatedVisibility` in a column: a row fades in as it grows down from under the one
+/// above, and leaves the same way back.
+final class const _MaterialRowMotion() implements RowMotion {
+  // Compose's spring(stiffness = Spring.StiffnessMediumLow), which doesn't bounce by default.
+  static final _spring = SpringDescription.withDampingRatio(mass: 1, stiffness: 400);
+  // Compose's Spring.DefaultDisplacementThreshold.
+  static const _tolerance = Tolerance(distance: 0.01);
+
+  @override
+  Widget transition(Animation<double> animation, Widget row) => SizeTransition(
+    sizeFactor: animation,
+    // Compose expands from the bottom edge and shrinks towards it.
+    alignment: Alignment.bottomCenter,
+    child: FadeTransition(
+      opacity: animation,
+      // The section stretches its rows, which the transition's Align would undo.
+      child: SizedBox(width: double.infinity, child: row),
+    ),
+  );
+
+  @override
+  TickerFuture run(AnimationController controller, {required bool isComingIn}) {
+    final simulation = SpringSimulation(
+      _spring,
+      controller.value,
+      isComingIn ? 1 : 0,
+      controller.velocity,
+      tolerance: _tolerance,
+    );
+
+    return isComingIn ? controller.animateWith(simulation) : controller.animateBackWith(simulation);
   }
 }

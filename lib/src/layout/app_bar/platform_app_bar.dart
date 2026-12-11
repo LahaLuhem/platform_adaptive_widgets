@@ -12,7 +12,6 @@ import 'package:cupertino_ui/cupertino_ui.dart'
         CupertinoSheetRoute,
         CupertinoTheme,
         ObstructingPreferredSizeWidget;
-import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
     show
@@ -31,6 +30,7 @@ import 'package:material_ui/material_ui.dart'
 import '/src/interaction/internal/disabled_semantics.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
 import '/src/layout/app_bar/platform_bar_action.dart';
+import '/src/utils/internal/less_motion.dart';
 
 /// `AppBar` on Material, `CupertinoNavigationBar` on Cupertino.
 ///
@@ -472,11 +472,6 @@ class _DebouncedBarActionState()
   var _isRunning = false;
   Timer? _busyTimer;
 
-  // Read as each swap starts, so a setting switched on while the app runs counts too.
-  bool get _asksForLessMotion =>
-      SemanticsBinding.instance.disableAnimations ||
-      SemanticsBinding.instance.accessibilityFeatures.reduceMotion;
-
   @override
   void initState() {
     super.initState();
@@ -517,7 +512,7 @@ class _DebouncedBarActionState()
 
   void _swapTo({required bool isBusy}) {
     final style = widget.swapStyle;
-    if (widget.action.transitionBuilder == null || _asksForLessMotion) {
+    if (widget.action.transitionBuilder == null || asksForLessMotion) {
       _swapAnimationController.value = isBusy ? 1 : 0;
     } else {
       unawaited(
