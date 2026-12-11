@@ -16,6 +16,7 @@
 - \[#109\] On iOS, PlatformTextField is a row in a PlatformFormSection, and screen readers always hear its label
 - \[#109\] On iOS, select lists head like a form section, and join one they sit in
 - \[#109\] A disabled text field shows no error
+- \[#111\] PlatformFormSection animates rows that come and go: they grow in on Android and fade in place on iOS
 
 ### Deprecated
 - \[#105\] platformValue and co keep both looks in release builds. Switch on designLanguage instead
