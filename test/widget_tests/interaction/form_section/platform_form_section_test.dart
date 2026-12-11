@@ -9,6 +9,33 @@ import '../../../support/support.dart';
 const _color = Color(0xFF3366CC);
 const _rowKey = Key('row');
 const _swatchKey = Key('swatch');
+const _shownKey = Key('shown');
+const _addedKey = Key('added');
+const _belowKey = Key('below');
+const _nameKey = Key('name');
+const _emailKey = Key('email');
+const _shown = ColoredBox(key: _shownKey, color: Color(0xFFCC6633), child: SizedBox(height: 44));
+const _added = ColoredBox(key: _addedKey, color: _color, child: SizedBox(height: 44));
+// No motion here is done by then.
+const _partway = Duration(milliseconds: 100);
+
+/// A section of [rows] over a strip, whose top shows how much room the rows take.
+Future<void> _pumpRows(WidgetTester tester, List<Widget> rows) => pumpInPlatformScaffold(
+  tester,
+  Column(
+    children: [
+      PlatformFormSection(children: rows),
+      const SizedBox(key: _belowKey, height: 8),
+    ],
+  ),
+);
+
+double _bottomOfRows(WidgetTester tester) => tester.getTopLeft(find.byKey(_belowKey)).dy;
+
+Finder _fieldLabelled(String label) => find.descendant(
+  of: find.widgetWithText(PlatformTextFormField, label),
+  matching: find.byType(EditableText),
+);
 
 void main() {
   final feature = BddFeature('PlatformFormSection');
@@ -37,4 +64,124 @@ void main() {
         check(rgbaAt(pixels, row.centerLeft.translate(-4, 0) * ratio))
             .equals(rgbaAt(pixels, tester.getCenter(find.byKey(_swatchKey)) * ratio));
       }, variant: iosOnly);
+
+  Bdd(feature).scenario('grows and fades in a row added after it shows').runWidgets((tester) async {
+    await _pumpRows(tester, const [_shown]);
+    final without = _bottomOfRows(tester);
+
+    await _pumpRows(tester, const [_shown, _added]);
+    await tester.pump(_partway);
+    final partway = _bottomOfRows(tester);
+    final ratio = tester.view.devicePixelRatio;
+    final inTheRow = Offset(tester.getCenter(find.byKey(_shownKey)).dx, (without + partway) / 2);
+    final partwayPixels = await pixelsOf(tester, find.byType(PlatformApp));
+    final background = rgbaAt(partwayPixels, tester.getCenter(find.byKey(_belowKey)) * ratio);
+    await tester.pumpAndSettle();
+    final settledPixels = await pixelsOf(tester, find.byType(PlatformApp));
+
+    check(because: 'it makes room gradually', partway)
+      ..isGreaterThan(without)
+      ..isLessThan(_bottomOfRows(tester));
+    check(because: 'it shows through partly', rgbaAt(partwayPixels, inTheRow * ratio))
+      ..not(.it()..equals(rgbaAt(settledPixels, inTheRow * ratio)))
+      ..not(.it()..equals(background));
+  }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario('shrinks a removed row away before letting it go')
+      .runWidgets((tester) async {
+        await _pumpRows(tester, const [_shown, _added]);
+        final withRow = _bottomOfRows(tester);
+        final without = tester.getBottomLeft(find.byKey(_shownKey)).dy;
+
+        await _pumpRows(tester, const [_shown]);
+        await tester.pump(_partway);
+        final partway = _bottomOfRows(tester);
+        await tester.pumpAndSettle();
+
+        check(because: 'it gives its room back gradually', partway)
+          ..isGreaterThan(without)
+          ..isLessThan(withRow);
+        check(because: 'gone once out', find.byKey(_addedKey).evaluate()).isEmpty;
+      }, variant: androidOnly);
+
+  Bdd(feature).scenario('shows the rows it starts with at once').runWidgets((tester) async {
+    await _pumpRows(tester, const [_shown, _added]);
+    final firstFrame = _bottomOfRows(tester);
+    await tester.pumpAndSettle();
+
+    check(_bottomOfRows(tester)).equals(firstFrame);
+  }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario("keeps a row's state as another one comes in beside it")
+      .runOutlineWidgets<({Widget name, Widget newcomer, bool isBefore})>(
+        examples: const {
+          'keyed, one of its own type coming in after': (
+            name: PlatformTextFormField(key: _nameKey, label: 'Name'),
+            newcomer: PlatformTextFormField(key: _emailKey, label: 'Email'),
+            isBefore: false,
+          ),
+          'unkeyed, one of another type coming in after': (
+            name: PlatformTextFormField(label: 'Name'),
+            newcomer: ColoredBox(color: _color, child: SizedBox(height: 44)),
+            isBefore: false,
+          ),
+          'keyed, one of its own type coming in before': (
+            name: PlatformTextFormField(key: _nameKey, label: 'Name'),
+            newcomer: PlatformTextFormField(key: _emailKey, label: 'Email'),
+            isBefore: true,
+          ),
+        },
+        outline: (tester, rows) async {
+          await _pumpRows(tester, [rows.name]);
+          await tester.enterText(_fieldLabelled('Name'), 'Ada');
+
+          await _pumpRows(
+            tester,
+            rows.isBefore ? [rows.newcomer, rows.name] : [rows.name, rows.newcomer],
+          );
+          await tester.pumpAndSettle();
+
+          check(tester.widget<EditableText>(_fieldLabelled('Name')).controller.text).equals('Ada');
+        },
+        variant: androidOnly,
+      );
+
+  Bdd(feature)
+      .scenario('brings back a row that returns on its way out, rather than a copy of it')
+      .runWidgets((tester) async {
+        await _pumpRows(tester, const [_shown, _added]);
+        await _pumpRows(tester, const [_shown]);
+        await tester.pump(_partway);
+
+        await _pumpRows(tester, const [_shown, _added]);
+        await tester.pump();
+
+        check(find.byKey(_addedKey).evaluate()).length.equals(1);
+      }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario('adds and removes rows at once when the device asks for less motion')
+      .runOutlineWidgets<FakeAccessibilityFeatures>(
+        examples: const {
+          "Android's Remove animations": FakeAccessibilityFeatures(disableAnimations: true),
+          "iOS's Reduce Motion": FakeAccessibilityFeatures(reduceMotion: true),
+        },
+        outline: (tester, lessMotion) async {
+          tester.platformDispatcher.accessibilityFeaturesTestValue = lessMotion;
+          addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+          await _pumpRows(tester, const [_shown]);
+
+          await _pumpRows(tester, const [_shown, _added]);
+          final firstFrame = _bottomOfRows(tester);
+          await tester.pumpAndSettle();
+          final added = _bottomOfRows(tester);
+          await _pumpRows(tester, const [_shown]);
+
+          check(because: 'all its room at once', firstFrame).equals(added);
+          check(because: 'gone at once', find.byKey(_addedKey).evaluate()).isEmpty;
+        },
+        variant: androidOnly,
+      );
 }
