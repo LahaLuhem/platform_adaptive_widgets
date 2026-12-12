@@ -1,0 +1,44 @@
+import '../../../../tool/icons/table.dart';
+
+// Stand-ins, so a catalog update can't move the tests. `delete` comes in 2 styles, and
+// `bookmark_outline` and `plus` are other names for `bookmark_border` and `add`.
+const _materialCatalog = '''
+abstract final class Icons {
+  /// material icon named "add".
+  static const IconData add = IconData(0xe001);
+  /// material icon named "add box".
+  static const IconData add_box = IconData(0xe002);
+  /// material icon named "bookmark border".
+  static const IconData bookmark_border = IconData(0xe008);
+  /// material icon named "bookmark outline".
+  static const IconData bookmark_outline = IconData(0xe008);
+  /// material icon named "close".
+  static const IconData close = IconData(0xe003);
+  /// material icon named "delete".
+  static const IconData delete = IconData(0xe006);
+  /// material icon named "delete" (outlined).
+  static const IconData delete_outlined = IconData(0xe007);
+  /// material icon named "favorite".
+  static const IconData favorite = IconData(0xe004);
+  /// material icon named "favorite border".
+  static const IconData favorite_border = IconData(0xe005);
+}
+''';
+const _cupertinoCatalog = '''
+abstract final class CupertinoIcons {
+  static const IconData add = IconData(0xf001);
+  static const IconData plus = IconData(0xf001);
+  static const IconData heart = IconData(0xf002);
+  static const IconData heart_fill = IconData(0xf003);
+  static const IconData trash = IconData(0xf005);
+  static const IconData trash_fill = IconData(0xf006);
+  static const IconData xmark = IconData(0xf004);
+}
+''';
+
+/// [pairsSource] and [leftOutSource] as a table, read against the stand-in catalogs.
+IconTable readFakeTable({String pairsSource = '', String leftOutSource = ''}) => readIconTable(
+  'const pairs = {$pairsSource};\nconst leftOut = [$leftOutSource];',
+  materialIcons: readCatalog(_materialCatalog, .material),
+  cupertinoIcons: readCatalog(_cupertinoCatalog, .cupertino),
+);

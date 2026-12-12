@@ -1,8 +1,8 @@
 // Named for the table, not for its row type.
 // ignore_for_file: prefer-match-file-name
 
-/// What `PlatformIcons` is generated from, paired by `doc/icon_pairing.md`. The generator reads this
-/// file as text, it never runs.
+/// What `PlatformIcons` and `doc/icons.md` are generated from, paired by `doc/icon_pairing.md`. The
+/// generator reads this file as text, it never runs.
 library;
 
 import 'package:flutter/widgets.dart' show IconData;

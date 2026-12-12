@@ -1,0 +1,134 @@
+/// Writes `doc/icons.md` from a checked table.
+library;
+
+import 'package:collection/collection.dart';
+
+import 'table.dart';
+
+/// Where the index and the ledger go.
+const iconsDocPath = 'doc/icons.md';
+
+/// [iconTable] as `doc/icons.md`: a row per getter, then each catalog's icons and what the table did
+/// with them.
+String iconsDocSource(IconTable iconTable) {
+  final iconsOfGlyph = iconTable.catalogIcons.groupListsBy(_glyph);
+  // Every name for an icon's glyph, in catalog order.
+  Iterable<String> namesOf(CatalogIcon catalogIcon) =>
+      iconsOfGlyph[_glyph(catalogIcon)]!.map((icon) => icon.name);
+
+  String indexRow(
+    String getterName,
+    CatalogIcon materialIcon,
+    CatalogIcon cupertinoIcon,
+    Set<String> aliases,
+  ) => _row([
+    _code(getterName),
+    _code(materialIcon.name),
+    _code(cupertinoIcon.name),
+    {
+      ...aliases,
+      ...namesOf(materialIcon),
+      ...namesOf(cupertinoIcon),
+    }.difference({materialIcon.name, cupertinoIcon.name}).map(_code).join(', '),
+  ]);
+
+  final indexRows = iconTable.pairs
+      .expand((tablePair) {
+        final fill = tablePair.fill;
+
+        return [
+          indexRow(tablePair.getter, tablePair.material, tablePair.cupertino, tablePair.aliases),
+          if (fill != null)
+            indexRow('${tablePair.getter}Fill', fill.material, fill.cupertino, const {}),
+        ];
+      })
+      .toList(growable: false);
+
+  String ledger(Catalog catalog) {
+    // An icon's base is its first name, and every name for that glyph labels it.
+    final baseIcons = iconTable.catalogIcons
+        .where((icon) => icon.catalog == catalog && icon.name == icon.base)
+        .toList(growable: false);
+    final pairedBases = iconTable.pairs
+        .expand((tablePair) => tablePair.icons)
+        .where((icon) => icon.catalog == catalog)
+        .map((icon) => icon.base)
+        .toSet();
+    final reasonOfBase = Map.fromEntries(
+      iconTable.leftOut
+          .where((leftOutIcon) => leftOutIcon.icon.catalog == catalog)
+          .map((leftOutIcon) => MapEntry(leftOutIcon.icon.base, leftOutIcon.reason)),
+    );
+    final leftOutIcons = baseIcons
+        .where((icon) => reasonOfBase.containsKey(icon.base))
+        .toList(growable: false);
+    final unseenIcons = baseIcons
+        .where((icon) => !pairedBases.contains(icon.base) && !reasonOfBase.containsKey(icon.base))
+        .toList(growable: false);
+    String label(CatalogIcon baseIcon) => namesOf(baseIcon).map(_code).join(', ');
+    final counts =
+        '${baseIcons.length} icons: ${pairedBases.length} paired, ${leftOutIcons.length} left out, '
+        '${unseenIcons.length} not looked at yet.';
+
+    return [
+      '<a id="ledger-${catalog.name}"></a>',
+      '',
+      '### ${switch (catalog) {
+        .material => 'Material',
+        .cupertino => 'Cupertino',
+      }}',
+      '',
+      counts,
+      if (leftOutIcons.isNotEmpty) ...[
+        '',
+        '| Left out | Why |',
+        '|----------|-----|',
+        for (final icon in leftOutIcons)
+          _row([label(icon), reasonOfBase[icon.base]!.replaceAll('|', r'\|')]),
+      ],
+      if (unseenIcons.isNotEmpty) ...[
+        '',
+        '<details>',
+        '<summary>Not looked at yet</summary>',
+        '',
+        for (final icon in unseenIcons) '- ${label(icon)}',
+        '',
+        '</details>',
+      ],
+    ].join('\n');
+  }
+
+  return [
+    '# Icons',
+    '',
+    'Every `PlatformIcons` getter, and every catalog icon without one yet. The generator writes it from',
+    'the [pairs table](../tool/icons/pairs.dart), so search here and edit there.',
+    '',
+    '<a id="index"></a>',
+    '',
+    '## Index',
+    '',
+    if (indexRows.isEmpty)
+      'No getters yet.'
+    else ...[
+      '| Getter | Material | Cupertino | Also |',
+      '|--------|----------|-----------|------|',
+      ...indexRows,
+    ],
+    '',
+    '<a id="ledger"></a>',
+    '',
+    '## Ledger',
+    '',
+    'Each line is one icon, with its styles and other names.',
+    for (final catalog in Catalog.values) ...['', ledger(catalog)],
+    '',
+  ].join('\n');
+}
+
+({Catalog catalog, int codePoint}) _glyph(CatalogIcon catalogIcon) =>
+    (catalog: catalogIcon.catalog, codePoint: catalogIcon.codePoint);
+
+String _code(String name) => '`$name`';
+
+String _row(List<String> cells) => '| ${cells.join(' | ')} |';

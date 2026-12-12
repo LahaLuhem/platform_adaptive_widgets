@@ -2,43 +2,7 @@ import 'package:bdd_framework/bdd_framework.dart';
 import 'package:checks/checks.dart';
 
 import '../../../../tool/icons/table.dart';
-
-// Stand-ins, so a catalog update can't move these tests.
-const _materialCatalog = '''
-abstract final class Icons {
-  /// material icon named "add".
-  static const IconData add = IconData(0xe001);
-  /// material icon named "add box".
-  static const IconData add_box = IconData(0xe002);
-  /// material icon named "close".
-  static const IconData close = IconData(0xe003);
-  /// material icon named "delete".
-  static const IconData delete = IconData(0xe006);
-  /// material icon named "delete" (outlined).
-  static const IconData delete_outlined = IconData(0xe007);
-  /// material icon named "favorite".
-  static const IconData favorite = IconData(0xe004);
-  /// material icon named "favorite border".
-  static const IconData favorite_border = IconData(0xe005);
-}
-''';
-const _cupertinoCatalog = '''
-abstract final class CupertinoIcons {
-  static const IconData add = IconData(0xf001);
-  static const IconData plus = IconData(0xf001);
-  static const IconData heart = IconData(0xf002);
-  static const IconData heart_fill = IconData(0xf003);
-  static const IconData trash = IconData(0xf005);
-  static const IconData trash_fill = IconData(0xf006);
-  static const IconData xmark = IconData(0xf004);
-}
-''';
-
-IconTable _read({String pairsSource = '', String leftOutSource = ''}) => readIconTable(
-  'const pairs = {$pairsSource};\nconst leftOut = [$leftOutSource];',
-  materialIcons: readCatalog(_materialCatalog, .material),
-  cupertinoIcons: readCatalog(_cupertinoCatalog, .cupertino),
-);
+import 'fake_icons.dart';
 
 void main() {
   final feature = BddFeature('Icon table');
@@ -49,7 +13,7 @@ void main() {
       .when('the generator reads it')
       .then('it gets each of them as written')
       .run((_) {
-        final iconTable = _read(
+        final iconTable = readFakeTable(
           pairsSource: '''
             'close': IconPair(Icons.close, CupertinoIcons.xmark, aliases: {'cancel'}),
             'favorite': IconPair(
@@ -177,7 +141,7 @@ void main() {
       .run(
         (context) =>
             check(
-              () => _read(
+              () => readFakeTable(
                 pairsSource: context.example.val(pairsKey) as String,
                 leftOutSource: context.example.val(leftOutKey) as String,
               ),
@@ -196,7 +160,7 @@ void main() {
       .then('it takes the pair')
       .run(
         (_) => check(
-          () => _read(
+          () => readFakeTable(
             pairsSource:
                 "'delete': IconPair(Icons.delete_outlined, CupertinoIcons.trash, "
                 'fill: (Icons.delete, CupertinoIcons.trash_fill))',
@@ -212,7 +176,7 @@ void main() {
       .run(
         (_) =>
             check(
-              () => _read(
+              () => readFakeTable(
                 pairsSource:
                     "'close': IconPair(CupertinoIcons.xmark, CupertinoIcons.heart), "
                     "'add': IconPair(Icons.add, CupertinoIcons.x_mark)",

@@ -46,7 +46,8 @@ What it means, not what it draws, in lowerCamelCase: `close`, not `xmark`.
 | A word with 2 meanings  | The one it's paired for | `priceTag`, not `tag` |
 
 One getter per pair. Where the HIG puts 2 actions on a symbol (Cancel and Close on `xmark`), take
-the one Material uses, `close`. The rest, and both platforms' own names, go in the icon index.
+the one Material uses, `close`. The rest, and both platforms' own names, go in the
+[icon index](icons.md#index).
 
 <a id="left-out"></a>
 
