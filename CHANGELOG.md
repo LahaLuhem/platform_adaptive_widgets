@@ -1,4 +1,4 @@
-## [Unreleased]
+## [3.3.0] - 2026-12-12
 ### Added
 - \[#105\] PlatformWidgetBase: for an app widget with a look per platform
 - \[#109\] PlatformTextFormField: a text field that validates through Flutter's Form
@@ -287,7 +287,7 @@ or M3 asks for. Many old APIs are gone. Removed mentions the ones to now use
 - Platform scrollbar
 - Platform text-field
 
-[Unreleased]: https://github.com/LahaLuhem/platform_adaptive_widgets/compare/3.2.0...HEAD
+[3.3.0]: https://github.com/LahaLuhem/platform_adaptive_widgets/compare/3.2.0...3.3.0
 [3.2.0]: https://github.com/LahaLuhem/platform_adaptive_widgets/compare/3.1.0...3.2.0
 [3.1.0]: https://github.com/LahaLuhem/platform_adaptive_widgets/compare/3.0.0...3.1.0
 [3.0.0]: https://github.com/LahaLuhem/platform_adaptive_widgets/compare/2.2.0...3.0.0
