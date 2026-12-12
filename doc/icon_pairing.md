@@ -1,0 +1,85 @@
+# Pairing icons
+
+A `PlatformIcons` getter is one idea with a Material and a Cupertino drawing. The 2 catalogs name
+icons differently, and a shared name can hide 2 drawings, so names never settle a pair. These rules
+do: the package's [pairing principles](../APPENDIX.md#pairing-principles), applied to icons.
+
+<a id="which-icons"></a>
+
+## Which 2 icons pair
+
+Take the first that answers:
+
+1. **The HIG lists the action** in its
+   [standard icons](https://developer.apple.com/design/human-interface-guidelines/icons#Standard-icons).
+   Cupertino draws that symbol (`trash` for Delete), Material its own icon for the action.
+2. **Each platform has an icon that means it.** Pair those, even when they draw different things:
+   share is Material's 3 dots, not its `ios_share` copy of Apple's box.
+3. **Both draw the same thing, and it means the same.** A heart, for a favourite.
+4. **Nothing fits.** [Leave it out](#left-out).
+
+Never borrow the other look's icon, since it ships that look's font. Never use one icon for 2 ideas:
+Cupertino's only `bluetooth` pairs with Material's `bluetooth`, and "connected" goes without.
+
+<a id="plain-or-filled"></a>
+
+## Plain or filled
+
+The plain getter is the outline. On Material that's usually the `_outlined` style, but
+`star_outlined` and `favorite_outlined` are still solid, so go by the glyph: those outlines are
+`star_border` and `favorite_border`.
+
+A `…Fill` twin exists only when both sides have a filled icon of their own, Cupertino's `_fill`
+(`_solid` in older names) and Material's default style. So `favoriteFill`, but no `closeFill`.
+
+<a id="names"></a>
+
+## Names
+
+What it means, not what it draws, in lowerCamelCase: `close`, not `xmark`.
+
+| It's                    | Name it                 | Like                  |
+|-------------------------|-------------------------|-----------------------|
+| An action the HIG lists | The HIG's word          | `share`, `delete`     |
+| Another action          | The verb people say     | `edit`, `refresh`     |
+| A thing                 | Its everyday name       | `camera`, `calendar`  |
+| A word with 2 meanings  | The one it's paired for | `priceTag`, not `tag` |
+
+One getter per pair. Where the HIG puts 2 actions on a symbol (Cancel and Close on `xmark`), take
+the one Material uses, `close`. The rest, and both platforms' own names, go in the icon index.
+
+<a id="left-out"></a>
+
+## Left out
+
+An idea missing on one side stays out, and the pairs table says why in a few words, like "no
+Cupertino counterpart". That tells "looked at, left out" from "not looked at yet". Where these rules
+don't decide, it's the package's call, and the table says that too.
+
+<a id="finding-names"></a>
+
+## Finding the names
+
+- **Actions:** Material names the action, Apple the drawing: `delete` and `trash`, `close` and
+  `xmark`. CupertinoIcons also keeps some older action names (`delete`, `share`, `add`).
+- **Things:** both name the drawing, and a shared name can hide 2.
+
+  | Name      | Material draws  | Cupertino draws |
+  |-----------|-----------------|-----------------|
+  | `tag`     | a hashtag       | a price tag     |
+  | `pin`     | a PIN code      | a push pin      |
+  | `power`   | a plug          | a power button  |
+  | `forward` | a solid arrow   | a chevron       |
+  | `camera`  | a lens aperture | a camera        |
+
+- **SF Symbols:** the HIG spells today's names, CupertinoIcons the iOS 13 ones.
+
+  | HIG                    | CupertinoIcons     |
+  |------------------------|--------------------|
+  | `square.and.arrow.up`  | `square_arrow_up`  |
+  | `magnifyingglass`      | `search`           |
+  | `document.on.document` | `doc_on_doc`       |
+  | `arrow.uturn.backward` | `arrow_uturn_left` |
+
+- **Meanings:** Google's [icon browser](https://fonts.google.com/icons?icon.set=Material+Icons)
+  searches each Material icon's tags, so "hashtag" finds `tag`.
