@@ -266,6 +266,25 @@ The probes and the survey, with their pass rules, are with the research linked f
 
 ---
 
+<a id="motion-on-flutter"></a>
+
+## Motion runs on Flutter's own animation API
+
+Motion uses `AnimationController`, with first-party values: material_ui's `Springs`, `Durations`
+and `Easing` for M3, `SpringDescription.withDurationAndBounce` for SwiftUI's springs.
+
+[motor](https://pub.dev/packages/motor) 2.0 was tried on the form section's rows. Its presets match
+those sources, but neither row motion is a preset, and it saved next to nothing:
+
+- Its springs take no tolerance, so stopping as Compose does needs a `Motion` of our own.
+- A curve turned back halfway replays its whole length.
+- It adds motor, clock and fixed_ticker to every app.
+
+**Exit:** motor, once a spec needs what only it does: several properties on one timeline, or speed
+kept when a moving `Offset` or `Size` changes target.
+
+---
+
 <a id="field-classification"></a>
 
 ## Field classification: functional vs visual

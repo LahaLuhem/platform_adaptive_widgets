@@ -26,6 +26,7 @@ const _added = ColoredBox(
 );
 // No motion here is done by then.
 const _partway = Duration(milliseconds: 100);
+const _frame = Duration(milliseconds: 16);
 
 /// A section of [rows] over a strip, whose top shows how much room the rows take.
 Future<void> _pumpRows(WidgetTester tester, List<Widget> rows) => pumpInPlatformScaffold(
@@ -93,6 +94,11 @@ void main() {
     check(because: 'it shows through partly', rgbaAt(partwayPixels, inTheRow * ratio))
       ..not(.it()..equals(rgbaAt(settledPixels, inTheRow * ratio)))
       ..not(.it()..equals(background));
+    final inTheRowAbove = Offset(inTheRow.dx, without - 2);
+    check(
+      because: 'it grows from under the row above',
+      rgbaAt(partwayPixels, inTheRowAbove * ratio),
+    ).equals(rgbaAt(settledPixels, inTheRowAbove * ratio));
   }, variant: androidOnly);
 
   Bdd(feature).scenario('shrinks away a removed row before dropping it').runWidgets((tester) async {
@@ -152,6 +158,41 @@ void main() {
 
     check(_bottomOfRows(tester)).equals(firstFrame);
   }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario("shows a grown-in row's whole label as soon as the row stops moving")
+      .runWidgets((tester) async {
+        const name = PlatformTextFormField(label: 'Name', initialValue: 'Ada');
+        await _pumpRows(tester, const [_shown]);
+
+        await _pumpRows(tester, const [_shown, name]);
+        final rowTop = tester.getBottomLeft(find.byKey(_shownKey)).dy;
+        final fieldHeight = tester.getSize(find.byType(PlatformTextFormField)).height;
+        double gap() => fieldHeight - (_bottomOfRows(tester) - rowTop);
+        // Half a pixel short is too little to see it move.
+        for (var frame = 0; gap() >= 0.5 && frame < 60; frame++) {
+          await tester.pump(_frame);
+        }
+        final label = tester.getRect(find.text('Name'));
+        final ratio = tester.view.devicePixelRatio;
+        final pixels = await pixelsOf(tester, find.byType(PlatformApp));
+        // The left end of the row above, clear of the label and the debug banner.
+        final behind = rgbaAt(pixels, Offset(4, rowTop - 1) * ratio);
+        final aboveTheRow = [
+          for (var y = label.top.ceilToDouble(); y < rowTop; y++)
+            for (var x = label.left; x < label.right; x++) rgbaAt(pixels, Offset(x, y) * ratio),
+        ];
+
+        check(because: 'it stops moving', gap()).isLessThan(0.5);
+        check(
+          because: 'an outlined field floats it half above its outline',
+          label.top,
+        ).isLessThan(rowTop);
+        check(
+          because: 'the part above the row shows',
+          aboveTheRow.where((it) => it != behind),
+        ).isNotEmpty;
+      }, variant: androidOnly);
 
   Bdd(feature)
       .scenario("keeps a row's state as another one comes in beside it")

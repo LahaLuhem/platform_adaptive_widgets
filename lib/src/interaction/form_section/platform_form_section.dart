@@ -158,18 +158,26 @@ final class const _CupertinoRowMotion() implements RowMotion {
 final class const _MaterialRowMotion() implements RowMotion {
   // Compose's spring(stiffness = Spring.StiffnessMediumLow), no bounce.
   static final _spring = SpringDescription.withDampingRatio(mass: 1, stiffness: 400);
-  // Compose's Spring.DefaultDisplacementThreshold.
-  static const _tolerance = Tolerance(distance: 0.01);
+  // Compose stops within Spring.DefaultDisplacementThreshold, whatever the speed.
+  static const _tolerance = Tolerance(distance: 0.01, velocity: .infinity);
 
   @override
-  Widget transition(Animation<double> animation, Widget row) => SizeTransition(
-    sizeFactor: animation,
-    // Compose expands from the bottom edge and shrinks towards it.
-    alignment: Alignment.bottomCenter,
+  Widget transition(Animation<double> animation, Widget row) => AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) => ClipRect(
+      // Only while part hidden, so a settled row's floated label, past its top, still shows.
+      clipBehavior: animation.value < 1 ? .hardEdge : .none,
+      child: Align(
+        // Compose expands from the bottom edge and shrinks towards it.
+        alignment: .bottomCenter,
+        heightFactor: animation.value,
+        child: child,
+      ),
+    ),
     child: FadeTransition(
       opacity: animation,
-      // The section stretches its rows, which the transition's Align would undo.
-      child: SizedBox(width: double.infinity, child: row),
+      // The section stretches its rows, which Align would undo.
+      child: SizedBox(width: .infinity, child: row),
     ),
   );
 
@@ -180,6 +188,8 @@ final class const _MaterialRowMotion() implements RowMotion {
       controller.value,
       isComingIn ? 1 : 0,
       controller.velocity,
+      // Compose lands on the target, and a row short of it would keep its clip.
+      snapToEnd: true,
       tolerance: _tolerance,
     );
 
