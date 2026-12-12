@@ -48,13 +48,14 @@ Future<IconTable> loadIconTable() async {
 
   return readIconTable(
     tableSource,
-    materialCodePoints: readCatalog(materialSource, .material),
-    cupertinoCodePoints: readCatalog(cupertinoSource, .cupertino),
+    materialIcons: readCatalog(materialSource, .material),
+    cupertinoIcons: readCatalog(cupertinoSource, .cupertino),
   );
 }
 
-/// An icon: its catalog, its name there and its glyph's code point.
-typedef CatalogIcon = ({Catalog catalog, String name, int codePoint});
+/// An icon: its catalog, its name there, its glyph's code point and its base, the name it shares with
+/// its other styles and other names.
+typedef CatalogIcon = ({Catalog catalog, String name, int codePoint, String base});
 
 /// A getter's icons, as the table spells them.
 typedef TablePair = ({
@@ -77,8 +78,9 @@ enum TableProblem({required final String meaning}) {
   unreadable(meaning: "isn't written as literals the generator can read"),
   borrowedGlyph(meaning: 'takes an icon from outside its catalog'),
   unknownIcon(meaning: "names an icon its catalog doesn't have"),
-  claimedTwice(meaning: 'draws a glyph another entry draws too'),
-  pairedAndLeftOut(meaning: 'is left out, but paired too'),
+  claimedTwice(meaning: 'shares an icon, in some style or name, with another entry'),
+  pairedAndLeftOut(meaning: 'is left out, but paired too, in some style or name'),
+  fillIsPlain(meaning: 'fills with its plain icon'),
 }
 
 /// A problem, at the entry it's in.
@@ -90,40 +92,65 @@ final class IconTableException(final List<TableIssue> issues) implements Excepti
   String toString() => issues.map((issue) => '${issue.entry} ${issue.problem.meaning}').join('\n');
 }
 
-/// Each icon [catalog]'s class declares in [catalogSource], by name, with its code point.
-Map<String, int> readCatalog(String catalogSource, Catalog catalog) {
-  final iconVariables = _parse(catalogSource).declarations
+/// Each icon [catalog]'s class declares in [catalogSource], by name.
+Map<String, CatalogIcon> readCatalog(String catalogSource, Catalog catalog) {
+  final iconFields = _parse(catalogSource).declarations
       .whereType<ClassDeclaration>()
       .singleWhere((declaration) => declaration.namePart.typeName.lexeme == catalog.className)
       .body
       .members
       .whereType<FieldDeclaration>()
       // Skips `Icons.adaptive`, which holds icons rather than being one.
-      .where((field) => field.isStatic && field.fields.type?.toSource() == 'IconData')
-      .expand((field) => field.fields.variables);
+      .where((field) => field.isStatic && field.fields.type?.toSource() == 'IconData');
+  final catalogIcons = <String, CatalogIcon>{};
+  final baseOfGlyph = <int, String>{};
+  final baseOfFamily = <String, String>{};
 
-  return {
-    for (final iconVariable in iconVariables)
-      iconVariable.name.lexeme: switch (iconVariable.initializer) {
+  for (final field in iconFields) {
+    final docText = field.documentationComment?.tokens.map((token) => token.lexeme).join('\n');
+    for (final iconVariable in field.fields.variables) {
+      final name = iconVariable.name.lexeme;
+      final codePoint = switch (iconVariable.initializer) {
         MethodInvocation(
           argumentList: ArgumentList(arguments: [IntegerLiteral(value: final codePoint?), ...]),
         ) =>
           codePoint,
-        _ => throw FormatException(
-          "${catalog.className}.${iconVariable.name.lexeme} isn't IconData(0x…)",
+        _ => throw FormatException("${catalog.className}.$name isn't IconData(0x…)"),
+      };
+      // An icon's styles are a family, which Material's docs name. Cupertino has no styles.
+      final family = switch (catalog) {
+        .material =>
+          _materialFamily.firstMatch(docText ?? '')?[1] ??
+              (throw FormatException("${catalog.className}.$name's docs don't name its icon")),
+        .cupertino => name,
+      };
+      catalogIcons[name] = (
+        catalog: catalog,
+        name: name,
+        codePoint: codePoint,
+        // A glyph keeps the base it was first drawn under, so its other names share it.
+        base: baseOfGlyph.putIfAbsent(
+          codePoint,
+          () => baseOfFamily.putIfAbsent(family, () => name),
         ),
-      },
-  };
+      );
+    }
+  }
+
+  return catalogIcons;
 }
 
-/// Reads [tableSource], the pairs table, against each catalog's code points by icon name.
+// Every Material style's docs say `material icon named "favorite"`, with the style after it.
+final _materialFamily = RegExp('material icon named "([^"]+)"');
+
+/// Reads [tableSource], the pairs table, against each catalog's icons by name.
 ///
 /// Throws an [IconTableException] naming every entry it can't place.
 IconTable readIconTable(
   String tableSource, {
-  required Map<String, int> materialCodePoints,
-  required Map<String, int> cupertinoCodePoints,
-}) => _TableReader(materialCodePoints, cupertinoCodePoints).read(tableSource);
+  required Map<String, CatalogIcon> materialIcons,
+  required Map<String, CatalogIcon> cupertinoIcons,
+}) => _TableReader(materialIcons, cupertinoIcons).read(tableSource);
 
 CompilationUnit _parse(String source) =>
     parseString(content: source, featureSet: .latestLanguageVersion()).unit;
@@ -131,9 +158,12 @@ CompilationUnit _parse(String source) =>
 /// Why one entry can't be read, caught where its name is known.
 final class const _EntryProblem(final TableProblem problem) implements Exception;
 
+/// An icon, whichever of its styles or names stands for it.
+typedef _BaseIcon = ({Catalog catalog, String base});
+
 final class _TableReader(
-  final Map<String, int> _materialCodePoints,
-  final Map<String, int> _cupertinoCodePoints,
+  final Map<String, CatalogIcon> _materialIcons,
+  final Map<String, CatalogIcon> _cupertinoIcons,
 ) {
   final List<TableIssue> _issues = [];
 
@@ -158,7 +188,7 @@ final class _TableReader(
       ),
     };
 
-    _checkGlyphs(iconTable);
+    _checkClaims(iconTable);
     if (_issues.isNotEmpty) throw IconTableException(_issues);
 
     return iconTable;
@@ -261,43 +291,49 @@ final class _TableReader(
     if (expression is! PrefixedIdentifier) throw const _EntryProblem(.unreadable);
     if (expression.prefix.name != catalog.className) throw const _EntryProblem(.borrowedGlyph);
 
-    final name = expression.identifier.name;
-    final codePoint = switch (catalog) {
-      .material => _materialCodePoints[name],
-      .cupertino => _cupertinoCodePoints[name],
+    final catalogIcons = switch (catalog) {
+      .material => _materialIcons,
+      .cupertino => _cupertinoIcons,
     };
-    if (codePoint == null) throw const _EntryProblem(.unknownIcon);
 
-    return (catalog: catalog, name: name, codePoint: codePoint);
+    return catalogIcons[expression.identifier.name] ?? (throw const _EntryProblem(.unknownIcon));
   }
 
-  void _checkGlyphs(IconTable iconTable) {
-    final claimedGlyphs = <({Catalog catalog, int codePoint})>{};
+  void _checkClaims(IconTable iconTable) {
+    final pairedIcons = <_BaseIcon>{};
     for (final tablePair in iconTable.pairs) {
       final fill = tablePair.fill;
+      if (fill != null &&
+          (fill.material.codePoint == tablePair.material.codePoint ||
+              fill.cupertino.codePoint == tablePair.cupertino.codePoint)) {
+        _issues.add((entry: tablePair.getter, problem: .fillIsPlain));
+      }
+
       final catalogIcons = [
         tablePair.material,
         tablePair.cupertino,
         if (fill != null) ...[fill.material, fill.cupertino],
       ];
-      final wereUnclaimed = [
+      final baseIcons = {
         for (final catalogIcon in catalogIcons)
-          claimedGlyphs.add((catalog: catalogIcon.catalog, codePoint: catalogIcon.codePoint)),
-      ];
-      if (wereUnclaimed.contains(false)) {
+          (catalog: catalogIcon.catalog, base: catalogIcon.base),
+      };
+      if (baseIcons.any(pairedIcons.contains)) {
         _issues.add((entry: tablePair.getter, problem: .claimedTwice));
       }
+      pairedIcons.addAll(baseIcons);
     }
 
-    _issues.addAll(
-      iconTable.leftOut
-          .map((leftOutIcon) => leftOutIcon.icon)
-          .where(
-            (icon) => claimedGlyphs.contains((catalog: icon.catalog, codePoint: icon.codePoint)),
-          )
-          .map(
-            (icon) => (entry: '${icon.catalog.className}.${icon.name}', problem: .pairedAndLeftOut),
-          ),
-    );
+    final leftOutIcons = <_BaseIcon>{};
+    for (final leftOutIcon in iconTable.leftOut) {
+      final icon = leftOutIcon.icon;
+      final entry = '${icon.catalog.className}.${icon.name}';
+      final baseIcon = (catalog: icon.catalog, base: icon.base);
+      if (pairedIcons.contains(baseIcon)) {
+        _issues.add((entry: entry, problem: .pairedAndLeftOut));
+      } else if (!leftOutIcons.add(baseIcon)) {
+        _issues.add((entry: entry, problem: .claimedTwice));
+      }
+    }
   }
 }

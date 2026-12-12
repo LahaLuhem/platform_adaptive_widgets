@@ -10,19 +10,24 @@ const IconTable _table = (
   pairs: [
     (
       getter: 'close',
-      material: (catalog: .material, name: 'close', codePoint: 0xe001),
-      cupertino: (catalog: .cupertino, name: 'xmark', codePoint: 0xf001),
+      material: (catalog: .material, name: 'close', codePoint: 0xe001, base: 'close'),
+      cupertino: (catalog: .cupertino, name: 'xmark', codePoint: 0xf001, base: 'xmark'),
       fill: null,
       aliases: {},
       note: null,
     ),
     (
       getter: 'favorite',
-      material: (catalog: .material, name: 'favorite_border', codePoint: 0xe002),
-      cupertino: (catalog: .cupertino, name: 'heart', codePoint: 0xf002),
+      material: (
+        catalog: .material,
+        name: 'favorite_border',
+        codePoint: 0xe002,
+        base: 'favorite_border',
+      ),
+      cupertino: (catalog: .cupertino, name: 'heart', codePoint: 0xf002, base: 'heart'),
       fill: (
-        material: (catalog: .material, name: 'favorite', codePoint: 0xe003),
-        cupertino: (catalog: .cupertino, name: 'heart_fill', codePoint: 0xf003),
+        material: (catalog: .material, name: 'favorite', codePoint: 0xe003, base: 'favorite'),
+        cupertino: (catalog: .cupertino, name: 'heart_fill', codePoint: 0xf003, base: 'heart_fill'),
       ),
       aliases: {},
       note: null,
