@@ -1,0 +1,19 @@
+/// Writes `PlatformIcons` from `tool/icons/pairs.dart`, so run it after each edit to the table.
+library;
+
+import 'dart:io';
+
+import 'icons/getters.dart';
+import 'icons/table.dart';
+
+Future<void> main() async {
+  final IconTable iconTable;
+  try {
+    iconTable = await loadIconTable();
+  } on IconTableException catch (error) {
+    stderr.writeln(error);
+    exit(1);
+  }
+
+  File(platformIconsPath).writeAsStringSync(platformIconsSource(iconTable));
+}

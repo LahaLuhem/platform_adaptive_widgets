@@ -69,7 +69,7 @@ platform_adaptive_widgets/
 │       ├── extensions/                         BuildContext / DateTime / TimeOfDay
 │       └── utils/                              `designLanguage`, `platformValue` (deprecated)
 ├── example/                                    Runnable Flutter demo (see example/.ai/AGENTS.md)
-├── tool/                                       Size harness and its check, size-report differ
+├── tool/                                       Size harness and check, report differ, icon generator
 ├── doc/costs.md                                What widgets and patterns add to app size
 ├── doc/design_language.md                      Which `designLanguage` shapes keep pruning
 ├── doc/icon_pairing.md                         How Material and Cupertino icons get paired
@@ -269,4 +269,5 @@ For everything else, naming, idioms, class structure, DCM rules, markdown conven
   [`APPENDIX.md#two-entry-point-example`](../APPENDIX.md#two-entry-point-example)).
 - **Check [`doc/costs.md`](../doc/costs.md) before measuring what a pattern costs, and record what
   you measure there.** It says how to measure, and its numbers save measuring the same thing twice.
-- **Pair icons by [`doc/icon_pairing.md`](../doc/icon_pairing.md),** never by a shared name.
+- **Pair icons in `tool/icons/pairs.dart` by [`doc/icon_pairing.md`](../doc/icon_pairing.md),**
+  never by a shared name. `dart run tool/generate_icons.dart` then rewrites `PlatformIcons`.
