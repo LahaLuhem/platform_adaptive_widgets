@@ -54,7 +54,8 @@ the one Material uses, `close`. The rest, and both platforms' own names, go in t
 
 An idea missing on one side stays out, and the [pairs table](../tool/icons/pairs.dart) says why in a
 few words, like "no Cupertino counterpart". That tells "looked at, left out" from "not looked at
-yet". Where these rules don't decide, it's the package's call, and the table says that too.
+yet". Where these rules don't decide, it's the package's call, and the table says that too. One
+entry covers every style and name of an icon.
 
 <a id="finding-names"></a>
 
