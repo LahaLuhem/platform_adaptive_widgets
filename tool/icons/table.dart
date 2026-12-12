@@ -67,11 +67,29 @@ typedef TablePair = ({
   String? note,
 });
 
+/// What a pair draws.
+extension TablePairIcons on TablePair {
+  /// Its icons, its fill twin's included.
+  List<CatalogIcon> get icons {
+    final fill = this.fill;
+
+    return [
+      material,
+      cupertino,
+      if (fill != null) ...[fill.material, fill.cupertino],
+    ];
+  }
+}
+
 /// An icon left out, and why.
 typedef LeftOutIcon = ({CatalogIcon icon, String reason});
 
-/// A table that passed every check.
-typedef IconTable = ({List<TablePair> pairs, List<LeftOutIcon> leftOut});
+/// A table that passed every check, with every icon of the catalogs it was checked against.
+typedef IconTable = ({
+  List<TablePair> pairs,
+  List<LeftOutIcon> leftOut,
+  List<CatalogIcon> catalogIcons,
+});
 
 /// What the generator refuses in a table.
 enum TableProblem({required final String meaning}) {
@@ -182,6 +200,7 @@ final class _TableReader(
         (
           pairs: pairElements.map(_pair).nonNulls.toList(),
           leftOut: leftOutElements.map(_leftOut).nonNulls.toList(),
+          catalogIcons: [..._materialIcons.values, ..._cupertinoIcons.values],
         ),
       _ => throw const FormatException(
         'The table needs a `pairs` map literal and a `leftOut` list one.',
@@ -309,13 +328,8 @@ final class _TableReader(
         _issues.add((entry: tablePair.getter, problem: .fillIsPlain));
       }
 
-      final catalogIcons = [
-        tablePair.material,
-        tablePair.cupertino,
-        if (fill != null) ...[fill.material, fill.cupertino],
-      ];
       final baseIcons = {
-        for (final catalogIcon in catalogIcons)
+        for (final catalogIcon in tablePair.icons)
           (catalog: catalogIcon.catalog, base: catalogIcon.base),
       };
       if (baseIcons.any(pairedIcons.contains)) {

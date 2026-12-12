@@ -1,9 +1,11 @@
-/// Writes `PlatformIcons` from `tool/icons/pairs.dart`, so run it after each edit to the table.
+/// Writes `PlatformIcons` and `doc/icons.md` from `tool/icons/pairs.dart`, so run it after each edit
+/// to the table.
 library;
 
 import 'dart:io';
 
 import 'icons/getters.dart';
+import 'icons/icons_doc.dart';
 import 'icons/table.dart';
 
 Future<void> main() async {
@@ -16,4 +18,5 @@ Future<void> main() async {
   }
 
   File(platformIconsPath).writeAsStringSync(platformIconsSource(iconTable));
+  File(iconsDocPath).writeAsStringSync(iconsDocSource(iconTable));
 }

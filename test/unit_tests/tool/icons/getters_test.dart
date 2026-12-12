@@ -34,6 +34,7 @@ const IconTable _table = (
     ),
   ],
   leftOut: [],
+  catalogIcons: [],
 );
 
 CompilationUnit _parse(String source) =>
@@ -89,7 +90,7 @@ void main() {
       .when('the generator writes PlatformIcons')
       .then('it declares the class and imports nothing')
       .run((_) {
-        final generatedSource = platformIconsSource((pairs: [], leftOut: []));
+        final generatedSource = platformIconsSource((pairs: [], leftOut: [], catalogIcons: []));
 
         check(_parse(generatedSource).directives).isEmpty;
         check(_getters(generatedSource)).isEmpty;
