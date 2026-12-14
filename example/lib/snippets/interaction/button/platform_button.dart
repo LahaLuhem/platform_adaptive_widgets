@@ -1,9 +1,7 @@
 // Named after the widget file it mirrors, not after its first host class.
 // ignore_for_file: prefer-match-file-name
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 class const PlatformButtonSnippet({super.key}) extends StatelessWidget {
@@ -26,7 +24,7 @@ class const PlatformButtonIconSnippet({required final VoidCallback onAddPressed,
       PlatformButton.icon(
         onPressed: onAddPressed,
         emphasis: .high,
-        icon: const Icon(Icons.add),
+        icon: Icon(PlatformIcons.add),
         label: const Text('Add'),
       );
   // #endregion
@@ -40,10 +38,7 @@ class const PlatformButtonIconOnlySnippet({required final VoidCallback onSharePr
       PlatformButton.iconOnly(
         onPressed: onSharePressed,
         emphasis: .low,
-        icon: Icon(switch (designLanguage) {
-          .material => Icons.share,
-          .cupertino => CupertinoIcons.share,
-        }),
+        icon: Icon(PlatformIcons.share),
         label: 'Share',
       );
   // #endregion

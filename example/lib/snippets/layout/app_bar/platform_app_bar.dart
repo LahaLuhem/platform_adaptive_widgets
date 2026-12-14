@@ -1,9 +1,7 @@
 // Named after the widget file it mirrors, not after its first host class.
 // ignore_for_file: prefer-match-file-name
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 class const PlatformAppBarSnippet({
@@ -22,10 +20,7 @@ class const PlatformAppBarSnippet({
         actions: [
           PlatformBarAction(
             label: 'Share',
-            icon: Icon(switch (designLanguage) {
-              .material => Icons.share,
-              .cupertino => CupertinoIcons.share,
-            }),
+            icon: Icon(PlatformIcons.share),
             onPressed: onSharePressed,
           ),
         ],

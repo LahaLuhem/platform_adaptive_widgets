@@ -10,7 +10,6 @@ import '/features/catalog/widgets/property_editor/double_knob.dart';
 import '/features/catalog/widgets/property_editor/enum_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
-import '/features/core/data/constants/const_icons.dart';
 import 'text_demo_view_model.dart';
 
 /// The Catalog's Text & search section.
@@ -180,7 +179,7 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                 controller: viewModel.searchController,
                 onChanged: viewModel.onSearchChanged,
                 isEnabled: shouldEnable,
-                leading: ConstIcons.search,
+                leading: Icon(PlatformIcons.search),
               ),
               Text(
                 viewModel.searchQuery.isEmpty

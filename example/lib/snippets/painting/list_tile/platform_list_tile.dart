@@ -2,7 +2,6 @@
 // ignore_for_file: prefer-match-file-name
 
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 class const PlatformListTileSnippet({required final VoidCallback onSettingsPressed, super.key})
@@ -12,7 +11,7 @@ class const PlatformListTileSnippet({required final VoidCallback onSettingsPress
       // #region platform_list_tile
       PlatformListTile(
         title: const Text('Settings'),
-        leading: const Icon(Icons.settings),
+        leading: Icon(PlatformIcons.settings),
         onTap: onSettingsPressed,
       );
   // #endregion

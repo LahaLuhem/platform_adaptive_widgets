@@ -8,8 +8,6 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import '/app/platform_scope.dart';
 import '/app/theme_scope.dart';
 import '/features/about/widgets/labeled_section.dart';
-import '/features/core/data/constants/const_icon_data.dart';
-import '/features/core/data/constants/const_icons.dart';
 import '/features/core/data/models/app_args.dart';
 
 /// The About tab: what the library is, a theme-mode control that dogfoods [PlatformSegmentButton], and
@@ -36,7 +34,7 @@ class const AboutView({
             Column(
               spacing: 8,
               children: [
-                Icon(ConstIconData.layers, size: 56, color: primaryColor),
+                Icon(PlatformIcons.layers, size: 56, color: primaryColor),
                 const Text(
                   'platform_adaptive_widgets',
                   textAlign: .center,
@@ -88,7 +86,7 @@ class const AboutView({
               child: Column(
                 children: [
                   PlatformListTile(
-                    leading: ConstIcons.route,
+                    leading: Icon(PlatformIcons.branch),
                     title: const Text('Navigation'),
                     subtitle: Text(
                       args.isUsingGoRouter
@@ -97,7 +95,7 @@ class const AboutView({
                     ),
                   ),
                   PlatformListTile(
-                    leading: ConstIcons.phone,
+                    leading: Icon(PlatformIcons.smartphone),
                     title: const Text('Rendering'),
                     subtitle: Text(_platformLabel),
                   ),

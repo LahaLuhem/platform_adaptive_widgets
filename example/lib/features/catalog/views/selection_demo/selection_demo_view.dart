@@ -8,8 +8,6 @@ import '/features/catalog/widgets/property_editor/color_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
-import '/features/core/data/constants/const_icon_data.dart';
-import '/features/core/data/constants/const_icons.dart';
 import 'selection_demo_view_model.dart';
 
 /// The Catalog's Selection controls section.
@@ -170,14 +168,14 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
                 onSelected: viewModel.onDirectionChanged,
                 isEnabled: shouldEnable,
                 labelText: 'Direction',
-                leadingIcon: ConstIcons.crop,
+                leadingIcon: Icon(PlatformIcons.crop),
                 menuPickerItemTransformer: (direction) => MenuPickerItem(
                   label: direction.name,
                   iconData: switch (direction) {
-                    .left => ConstIconData.arrowLeft,
-                    .right => ConstIconData.arrowRight,
-                    .up => ConstIconData.arrowUpward,
-                    .down => ConstIconData.arrowDownward,
+                    .left => PlatformIcons.arrowLeft,
+                    .right => PlatformIcons.arrowRight,
+                    .up => PlatformIcons.arrowUp,
+                    .down => PlatformIcons.arrowDown,
                   },
                 ),
               ),
@@ -201,7 +199,7 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
               isEnabled: shouldEnable,
               labelText: 'Item',
               menuPickerItemTransformer: (item) =>
-                  MenuPickerItem(label: 'Item $item', iconData: ConstIconData.star),
+                  MenuPickerItem(label: 'Item $item', iconData: PlatformIcons.star),
             ),
             knobs: const [],
             cupertinoKnobs: [

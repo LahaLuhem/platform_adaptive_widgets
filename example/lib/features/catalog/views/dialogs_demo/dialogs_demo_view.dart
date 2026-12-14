@@ -8,7 +8,6 @@ import '/features/catalog/widgets/property_editor/bool_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
-import '/features/core/data/constants/const_icon_data.dart';
 import 'dialogs_demo_view_model.dart';
 
 /// The Dialogs & pickers section of the Catalog accordion. Dialogs open from a function call, not as a
@@ -167,18 +166,18 @@ class const DialogsDemoView({required final bool shouldEnable, super.key}) exten
             actions: {
               PlatformMenuAction.normal(
                 label: 'Share List',
-                iconData: ConstIconData.share,
+                iconData: PlatformIcons.share,
                 onPressed: viewModel.onShareListPressed,
               ),
               PlatformMenuAction.normal(
                 label: 'Print',
-                iconData: ConstIconData.printer,
+                iconData: PlatformIcons.print,
                 onPressed: viewModel.onPrintPressed,
               ),
               PlatformMenuAction.delete(
                 label: 'Delete List',
                 confirmMessage: 'This deletes the list and its reminders.',
-                iconData: ConstIconData.delete,
+                iconData: PlatformIcons.delete,
                 onPressed: viewModel.onDeleteListPressed,
               ),
             },

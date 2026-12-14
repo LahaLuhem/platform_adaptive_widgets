@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 /// Each getter's icons, by the getter's name.
 const pairs = {
-  // The HIG's standard icons, in its order within each block.
+  // In each block: the HIG's standard icons in its order, then the rest by name.
 
   // Semantic: the same meaning, drawn differently on each look.
   'duplicate': IconPair(
@@ -35,6 +35,10 @@ const pairs = {
     CupertinoIcons.archivebox,
     fill: (Icons.archive, CupertinoIcons.archivebox_fill),
   ),
+  'back': IconPair(Icons.arrow_back_outlined, CupertinoIcons.back),
+  'collapse': IconPair(Icons.unfold_less_outlined, CupertinoIcons.rectangle_compress_vertical),
+  'expand': IconPair(Icons.unfold_more_outlined, CupertinoIcons.rectangle_expand_vertical),
+  'forward': IconPair(Icons.arrow_forward_outlined, CupertinoIcons.forward),
 
   // Literal: the same meaning and drawing on both looks.
   'cut': IconPair(Icons.content_cut_outlined, CupertinoIcons.scissors),
@@ -115,6 +119,51 @@ const pairs = {
   ),
   'alarm': IconPair(Icons.alarm_outlined, CupertinoIcons.alarm),
   'calendar': IconPair(Icons.calendar_month_outlined, CupertinoIcons.calendar),
+  'arrowDown': IconPair(Icons.arrow_downward_outlined, CupertinoIcons.arrow_down),
+  'arrowLeft': IconPair(Icons.west_outlined, CupertinoIcons.arrow_left),
+  'arrowRight': IconPair(Icons.east_outlined, CupertinoIcons.arrow_right),
+  'arrowUp': IconPair(Icons.arrow_upward_outlined, CupertinoIcons.arrow_up),
+  'block': IconPair(Icons.block_outlined, CupertinoIcons.nosign),
+  'branch': IconPair(Icons.call_split_outlined, CupertinoIcons.arrow_branch),
+  'chat': IconPair(
+    Icons.chat_bubble_outline,
+    CupertinoIcons.chat_bubble,
+    fill: (Icons.chat_bubble, CupertinoIcons.chat_bubble_fill),
+  ),
+  'crop': IconPair(Icons.crop_outlined, CupertinoIcons.crop),
+  'error': IconPair(
+    Icons.error_outline,
+    CupertinoIcons.exclamationmark_circle,
+    fill: (Icons.error, CupertinoIcons.exclamationmark_circle_fill),
+  ),
+  'info': IconPair(
+    Icons.info_outlined,
+    CupertinoIcons.info_circle,
+    fill: (Icons.info, CupertinoIcons.info_circle_fill),
+  ),
+  'layers': IconPair(
+    Icons.layers_outlined,
+    CupertinoIcons.layers,
+    fill: (Icons.layers, CupertinoIcons.layers_fill),
+  ),
+  'list': IconPair(
+    Icons.list_alt_outlined,
+    CupertinoIcons.square_list,
+    fill: (Icons.list_alt, CupertinoIcons.square_list_fill),
+  ),
+  'settings': IconPair(
+    Icons.settings_outlined,
+    CupertinoIcons.gear,
+    fill: (Icons.settings, CupertinoIcons.gear_solid),
+  ),
+  'smartphone': IconPair(Icons.smartphone_outlined, CupertinoIcons.device_phone_portrait),
+  'star': IconPair(
+    Icons.star_border,
+    CupertinoIcons.star,
+    fill: (Icons.star, CupertinoIcons.star_fill),
+  ),
+  'textFormat': IconPair(Icons.text_fields_outlined, CupertinoIcons.textformat),
+  'tune': IconPair(Icons.tune_outlined, CupertinoIcons.slider_horizontal_3),
 };
 
 /// Icons with no counterpart on the other side, each with why.
