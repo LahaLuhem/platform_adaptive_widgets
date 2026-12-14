@@ -58,6 +58,7 @@ dev_dependencies:
       ref: main
   flutter_test:
     sdk: flutter
+  record_use: ^1.1.1   # tool/check_size_regression.dart
   # Analysis
   # dcm check-unused-files lib --exclude-public-api
   # Selectively on/off due to https://github.com/huanghui1998hhh/prefer_shorthands/issues/7

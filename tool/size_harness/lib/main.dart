@@ -1,5 +1,6 @@
 // Size-harness app for the AOT-pruning regression guard. CI builds it for Android and iOS, and the size
-// check (tool/check_size_regression.dart) holds each build to a budget for the look it doesn't draw.
+// check (tool/check_size_regression.dart) holds each build to a budget for the look it doesn't draw, and
+// to none of its icons.
 //
 // Goal: exercise every public dispatching entry point on the package so a future refactor that re-introduces
 // deferred-dispatch (closures-as-args passed into a sub-helper) fails the size check where it broke.
@@ -27,9 +28,11 @@ class _Surfaces extends StatelessWidget {
       PlatformButton.iconOnly(
         onPressed: () {},
         emphasis: .low,
-        icon: const Icon(Icons.share),
+        icon: Icon(PlatformIcons.share),
         label: 'share',
       ),
+      // A glyph, and below, `undo`, whose Cupertino arm is a copy rather than the catalog's icon.
+      Icon(PlatformGlyphs.chevronForward),
       const PlatformProgressBar(value: 0.3),
       PlatformMenuPicker<int>(
         items: Iterable<int>.generate(kCupertinoMenuPickerLargeItemCountThreshold + 1).toSet(),
@@ -111,7 +114,7 @@ class _Surfaces extends StatelessWidget {
           appBarBuilder: (_) => PlatformAppBar(
             title: const Text('title'),
             actions: [
-              PlatformBarAction(label: 'share', icon: const Icon(Icons.share), onPressed: () {}),
+              PlatformBarAction(label: 'undo', icon: Icon(PlatformIcons.undo), onPressed: () {}),
             ],
             primaryAction: PlatformBarAction(label: 'save', onPressed: () {}),
           ),

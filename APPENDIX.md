@@ -599,8 +599,9 @@ one on macOS.
    read of `designLanguage` but a switch with one look per case.
 2. **Size benchmark**, [`tool/check_size_regression.dart`](./tool/check_size_regression.dart) over
    [`tool/size_harness/`](./tool/size_harness/): builds for Android and iOS, and fails once either
-   keeps more of the other look than its budget. The harness covers every dispatch shape, so a leak
-   the lint misses still trips it.
+   keeps more of the other look than its budget, or a single one of its icons. The harness covers
+   every dispatch shape, so a leak the lint misses still trips it. Icons come from the build's
+   `recorded_uses.json`, the `IconData` constants Flutter's icon tree shaker keeps.
 
 Raise a budget only when an SDK update grows the baseline, never to quiet a leak. A file an upstream
 widget drags in, like the Cupertino `.adaptive` arms of material_ui's `Radio` and `Checkbox`, goes
