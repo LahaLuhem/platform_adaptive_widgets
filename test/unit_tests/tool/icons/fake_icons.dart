@@ -22,11 +22,17 @@ abstract final class Icons {
   static const IconData favorite = IconData(0xe004);
   /// material icon named "favorite border".
   static const IconData favorite_border = IconData(0xe005);
+  /// material icon named "more horiz".
+  static const IconData more_horiz = IconData(0xe009);
+  /// material icon named "more vert".
+  static const IconData more_vert = IconData(0xe00a);
 }
 ''';
 const _cupertinoCatalog = '''
 abstract final class CupertinoIcons {
   static const IconData add = IconData(0xf001);
+  static const IconData ellipsis = IconData(0xf007);
+  static const IconData ellipsis_vertical = IconData(0xf008);
   static const IconData plus = IconData(0xf001);
   static const IconData heart = IconData(0xf002);
   static const IconData heart_fill = IconData(0xf003);
@@ -36,9 +42,13 @@ abstract final class CupertinoIcons {
 }
 ''';
 
-/// [pairsSource] and [leftOutSource] as a table, read against the stand-in catalogs.
-IconTable readFakeTable({String pairsSource = '', String leftOutSource = ''}) => readIconTable(
-  'const pairs = {$pairsSource};\nconst leftOut = [$leftOutSource];',
+/// [pairsSource], [glyphsSource] and [leftOutSource] as a table, read against the stand-in catalogs.
+IconTable readFakeTable({
+  String pairsSource = '',
+  String glyphsSource = '',
+  String leftOutSource = '',
+}) => readIconTable(
+  'const pairs = {$pairsSource};\nconst glyphs = {$glyphsSource};\nconst leftOut = [$leftOutSource];',
   materialIcons: readCatalog(_materialCatalog, .material),
   cupertinoIcons: readCatalog(_cupertinoCatalog, .cupertino),
 );

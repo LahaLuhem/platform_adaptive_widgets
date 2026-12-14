@@ -87,6 +87,7 @@ typedef LeftOutIcon = ({CatalogIcon icon, String reason});
 /// A table that passed every check, with every icon of the catalogs it was checked against.
 typedef IconTable = ({
   List<TablePair> pairs,
+  List<TablePair> glyphs,
   List<LeftOutIcon> leftOut,
   List<CatalogIcon> catalogIcons,
 });
@@ -99,6 +100,7 @@ enum TableProblem({required final String meaning}) {
   claimedTwice(meaning: 'shares an icon, in some style or name, with another entry'),
   pairedAndLeftOut(meaning: 'is left out, but paired too, in some style or name'),
   fillIsPlain(meaning: 'fills with its plain icon'),
+  repeatsPair(meaning: 'draws what a pair already draws'),
 }
 
 /// A problem, at the entry it's in.
@@ -192,18 +194,24 @@ final class _TableReader(
         for (final variable in declaration.variables.variables)
           variable.name.lexeme: variable.initializer,
     };
-    final iconTable = switch ((initializers['pairs'], initializers['leftOut'])) {
+    final iconTable = switch ((
+      initializers['pairs'],
+      initializers['glyphs'],
+      initializers['leftOut'],
+    )) {
       (
         SetOrMapLiteral(elements: final pairElements),
+        SetOrMapLiteral(elements: final glyphElements),
         ListLiteral(elements: final leftOutElements),
       ) =>
         (
           pairs: pairElements.map(_pair).nonNulls.toList(),
+          glyphs: glyphElements.map(_pair).nonNulls.toList(),
           leftOut: leftOutElements.map(_leftOut).nonNulls.toList(),
           catalogIcons: [..._materialIcons.values, ..._cupertinoIcons.values],
         ),
       _ => throw const FormatException(
-        'The table needs a `pairs` map literal and a `leftOut` list one.',
+        'The table needs `pairs` and `glyphs` map literals and a `leftOut` list one.',
       ),
     };
 
@@ -319,8 +327,34 @@ final class _TableReader(
   }
 
   void _checkClaims(IconTable iconTable) {
-    final pairedIcons = <_BaseIcon>{};
-    for (final tablePair in iconTable.pairs) {
+    final pairedIcons = _claim(iconTable.pairs);
+    // Claimed apart from the pairs, so a glyph may reuse a pair's icon.
+    final glyphIcons = _claim(iconTable.glyphs);
+    final pairDrawings = iconTable.pairs.expand(_drawings).toSet();
+    _issues.addAll(
+      iconTable.glyphs
+          .where((glyph) => _drawings(glyph).any(pairDrawings.contains))
+          .map((glyph) => (entry: glyph.getter, problem: .repeatsPair)),
+    );
+
+    final leftOutIcons = <_BaseIcon>{};
+    for (final leftOutIcon in iconTable.leftOut) {
+      final icon = leftOutIcon.icon;
+      final entry = '${icon.catalog.className}.${icon.name}';
+      final baseIcon = (catalog: icon.catalog, base: icon.base);
+      if (pairedIcons.contains(baseIcon) || glyphIcons.contains(baseIcon)) {
+        _issues.add((entry: entry, problem: .pairedAndLeftOut));
+      } else if (!leftOutIcons.add(baseIcon)) {
+        _issues.add((entry: entry, problem: .claimedTwice));
+      }
+    }
+  }
+
+  /// Every icon [tablePairs] draw, reporting a fill twin that repeats its plain icon and an icon 2 of
+  /// them share.
+  Set<_BaseIcon> _claim(List<TablePair> tablePairs) {
+    final claimedIcons = <_BaseIcon>{};
+    for (final tablePair in tablePairs) {
       final fill = tablePair.fill;
       if (fill != null &&
           (fill.material.codePoint == tablePair.material.codePoint ||
@@ -332,22 +366,22 @@ final class _TableReader(
         for (final catalogIcon in tablePair.icons)
           (catalog: catalogIcon.catalog, base: catalogIcon.base),
       };
-      if (baseIcons.any(pairedIcons.contains)) {
+      if (baseIcons.any(claimedIcons.contains)) {
         _issues.add((entry: tablePair.getter, problem: .claimedTwice));
       }
-      pairedIcons.addAll(baseIcons);
+      claimedIcons.addAll(baseIcons);
     }
 
-    final leftOutIcons = <_BaseIcon>{};
-    for (final leftOutIcon in iconTable.leftOut) {
-      final icon = leftOutIcon.icon;
-      final entry = '${icon.catalog.className}.${icon.name}';
-      final baseIcon = (catalog: icon.catalog, base: icon.base);
-      if (pairedIcons.contains(baseIcon)) {
-        _issues.add((entry: entry, problem: .pairedAndLeftOut));
-      } else if (!leftOutIcons.add(baseIcon)) {
-        _issues.add((entry: entry, problem: .claimedTwice));
-      }
-    }
+    return claimedIcons;
   }
+}
+
+/// What [tablePair]'s getter and its fill twin draw, by base icon, so another style repeats it too.
+Set<({String material, String cupertino})> _drawings(TablePair tablePair) {
+  final fill = tablePair.fill;
+
+  return {
+    (material: tablePair.material.base, cupertino: tablePair.cupertino.base),
+    if (fill != null) (material: fill.material.base, cupertino: fill.cupertino.base),
+  };
 }
