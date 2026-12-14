@@ -11,6 +11,8 @@ import 'package:analyzer/dart/analysis/uri_converter.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 
+import 'rtl.dart';
+
 /// Where each look's icons come from.
 enum Catalog({required final String className, required final String library}) {
   material(className: 'Icons', library: 'package:material_ui/src/icons.dart'),
@@ -62,6 +64,7 @@ typedef TablePair = ({
   String getter,
   CatalogIcon material,
   CatalogIcon cupertino,
+  Rtl rtl,
   ({CatalogIcon material, CatalogIcon cupertino})? fill,
   Set<String> aliases,
   String? note,
@@ -101,6 +104,7 @@ enum TableProblem({required final String meaning}) {
   pairedAndLeftOut(meaning: 'is left out, but paired too, in some style or name'),
   fillIsPlain(meaning: 'fills with its plain icon'),
   repeatsPair(meaning: 'draws what a pair already draws'),
+  noRtl(meaning: "doesn't say which looks mirror it in right-to-left"),
 }
 
 /// A problem, at the entry it's in.
@@ -264,6 +268,7 @@ final class _TableReader(
       for (final argument in arguments.whereType<NamedArgument>())
         argument.name.lexeme: argument.argumentExpression,
     };
+    final rtlExpression = namedArguments['rtl'];
     final fillExpression = namedArguments['fill'];
     final aliasesExpression = namedArguments['aliases'];
     final noteExpression = namedArguments['note'];
@@ -272,6 +277,7 @@ final class _TableReader(
       getter: getterName,
       material: _icon(iconExpressions.first, .material),
       cupertino: _icon(iconExpressions.last, .cupertino),
+      rtl: _rtl(rtlExpression),
       fill: fillExpression == null ? null : _fill(fillExpression),
       aliases: aliasesExpression == null ? const {} : _strings(aliasesExpression),
       note: noteExpression == null ? null : _string(noteExpression),
@@ -306,6 +312,17 @@ final class _TableReader(
           ),
         _ => throw const _EntryProblem(.unreadable),
       };
+
+  Rtl _rtl(Expression? expression) {
+    final valueName = switch (expression) {
+      DotShorthandPropertyAccess(:final propertyName) => propertyName.name,
+      PrefixedIdentifier(prefix: SimpleIdentifier(name: 'Rtl'), :final identifier) =>
+        identifier.name,
+      _ => null,
+    };
+
+    return Rtl.values.asNameMap()[valueName] ?? (throw const _EntryProblem(.noRtl));
+  }
 
   Set<String> _strings(Expression expression) => expression is SetOrMapLiteral
       ? {for (final element in expression.elements) _string(element)}

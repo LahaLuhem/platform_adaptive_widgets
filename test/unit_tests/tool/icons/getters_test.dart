@@ -12,6 +12,7 @@ const IconTable _table = (
       getter: 'close',
       material: (catalog: .material, name: 'close', codePoint: 0xe001, base: 'close'),
       cupertino: (catalog: .cupertino, name: 'xmark', codePoint: 0xf001, base: 'xmark'),
+      rtl: .fixed,
       fill: null,
       aliases: {},
       note: null,
@@ -25,6 +26,7 @@ const IconTable _table = (
         base: 'favorite_border',
       ),
       cupertino: (catalog: .cupertino, name: 'heart', codePoint: 0xf002, base: 'heart'),
+      rtl: .fixed,
       fill: (
         material: (catalog: .material, name: 'favorite', codePoint: 0xe003, base: 'favorite'),
         cupertino: (catalog: .cupertino, name: 'heart_fill', codePoint: 0xf003, base: 'heart_fill'),
@@ -38,6 +40,7 @@ const IconTable _table = (
       getter: 'ellipsis',
       material: (catalog: .material, name: 'more_horiz', codePoint: 0xe004, base: 'more_horiz'),
       cupertino: (catalog: .cupertino, name: 'ellipsis', codePoint: 0xf004, base: 'ellipsis'),
+      rtl: .fixed,
       fill: null,
       aliases: {},
       note: null,

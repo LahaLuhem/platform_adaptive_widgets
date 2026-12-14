@@ -108,7 +108,8 @@ all 8 before it ships.
 8. **Upstream's gaps get filed, not patched.** When an SDK package or a dependency gets something
    wrong or leaves it out, file it and link it from the dartdoc's known gaps. A patch here hides the
    bug from whoever can fix it, and it's one more thing to delete later. Leaning on a maintained
-   package that already does the job isn't a patch.
+   package that already does the job isn't a patch. Nor is a generated value that switches back to
+   upstream's once upstream gets it right, like an icon getter's mirroring.
 
 ---
 

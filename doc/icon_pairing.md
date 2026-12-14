@@ -32,6 +32,29 @@ The plain getter is the outline. On Material that's usually the `_outlined` styl
 A `…Fill` twin exists only when both sides have a filled icon of their own, Cupertino's `_fill`
 (`_solid` in older names) and Material's default style. So `favoriteFill`, but no `closeFill`.
 
+<a id="right-to-left"></a>
+
+## Right to left
+
+Each entry says which looks mirror its getter in right-to-left, and each look does what its own
+platform does. The catalogs' own flags don't decide: Flutter's Material ones lag Android, and
+CupertinoIcons flags only 4 old chevrons.
+
+- **Material** mirrors where Android's own drawable does: `android:autoMirrored` in
+  [the classic set](https://github.com/google/material-design-icons/tree/master/android) that
+  Flutter's font is drawn from. Material Symbols differs: it mirrors `content_copy` too.
+- **Cupertino** flips where SF Symbols does, as SwiftUI draws it under
+  `.environment(\.layoutDirection, .rightToLeft)`. That holds against the HIG's advice for custom
+  icons too: `scissors` flips, though the HIG calls flipping a right-handed tool unnecessary.
+- **A getter named for a side never flips,** on either look: left stays left, even where Android's
+  drawable mirrors, like `format_align_left`'s.
+- **Otherwise Apple's flipping name decides.** Some drawings have a fixed name and a newer flipping
+  one, and the getter takes the flipping one: undo is `arrow.uturn.backward` and chat is `bubble`,
+  though CupertinoIcons draws iOS 13's `arrow.uturn.left` and `bubble.left`.
+
+Where a catalog's constant disagrees with the entry, the generator writes the getter its own
+`const IconData` with the flag, and goes back to the constant once upstream fixes it.
+
 <a id="names"></a>
 
 ## Names
