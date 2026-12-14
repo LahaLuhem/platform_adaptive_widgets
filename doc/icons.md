@@ -7,7 +7,54 @@ the [pairs table](../tool/icons/pairs.dart), so search here and edit there.
 
 ## Index
 
-No getters yet.
+| Getter | Material | Cupertino | Also |
+|---|---|---|---|
+| `duplicate` | `file_copy_outlined` | `plus_square_on_square` |  |
+| `duplicateFill` | `file_copy` | `plus_square_fill_on_square_fill` |  |
+| `more` | `more_vert_outlined` | `ellipsis` |  |
+| `share` | `share_outlined` | `square_arrow_up` | `export`, `share` |
+| `shareFill` | `share` | `square_arrow_up_fill` | `share_solid` |
+| `archive` | `archive_outlined` | `archivebox` |  |
+| `archiveFill` | `archive` | `archivebox_fill` |  |
+| `cut` | `content_cut_outlined` | `scissors` | `cut_outlined` |
+| `copy` | `content_copy_outlined` | `doc_on_doc` | `copy_outlined` |
+| `paste` | `content_paste_outlined` | `doc_on_clipboard` | `paste_outlined` |
+| `done` | `done_outlined` | `checkmark` | `save`, `check_mark` |
+| `close` | `close_outlined` | `xmark` | `cancel`, `deselect`, `clear` |
+| `delete` | `delete_outlined` | `trash` | `delete` |
+| `deleteFill` | `delete` | `trash_fill` | `delete_solid` |
+| `undo` | `undo_outlined` | `arrow_uturn_left` |  |
+| `redo` | `redo_outlined` | `arrow_uturn_right` |  |
+| `compose` | `edit_square` | `square_pencil` | `create`, `create_solid`, `square_pencil_fill` |
+| `rename` | `drive_file_rename_outline_outlined` | `pencil` |  |
+| `folder` | `folder_outlined` | `folder` | `moveTo` |
+| `folderFill` | `folder` | `folder_fill` | `folder_solid` |
+| `attach` | `attach_file_outlined` | `paperclip` |  |
+| `add` | `add_outlined` | `plus` | `add` |
+| `select` | `check_circle_outlined` | `checkmark_circle` | `check_mark_circled` |
+| `selectFill` | `check_circle` | `checkmark_circle_fill` | `check_mark_circled_solid` |
+| `superscript` | `superscript_outlined` | `textformat_superscript` |  |
+| `subscript` | `subscript_outlined` | `textformat_subscript` |  |
+| `bold` | `format_bold_outlined` | `bold` |  |
+| `italic` | `format_italic_outlined` | `italic` |  |
+| `underline` | `format_underlined_outlined` | `underline` | `format_underline_outlined` |
+| `alignLeft` | `format_align_left_outlined` | `text_alignleft` |  |
+| `alignCenter` | `format_align_center_outlined` | `text_aligncenter` | `center` |
+| `alignRight` | `format_align_right_outlined` | `text_alignright` |  |
+| `alignJustified` | `format_align_justify_outlined` | `text_justify` | `justified` |
+| `search` | `search_outlined` | `search` |  |
+| `find` | `find_in_page_outlined` | `doc_text_search` | `findAndReplace`, `findNext`, `findPrevious`, `useSelectionForFind` |
+| `filter` | `filter_list_outlined` | `line_horizontal_3_decrease` |  |
+| `print` | `print_outlined` | `printer` |  |
+| `printFill` | `print` | `printer_fill` |  |
+| `account` | `account_circle_outlined` | `person_crop_circle` | `user`, `profile`, `profile_circled` |
+| `accountFill` | `account_circle` | `person_crop_circle_fill` |  |
+| `dislike` | `thumb_down_outlined` | `hand_thumbsdown` |  |
+| `dislikeFill` | `thumb_down` | `hand_thumbsdown_fill` |  |
+| `like` | `thumb_up_outlined` | `hand_thumbsup` |  |
+| `likeFill` | `thumb_up` | `hand_thumbsup_fill` |  |
+| `alarm` | `alarm_outlined` | `alarm` |  |
+| `calendar` | `calendar_month_outlined` | `calendar` |  |
 
 <a id="ledger"></a>
 
@@ -19,7 +66,11 @@ Each line is one icon, with its styles and other names.
 
 ### Material
 
-2184 icons: 0 paired, 0 left out, 2184 not looked at yet.
+2184 icons: 36 paired, 1 left out, 2147 not looked at yet.
+
+| Left out    | Why                                  |
+|---|---|
+| `ios_share` | Material's copy of Apple's share box |
 
 <details>
 <summary>Not looked at yet</summary>
@@ -94,11 +145,9 @@ Each line is one icon, with its styles and other names.
 - `account_balance`
 - `account_balance_wallet`
 - `account_box`
-- `account_circle`
 - `account_tree`
 - `ad_units`
 - `adb`
-- `add`
 - `add_a_photo`
 - `add_alarm`
 - `add_alert`
@@ -149,7 +198,6 @@ Each line is one icon, with its styles and other names.
 - `airplanemode_inactive`, `airplanemode_off`
 - `airplay`
 - `airport_shuttle`
-- `alarm`
 - `alarm_add`
 - `alarm_off`
 - `alarm_on`
@@ -183,7 +231,6 @@ Each line is one icon, with its styles and other names.
 - `apps`
 - `apps_outage`
 - `architecture`
-- `archive`
 - `area_chart`
 - `arrow_back`
 - `arrow_back_ios`
@@ -222,7 +269,6 @@ Each line is one icon, with its styles and other names.
 - `assured_workload`
 - `atm`
 - `attach_email`
-- `attach_file`
 - `attach_money`
 - `attachment`
 - `attractions`
@@ -356,7 +402,6 @@ Each line is one icon, with its styles and other names.
 - `cached`
 - `cake`
 - `calculate`
-- `calendar_month`
 - `calendar_today`
 - `calendar_view_day`
 - `calendar_view_month`
@@ -416,7 +461,6 @@ Each line is one icon, with its styles and other names.
 - `check`
 - `check_box`
 - `check_box_outline_blank`
-- `check_circle`
 - `check_circle_outline`
 - `checklist`
 - `checklist_rtl`
@@ -434,7 +478,6 @@ Each line is one icon, with its styles and other names.
 - `cleaning_services`
 - `clear`
 - `clear_all`
-- `close`
 - `close_fullscreen`
 - `closed_caption`
 - `closed_caption_disabled`
@@ -481,9 +524,6 @@ Each line is one icon, with its styles and other names.
 - `contact_support`
 - `contactless`
 - `contacts`
-- `content_copy`, `copy`
-- `content_cut`, `cut`
-- `content_paste`, `paste`
 - `content_paste_go`
 - `content_paste_off`
 - `content_paste_search`
@@ -549,7 +589,6 @@ Each line is one icon, with its styles and other names.
 - `deblur`
 - `deck`
 - `dehaze`
-- `delete`
 - `delete_forever`
 - `delete_outline`
 - `delete_sweep`
@@ -627,7 +666,6 @@ Each line is one icon, with its styles and other names.
 - `domain_add`
 - `domain_disabled`
 - `domain_verification`
-- `done`
 - `done_all`
 - `done_outline`
 - `donut_large`
@@ -650,7 +688,6 @@ Each line is one icon, with its styles and other names.
 - `drive_file_move`
 - `drive_file_move_outline`
 - `drive_file_move_rtl`
-- `drive_file_rename_outline`
 - `drive_folder_upload`
 - `dry`
 - `dry_cleaning`
@@ -675,7 +712,6 @@ Each line is one icon, with its styles and other names.
 - `edit_notifications`
 - `edit_off`
 - `edit_road`
-- `edit_square`
 - `egg`
 - `egg_alt`
 - `eject`
@@ -767,7 +803,6 @@ Each line is one icon, with its styles and other names.
 - `fiber_new`
 - `fiber_pin`
 - `fiber_smart_record`
-- `file_copy`
 - `file_download`
 - `file_download_done`
 - `file_download_off`
@@ -793,13 +828,11 @@ Each line is one icon, with its styles and other names.
 - `filter_drama`
 - `filter_frames`
 - `filter_hdr`
-- `filter_list`
 - `filter_list_alt`
 - `filter_list_off`
 - `filter_none`
 - `filter_tilt_shift`
 - `filter_vintage`
-- `find_in_page`
 - `find_replace`
 - `fingerprint`
 - `fire_extinguisher`
@@ -836,7 +869,6 @@ Each line is one icon, with its styles and other names.
 - `fmd_bad`
 - `fmd_good`
 - `foggy`
-- `folder`
 - `folder_copy`
 - `folder_delete`
 - `folder_off`
@@ -852,18 +884,12 @@ Each line is one icon, with its styles and other names.
 - `fork_left`
 - `fork_right`
 - `forklift`
-- `format_align_center`
-- `format_align_justify`
-- `format_align_left`
-- `format_align_right`
-- `format_bold`
 - `format_clear`
 - `format_color_fill`
 - `format_color_reset`
 - `format_color_text`
 - `format_indent_decrease`
 - `format_indent_increase`
-- `format_italic`
 - `format_line_spacing`
 - `format_list_bulleted`
 - `format_list_bulleted_add`
@@ -877,7 +903,6 @@ Each line is one icon, with its styles and other names.
 - `format_strikethrough`
 - `format_textdirection_l_to_r`
 - `format_textdirection_r_to_l`
-- `format_underline`, `format_underlined`
 - `fort`
 - `forum`
 - `forward`
@@ -1044,7 +1069,6 @@ Each line is one icon, with its styles and other names.
 - `inventory_2`
 - `invert_colors`, `invert_colors_on`
 - `invert_colors_off`
-- `ios_share`
 - `iron`
 - `iso`
 - `javascript`
@@ -1267,7 +1291,6 @@ Each line is one icon, with its styles and other names.
 - `moped`
 - `more`
 - `more_time`
-- `more_vert`
 - `mosque`
 - `motion_photos_auto`
 - `motion_photos_off`
@@ -1532,7 +1555,6 @@ Each line is one icon, with its styles and other names.
 - `preview`
 - `price_change`
 - `price_check`
-- `print`
 - `print_disabled`
 - `priority_high`
 - `privacy_tip`
@@ -1585,7 +1607,6 @@ Each line is one icon, with its styles and other names.
 - `recycling`
 - `reddit`
 - `redeem`
-- `redo`
 - `reduce_capacity`
 - `refresh`
 - `remember_me`
@@ -1689,7 +1710,6 @@ Each line is one icon, with its styles and other names.
 - `sd_card`
 - `sd_card_alert`
 - `sd_storage`
-- `search`
 - `search_off`
 - `security`
 - `security_update`
@@ -1737,7 +1757,6 @@ Each line is one icon, with its styles and other names.
 - `settings_voice`
 - `severe_cold`
 - `shape_line`
-- `share`
 - `share_arrival_time`
 - `share_location`
 - `shelves`
@@ -1894,7 +1913,6 @@ Each line is one icon, with its styles and other names.
 - `subdirectory_arrow_left`
 - `subdirectory_arrow_right`
 - `subject`
-- `subscript`
 - `subscriptions`
 - `subtitles`
 - `subtitles_off`
@@ -1902,7 +1920,6 @@ Each line is one icon, with its styles and other names.
 - `summarize`
 - `sunny`
 - `sunny_snowing`
-- `superscript`
 - `supervised_user_circle`
 - `supervisor_account`
 - `support`
@@ -1982,10 +1999,8 @@ Each line is one icon, with its styles and other names.
 - `theaters`
 - `thermostat`
 - `thermostat_auto`
-- `thumb_down`
 - `thumb_down_alt`
 - `thumb_down_off_alt`
-- `thumb_up`
 - `thumb_up_alt`
 - `thumb_up_off_alt`
 - `thumbs_up_down`
@@ -2053,7 +2068,6 @@ Each line is one icon, with its styles and other names.
 - `u_turn_right`
 - `umbrella`
 - `unarchive`
-- `undo`
 - `unfold_less`
 - `unfold_less_double`
 - `unfold_more`
@@ -2215,15 +2229,19 @@ Each line is one icon, with its styles and other names.
 
 ### Cupertino
 
-1234 icons: 0 paired, 0 left out, 1234 not looked at yet.
+1234 icons: 46 paired, 3 left out, 1185 not looked at yet.
+
+| Left out | Why |
+|---|---|
+| `alarm_fill` | Material has no filled alarm |
+| `doc_on_clipboard_fill` | Material has no filled paste |
+| `doc_on_doc_fill` | Material has no filled copy |
 
 <details>
 <summary>Not looked at yet</summary>
 
 - `left_chevron`, `chevron_left`
 - `right_chevron`, `chevron_right`
-- `share`, `square_arrow_up`
-- `share_solid`, `square_arrow_up_fill`
 - `book`
 - `book_solid`, `book_fill`
 - `bookmark`
@@ -2231,21 +2249,15 @@ Each line is one icon, with its styles and other names.
 - `info`, `info_circle`
 - `reply`, `arrowshape_turn_up_left`
 - `conversation_bubble`, `chat_bubble`
-- `profile_circled`, `person_crop_circle`
 - `plus_circled`, `add_circled`, `plus_circle`
 - `minus_circled`, `minus_circle`
 - `flag`
-- `search`
-- `check_mark`, `checkmark`
-- `check_mark_circled`, `checkmark_circle`
-- `check_mark_circled_solid`, `checkmark_circle_fill`
 - `circle`
 - `circle_filled`, `circle_fill`
 - `back`, `chevron_back`
 - `forward`, `chevron_forward`
 - `home`, `house`
 - `shopping_cart`, `cart`
-- `ellipsis`
 - `phone`
 - `phone_solid`, `phone_fill`
 - `down_arrow`, `arrow_down`
@@ -2271,15 +2283,9 @@ Each line is one icon, with its styles and other names.
 - `switch_camera_solid`, `camera_rotate_fill`
 - `collections`, `rectangle_stack`
 - `collections_solid`, `rectangle_stack_fill`
-- `folder`
-- `folder_solid`, `folder_fill`
 - `folder_open`
-- `delete`, `trash`
-- `delete_solid`, `trash_fill`
 - `delete_simple`
 - `pen`
-- `pencil`
-- `create`, `create_solid`, `square_pencil`, `square_pencil_fill`
 - `refresh`, `arrow_clockwise`
 - `refresh_circled`, `arrow_clockwise_circle`
 - `refresh_circled_solid`, `arrow_clockwise_circle_fill`
@@ -2287,10 +2293,8 @@ Each line is one icon, with its styles and other names.
 - `refresh_thick`
 - `clear_thick`
 - `clear_thick_circled`, `xmark_circle_fill`
-- `clear`, `xmark`
 - `clear_circled`, `xmark_circle`
 - `clear_circled_solid`
-- `add`, `plus`
 - `add_circled_solid`, `plus_circle_fill`
 - `gear`, `gear_alt`
 - `gear_solid`, `gear_alt_fill`
@@ -2356,8 +2360,6 @@ Each line is one icon, with its styles and other names.
 - `brightness`, `sun_max`
 - `brightness_solid`, `sun_max_fill`
 - `airplane`
-- `alarm`
-- `alarm_fill`
 - `alt`
 - `ant`
 - `ant_circle`
@@ -2368,8 +2370,6 @@ Each line is one icon, with its styles and other names.
 - `app_badge`
 - `app_badge_fill`
 - `app_fill`
-- `archivebox`
-- `archivebox_fill`
 - `arrow_2_circlepath`
 - `arrow_2_circlepath_circle`
 - `arrow_2_circlepath_circle_fill`
@@ -2467,12 +2467,10 @@ Each line is one icon, with its styles and other names.
 - `arrow_uturn_down_circle_fill`
 - `arrow_uturn_down_square`
 - `arrow_uturn_down_square_fill`
-- `arrow_uturn_left`
 - `arrow_uturn_left_circle`
 - `arrow_uturn_left_circle_fill`
 - `arrow_uturn_left_square`
 - `arrow_uturn_left_square_fill`
-- `arrow_uturn_right`
 - `arrow_uturn_right_circle`
 - `arrow_uturn_right_circle_fill`
 - `arrow_uturn_right_square`
@@ -2549,7 +2547,6 @@ Each line is one icon, with its styles and other names.
 - `bitcoin`
 - `bitcoin_circle`
 - `bitcoin_circle_fill`
-- `bold`
 - `bold_italic_underline`
 - `bold_underline`
 - `bolt`
@@ -2582,7 +2579,6 @@ Each line is one icon, with its styles and other names.
 - `burn`
 - `burst`
 - `burst_fill`
-- `calendar`
 - `calendar_badge_minus`
 - `calendar_badge_plus`
 - `calendar_circle`
@@ -2741,17 +2737,12 @@ Each line is one icon, with its styles and other names.
 - `doc_circle`
 - `doc_circle_fill`
 - `doc_fill`
-- `doc_on_clipboard`
-- `doc_on_clipboard_fill`
-- `doc_on_doc`
-- `doc_on_doc_fill`
 - `doc_person`
 - `doc_person_fill`
 - `doc_plaintext`
 - `doc_richtext`
 - `doc_text`
 - `doc_text_fill`
-- `doc_text_search`
 - `doc_text_viewfinder`
 - `dot_radiowaves_left_right`
 - `dot_radiowaves_right`
@@ -2886,10 +2877,6 @@ Each line is one icon, with its styles and other names.
 - `hand_raised_fill`
 - `hand_raised_slash`
 - `hand_raised_slash_fill`
-- `hand_thumbsdown`
-- `hand_thumbsdown_fill`
-- `hand_thumbsup`
-- `hand_thumbsup_fill`
 - `hare`
 - `hare_fill`
 - `headphones`
@@ -2914,7 +2901,6 @@ Each line is one icon, with its styles and other names.
 - `increase_indent`
 - `increase_quotelevel`
 - `info_circle_fill`
-- `italic`
 - `keyboard`
 - `keyboard_chevron_compact_down`
 - `largecircle_fill_circle`
@@ -2936,7 +2922,6 @@ Each line is one icon, with its styles and other names.
 - `lightbulb_slash`
 - `lightbulb_slash_fill`
 - `line_horizontal_3`
-- `line_horizontal_3_decrease`
 - `line_horizontal_3_decrease_circle`
 - `line_horizontal_3_decrease_circle_fill`
 - `link`
@@ -3033,7 +3018,6 @@ Each line is one icon, with its styles and other names.
 - `paintbrush_fill`
 - `pano`
 - `pano_fill`
-- `paperclip`
 - `paperplane`
 - `paperplane_fill`
 - `paragraph`
@@ -3064,7 +3048,6 @@ Each line is one icon, with its styles and other names.
 - `person_crop_circle_badge_minus`
 - `person_crop_circle_badge_plus`
 - `person_crop_circle_badge_xmark`
-- `person_crop_circle_fill`
 - `person_crop_circle_fill_badge_checkmark`
 - `person_crop_circle_fill_badge_exclam`
 - `person_crop_circle_fill_badge_minus`
@@ -3117,14 +3100,10 @@ Each line is one icon, with its styles and other names.
 - `plus_slash_minus`
 - `plus_square`
 - `plus_square_fill`
-- `plus_square_fill_on_square_fill`
-- `plus_square_on_square`
 - `plusminus`
 - `plusminus_circle`
 - `plusminus_circle_fill`
 - `power`
-- `printer`
-- `printer_fill`
 - `projective`
 - `purchased`
 - `purchased_circle`
@@ -3195,7 +3174,6 @@ Each line is one icon, with its styles and other names.
 - `rotate_left_fill`
 - `rotate_right`
 - `rotate_right_fill`
-- `scissors`
 - `scissors_alt`
 - `scope`
 - `scribble`
@@ -3341,9 +3319,6 @@ Each line is one icon, with its styles and other names.
 - `table_fill`
 - `tag_circle`
 - `tag_circle_fill`
-- `text_aligncenter`
-- `text_alignleft`
-- `text_alignright`
 - `text_append`
 - `text_badge_checkmark`
 - `text_badge_minus`
@@ -3354,7 +3329,6 @@ Each line is one icon, with its styles and other names.
 - `text_bubble_fill`
 - `text_cursor`
 - `text_insert`
-- `text_justify`
 - `text_justifyleft`
 - `text_justifyright`
 - `text_quote`
@@ -3365,8 +3339,6 @@ Each line is one icon, with its styles and other names.
 - `textformat_abc_dottedunderline`
 - `textformat_alt`
 - `textformat_size`
-- `textformat_subscript`
-- `textformat_superscript`
 - `thermometer`
 - `thermometer_snowflake`
 - `thermometer_sun`
@@ -3413,7 +3385,6 @@ Each line is one icon, with its styles and other names.
 - `uiwindow_split_2x1`
 - `umbrella`
 - `umbrella_fill`
-- `underline`
 - `upload_circle`
 - `upload_circle_fill`
 - `videocam_circle`
