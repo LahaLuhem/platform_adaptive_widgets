@@ -462,4 +462,64 @@ abstract final class PlatformIcons {
 
 /// Icons that draw one shape on both looks, named by the shape ([the rules](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icon_pairing.md#glyphs)).
 /// [PlatformIcons] pairs by meaning instead.
-abstract final class PlatformGlyphs;
+abstract final class PlatformGlyphs {
+  /// [Icons.inventory_2_outlined] on Material, [CupertinoIcons.archivebox] on Cupertino.
+  static IconData get archivebox => switch (designLanguage) {
+    .material => Icons.inventory_2_outlined,
+    .cupertino => CupertinoIcons.archivebox,
+  };
+
+  /// [Icons.inventory_2] on Material, [CupertinoIcons.archivebox_fill] on Cupertino.
+  static IconData get archiveboxFill => switch (designLanguage) {
+    .material => Icons.inventory_2,
+    .cupertino => CupertinoIcons.archivebox_fill,
+  };
+
+  /// [Icons.chevron_left_outlined] on Material, [CupertinoIcons.left_chevron] on Cupertino.
+  static IconData get chevronBackward => switch (designLanguage) {
+    .material => Icons.chevron_left_outlined,
+    .cupertino => CupertinoIcons.left_chevron,
+  };
+
+  /// [Icons.chevron_right_outlined] on Material, [CupertinoIcons.right_chevron] on Cupertino.
+  static IconData get chevronForward => switch (designLanguage) {
+    .material => Icons.chevron_right_outlined,
+    .cupertino => CupertinoIcons.right_chevron,
+  };
+
+  /// [Icons.unfold_more_outlined] on Material, [CupertinoIcons.chevron_up_chevron_down] on Cupertino.
+  static IconData get chevronUpChevronDown => switch (designLanguage) {
+    .material => Icons.unfold_more_outlined,
+    .cupertino => CupertinoIcons.chevron_up_chevron_down,
+  };
+
+  /// [Icons.more_horiz_outlined] on Material, [CupertinoIcons.ellipsis] on Cupertino.
+  static IconData get ellipsis => switch (designLanguage) {
+    .material => Icons.more_horiz_outlined,
+    .cupertino => CupertinoIcons.ellipsis,
+  };
+
+  /// [Icons.more_vert_outlined] on Material, [CupertinoIcons.ellipsis_vertical] on Cupertino.
+  static IconData get ellipsisVertical => switch (designLanguage) {
+    .material => Icons.more_vert_outlined,
+    .cupertino => CupertinoIcons.ellipsis_vertical,
+  };
+
+  /// [Icons.library_add_outlined] on Material, [CupertinoIcons.plus_square_on_square] on Cupertino.
+  static IconData get plusSquareOnSquare => switch (designLanguage) {
+    .material => Icons.library_add_outlined,
+    .cupertino => CupertinoIcons.plus_square_on_square,
+  };
+
+  /// [Icons.library_add] on Material, [CupertinoIcons.plus_square_fill_on_square_fill] on Cupertino.
+  static IconData get plusSquareOnSquareFill => switch (designLanguage) {
+    .material => Icons.library_add,
+    .cupertino => CupertinoIcons.plus_square_fill_on_square_fill,
+  };
+
+  /// [Icons.ios_share_outlined] on Material, [CupertinoIcons.square_arrow_up] on Cupertino.
+  static IconData get squareArrowUp => switch (designLanguage) {
+    .material => Icons.ios_share_outlined,
+    .cupertino => CupertinoIcons.square_arrow_up,
+  };
+}
