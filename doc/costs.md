@@ -93,7 +93,7 @@ On Android, `if (isCupertino)` keeps no Cupertino at all. *Probe app, per-functi
 
 ### An icon per look
 
-Each shape ships only the platform's own icon font. What it adds over a bare switch:
+Each shape keeps only the platform's own icons. What it adds over a bare switch:
 
 | Shape                                            | Release build                                                            |
 |--------------------------------------------------|--------------------------------------------------------------------------|

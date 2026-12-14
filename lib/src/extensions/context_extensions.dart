@@ -15,7 +15,7 @@ extension PlatformAdaptiveContextExtensions on BuildContext {
 
   /// [material] or [cupertino], whichever [designLanguage] picks. Passing the other look's icon still
   /// costs a little code, which a switch doesn't.
-  @Deprecated(kUseSwitchMessage)
+  @Deprecated(kUseIconGettersMessage)
   IconData platformIcon({required IconData material, required IconData cupertino}) =>
       switch (designLanguage) {
         .material => material,
