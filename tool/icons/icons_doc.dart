@@ -1,8 +1,6 @@
 /// Writes `doc/icons.md` from a checked table.
 library;
 
-import 'package:collection/collection.dart';
-
 import 'rtl.dart';
 import 'table.dart';
 
@@ -12,10 +10,7 @@ const iconsDocPath = 'doc/icons.md';
 /// [iconTable] as `doc/icons.md`: a row per getter, then each catalog's icons and what the table did
 /// with them.
 String iconsDocSource(IconTable iconTable) {
-  final iconsOfCodePoint = iconTable.catalogIcons.groupListsBy(_codePoint);
-  // Every name for an icon's code point, in catalog order.
-  Iterable<String> namesOf(CatalogIcon catalogIcon) =>
-      iconsOfCodePoint[_codePoint(catalogIcon)]!.map((icon) => icon.name);
+  final namesOf = IconNames(iconTable.catalogIcons).of;
 
   String indexRow(
     String getterName,
@@ -152,9 +147,6 @@ String iconsDocSource(IconTable iconTable) {
     '',
   ].join('\n');
 }
-
-({Catalog catalog, int codePoint}) _codePoint(CatalogIcon catalogIcon) =>
-    (catalog: catalogIcon.catalog, codePoint: catalogIcon.codePoint);
 
 String _code(String name) => '`$name`';
 

@@ -334,14 +334,13 @@ Add a flexible (builder-based) variant only when a real non-icon caller appears.
 ## Routing, `go_router` integration
 
 The router-flavoured entry point lives in [`lib/main_go_router.dart`](./lib/main_go_router.dart) and
-binds to `PlatformApp.router`. Router configuration lives under `lib/app/router/`:
+binds to `PlatformApp.router`. Both entry points build their tabs from one enum:
 
-- [`app_router.dart`](./lib/app/router/app_router.dart), the `GoRouter` instance, branches, and
-  `StatefulShellRoute.indexedStack` wiring.
-- [`app_route.dart`](./lib/app/router/app_route.dart), the enum / typed route registry.
-  **Always reference routes by `AppRoute.<name>.name`**, never by string literal. Adding a new
-  screen is a 2-line change (add the enum case + add the route to `app_router.dart`), and the enum
-  is the grep-handle for "where do we go here from".
+- [`root_tab.dart`](./lib/app/root_tab.dart), each tab's label, icons, path and screen, in tab
+  order. **Name a route by `RootTab.<name>.name`**, never a string literal. A new tab is one enum
+  case, which both shells and the router pick up.
+- [`app_router.dart`](./lib/app/router/app_router.dart), the `GoRouter` instance, with a
+  `StatefulShellRoute` branch per tab.
 - **`StatefulNavigationShell` owns tab selection** when running through go_router.
   `PlatformTabScaffold` binds to `navigationShell.currentIndex` and routes the tap through
   `navigationShell.goBranch`. Do not call `setState` on a parent or push a new route to switch tabs

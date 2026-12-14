@@ -81,20 +81,21 @@ String _getter(
     ),
     if (note != null) ...[_docPrefix, ..._doc(note)],
     '  static IconData get $getterName => switch (designLanguage) {',
-    _arm(materialIcon, mirrored: rtl.mirrorsOn(.material)),
-    _arm(cupertinoIcon, mirrored: rtl.mirrorsOn(.cupertino)),
+    iconLine('.material =>', materialIcon, mirrored: rtl.mirrorsOn(.material)),
+    iconLine('.cupertino =>', cupertinoIcon, mirrored: rtl.mirrorsOn(.cupertino)),
     '  };',
   ].join('\n');
 }
 
-/// [catalogIcon]'s arm: the icon itself where its own flag matches [mirrored], else a copy with it.
+/// [head], then [catalogIcon]: the icon itself where its own flag matches [mirrored], else a copy
+/// with it. The getters' arms and the example's entries both use it, so they draw the same.
 ///
 /// The catalogs' missing flags: https://github.com/flutter/flutter/issues/198596 (Cupertino) and
 /// https://github.com/flutter/flutter/issues/198597 (Material).
-String _arm(CatalogIcon catalogIcon, {required bool mirrored}) {
-  final look = '    .${catalogIcon.catalog.name} =>';
+String iconLine(String head, CatalogIcon catalogIcon, {required bool mirrored}) {
+  final prefix = '    $head';
   if (catalogIcon.mirrors == mirrored) {
-    return '$look ${catalogIcon.catalog.className}.${catalogIcon.name},';
+    return '$prefix ${catalogIcon.catalog.className}.${catalogIcon.name},';
   }
 
   final arguments = [
@@ -102,12 +103,12 @@ String _arm(CatalogIcon catalogIcon, {required bool mirrored}) {
     ...catalogIcon.font,
     if (mirrored) 'matchTextDirection: true',
   ];
-  final line = '$look const IconData(${arguments.join(', ')}),';
+  final line = '$prefix const IconData(${arguments.join(', ')}),';
 
   return line.length <= _pageWidth
       ? line
       : [
-          '$look const IconData(',
+          '$prefix const IconData(',
           for (final argument in arguments) '      $argument,',
           '    ),',
         ].join('\n');

@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-import '/features/root/data/enums/root_tab.dart';
+import '/app/root_tab.dart';
 
 /// The `main_go_router.dart` tab shell, where go_router owns selection and the scaffold just reflects
 /// it. Taps go back out through [StatefulNavigationShell.goBranch].
