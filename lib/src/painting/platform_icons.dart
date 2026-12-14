@@ -459,3 +459,7 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.slider_horizontal_3,
   };
 }
+
+/// Icons that draw one shape on both looks, named by the shape ([the rules](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icon_pairing.md#glyphs)).
+/// [PlatformIcons] pairs by meaning instead.
+abstract final class PlatformGlyphs;

@@ -271,5 +271,5 @@ For everything else, naming, idioms, class structure, DCM rules, markdown conven
 - **Check [`doc/costs.md`](../doc/costs.md) before measuring what a pattern costs, and record what
   you measure there.** It says how to measure, and its numbers save measuring the same thing twice.
 - **Pair icons in `tool/icons/pairs.dart` by [`doc/icon_pairing.md`](../doc/icon_pairing.md),**
-  never by a shared name. `dart run tool/generate_icons.dart` then rewrites `PlatformIcons` and
-  [`doc/icons.md`](../doc/icons.md).
+  never by a shared name. `dart run tool/generate_icons.dart` then rewrites `PlatformIcons`,
+  `PlatformGlyphs` and [`doc/icons.md`](../doc/icons.md).
