@@ -26,7 +26,7 @@ enum WidgetCategory({
   /// Adapted per platform.
   Icon get icon => Icon(_iconData);
 
-  // The buttons and containers icons are this app's own metaphors, which `PlatformIcons` doesn't pair.
+  // The buttons icon is this app's own metaphor, which `PlatformIcons` doesn't pair.
   IconData get _iconData => switch (this) {
     .buttons => switch (designLanguage) {
       .material => Icons.smart_button,
@@ -34,10 +34,7 @@ enum WidgetCategory({
     },
     .selection => PlatformIcons.tune,
     .text => PlatformIcons.textFormat,
-    .containers => switch (designLanguage) {
-      .material => Icons.view_list,
-      .cupertino => CupertinoIcons.square_list,
-    },
+    .containers => PlatformIcons.list,
     .dialogs => PlatformIcons.chat,
   };
 }

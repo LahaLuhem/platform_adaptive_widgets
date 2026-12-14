@@ -35,8 +35,7 @@ enum RootTab({
   /// The rest of the time.
   Icon get inactiveIcon => Icon(_iconData(isActive: false));
 
-  // The catalog, icons and showcase tabs draw this app's own metaphors, which `PlatformIcons` doesn't
-  // pair.
+  // The catalog tab draws this app's own metaphor, which `PlatformIcons` doesn't pair.
   IconData _iconData({required bool isActive}) => switch (this) {
     .catalog => switch ((designLanguage, isActive)) {
       (.material, true) => Icons.widgets,
@@ -44,18 +43,8 @@ enum RootTab({
       (.cupertino, true) => CupertinoIcons.square_grid_2x2_fill,
       (.cupertino, false) => CupertinoIcons.square_grid_2x2,
     },
-    .icons => switch ((designLanguage, isActive)) {
-      (.material, true) => Icons.category,
-      (.material, false) => Icons.category_outlined,
-      (.cupertino, true) => CupertinoIcons.square_fill_on_circle_fill,
-      (.cupertino, false) => CupertinoIcons.square_on_circle,
-    },
-    .showcase => switch ((designLanguage, isActive)) {
-      (.material, true) => Icons.engineering,
-      (.material, false) => Icons.engineering_outlined,
-      (.cupertino, true) => CupertinoIcons.gear_solid,
-      (.cupertino, false) => CupertinoIcons.gear,
-    },
+    .icons => isActive ? PlatformIcons.categoryFill : PlatformIcons.category,
+    .showcase => isActive ? PlatformIcons.wrenchFill : PlatformIcons.wrench,
     .about => isActive ? PlatformIcons.infoFill : PlatformIcons.info,
   };
 

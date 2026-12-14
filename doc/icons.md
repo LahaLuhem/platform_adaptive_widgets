@@ -20,10 +20,53 @@ generator writes it from the [pairs table](../tool/icons/pairs.dart): search her
 | `shareFill` | `share` | `square_arrow_up_fill` |  | `share_solid` |
 | `archive` | `archive_outlined` | `archivebox` |  |  |
 | `archiveFill` | `archive` | `archivebox_fill` |  |  |
+| `airplane` | `flight_outlined` | `airplane` | Cupertino |  |
 | `back` | `arrow_back_outlined` | `back` | both looks | `chevron_back` |
+| `batteryCharging` | `battery_charging_full_outlined` | `battery_charging` |  |  |
+| `batteryEmpty` | `battery_0_bar_outlined` | `battery_0` |  | `battery_empty` |
+| `batteryFull` | `battery_full_outlined` | `battery_100` |  | `battery_full` |
+| `batteryLow` | `battery_2_bar_outlined` | `battery_25` |  | `battery_25_percent` |
+| `book` | `book_outlined` | `book` |  |  |
+| `bookFill` | `book` | `book_fill` |  | `book_solid` |
+| `bug` | `bug_report_outlined` | `ant` |  |  |
+| `bugFill` | `bug_report` | `ant_fill` |  |  |
+| `capsLock` | `keyboard_capslock_outlined` | `capslock` |  |  |
+| `category` | `category_outlined` | `square_on_circle` |  |  |
+| `categoryFill` | `category` | `square_fill_on_circle_fill` |  |  |
 | `collapse` | `unfold_less_outlined` | `rectangle_compress_vertical` |  |  |
+| `download` | `download_outlined` | `square_arrow_down` |  |  |
+| `downloadFill` | `download` | `square_arrow_down_fill` |  |  |
+| `exitFullscreen` | `fullscreen_exit_outlined` | `fullscreen_exit` |  | `arrow_down_right_arrow_up_left` |
 | `expand` | `unfold_more_outlined` | `rectangle_expand_vertical` |  |  |
 | `forward` | `arrow_forward_outlined` | `forward` | both looks | `chevron_forward` |
+| `forwardMessage` | `forward_outlined` | `arrowshape_turn_up_right` | both looks |  |
+| `fullscreen` | `fullscreen_outlined` | `fullscreen` |  | `arrow_up_left_arrow_down_right` |
+| `gauge` | `speed_outlined` | `gauge` |  |  |
+| `gift` | `card_giftcard_outlined` | `gift` |  | `wallet_giftcard_outlined` |
+| `giftFill` | `card_giftcard` | `gift_fill` |  | `wallet_giftcard` |
+| `hearing` | `hearing_outlined` | `ear` |  |  |
+| `hotspot` | `wifi_tethering_outlined` | `personalhotspot` |  |  |
+| `hurricane` | `cyclone_outlined` | `hurricane` |  |  |
+| `location` | `my_location_outlined` | `location` |  | `myLocation`, `currentLocation` |
+| `locationOff` | `location_disabled_outlined` | `location_slash` |  |  |
+| `mapPin` | `pin_drop_outlined` | `map_pin` |  |  |
+| `movie` | `movie_outlined` | `film` |  |  |
+| `movieFill` | `movie` | `film_fill` |  |  |
+| `musicLibrary` | `library_music_outlined` | `music_albums` |  | `my_library_music_outlined` |
+| `musicLibraryFill` | `library_music` | `music_albums_fill` |  | `my_library_music` |
+| `newspaper` | `newspaper_outlined` | `news` | Cupertino |  |
+| `quote` | `format_quote_outlined` | `text_quote` |  |  |
+| `rotateLeft` | `rotate_left_outlined` | `rotate_left` |  |  |
+| `rotateLeftFill` | `rotate_left` | `rotate_left_fill` |  |  |
+| `rotateRight` | `rotate_right_outlined` | `rotate_right` |  |  |
+| `rotateRightFill` | `rotate_right` | `rotate_right_fill` |  |  |
+| `spellCheck` | `spellcheck_outlined` | `textformat_abc_dottedunderline` |  |  |
+| `textSize` | `format_size_outlined` | `textformat_size` |  |  |
+| `today` | `today_outlined` | `calendar_today` |  |  |
+| `tornado` | `tornado_outlined` | `tornado` |  |  |
+| `tree` | `park_outlined` | `tree` |  |  |
+| `umbrella` | `umbrella_outlined` | `umbrella` |  |  |
+| `umbrellaFill` | `umbrella` | `umbrella_fill` |  |  |
 | `cut` | `content_cut_outlined` | `scissors` | Cupertino | `cut_outlined` |
 | `copy` | `content_copy_outlined` | `doc_on_doc` |  | `copy_outlined` |
 | `paste` | `content_paste_outlined` | `doc_on_clipboard` |  | `paste_outlined` |
@@ -63,30 +106,305 @@ generator writes it from the [pairs table](../tool/icons/pairs.dart): search her
 | `likeFill` | `thumb_up` | `hand_thumbsup_fill` |  |  |
 | `alarm` | `alarm_outlined` | `alarm` |  |  |
 | `calendar` | `calendar_month_outlined` | `calendar` | Cupertino |  |
+| `addCall` | `add_call` | `phone_badge_plus` |  |  |
+| `addComment` | `add_comment_outlined` | `plus_bubble` | Cupertino |  |
+| `addCommentFill` | `add_comment` | `plus_bubble_fill` | Cupertino |  |
+| `addPerson` | `person_add_outlined` | `person_badge_plus` |  | `person_add` |
+| `addPersonFill` | `person_add` | `person_badge_plus_fill` |  | `person_add_solid` |
+| `addToCart` | `add_shopping_cart_outlined` | `cart_badge_plus` | Cupertino |  |
 | `arrowDown` | `arrow_downward_outlined` | `arrow_down` |  | `down_arrow` |
+| `arrowDownLeft` | `south_west_outlined` | `arrow_down_left` |  |  |
+| `arrowDownRight` | `south_east_outlined` | `arrow_down_right` |  |  |
 | `arrowLeft` | `west_outlined` | `arrow_left` |  |  |
 | `arrowRight` | `east_outlined` | `arrow_right` |  |  |
 | `arrowUp` | `arrow_upward_outlined` | `arrow_up` |  | `up_arrow` |
+| `arrowUpLeft` | `north_west_outlined` | `arrow_up_left` |  |  |
+| `arrowUpRight` | `north_east_outlined` | `arrow_up_right` |  |  |
+| `at` | `alternate_email_outlined` | `at` |  |  |
+| `backspace` | `backspace_outlined` | `delete_left` | both looks |  |
+| `backspaceFill` | `backspace` | `delete_left_fill` | both looks |  |
+| `bandage` | `healing_outlined` | `bandage` |  |  |
+| `bandageFill` | `healing` | `bandage_fill` |  |  |
+| `barChart` | `bar_chart_outlined` | `chart_bar` | Cupertino |  |
+| `barChartFill` | `bar_chart` | `chart_bar_fill` | Cupertino |  |
+| `bed` | `bed_outlined` | `bed_double` |  |  |
+| `bedFill` | `bed` | `bed_double_fill` |  |  |
+| `bitcoin` | `currency_bitcoin_outlined` | `bitcoin` |  |  |
 | `block` | `block_outlined` | `nosign` |  |  |
+| `bluetooth` | `bluetooth_outlined` | `bluetooth` |  |  |
+| `bookmark` | `bookmark_border` | `bookmark` |  | `bookmark_outline` |
+| `bookmarkFill` | `bookmark` | `bookmark_fill` |  | `bookmark_solid` |
 | `branch` | `call_split_outlined` | `arrow_branch` | Material |  |
+| `briefcase` | `business_center_outlined` | `briefcase` |  | `work` |
+| `briefcaseFill` | `business_center` | `briefcase_fill` |  |  |
+| `brush` | `brush_outlined` | `paintbrush` |  |  |
+| `brushFill` | `brush` | `paintbrush_fill` |  |  |
+| `bulletedList` | `format_list_bulleted_outlined` | `list_bullet` | both looks |  |
+| `bus` | `directions_bus_outlined` | `bus` |  |  |
+| `camera` | `photo_camera_outlined` | `camera` |  | `photo_camera` |
+| `cameraFill` | `photo_camera` | `camera_fill` |  | `photo_camera_solid` |
+| `car` | `directions_car_outlined` | `car` |  | `car_fill` |
+| `cart` | `shopping_cart_outlined` | `cart` | Cupertino | `shopping_cart` |
+| `cartFill` | `shopping_cart` | `cart_fill` | Cupertino |  |
 | `chat` | `chat_bubble_outline` | `chat_bubble` | Cupertino | `messenger_outline`, `conversation_bubble` |
 | `chatFill` | `chat_bubble` | `chat_bubble_fill` | Cupertino | `messenger` |
+| `clock` | `schedule_outlined` | `clock` |  |  |
+| `clockFill` | `access_time_filled` | `clock_fill` |  | `time_solid` |
+| `cloud` | `cloud_outlined` | `cloud` |  |  |
+| `cloudFill` | `cloud` | `cloud_fill` |  |  |
+| `cloudDownload` | `cloud_download_outlined` | `cloud_download` |  |  |
+| `cloudDownloadFill` | `cloud_download` | `cloud_download_fill` |  |  |
+| `cloudUpload` | `cloud_upload_outlined` | `cloud_upload` |  |  |
+| `cloudUploadFill` | `cloud_upload` | `cloud_upload_fill` |  |  |
+| `colorPicker` | `colorize_outlined` | `eyedropper` |  |  |
+| `colorPickerFill` | `colorize` | `eyedropper_full` |  |  |
+| `command` | `keyboard_command_key_outlined` | `command` |  |  |
+| `compass` | `explore_outlined` | `compass` |  | `explore` |
+| `compassFill` | `explore` | `compass_fill` |  |  |
+| `contactPage` | `contact_page_outlined` | `doc_person` |  |  |
+| `contactPageFill` | `contact_page` | `doc_person_fill` |  |  |
+| `contrast` | `contrast_outlined` | `circle_lefthalf_fill` | Material |  |
+| `conversation` | `forum_outlined` | `bubble_left_bubble_right` |  |  |
+| `conversationFill` | `forum` | `bubble_left_bubble_right_fill` |  |  |
+| `creditCard` | `credit_card_outlined` | `creditcard` |  |  |
+| `creditCardFill` | `credit_card` | `creditcard_fill` |  |  |
 | `crop` | `crop_outlined` | `crop` |  |  |
+| `cropRotate` | `crop_rotate_outlined` | `crop_rotate` |  |  |
+| `deleteForever` | `delete_forever_outlined` | `bin_xmark` |  |  |
+| `deleteForeverFill` | `delete_forever` | `bin_xmark_fill` |  |  |
+| `desktop` | `desktop_windows_outlined` | `desktopcomputer` |  |  |
+| `document` | `insert_drive_file_outlined` | `doc` | Material |  |
+| `documentFill` | `insert_drive_file` | `doc_fill` | Material |  |
+| `dollar` | `attach_money_outlined` | `money_dollar` |  |  |
+| `edit` | `edit_outlined` | `pen` |  |  |
+| `editOff` | `edit_off_outlined` | `pencil_slash` |  |  |
+| `eject` | `eject_outlined` | `eject` |  |  |
+| `ejectFill` | `eject` | `eject_fill` |  |  |
+| `emergency` | `emergency_outlined` | `staroflife` |  |  |
+| `emergencyFill` | `emergency` | `staroflife_fill` |  |  |
+| `endCall` | `call_end_outlined` | `phone_down` |  | `hangUp` |
+| `endCallFill` | `call_end` | `phone_down_fill` |  |  |
 | `error` | `error_outline` | `exclamationmark_circle` |  |  |
 | `errorFill` | `error` | `exclamationmark_circle_fill` |  |  |
+| `euro` | `euro_outlined` | `money_euro` |  |  |
+| `fastForward` | `fast_forward_outlined` | `forward_fill` |  |  |
+| `favorite` | `favorite_border` | `heart` |  | `favorite_outline` |
+| `favoriteFill` | `favorite` | `heart_fill` |  | `heart_solid` |
+| `feedback` | `feedback_outlined` | `exclamationmark_bubble` | Cupertino |  |
+| `feedbackFill` | `feedback` | `exclamationmark_bubble_fill` | Cupertino |  |
+| `flag` | `flag_outlined` | `flag` | Material |  |
+| `flagFill` | `flag` | `flag_fill` | Material |  |
+| `flame` | `local_fire_department_outlined` | `flame` |  |  |
+| `flameFill` | `local_fire_department` | `flame_fill` |  |  |
+| `flash` | `flash_on_outlined` | `bolt` |  |  |
+| `flashFill` | `flash_on` | `bolt_fill` |  |  |
+| `flashOff` | `flash_off_outlined` | `bolt_slash` |  |  |
+| `flashOffFill` | `flash_off` | `bolt_slash_fill` |  |  |
+| `flask` | `science_outlined` | `lab_flask` |  |  |
+| `flaskFill` | `science` | `lab_flask_solid` |  |  |
+| `floppyDisk` | `save_outlined` | `floppy_disk` |  |  |
+| `fog` | `foggy` | `cloud_fog` |  |  |
+| `folderOpen` | `folder_open_outlined` | `folder_open` |  |  |
+| `gameController` | `sports_esports_outlined` | `gamecontroller` |  | `game_controller` |
+| `gameControllerFill` | `sports_esports` | `gamecontroller_fill` |  | `game_controller_solid` |
+| `globe` | `language_outlined` | `globe` |  |  |
+| `gridView` | `grid_view_outlined` | `square_grid_2x2` |  |  |
+| `gridViewFill` | `grid_view` | `square_grid_2x2_fill` |  |  |
+| `group` | `groups_outlined` | `person_3` |  | `group` |
+| `groupFill` | `groups` | `person_3_fill` |  | `group_solid` |
+| `hammer` | `hardware_outlined` | `hammer` |  |  |
+| `hammerFill` | `hardware` | `hammer_fill` |  |  |
+| `headphones` | `headphones_outlined` | `headphones` |  |  |
+| `help` | `help_outline` | `question_circle` | Material |  |
+| `helpFill` | `help` | `question_circle_fill` | Material |  |
+| `hide` | `visibility_off_outlined` | `eye_slash` |  |  |
+| `hideFill` | `visibility_off` | `eye_slash_fill` |  |  |
+| `home` | `home_outlined` | `house` |  | `home` |
+| `homeFill` | `home` | `house_fill` |  |  |
+| `hourglass` | `hourglass_empty_outlined` | `hourglass` |  |  |
+| `inbox` | `inbox_outlined` | `tray` |  |  |
+| `inboxFill` | `inbox` | `tray_fill` |  |  |
+| `indent` | `format_indent_increase_outlined` | `increase_indent` | Material |  |
 | `info` | `info_outlined` | `info_circle` |  | `info` |
 | `infoFill` | `info` | `info_circle_fill` |  |  |
+| `keyboard` | `keyboard_outlined` | `keyboard` |  |  |
+| `laptop` | `laptop_outlined` | `device_laptop` |  |  |
 | `layers` | `layers_outlined` | `layers` |  |  |
 | `layersFill` | `layers` | `layers_fill` |  |  |
+| `lightbulb` | `lightbulb_outline` | `lightbulb` |  |  |
+| `lightbulbFill` | `lightbulb` | `lightbulb_fill` |  |  |
+| `link` | `link_outlined` | `link` |  |  |
 | `list` | `list_alt_outlined` | `square_list` | both looks |  |
 | `listFill` | `list_alt` | `square_list_fill` | both looks |  |
+| `lock` | `lock_outline` | `lock` |  | `padlock` |
+| `lockFill` | `lock` | `lock_fill` |  | `padlock_solid` |
+| `lockOpen` | `lock_open_outlined` | `lock_open` |  |  |
+| `lockOpenFill` | `lock_open` | `lock_open_fill` |  |  |
+| `magicWand` | `auto_fix_high_outlined` | `wand_stars` |  |  |
+| `mail` | `mail_outlined` | `envelope` |  | `mail` |
+| `mailFill` | `mail` | `envelope_fill` |  | `mail_solid` |
+| `mailOpen` | `drafts_outlined` | `envelope_open` |  |  |
+| `mailOpenFill` | `drafts` | `envelope_open_fill` |  |  |
+| `mailUnread` | `mark_email_unread_outlined` | `envelope_badge` | Cupertino |  |
+| `mailUnreadFill` | `mark_email_unread` | `envelope_badge_fill` | Cupertino |  |
+| `map` | `map_outlined` | `map` |  |  |
+| `mapFill` | `map` | `map_fill` |  |  |
+| `menu` | `menu_outlined` | `bars` |  |  |
+| `merge` | `merge_outlined` | `arrow_merge` |  |  |
+| `mic` | `mic_none_outlined` | `mic` |  |  |
+| `micFill` | `mic` | `mic_fill` |  | `mic_solid` |
+| `micOff` | `mic_off_outlined` | `mic_slash` |  | `mic_off` |
+| `micOffFill` | `mic_off` | `mic_slash_fill` |  |  |
+| `moon` | `dark_mode_outlined` | `moon` |  |  |
+| `moonFill` | `dark_mode` | `moon_fill` |  |  |
+| `moveToInbox` | `move_to_inbox_outlined` | `tray_arrow_down` |  |  |
+| `moveToInboxFill` | `move_to_inbox` | `tray_arrow_down_fill` |  |  |
+| `music` | `music_note_outlined` | `music_note` |  |  |
+| `mute` | `volume_off_outlined` | `speaker_slash` | Material |  |
+| `muteFill` | `volume_off` | `speaker_slash_fill` | Material |  |
+| `newFolder` | `create_new_folder_outlined` | `folder_badge_plus` |  |  |
+| `newFolderFill` | `create_new_folder` | `folder_fill_badge_plus` |  |  |
+| `notifications` | `notifications_outlined` | `bell` |  |  |
+| `notificationsFill` | `notifications` | `bell_fill` |  | `bell_solid` |
+| `notificationsOff` | `notifications_off_outlined` | `bell_slash` |  |  |
+| `notificationsOffFill` | `notifications_off` | `bell_slash_fill` |  |  |
+| `numberedList` | `format_list_numbered_outlined` | `list_number` |  |  |
+| `openInNew` | `open_in_new_outlined` | `arrow_up_right_square` | both looks | `openExternal`, `externalLink` |
+| `option` | `keyboard_option_key_outlined` | `option` |  |  |
+| `outbox` | `outbox_outlined` | `tray_arrow_up` |  |  |
+| `outboxFill` | `outbox` | `tray_arrow_up_fill` |  |  |
+| `outdent` | `format_indent_decrease_outlined` | `decrease_indent` | Material |  |
+| `pause` | `pause_outlined` | `pause` |  |  |
+| `pauseFill` | `pause` | `pause_fill` |  | `pause_solid` |
+| `people` | `people_outlined` | `person_2` |  |  |
+| `peopleFill` | `people` | `person_2_fill` |  |  |
+| `percent` | `percent_outlined` | `percent` |  |  |
+| `person` | `person_outlined` | `person` |  |  |
+| `personFill` | `person` | `person_fill` |  | `person_solid` |
+| `phone` | `phone_outlined` | `phone` |  | `call` |
+| `phoneFill` | `phone` | `phone_fill` |  | `phone_solid` |
+| `photo` | `image_outlined` | `photo` |  |  |
+| `photoFill` | `image` | `photo_fill` |  |  |
+| `photoLibrary` | `photo_library_outlined` | `photo_on_rectangle` |  |  |
+| `photoLibraryFill` | `photo_library` | `photo_fill_on_rectangle_fill` |  |  |
+| `piano` | `piano_outlined` | `piano` |  |  |
+| `pieChart` | `pie_chart_outline` | `chart_pie` |  |  |
+| `pieChartFill` | `pie_chart` | `chart_pie_fill` |  |  |
+| `place` | `location_on_outlined` | `placemark` |  | `marker` |
+| `placeFill` | `location_on` | `placemark_fill` |  | `location_solid` |
+| `play` | `play_arrow_outlined` | `play` |  | `play_arrow` |
+| `playFill` | `play_arrow` | `play_fill` |  | `play_arrow_solid` |
+| `playlist` | `queue_music_outlined` | `music_note_list` | Material |  |
+| `pound` | `currency_pound_outlined` | `money_pound` |  |  |
+| `powerButton` | `power_settings_new_outlined` | `power` |  |  |
+| `priceTag` | `sell_outlined` | `tag` |  |  |
+| `priceTagFill` | `sell` | `tag_fill` |  | `tag_solid` |
+| `pushPin` | `push_pin_outlined` | `pin` |  |  |
+| `pushPinFill` | `push_pin` | `pin_fill` |  |  |
+| `qrCode` | `qr_code_outlined` | `qrcode` |  |  |
+| `qrCodeScanner` | `qr_code_scanner_outlined` | `qrcode_viewfinder` |  |  |
+| `raiseHand` | `front_hand_outlined` | `hand_raised` |  |  |
+| `raiseHandFill` | `front_hand` | `hand_raised_fill` |  |  |
+| `refresh` | `refresh_outlined` | `arrow_clockwise` |  | `reload`, `refresh` |
+| `removeFromCart` | `remove_shopping_cart_outlined` | `cart_badge_minus` | Cupertino |  |
+| `removePerson` | `person_remove_outlined` | `person_badge_minus` |  |  |
+| `removePersonFill` | `person_remove` | `person_badge_minus_fill` |  |  |
+| `repeat` | `repeat_outlined` | `repeat` |  |  |
+| `repeatOne` | `repeat_one_outlined` | `repeat_1` |  |  |
+| `replay` | `replay_outlined` | `gobackward` |  |  |
+| `reply` | `reply_outlined` | `arrowshape_turn_up_left` | both looks | `reply` |
+| `replyAll` | `reply_all_outlined` | `arrowshape_turn_up_left_2` | both looks | `reply_all` |
+| `report` | `report_outlined` | `exclamationmark_octagon` |  |  |
+| `reportFill` | `report` | `exclamationmark_octagon_fill` |  |  |
+| `restart` | `restart_alt_outlined` | `arrow_counterclockwise` |  | `restart`, `refresh_bold` |
+| `restoreFromTrash` | `restore_from_trash_outlined` | `arrow_up_bin` |  |  |
+| `restoreFromTrashFill` | `restore_from_trash` | `arrow_up_bin_fill` |  |  |
+| `returnKey` | `keyboard_return_outlined` | `return_icon` | Material |  |
+| `rewind` | `fast_rewind_outlined` | `backward` |  |  |
+| `rewindFill` | `fast_rewind` | `backward_fill` |  |  |
+| `rocket` | `rocket_launch_outlined` | `rocket` |  |  |
+| `rocketFill` | `rocket_launch` | `rocket_fill` |  |  |
+| `scanDocument` | `document_scanner_outlined` | `doc_text_viewfinder` |  |  |
+| `send` | `send_outlined` | `paperplane` | Material |  |
+| `sendFill` | `send` | `paperplane_fill` | Material |  |
 | `settings` | `settings_outlined` | `gear` |  | `gear_alt` |
 | `settingsFill` | `settings` | `gear_solid` |  | `gear_alt_fill` |
+| `sharedFolder` | `folder_shared_outlined` | `folder_badge_person_crop` |  |  |
+| `sharedFolderFill` | `folder_shared` | `folder_fill_badge_person_crop` |  |  |
+| `shield` | `shield_outlined` | `shield` |  |  |
+| `shieldFill` | `shield` | `shield_fill` |  |  |
+| `shoppingBag` | `shopping_bag_outlined` | `bag` |  |  |
+| `shoppingBagFill` | `shopping_bag` | `bag_fill` |  |  |
+| `show` | `visibility_outlined` | `eye` |  |  |
+| `showFill` | `visibility` | `eye_fill` |  | `eye_solid` |
+| `shuffle` | `shuffle_outlined` | `shuffle` | Cupertino |  |
+| `skipBackward10` | `replay_10_outlined` | `gobackward_10` |  |  |
+| `skipBackward30` | `replay_30_outlined` | `gobackward_30` |  |  |
+| `skipForward10` | `forward_10_outlined` | `goforward_10` |  |  |
+| `skipForward30` | `forward_30_outlined` | `goforward_30` |  |  |
+| `skipNext` | `skip_next_outlined` | `forward_end` |  |  |
+| `skipNextFill` | `skip_next` | `forward_end_fill` |  |  |
+| `skipPrevious` | `skip_previous_outlined` | `backward_end` |  |  |
+| `skipPreviousFill` | `skip_previous` | `backward_end_fill` |  |  |
 | `smartphone` | `smartphone_outlined` | `device_phone_portrait` |  |  |
+| `smiley` | `sentiment_satisfied_outlined` | `smiley` |  |  |
+| `speaker` | `speaker_outlined` | `hifispeaker` |  |  |
+| `speakerFill` | `speaker` | `hifispeaker_fill` |  |  |
 | `star` | `star_border` | `star` |  |  |
 | `starFill` | `star` | `star_fill` |  |  |
+| `starHalf` | `star_half_outlined` | `star_lefthalf_fill` | both looks |  |
+| `stop` | `stop_outlined` | `stop` |  |  |
+| `stopFill` | `stop` | `stop_fill` |  |  |
+| `stopwatch` | `timer_outlined` | `stopwatch` |  |  |
+| `stopwatchFill` | `timer` | `stopwatch_fill` |  |  |
+| `strikethrough` | `strikethrough_s_outlined` | `strikethrough` |  |  |
+| `sum` | `functions_outlined` | `sum` | Material |  |
+| `sun` | `light_mode_outlined` | `sun_max` |  | `brightness` |
+| `sunFill` | `light_mode` | `sun_max_fill` |  | `brightness_solid` |
+| `switchCamera` | `cameraswitch_outlined` | `camera_rotate` |  | `switch_camera` |
+| `switchCameraFill` | `cameraswitch` | `camera_rotate_fill` |  | `switch_camera_solid` |
+| `sync` | `sync_outlined` | `arrow_2_circlepath` |  |  |
+| `table` | `table_chart_outlined` | `table` |  |  |
+| `tableFill` | `table_chart` | `table_fill` |  |  |
+| `task` | `task_outlined` | `doc_checkmark` |  |  |
+| `taskFill` | `task` | `doc_checkmark_fill` |  |  |
+| `textDocument` | `description_outlined` | `doc_text` |  |  |
+| `textDocumentFill` | `description` | `doc_text_fill` |  |  |
 | `textFormat` | `text_fields_outlined` | `textformat` |  |  |
+| `thermometer` | `thermostat_outlined` | `thermometer` | Material |  |
+| `thunderstorm` | `thunderstorm_outlined` | `cloud_bolt` |  |  |
+| `thunderstormFill` | `thunderstorm` | `cloud_bolt_fill` |  |  |
+| `ticket` | `confirmation_number_outlined` | `ticket` |  | `confirmation_num_outlined` |
+| `ticketFill` | `confirmation_number` | `ticket_fill` |  | `confirmation_num` |
+| `timer` | `av_timer_outlined` | `timer` |  |  |
+| `train` | `train_outlined` | `train_style_one` |  |  |
 | `tune` | `tune_outlined` | `slider_horizontal_3` |  |  |
+| `tv` | `tv_outlined` | `tv` |  |  |
+| `tvFill` | `tv` | `tv_fill` |  |  |
+| `uploadFile` | `upload_file_outlined` | `arrow_up_doc` |  |  |
+| `uploadFileFill` | `upload_file` | `arrow_up_doc_fill` |  |  |
+| `verified` | `verified_outlined` | `checkmark_seal` |  |  |
+| `verifiedFill` | `verified` | `checkmark_seal_fill` |  |  |
+| `video` | `videocam_outlined` | `video_camera` | Material | `videocam` |
+| `videoFill` | `videocam` | `video_camera_solid` | Material | `videocam_fill` |
+| `volume` | `volume_mute_outlined` | `speaker` | both looks |  |
+| `volumeFill` | `volume_mute` | `speaker_fill` | both looks |  |
+| `volumeDown` | `volume_down_outlined` | `speaker_1` | both looks |  |
+| `volumeDownFill` | `volume_down` | `speaker_1_fill` | both looks |  |
+| `volumeUp` | `volume_up_outlined` | `speaker_3` | both looks |  |
+| `volumeUpFill` | `volume_up` | `speaker_3_fill` | both looks |  |
+| `warning` | `warning_amber_outlined` | `exclamationmark_triangle` |  |  |
+| `warningFill` | `warning` | `exclamationmark_triangle_fill` |  |  |
+| `waterDrop` | `water_drop_outlined` | `drop` |  |  |
+| `waterDropFill` | `water_drop` | `drop_fill` |  |  |
+| `wifi` | `wifi_outlined` | `wifi` |  |  |
+| `wifiOff` | `wifi_off_outlined` | `wifi_slash` |  |  |
+| `wind` | `air_outlined` | `wind` |  |  |
+| `wrench` | `build_outlined` | `wrench` |  | `build` |
+| `wrenchFill` | `build` | `wrench_fill` |  |  |
+| `yen` | `currency_yen_outlined` | `money_yen` |  |  |
+| `zoomIn` | `zoom_in_outlined` | `zoom_in` |  |  |
+| `zoomOut` | `zoom_out_outlined` | `zoom_out` |  |  |
 
 <a id="index-platformglyphs"></a>
 
@@ -96,14 +414,89 @@ generator writes it from the [pairs table](../tool/icons/pairs.dart): search her
 |---|---|---|---|---|
 | `archivebox` | `inventory_2_outlined` | `archivebox` |  |  |
 | `archiveboxFill` | `inventory_2` | `archivebox_fill` |  |  |
+| `arrowBackwardCircle` | `arrow_circle_left_outlined` | `arrow_left_circle` | both looks |  |
+| `arrowBackwardCircleFill` | `arrow_circle_left` | `arrow_left_circle_fill` | both looks |  |
+| `arrowDownCircle` | `arrow_circle_down_outlined` | `arrow_down_circle` |  |  |
+| `arrowDownToLine` | `vertical_align_bottom_outlined` | `arrow_down_to_line` |  |  |
+| `arrowForwardCircle` | `arrow_circle_right_outlined` | `arrow_right_circle` | both looks |  |
+| `arrowForwardCircleFill` | `arrow_circle_right` | `arrow_right_circle_fill` | both looks |  |
+| `arrowRightArrowLeft` | `swap_horiz_outlined` | `arrow_right_arrow_left` |  |  |
+| `arrowRightArrowLeftCircle` | `swap_horizontal_circle_outlined` | `arrow_right_arrow_left_circle` |  |  |
+| `arrowRightArrowLeftCircleFill` | `swap_horizontal_circle` | `arrow_right_arrow_left_circle_fill` |  |  |
+| `arrowtriangleDown` | `arrow_drop_down_outlined` | `arrowtriangle_down` |  |  |
+| `arrowtriangleDownFill` | `arrow_drop_down` | `arrowtriangle_down_fill` |  |  |
+| `arrowtriangleLeft` | `arrow_left_outlined` | `arrowtriangle_left` |  |  |
+| `arrowtriangleLeftFill` | `arrow_left` | `arrowtriangle_left_fill` |  |  |
+| `arrowtriangleRight` | `arrow_right_outlined` | `arrowtriangle_right` |  |  |
+| `arrowtriangleRightFill` | `arrow_right` | `arrowtriangle_right_fill` |  |  |
+| `arrowtriangleUp` | `arrow_drop_up_outlined` | `arrowtriangle_up` |  |  |
+| `arrowtriangleUpFill` | `arrow_drop_up` | `arrowtriangle_up_fill` |  |  |
+| `arrowUpArrowDown` | `swap_vert_outlined` | `arrow_up_arrow_down` |  |  |
+| `arrowUpArrowDownCircle` | `swap_vert_circle_outlined` | `arrow_up_arrow_down_circle` |  | `swap_vertical_circle_outlined` |
+| `arrowUpArrowDownCircleFill` | `swap_vert_circle` | `arrow_up_arrow_down_circle_fill` |  | `swap_vertical_circle` |
+| `arrowUpCircle` | `arrow_circle_up_outlined` | `arrow_up_circle` |  |  |
+| `arrowUpToLine` | `vertical_align_top_outlined` | `arrow_up_to_line` |  |  |
+| `bellCircle` | `circle_notifications_outlined` | `bell_circle` |  |  |
+| `bellCircleFill` | `circle_notifications` | `bell_circle_fill` |  |  |
+| `checkmarkShield` | `verified_user_outlined` | `checkmark_shield` |  |  |
+| `checkmarkShieldFill` | `verified_user` | `checkmark_shield_fill` |  |  |
+| `checkmarkSquare` | `check_box_outlined` | `checkmark_square` |  |  |
+| `checkmarkSquareFill` | `check_box` | `checkmark_square_fill` |  |  |
 | `chevronBackward` | `chevron_left_outlined` | `left_chevron` | both looks | `chevron_left` |
+| `chevronBackward2` | `keyboard_double_arrow_left_outlined` | `chevron_left_2` | both looks |  |
+| `chevronDown` | `expand_more_outlined` | `chevron_down` |  |  |
+| `chevronDownCircle` | `expand_circle_down_outlined` | `chevron_down_circle` |  |  |
+| `chevronDownCircleFill` | `expand_circle_down` | `chevron_down_circle_fill` |  |  |
 | `chevronForward` | `chevron_right_outlined` | `right_chevron` | both looks | `chevron_right` |
+| `chevronForward2` | `keyboard_double_arrow_right_outlined` | `chevron_right_2` | both looks |  |
+| `chevronUp` | `expand_less_outlined` | `chevron_up` |  |  |
 | `chevronUpChevronDown` | `unfold_more_outlined` | `chevron_up_chevron_down` |  |  |
+| `circle` | `circle_outlined` | `circle` |  |  |
+| `circleFill` | `circle` | `circle_fill` |  | `circle_filled` |
 | `ellipsis` | `more_horiz_outlined` | `ellipsis` |  | `keyboard_control_outlined` |
+| `ellipsisCircle` | `pending_outlined` | `ellipsis_circle` |  |  |
+| `ellipsisCircleFill` | `pending` | `ellipsis_circle_fill` |  |  |
 | `ellipsisVertical` | `more_vert_outlined` | `ellipsis_vertical` |  |  |
+| `exclamationmark` | `priority_high_outlined` | `exclamationmark` |  |  |
+| `exclamationmarkShield` | `gpp_maybe_outlined` | `exclamationmark_shield` |  |  |
+| `exclamationmarkShieldFill` | `gpp_maybe` | `exclamationmark_shield_fill` |  |  |
+| `flagCircle` | `flag_circle_outlined` | `flag_circle` |  |  |
+| `flagCircleFill` | `flag_circle` | `flag_circle_fill` |  |  |
+| `hexagon` | `hexagon_outlined` | `hexagon` |  |  |
+| `hexagonFill` | `hexagon` | `hexagon_fill` |  |  |
+| `minus` | `remove_outlined` | `minus` |  |  |
+| `minusCircle` | `remove_circle_outline` | `minus_circle` |  | `minus_circled` |
+| `minusCircleFill` | `remove_circle` | `minus_circle_fill` |  |  |
+| `minusSquare` | `indeterminate_check_box_outlined` | `minus_square` |  |  |
+| `minusSquareFill` | `indeterminate_check_box` | `minus_square_fill` |  |  |
+| `move` | `open_with_outlined` | `move` |  |  |
+| `number` | `numbers_outlined` | `number` |  |  |
+| `pauseCircle` | `pause_circle_outlined` | `pause_circle` |  |  |
+| `pauseCircleFill` | `pause_circle` | `pause_circle_fill` |  |  |
+| `playCircle` | `play_circle_outlined` | `play_circle` |  |  |
+| `playCircleFill` | `play_circle` | `play_circle_fill` |  |  |
+| `plusCircle` | `add_circle_outline` | `plus_circle` |  | `plus_circled`, `add_circled` |
+| `plusCircleFill` | `add_circle` | `plus_circle_fill` |  | `add_circled_solid` |
+| `plusSquare` | `add_box_outlined` | `plus_square` |  |  |
+| `plusSquareFill` | `add_box` | `plus_square_fill` |  |  |
 | `plusSquareOnSquare` | `library_add_outlined` | `plus_square_on_square` |  | `my_library_add_outlined` |
 | `plusSquareOnSquareFill` | `library_add` | `plus_square_fill_on_square_fill` |  | `my_library_add` |
+| `questionmark` | `question_mark_outlined` | `question` |  |  |
+| `sparkles` | `auto_awesome_outlined` | `sparkles` |  |  |
+| `square` | `square_outlined` | `square` |  |  |
+| `squareFill` | `square` | `square_fill` |  |  |
 | `squareArrowUp` | `ios_share_outlined` | `square_arrow_up` |  | `share` |
+| `starCircle` | `stars_outlined` | `star_circle` |  |  |
+| `starCircleFill` | `stars` | `star_circle_fill` |  |  |
+| `stopCircle` | `stop_circle_outlined` | `stop_circle` |  |  |
+| `stopCircleFill` | `stop_circle` | `stop_circle_fill` |  |  |
+| `triangle` | `change_history_outlined` | `triangle` |  |  |
+| `viewfinder` | `center_focus_weak_outlined` | `viewfinder` |  |  |
+| `waveform` | `graphic_eq_outlined` | `waveform` |  | `multitrack_audio_outlined` |
+| `xmarkCircle` | `cancel_outlined` | `xmark_circle` |  | `clear_circled` |
+| `xmarkCircleFill` | `cancel` | `xmark_circle_fill` |  | `clear_thick_circled` |
+| `xmarkOctagon` | `dangerous_outlined` | `xmark_octagon` |  |  |
+| `xmarkOctagonFill` | `dangerous` | `xmark_octagon_fill` |  |  |
 
 <a id="ledger"></a>
 
@@ -115,7 +508,7 @@ Each line is one icon, with its styles and other names.
 
 ### Material
 
-2184 icons: 66 paired, 0 left out, 2118 not looked at yet.
+2184 icons: 332 paired, 0 left out, 1852 not looked at yet.
 
 <details>
 <summary>Not looked at yet</summary>
@@ -182,7 +575,6 @@ Each line is one icon, with its styles and other names.
 - `access_alarm`
 - `access_alarms`
 - `access_time`
-- `access_time_filled`
 - `accessibility`
 - `accessibility_new`
 - `accessible`
@@ -196,14 +588,9 @@ Each line is one icon, with its styles and other names.
 - `add_a_photo`
 - `add_alarm`
 - `add_alert`
-- `add_box`
 - `add_business`
-- `add_call`
 - `add_card`
 - `add_chart`
-- `add_circle`
-- `add_circle_outline`
-- `add_comment`
 - `add_home`
 - `add_home_work`
 - `add_ic_call`
@@ -214,7 +601,6 @@ Each line is one icon, with its styles and other names.
 - `add_photo_alternate`
 - `add_reaction`
 - `add_road`
-- `add_shopping_cart`
 - `add_task`
 - `add_to_drive`
 - `add_to_home_screen`
@@ -227,7 +613,6 @@ Each line is one icon, with its styles and other names.
 - `adobe`
 - `ads_click`
 - `agriculture`
-- `air`
 - `airline_seat_flat`
 - `airline_seat_flat_angled`
 - `airline_seat_individual_suite`
@@ -257,7 +642,6 @@ Each line is one icon, with its styles and other names.
 - `all_inclusive`
 - `all_out`
 - `alt_route`
-- `alternate_email`
 - `amp_stories`
 - `analytics`
 - `anchor`
@@ -279,17 +663,9 @@ Each line is one icon, with its styles and other names.
 - `area_chart`
 - `arrow_back_ios`
 - `arrow_back_ios_new`
-- `arrow_circle_down`
-- `arrow_circle_left`
-- `arrow_circle_right`
-- `arrow_circle_up`
-- `arrow_drop_down`
 - `arrow_drop_down_circle`
-- `arrow_drop_up`
 - `arrow_forward_ios`
-- `arrow_left`
 - `arrow_outward`
-- `arrow_right`
 - `arrow_right_alt`
 - `art_track`
 - `article`
@@ -310,17 +686,14 @@ Each line is one icon, with its styles and other names.
 - `assured_workload`
 - `atm`
 - `attach_email`
-- `attach_money`
 - `attachment`
 - `attractions`
 - `attribution`
 - `audio_file`
 - `audiotrack`
-- `auto_awesome`
 - `auto_awesome_mosaic`
 - `auto_awesome_motion`
 - `auto_delete`
-- `auto_fix_high`
 - `auto_fix_normal`
 - `auto_fix_off`
 - `auto_graph`
@@ -328,11 +701,9 @@ Each line is one icon, with its styles and other names.
 - `auto_stories`
 - `autofps_select`
 - `autorenew`
-- `av_timer`
 - `baby_changing_station`
 - `back_hand`
 - `backpack`
-- `backspace`
 - `backup`
 - `backup_table`
 - `badge`
@@ -340,26 +711,20 @@ Each line is one icon, with its styles and other names.
 - `balance`
 - `balcony`
 - `ballot`
-- `bar_chart`
 - `barcode_reader`
 - `batch_prediction`
 - `bathroom`
 - `bathtub`
-- `battery_0_bar`
 - `battery_1_bar`
-- `battery_2_bar`
 - `battery_3_bar`
 - `battery_4_bar`
 - `battery_5_bar`
 - `battery_6_bar`
 - `battery_alert`
-- `battery_charging_full`
-- `battery_full`
 - `battery_saver`
 - `battery_std`
 - `battery_unknown`
 - `beach_access`
-- `bed`
 - `bedroom_baby`
 - `bedroom_child`
 - `bedroom_parent`
@@ -375,7 +740,6 @@ Each line is one icon, with its styles and other names.
 - `blinds_closed`
 - `block_flipped`
 - `bloodtype`
-- `bluetooth`
 - `bluetooth_audio`
 - `bluetooth_connected`
 - `bluetooth_disabled`
@@ -386,12 +750,9 @@ Each line is one icon, with its styles and other names.
 - `blur_off`
 - `blur_on`
 - `bolt`
-- `book`
 - `book_online`
-- `bookmark`
 - `bookmark_add`
 - `bookmark_added`
-- `bookmark_border`, `bookmark_outline`
 - `bookmark_remove`
 - `bookmarks`
 - `border_all`
@@ -427,16 +788,12 @@ Each line is one icon, with its styles and other names.
 - `browser_not_supported`
 - `browser_updated`
 - `brunch_dining`
-- `brush`
 - `bubble_chart`
-- `bug_report`
-- `build`
 - `build_circle`
 - `bungalow`
 - `burst_mode`
 - `bus_alert`
 - `business`
-- `business_center`
 - `cabin`
 - `cable`
 - `cached`
@@ -447,7 +804,6 @@ Each line is one icon, with its styles and other names.
 - `calendar_view_month`
 - `calendar_view_week`
 - `call`
-- `call_end`
 - `call_made`
 - `call_merge`
 - `call_missed`
@@ -462,16 +818,13 @@ Each line is one icon, with its styles and other names.
 - `camera_outdoor`
 - `camera_rear`
 - `camera_roll`
-- `cameraswitch`
 - `campaign`
-- `cancel`
 - `cancel_presentation`
 - `cancel_schedule_send`
 - `candlestick_chart`
 - `car_crash`
 - `car_rental`
 - `car_repair`
-- `card_giftcard`, `wallet_giftcard`
 - `card_membership`, `wallet_membership`
 - `card_travel`, `wallet_travel`
 - `carpenter`
@@ -482,21 +835,17 @@ Each line is one icon, with its styles and other names.
 - `cast_for_education`
 - `castle`
 - `catching_pokemon`
-- `category`
 - `celebration`
 - `cell_tower`
 - `cell_wifi`
 - `center_focus_strong`
-- `center_focus_weak`
 - `chair`
 - `chair_alt`
 - `chalet`
 - `change_circle`
-- `change_history`
 - `charging_station`
 - `chat`
 - `check`
-- `check_box`
 - `check_box_outline_blank`
 - `check_circle_outline`
 - `checklist`
@@ -506,8 +855,6 @@ Each line is one icon, with its styles and other names.
 - `child_friendly`
 - `chrome_reader_mode`
 - `church`
-- `circle`
-- `circle_notifications`
 - `class_`
 - `clean_hands`
 - `cleaning_services`
@@ -517,14 +864,11 @@ Each line is one icon, with its styles and other names.
 - `closed_caption`
 - `closed_caption_disabled`
 - `closed_caption_off`
-- `cloud`
 - `cloud_circle`
 - `cloud_done`
-- `cloud_download`
 - `cloud_off`
 - `cloud_queue`
 - `cloud_sync`
-- `cloud_upload`
 - `cloudy_snowing`
 - `co2`
 - `co_present`
@@ -535,7 +879,6 @@ Each line is one icon, with its styles and other names.
 - `collections`
 - `collections_bookmark`
 - `color_lens`
-- `colorize`
 - `comment`
 - `comment_bank`
 - `comments_disabled`
@@ -547,14 +890,12 @@ Each line is one icon, with its styles and other names.
 - `compost`
 - `compress`
 - `computer`
-- `confirmation_num`, `confirmation_number`
 - `connect_without_contact`
 - `connected_tv`
 - `connecting_airports`
 - `construction`
 - `contact_emergency`
 - `contact_mail`, `quick_contacts_mail`
-- `contact_page`
 - `contact_phone`, `quick_contacts_dialer`
 - `contact_support`
 - `contactless`
@@ -562,7 +903,6 @@ Each line is one icon, with its styles and other names.
 - `content_paste_go`
 - `content_paste_off`
 - `content_paste_search`
-- `contrast`
 - `control_camera`
 - `control_point`
 - `control_point_duplicate`
@@ -575,8 +915,6 @@ Each line is one icon, with its styles and other names.
 - `cottage`
 - `countertops`
 - `create`
-- `create_new_folder`
-- `credit_card`
 - `credit_card_off`
 - `credit_score`
 - `crib`
@@ -590,24 +928,17 @@ Each line is one icon, with its styles and other names.
 - `crop_landscape`
 - `crop_original`
 - `crop_portrait`
-- `crop_rotate`
 - `crop_square`
 - `cruelty_free`
 - `css`
-- `currency_bitcoin`
 - `currency_exchange`
 - `currency_franc`
 - `currency_lira`
-- `currency_pound`
 - `currency_ruble`
 - `currency_rupee`
-- `currency_yen`
 - `currency_yuan`
 - `curtains`
 - `curtains_closed`
-- `cyclone`
-- `dangerous`
-- `dark_mode`
 - `dashboard`
 - `dashboard_customize`
 - `data_array`
@@ -623,7 +954,6 @@ Each line is one icon, with its styles and other names.
 - `deblur`
 - `deck`
 - `dehaze`
-- `delete_forever`
 - `delete_outline`
 - `delete_sweep`
 - `delivery_dining`
@@ -631,13 +961,11 @@ Each line is one icon, with its styles and other names.
 - `density_medium`
 - `density_small`
 - `departure_board`
-- `description`
 - `deselect`
 - `design_services`
 - `desk`
 - `desktop_access_disabled`
 - `desktop_mac`
-- `desktop_windows`
 - `details`
 - `developer_board`
 - `developer_board_off`
@@ -659,9 +987,7 @@ Each line is one icon, with its styles and other names.
 - `directions_bike`
 - `directions_boat`, `directions_ferry`
 - `directions_boat_filled`
-- `directions_bus`
 - `directions_bus_filled`
-- `directions_car`
 - `directions_car_filled`
 - `directions_off`
 - `directions_railway`, `directions_train`
@@ -695,7 +1021,6 @@ Each line is one icon, with its styles and other names.
 - `do_not_step`
 - `do_not_touch`
 - `dock`
-- `document_scanner`
 - `domain`
 - `domain_add`
 - `domain_disabled`
@@ -710,11 +1035,9 @@ Each line is one icon, with its styles and other names.
 - `doorbell`
 - `double_arrow`
 - `downhill_skiing`
-- `download`
 - `download_done`
 - `download_for_offline`
 - `downloading`
-- `drafts`
 - `drag_handle`
 - `drag_indicator`
 - `draw`
@@ -735,7 +1058,6 @@ Each line is one icon, with its styles and other names.
 - `eco`
 - `edgesensor_high`
 - `edgesensor_low`
-- `edit`
 - `edit_attributes`
 - `edit_calendar`
 - `edit_document`
@@ -743,11 +1065,9 @@ Each line is one icon, with its styles and other names.
 - `edit_location_alt`
 - `edit_note`
 - `edit_notifications`
-- `edit_off`
 - `edit_road`
 - `egg`
 - `egg_alt`
-- `eject`
 - `elderly`
 - `elderly_woman`
 - `electric_bike`
@@ -760,7 +1080,6 @@ Each line is one icon, with its styles and other names.
 - `electrical_services`
 - `elevator`
 - `email`
-- `emergency`
 - `emergency_recording`
 - `emergency_share`
 - `emoji_emotions`
@@ -778,7 +1097,6 @@ Each line is one icon, with its styles and other names.
 - `equalizer`
 - `escalator`
 - `escalator_warning`
-- `euro`
 - `euro_symbol`
 - `ev_station`
 - `event`
@@ -789,11 +1107,7 @@ Each line is one icon, with its styles and other names.
 - `event_seat`
 - `exit_to_app`
 - `expand`
-- `expand_circle_down`
-- `expand_less`
-- `expand_more`
 - `explicit`
-- `explore`
 - `explore_off`
 - `exposure`
 - `exposure_minus_1`, `exposure_neg_1`
@@ -816,16 +1130,11 @@ Each line is one icon, with its styles and other names.
 - `fact_check`
 - `factory`
 - `family_restroom`
-- `fast_forward`
-- `fast_rewind`
 - `fastfood`
-- `favorite`
-- `favorite_border`, `favorite_outline`
 - `fax`
 - `featured_play_list`
 - `featured_video`
 - `feed`
-- `feedback`
 - `female`
 - `fence`
 - `festival`
@@ -875,17 +1184,12 @@ Each line is one icon, with its styles and other names.
 - `fit_screen`
 - `fitbit`
 - `fitness_center`
-- `flag`
-- `flag_circle`
 - `flaky`
 - `flare`
 - `flash_auto`
-- `flash_off`
-- `flash_on`
 - `flashlight_off`
 - `flashlight_on`
 - `flatware`
-- `flight`
 - `flight_class`
 - `flight_land`
 - `flight_takeoff`
@@ -899,12 +1203,9 @@ Each line is one icon, with its styles and other names.
 - `flutter_dash`
 - `fmd_bad`
 - `fmd_good`
-- `foggy`
 - `folder_copy`
 - `folder_delete`
 - `folder_off`
-- `folder_open`
-- `folder_shared`
 - `folder_special`
 - `folder_zip`
 - `follow_the_signs`
@@ -919,36 +1220,22 @@ Each line is one icon, with its styles and other names.
 - `format_color_fill`
 - `format_color_reset`
 - `format_color_text`
-- `format_indent_decrease`
-- `format_indent_increase`
 - `format_line_spacing`
-- `format_list_bulleted`
 - `format_list_bulleted_add`
-- `format_list_numbered`
 - `format_list_numbered_rtl`
 - `format_overline`
 - `format_paint`
-- `format_quote`
 - `format_shapes`
-- `format_size`
 - `format_strikethrough`
 - `format_textdirection_l_to_r`
 - `format_textdirection_r_to_l`
 - `fort`
-- `forum`
-- `forward`
-- `forward_10`
-- `forward_30`
 - `forward_5`
 - `forward_to_inbox`
 - `foundation`
 - `free_breakfast`
 - `free_cancellation`
-- `front_hand`
 - `front_loader`
-- `fullscreen`
-- `fullscreen_exit`
-- `functions`
 - `g_mobiledata`
 - `g_translate`
 - `gamepad`
@@ -966,7 +1253,6 @@ Each line is one icon, with its styles and other names.
 - `golf_course`
 - `gpp_bad`
 - `gpp_good`
-- `gpp_maybe`
 - `gps_fixed`
 - `gps_not_fixed`
 - `gps_off`
@@ -974,20 +1260,17 @@ Each line is one icon, with its styles and other names.
 - `gradient`
 - `grading`
 - `grain`
-- `graphic_eq`, `multitrack_audio`
 - `grass`
 - `grid_3x3`
 - `grid_4x4`
 - `grid_goldenratio`
 - `grid_off`
 - `grid_on`
-- `grid_view`
 - `group`
 - `group_add`
 - `group_off`
 - `group_remove`
 - `group_work`
-- `groups`
 - `groups_2`
 - `groups_3`
 - `h_mobiledata`
@@ -995,7 +1278,6 @@ Each line is one icon, with its styles and other names.
 - `hail`
 - `handshake`
 - `handyman`
-- `hardware`
 - `hd`
 - `hdr_auto`
 - `hdr_auto_select`
@@ -1007,23 +1289,17 @@ Each line is one icon, with its styles and other names.
 - `hdr_plus`
 - `hdr_strong`
 - `hdr_weak`
-- `headphones`
 - `headphones_battery`
 - `headset`
 - `headset_mic`
 - `headset_off`
-- `healing`
 - `health_and_safety`
-- `hearing`
 - `hearing_disabled`
 - `heart_broken`
 - `heat_pump`
 - `height`
-- `help`
 - `help_center`
-- `help_outline`
 - `hevc`
-- `hexagon`
 - `hide_image`
 - `hide_source`
 - `high_quality`
@@ -1038,7 +1314,6 @@ Each line is one icon, with its styles and other names.
 - `hls`
 - `hls_off`
 - `holiday_village`
-- `home`
 - `home_filled`
 - `home_max`
 - `home_mini`
@@ -1052,7 +1327,6 @@ Each line is one icon, with its styles and other names.
 - `hotel_class`
 - `hourglass_bottom`
 - `hourglass_disabled`
-- `hourglass_empty`
 - `hourglass_full`
 - `hourglass_top`
 - `house`
@@ -1067,7 +1341,6 @@ Each line is one icon, with its styles and other names.
 - `hvac`
 - `ice_skating`
 - `icecream`
-- `image`
 - `image_aspect_ratio`
 - `image_not_supported`
 - `image_search`
@@ -1075,15 +1348,12 @@ Each line is one icon, with its styles and other names.
 - `import_contacts`
 - `import_export`
 - `important_devices`
-- `inbox`
 - `incomplete_circle`
-- `indeterminate_check_box`
 - `info_outline`
 - `input`
 - `insert_chart`
 - `insert_chart_outlined_sharp`
 - `insert_comment`
-- `insert_drive_file`
 - `insert_emoticon`
 - `insert_invitation`
 - `insert_link`
@@ -1109,23 +1379,16 @@ Each line is one icon, with its styles and other names.
 - `kebab_dining`
 - `key`
 - `key_off`
-- `keyboard`
 - `keyboard_alt`
 - `keyboard_arrow_down`
 - `keyboard_arrow_left`
 - `keyboard_arrow_right`
 - `keyboard_arrow_up`
 - `keyboard_backspace`
-- `keyboard_capslock`
-- `keyboard_command_key`
 - `keyboard_control_key`
 - `keyboard_double_arrow_down`
-- `keyboard_double_arrow_left`
-- `keyboard_double_arrow_right`
 - `keyboard_double_arrow_up`
 - `keyboard_hide`
-- `keyboard_option_key`
-- `keyboard_return`
 - `keyboard_tab`
 - `keyboard_voice`
 - `king_bed`
@@ -1139,8 +1402,6 @@ Each line is one icon, with its styles and other names.
 - `lan`
 - `landscape`
 - `landslide`
-- `language`
-- `laptop`
 - `laptop_chromebook`
 - `laptop_mac`
 - `laptop_windows`
@@ -1156,17 +1417,12 @@ Each line is one icon, with its styles and other names.
 - `lens_blur`
 - `library_add_check`
 - `library_books`, `my_library_books`
-- `library_music`, `my_library_music`
 - `light`
-- `light_mode`
-- `lightbulb`
 - `lightbulb_circle`
-- `lightbulb_outline`
 - `line_axis`
 - `line_style`
 - `line_weight`
 - `linear_scale`
-- `link`
 - `link_off`
 - `linked_camera`
 - `liquor`
@@ -1183,7 +1439,6 @@ Each line is one icon, with its styles and other names.
 - `local_convenience_store`
 - `local_dining`, `local_restaurant`
 - `local_drink`
-- `local_fire_department`
 - `local_florist`
 - `local_gas_station`
 - `local_grocery_store`
@@ -1206,16 +1461,11 @@ Each line is one icon, with its styles and other names.
 - `local_shipping`
 - `local_taxi`
 - `location_city`
-- `location_disabled`
 - `location_history`, `person_pin`
 - `location_off`
-- `location_on`
 - `location_pin`
 - `location_searching`
-- `lock`
 - `lock_clock`
-- `lock_open`
-- `lock_outline`
 - `lock_person`
 - `lock_reset`
 - `login`
@@ -1238,7 +1488,6 @@ Each line is one icon, with its styles and other names.
 - `lunch_dining`
 - `lyrics`
 - `macro_off`
-- `mail`
 - `mail_lock`
 - `mail_outline`
 - `male`
@@ -1249,7 +1498,6 @@ Each line is one icon, with its styles and other names.
 - `manage_accounts`
 - `manage_history`
 - `manage_search`
-- `map`
 - `maps_home_work`
 - `maps_ugc`
 - `margin`
@@ -1257,7 +1505,6 @@ Each line is one icon, with its styles and other names.
 - `mark_chat_read`
 - `mark_chat_unread`
 - `mark_email_read`
-- `mark_email_unread`
 - `mark_unread_chat_alt`
 - `markunread`
 - `markunread_mailbox`
@@ -1272,17 +1519,12 @@ Each line is one icon, with its styles and other names.
 - `medication_liquid`
 - `meeting_room`
 - `memory`
-- `menu`
 - `menu_book`
 - `menu_open`
-- `merge`
 - `merge_type`
 - `message`
-- `mic`
 - `mic_external_off`
 - `mic_external_on`
-- `mic_none`
-- `mic_off`
 - `microwave`
 - `military_tech`
 - `minimize`
@@ -1325,9 +1567,7 @@ Each line is one icon, with its styles and other names.
 - `motorcycle`
 - `mouse`
 - `move_down`
-- `move_to_inbox`
 - `move_up`
-- `movie`
 - `movie_creation`
 - `movie_edit`
 - `movie_filter`
@@ -1336,10 +1576,8 @@ Each line is one icon, with its styles and other names.
 - `multiline_chart`
 - `multiple_stop`
 - `museum`
-- `music_note`
 - `music_off`
 - `music_video`
-- `my_location`
 - `nat`
 - `nature`
 - `nature_people`
@@ -1361,7 +1599,6 @@ Each line is one icon, with its styles and other names.
 - `network_wifi_3_bar`
 - `new_label`
 - `new_releases`
-- `newspaper`
 - `next_plan`
 - `next_week`
 - `nfc`
@@ -1391,8 +1628,6 @@ Each line is one icon, with its styles and other names.
 - `noise_control_off`
 - `nordic_walking`
 - `north`
-- `north_east`
-- `north_west`
 - `not_accessible`
 - `not_interested`
 - `not_listed_location`
@@ -1403,14 +1638,11 @@ Each line is one icon, with its styles and other names.
 - `notes`
 - `notification_add`
 - `notification_important`
-- `notifications`
 - `notifications_active`, `notifications_on`
 - `notifications_none`
-- `notifications_off`
 - `notifications_paused`
 - `now_wallpaper`, `wallpaper`
 - `now_widgets`, `widgets`
-- `numbers`
 - `offline_bolt`
 - `offline_pin`
 - `offline_share`
@@ -1421,13 +1653,10 @@ Each line is one icon, with its styles and other names.
 - `opacity`
 - `open_in_browser`
 - `open_in_full`
-- `open_in_new`
 - `open_in_new_off`
-- `open_with`
 - `other_houses`
 - `outbond`
 - `outbound`
-- `outbox`
 - `outdoor_grill`
 - `outgoing_mail`
 - `outlet`
@@ -1452,12 +1681,9 @@ Each line is one icon, with its styles and other names.
 - `panorama_wide_angle`
 - `panorama_wide_angle_select`
 - `paragliding`
-- `park`
 - `party_mode`
 - `password`
 - `pattern`
-- `pause`
-- `pause_circle`
 - `pause_circle_filled`
 - `pause_circle_outline`
 - `pause_presentation`
@@ -1465,13 +1691,10 @@ Each line is one icon, with its styles and other names.
 - `payments`
 - `paypal`
 - `pedal_bike`
-- `pending`
 - `pending_actions`
 - `pentagon`
-- `people`
 - `people_alt`
 - `people_outline`
-- `percent`
 - `perm_camera_mic`
 - `perm_contact_cal`, `perm_contact_calendar`
 - `perm_data_setting`
@@ -1480,18 +1703,15 @@ Each line is one icon, with its styles and other names.
 - `perm_media`
 - `perm_phone_msg`
 - `perm_scan_wifi`
-- `person`
 - `person_2`
 - `person_3`
 - `person_4`
-- `person_add`
 - `person_add_alt`
 - `person_add_alt_1`
 - `person_add_disabled`
 - `person_off`
 - `person_outline`
 - `person_pin_circle`
-- `person_remove`
 - `person_remove_alt_1`
 - `person_search`
 - `personal_injury`
@@ -1500,7 +1720,6 @@ Each line is one icon, with its styles and other names.
 - `pest_control_rodent`
 - `pets`
 - `phishing`
-- `phone`
 - `phone_android`
 - `phone_bluetooth_speaker`
 - `phone_callback`
@@ -1520,24 +1739,18 @@ Each line is one icon, with its styles and other names.
 - `phonelink_setup`
 - `photo`
 - `photo_album`
-- `photo_camera`
 - `photo_camera_back`
 - `photo_camera_front`
 - `photo_filter`
-- `photo_library`
 - `photo_size_select_actual`
 - `photo_size_select_large`
 - `photo_size_select_small`
 - `php`
-- `piano`
 - `piano_off`
 - `picture_as_pdf`
 - `picture_in_picture`
 - `picture_in_picture_alt`
-- `pie_chart`
-- `pie_chart_outline`
 - `pin`
-- `pin_drop`
 - `pin_end`
 - `pin_invoke`
 - `pinch`
@@ -1545,8 +1758,6 @@ Each line is one icon, with its styles and other names.
 - `pix`
 - `place`
 - `plagiarism`
-- `play_arrow`
-- `play_circle`
 - `play_circle_fill`, `play_circle_filled`
 - `play_circle_outline`
 - `play_disabled`
@@ -1573,7 +1784,6 @@ Each line is one icon, with its styles and other names.
 - `power`
 - `power_input`
 - `power_off`
-- `power_settings_new`
 - `precision_manufacturing`
 - `pregnant_woman`
 - `present_to_all`
@@ -1581,7 +1791,6 @@ Each line is one icon, with its styles and other names.
 - `price_change`
 - `price_check`
 - `print_disabled`
-- `priority_high`
 - `privacy_tip`
 - `private_connectivity`
 - `production_quantity_limits`
@@ -1594,16 +1803,11 @@ Each line is one icon, with its styles and other names.
 - `publish`
 - `published_with_changes`
 - `punch_clock`
-- `push_pin`
-- `qr_code`
 - `qr_code_2`
-- `qr_code_scanner`
 - `query_builder`
 - `query_stats`
 - `question_answer`
-- `question_mark`
 - `queue`
-- `queue_music`
 - `queue_play_next`
 - `quickreply`
 - `quiz`
@@ -1633,48 +1837,32 @@ Each line is one icon, with its styles and other names.
 - `reddit`
 - `redeem`
 - `reduce_capacity`
-- `refresh`
 - `remember_me`
-- `remove`
-- `remove_circle`
-- `remove_circle_outline`
 - `remove_done`
 - `remove_from_queue`
 - `remove_moderator`
 - `remove_red_eye`
 - `remove_road`
-- `remove_shopping_cart`
 - `reorder`
 - `repartition`
-- `repeat`
 - `repeat_on`
-- `repeat_one`
 - `repeat_one_on`
-- `replay`
-- `replay_10`
-- `replay_30`
 - `replay_5`
 - `replay_circle_filled`
-- `reply`
-- `reply_all`
-- `report`
 - `report_gmailerrorred`
 - `report_off`
 - `report_problem`
 - `request_page`
 - `request_quote`
 - `reset_tv`
-- `restart_alt`
 - `restaurant`
 - `restaurant_menu`
 - `restore`
-- `restore_from_trash`
 - `restore_page`
 - `reviews`
 - `rice_bowl`
 - `ring_volume`
 - `rocket`
-- `rocket_launch`
 - `roller_shades`
 - `roller_shades_closed`
 - `roller_skating`
@@ -1684,8 +1872,6 @@ Each line is one icon, with its styles and other names.
 - `room_service`
 - `rotate_90_degrees_ccw`
 - `rotate_90_degrees_cw`
-- `rotate_left`
-- `rotate_right`
 - `roundabout_left`
 - `roundabout_right`
 - `rounded_corner`
@@ -1706,7 +1892,6 @@ Each line is one icon, with its styles and other names.
 - `sanitizer`
 - `satellite`
 - `satellite_alt`
-- `save`
 - `save_alt`
 - `save_as`
 - `saved_search`
@@ -1714,11 +1899,9 @@ Each line is one icon, with its styles and other names.
 - `scale`
 - `scanner`
 - `scatter_plot`
-- `schedule`
 - `schedule_send`
 - `schema`
 - `school`
-- `science`
 - `score`
 - `scoreboard`
 - `screen_lock_landscape`
@@ -1743,8 +1926,6 @@ Each line is one icon, with its styles and other names.
 - `segment`
 - `select_all`
 - `self_improvement`
-- `sell`
-- `send`
 - `send_and_archive`
 - `send_time_extension`
 - `send_to_mobile`
@@ -1755,7 +1936,6 @@ Each line is one icon, with its styles and other names.
 - `sensors_off`
 - `sentiment_dissatisfied`
 - `sentiment_neutral`
-- `sentiment_satisfied`
 - `sentiment_satisfied_alt`
 - `sentiment_very_dissatisfied`
 - `sentiment_very_satisfied`
@@ -1784,21 +1964,17 @@ Each line is one icon, with its styles and other names.
 - `share_arrival_time`
 - `share_location`
 - `shelves`
-- `shield`
 - `shield_moon`
 - `shop`
 - `shop_2`
 - `shop_two`
 - `shopify`
-- `shopping_bag`
 - `shopping_basket`
-- `shopping_cart`
 - `shopping_cart_checkout`
 - `short_text`
 - `shortcut`
 - `show_chart`
 - `shower`
-- `shuffle`
 - `shuffle_on`
 - `shutter_speed`
 - `sick`
@@ -1830,8 +2006,6 @@ Each line is one icon, with its styles and other names.
 - `single_bed`
 - `sip`
 - `skateboarding`
-- `skip_next`
-- `skip_previous`
 - `sledding`
 - `slideshow`
 - `slow_motion_video`
@@ -1860,21 +2034,16 @@ Each line is one icon, with its styles and other names.
 - `source`
 - `south`
 - `south_america`
-- `south_east`
-- `south_west`
 - `spa`
 - `space_bar`
 - `space_dashboard`
 - `spatial_audio`
 - `spatial_audio_off`
 - `spatial_tracking`
-- `speaker`
 - `speaker_group`
 - `speaker_notes`
 - `speaker_notes_off`
 - `speaker_phone`
-- `speed`
-- `spellcheck`
 - `splitscreen`
 - `spoke`
 - `sports`
@@ -1882,7 +2051,6 @@ Each line is one icon, with its styles and other names.
 - `sports_baseball`
 - `sports_basketball`
 - `sports_cricket`
-- `sports_esports`
 - `sports_football`
 - `sports_golf`
 - `sports_gymnastics`
@@ -1897,7 +2065,6 @@ Each line is one icon, with its styles and other names.
 - `sports_soccer`
 - `sports_tennis`
 - `sports_volleyball`
-- `square`
 - `square_foot`
 - `ssid_chart`
 - `stacked_bar_chart`
@@ -1905,19 +2072,15 @@ Each line is one icon, with its styles and other names.
 - `stadium`
 - `stairs`
 - `star_border_purple500`
-- `star_half`
 - `star_outline`
 - `star_purple500`
 - `star_rate`
-- `stars`
 - `start`
 - `stay_current_landscape`
 - `stay_current_portrait`
 - `stay_primary_landscape`
 - `stay_primary_portrait`
 - `sticky_note_2`
-- `stop`
-- `stop_circle`
 - `stop_screen_share`
 - `storage`
 - `store`
@@ -1928,7 +2091,6 @@ Each line is one icon, with its styles and other names.
 - `straighten`
 - `stream`
 - `streetview`
-- `strikethrough_s`
 - `stroller`
 - `style`
 - `subdirectory_arrow_left`
@@ -1948,10 +2110,6 @@ Each line is one icon, with its styles and other names.
 - `surfing`
 - `surround_sound`
 - `swap_calls`
-- `swap_horiz`
-- `swap_horizontal_circle`
-- `swap_vert`
-- `swap_vert_circle`, `swap_vertical_circle`
 - `swipe`
 - `swipe_down`
 - `swipe_down_alt`
@@ -1970,7 +2128,6 @@ Each line is one icon, with its styles and other names.
 - `switch_right`
 - `switch_video`
 - `synagogue`
-- `sync`
 - `sync_alt`
 - `sync_disabled`
 - `sync_lock`
@@ -1983,7 +2140,6 @@ Each line is one icon, with its styles and other names.
 - `tab`
 - `tab_unselected`
 - `table_bar`
-- `table_chart`
 - `table_restaurant`
 - `table_rows`
 - `table_view`
@@ -1995,7 +2151,6 @@ Each line is one icon, with its styles and other names.
 - `takeout_dining`
 - `tap_and_play`
 - `tapas`
-- `task`
 - `task_alt`
 - `taxi_alert`
 - `telegram`
@@ -2017,19 +2172,16 @@ Each line is one icon, with its styles and other names.
 - `texture`
 - `theater_comedy`
 - `theaters`
-- `thermostat`
 - `thermostat_auto`
 - `thumb_down_alt`
 - `thumb_down_off_alt`
 - `thumb_up_alt`
 - `thumb_up_off_alt`
 - `thumbs_up_down`
-- `thunderstorm`
 - `tiktok`
 - `time_to_leave`
 - `timelapse`
 - `timeline`
-- `timer`
 - `timer_10`
 - `timer_10_select`
 - `timer_3`
@@ -2039,20 +2191,17 @@ Each line is one icon, with its styles and other names.
 - `tire_repair`
 - `title`
 - `toc`
-- `today`
 - `toggle_off`
 - `toggle_on`
 - `token`
 - `toll`
 - `tonality`
 - `topic`
-- `tornado`
 - `touch_app`
 - `tour`
 - `toys`
 - `track_changes`
 - `traffic`
-- `train`
 - `tram`
 - `transcribe`
 - `transfer_within_a_station`
@@ -2079,13 +2228,11 @@ Each line is one icon, with its styles and other names.
 - `turn_slight_right`
 - `turned_in`
 - `turned_in_not`
-- `tv`
 - `tv_off`
 - `two_wheeler`
 - `type_specimen`
 - `u_turn_left`
 - `u_turn_right`
-- `umbrella`
 - `unarchive`
 - `unfold_less_double`
 - `unfold_more_double`
@@ -2096,17 +2243,12 @@ Each line is one icon, with its styles and other names.
 - `update_disabled`
 - `upgrade`
 - `upload`
-- `upload_file`
 - `usb`
 - `usb_off`
 - `vaccines`
 - `vape_free`
 - `vaping_rooms`
-- `verified`
-- `verified_user`
-- `vertical_align_bottom`
 - `vertical_align_center`
-- `vertical_align_top`
 - `vertical_distribute`
 - `vertical_shades`
 - `vertical_shades_closed`
@@ -2121,7 +2263,6 @@ Each line is one icon, with its styles and other names.
 - `video_label`
 - `video_settings`
 - `video_stable`
-- `videocam`
 - `videocam_off`
 - `videogame_asset`
 - `videogame_asset_off`
@@ -2147,17 +2288,11 @@ Each line is one icon, with its styles and other names.
 - `view_week`
 - `vignette`
 - `villa`
-- `visibility`
-- `visibility_off`
 - `voice_chat`
 - `voice_over_off`
 - `voicemail`
 - `volcano`
-- `volume_down`
 - `volume_down_alt`
-- `volume_mute`
-- `volume_off`
-- `volume_up`
 - `volunteer_activism`
 - `vpn_key`
 - `vpn_key_off`
@@ -2165,15 +2300,12 @@ Each line is one icon, with its styles and other names.
 - `vrpano`
 - `wallet`
 - `warehouse`
-- `warning`
-- `warning_amber`
 - `wash`
 - `watch`
 - `watch_later`
 - `watch_off`
 - `water`
 - `water_damage`
-- `water_drop`
 - `waterfall_chart`
 - `waves`
 - `waving_hand`
@@ -2199,7 +2331,6 @@ Each line is one icon, with its styles and other names.
 - `width_full`
 - `width_normal`
 - `width_wide`
-- `wifi`
 - `wifi_1_bar`
 - `wifi_2_bar`
 - `wifi_calling`
@@ -2207,10 +2338,8 @@ Each line is one icon, with its styles and other names.
 - `wifi_channel`
 - `wifi_find`
 - `wifi_lock`
-- `wifi_off`
 - `wifi_password`
 - `wifi_protected_setup`
-- `wifi_tethering`
 - `wifi_tethering_error`, `wifi_tethering_error_rounded`
 - `wifi_tethering_error_rounded_rounded`
 - `wifi_tethering_off`
@@ -2234,9 +2363,7 @@ Each line is one icon, with its styles and other names.
 - `wysiwyg`
 - `yard`
 - `youtube_searched_for`
-- `zoom_in`
 - `zoom_in_map`
-- `zoom_out`
 - `zoom_out_map`
 
 </details>
@@ -2245,164 +2372,87 @@ Each line is one icon, with its styles and other names.
 
 ### Cupertino
 
-1234 icons: 78 paired, 3 left out, 1153 not looked at yet.
+1234 icons: 471 paired, 19 left out, 744 not looked at yet.
 
 | Left out | Why |
 |---|---|
+| `reply_thick_solid`, `arrowshape_turn_up_left_2_fill` | Material has no filled reply all |
+| `news_solid` | Material has no filled newspaper |
 | `alarm_fill` | Material has no filled alarm |
+| `arrow_down_circle_fill` | Material has no filled down arrow in a circle |
+| `arrow_up_circle_fill` | Material has no filled up arrow in a circle |
+| `arrow_up_right_square_fill` | Material has no filled open-in-new |
+| `arrowshape_turn_up_left_fill` | Material has no filled reply |
+| `arrowshape_turn_up_right_fill` | Material has no filled forward |
+| `capslock_fill` | Material has no filled caps lock |
+| `cart_fill_badge_minus` | Material has no filled remove-from-cart |
+| `cart_fill_badge_plus` | Material has no filled add-to-cart |
 | `doc_on_clipboard_fill` | Material has no filled paste |
 | `doc_on_doc_fill` | Material has no filled copy |
+| `location_fill` | Material has no filled location crosshair |
+| `location_slash_fill` | Material has no filled location crosshair |
+| `signature` | Material has no signature |
+| `smiley_fill` | Material has no filled smiley |
+| `timer_fill` | Material has no filled timer |
+| `triangle_fill` | Material has no filled triangle |
 
 <details>
 <summary>Not looked at yet</summary>
 
-- `book`
-- `book_solid`, `book_fill`
-- `bookmark`
-- `bookmark_solid`, `bookmark_fill`
-- `reply`, `arrowshape_turn_up_left`
-- `plus_circled`, `add_circled`, `plus_circle`
-- `minus_circled`, `minus_circle`
-- `flag`
-- `circle`
-- `circle_filled`, `circle_fill`
-- `home`, `house`
-- `shopping_cart`, `cart`
-- `phone`
-- `phone_solid`, `phone_fill`
-- `battery_charging`
-- `battery_empty`, `battery_0`
-- `battery_full`, `battery_100`
 - `battery_75_percent`
-- `battery_25_percent`, `battery_25`
-- `bluetooth`
-- `restart`, `refresh_bold`, `arrow_counterclockwise`
-- `reply_all`, `arrowshape_turn_up_left_2`
-- `reply_thick_solid`, `arrowshape_turn_up_left_2_fill`
 - `share_up`
-- `shuffle`
 - `shuffle_medium`
 - `shuffle_thick`
-- `photo_camera`, `camera`
-- `photo_camera_solid`, `camera_fill`
-- `video_camera`, `videocam`
-- `video_camera_solid`, `videocam_fill`
-- `switch_camera`, `camera_rotate`
-- `switch_camera_solid`, `camera_rotate_fill`
 - `collections`, `rectangle_stack`
 - `collections_solid`, `rectangle_stack_fill`
-- `folder_open`
 - `delete_simple`
-- `pen`
-- `refresh`, `arrow_clockwise`
 - `refresh_circled`, `arrow_clockwise_circle`
 - `refresh_circled_solid`, `arrow_clockwise_circle_fill`
 - `refresh_thin`
 - `refresh_thick`
 - `clear_thick`
-- `clear_thick_circled`, `xmark_circle_fill`
-- `clear_circled`, `xmark_circle`
 - `clear_circled_solid`
-- `add_circled_solid`, `plus_circle_fill`
 - `gear_big`
 - `settings`
 - `settings_solid`
-- `music_note`
 - `double_music_note`, `music_note_2`
-- `play_arrow`, `play`
-- `play_arrow_solid`, `play_fill`
-- `pause`
-- `pause_solid`, `pause_fill`
 - `loop`, `infinite`
 - `loop_thick`
-- `volume_down`, `speaker_1_fill`
-- `volume_mute`, `speaker_fill`
-- `volume_off`, `speaker_slash_fill`
-- `volume_up`, `speaker_3_fill`
-- `fullscreen`, `arrow_up_left_arrow_down_right`
-- `fullscreen_exit`, `arrow_down_right_arrow_up_left`
-- `mic_off`, `mic_slash`
-- `mic`
-- `mic_solid`, `mic_fill`
-- `clock`
 - `clock_solid`
 - `time`
-- `time_solid`, `clock_fill`
-- `padlock`, `lock`
-- `padlock_solid`, `lock_fill`
-- `eye`
-- `eye_solid`, `eye_fill`
-- `person`
-- `person_solid`, `person_fill`
-- `person_add`, `person_badge_plus`
-- `person_add_solid`, `person_badge_plus_fill`
-- `group`, `person_3`
-- `group_solid`, `person_3_fill`
-- `mail`, `envelope`
-- `mail_solid`, `envelope_fill`
-- `location`
-- `location_solid`, `placemark_fill`
-- `tag`
-- `tag_solid`, `tag_fill`
 - `tags`
 - `tags_solid`
-- `bus`
-- `car`, `car_fill`
 - `car_detailed`
-- `train_style_one`
 - `train_style_two`
 - `paw`
 - `paw_solid`
-- `game_controller`, `gamecontroller`
-- `game_controller_solid`, `gamecontroller_fill`
-- `lab_flask`
-- `lab_flask_solid`
-- `heart`
-- `heart_solid`, `heart_fill`
-- `bell`
-- `bell_solid`, `bell_fill`
-- `news`
-- `news_solid`
-- `brightness`, `sun_max`
-- `brightness_solid`, `sun_max_fill`
-- `airplane`
 - `alt`
-- `ant`
 - `ant_circle`
 - `ant_circle_fill`
-- `ant_fill`
 - `antenna_radiowaves_left_right`
 - `app`
 - `app_badge`
 - `app_badge_fill`
 - `app_fill`
-- `arrow_2_circlepath`
 - `arrow_2_circlepath_circle`
 - `arrow_2_circlepath_circle_fill`
 - `arrow_2_squarepath`
 - `arrow_3_trianglepath`
 - `arrow_counterclockwise_circle`
 - `arrow_counterclockwise_circle_fill`
-- `arrow_down_circle`
-- `arrow_down_circle_fill`
 - `arrow_down_doc`
 - `arrow_down_doc_fill`
-- `arrow_down_left`
 - `arrow_down_left_circle`
 - `arrow_down_left_circle_fill`
 - `arrow_down_left_square`
 - `arrow_down_left_square_fill`
-- `arrow_down_right`
 - `arrow_down_right_circle`
 - `arrow_down_right_circle_fill`
 - `arrow_down_right_square`
 - `arrow_down_right_square_fill`
 - `arrow_down_square`
 - `arrow_down_square_fill`
-- `arrow_down_to_line`
 - `arrow_down_to_line_alt`
-- `arrow_left_circle`
-- `arrow_left_circle_fill`
 - `arrow_left_right`
 - `arrow_left_right_circle`
 - `arrow_left_right_circle_fill`
@@ -2412,14 +2462,8 @@ Each line is one icon, with its styles and other names.
 - `arrow_left_square_fill`
 - `arrow_left_to_line`
 - `arrow_left_to_line_alt`
-- `arrow_merge`
-- `arrow_right_arrow_left`
-- `arrow_right_arrow_left_circle`
-- `arrow_right_arrow_left_circle_fill`
 - `arrow_right_arrow_left_square`
 - `arrow_right_arrow_left_square_fill`
-- `arrow_right_circle`
-- `arrow_right_circle_fill`
 - `arrow_right_square`
 - `arrow_right_square_fill`
 - `arrow_right_to_line`
@@ -2433,37 +2477,23 @@ Each line is one icon, with its styles and other names.
 - `arrow_turn_right_up`
 - `arrow_turn_up_left`
 - `arrow_turn_up_right`
-- `arrow_up_arrow_down`
-- `arrow_up_arrow_down_circle`
-- `arrow_up_arrow_down_circle_fill`
 - `arrow_up_arrow_down_square`
 - `arrow_up_arrow_down_square_fill`
-- `arrow_up_bin`
-- `arrow_up_bin_fill`
-- `arrow_up_circle`
-- `arrow_up_circle_fill`
-- `arrow_up_doc`
-- `arrow_up_doc_fill`
 - `arrow_up_down`
 - `arrow_up_down_circle`
 - `arrow_up_down_circle_fill`
 - `arrow_up_down_square`
 - `arrow_up_down_square_fill`
-- `arrow_up_left`
 - `arrow_up_left_circle`
 - `arrow_up_left_circle_fill`
 - `arrow_up_left_square`
 - `arrow_up_left_square_fill`
-- `arrow_up_right`
 - `arrow_up_right_circle`
 - `arrow_up_right_circle_fill`
 - `arrow_up_right_diamond`
 - `arrow_up_right_diamond_fill`
-- `arrow_up_right_square`
-- `arrow_up_right_square_fill`
 - `arrow_up_square`
 - `arrow_up_square_fill`
-- `arrow_up_to_line`
 - `arrow_up_to_line_alt`
 - `arrow_uturn_down`
 - `arrow_uturn_down_circle`
@@ -2485,92 +2515,54 @@ Each line is one icon, with its styles and other names.
 - `arrow_uturn_up_square_fill`
 - `arrowshape_turn_up_left_circle`
 - `arrowshape_turn_up_left_circle_fill`
-- `arrowshape_turn_up_left_fill`
-- `arrowshape_turn_up_right`
 - `arrowshape_turn_up_right_circle`
 - `arrowshape_turn_up_right_circle_fill`
-- `arrowshape_turn_up_right_fill`
-- `arrowtriangle_down`
 - `arrowtriangle_down_circle`
 - `arrowtriangle_down_circle_fill`
-- `arrowtriangle_down_fill`
 - `arrowtriangle_down_square`
 - `arrowtriangle_down_square_fill`
-- `arrowtriangle_left`
 - `arrowtriangle_left_circle`
 - `arrowtriangle_left_circle_fill`
-- `arrowtriangle_left_fill`
 - `arrowtriangle_left_square`
 - `arrowtriangle_left_square_fill`
-- `arrowtriangle_right`
 - `arrowtriangle_right_circle`
 - `arrowtriangle_right_circle_fill`
-- `arrowtriangle_right_fill`
 - `arrowtriangle_right_square`
 - `arrowtriangle_right_square_fill`
-- `arrowtriangle_up`
 - `arrowtriangle_up_circle`
 - `arrowtriangle_up_circle_fill`
-- `arrowtriangle_up_fill`
 - `arrowtriangle_up_square`
 - `arrowtriangle_up_square_fill`
 - `asterisk_circle`
 - `asterisk_circle_fill`
-- `at`
 - `at_badge_minus`
 - `at_badge_plus`
 - `at_circle`
 - `at_circle_fill`
-- `backward`
-- `backward_end`
 - `backward_end_alt`
 - `backward_end_alt_fill`
-- `backward_end_fill`
-- `backward_fill`
 - `badge_plus_radiowaves_right`
-- `bag`
 - `bag_badge_minus`
 - `bag_badge_plus`
-- `bag_fill`
 - `bag_fill_badge_minus`
 - `bag_fill_badge_plus`
-- `bandage`
-- `bandage_fill`
 - `barcode`
 - `barcode_viewfinder`
-- `bars`
-- `bed_double`
-- `bed_double_fill`
-- `bell_circle`
-- `bell_circle_fill`
-- `bell_slash`
-- `bell_slash_fill`
-- `bin_xmark`
-- `bin_xmark_fill`
-- `bitcoin`
 - `bitcoin_circle`
 - `bitcoin_circle_fill`
 - `bold_italic_underline`
 - `bold_underline`
-- `bolt`
 - `bolt_badge_a`
 - `bolt_badge_a_fill`
 - `bolt_circle`
 - `bolt_circle_fill`
-- `bolt_fill`
 - `bolt_horizontal`
 - `bolt_horizontal_circle`
 - `bolt_horizontal_circle_fill`
 - `bolt_horizontal_fill`
-- `bolt_slash`
-- `bolt_slash_fill`
 - `book_circle`
 - `book_circle_fill`
-- `briefcase`
-- `briefcase_fill`
 - `bubble_left`
-- `bubble_left_bubble_right`
-- `bubble_left_bubble_right_fill`
 - `bubble_left_fill`
 - `bubble_middle_bottom`
 - `bubble_middle_bottom_fill`
@@ -2586,32 +2578,20 @@ Each line is one icon, with its styles and other names.
 - `calendar_badge_plus`
 - `calendar_circle`
 - `calendar_circle_fill`
-- `calendar_today`
 - `camera_circle`
 - `camera_circle_fill`
 - `camera_on_rectangle`
 - `camera_on_rectangle_fill`
 - `camera_viewfinder`
-- `capslock`
-- `capslock_fill`
 - `capsule`
 - `capsule_fill`
 - `captions_bubble`
 - `captions_bubble_fill`
-- `cart_badge_minus`
-- `cart_badge_plus`
-- `cart_fill`
-- `cart_fill_badge_minus`
-- `cart_fill_badge_plus`
-- `chart_bar`
 - `chart_bar_alt_fill`
 - `chart_bar_circle`
 - `chart_bar_circle_fill`
-- `chart_bar_fill`
 - `chart_bar_square`
 - `chart_bar_square_fill`
-- `chart_pie`
-- `chart_pie_fill`
 - `chat_bubble_2`
 - `chat_bubble_2_fill`
 - `chat_bubble_text`
@@ -2621,33 +2601,21 @@ Each line is one icon, with its styles and other names.
 - `checkmark_alt_circle_fill`
 - `checkmark_rectangle`
 - `checkmark_rectangle_fill`
-- `checkmark_seal`
-- `checkmark_seal_fill`
-- `checkmark_shield`
-- `checkmark_shield_fill`
-- `checkmark_square`
-- `checkmark_square_fill`
 - `chevron_compact_down`
 - `chevron_compact_left`
 - `chevron_compact_right`
 - `chevron_compact_up`
-- `chevron_down`
-- `chevron_down_circle`
-- `chevron_down_circle_fill`
 - `chevron_down_square`
 - `chevron_down_square_fill`
-- `chevron_left_2`
 - `chevron_left_circle`
 - `chevron_left_circle_fill`
 - `chevron_left_slash_chevron_right`
 - `chevron_left_square`
 - `chevron_left_square_fill`
-- `chevron_right_2`
 - `chevron_right_circle`
 - `chevron_right_circle_fill`
 - `chevron_right_square`
 - `chevron_right_square_fill`
-- `chevron_up`
 - `chevron_up_circle`
 - `chevron_up_circle_fill`
 - `chevron_up_square`
@@ -2657,20 +2625,12 @@ Each line is one icon, with its styles and other names.
 - `circle_grid_3x3_fill`
 - `circle_grid_hex`
 - `circle_grid_hex_fill`
-- `circle_lefthalf_fill`
 - `circle_righthalf_fill`
 - `clear_fill`
-- `cloud`
-- `cloud_bolt`
-- `cloud_bolt_fill`
 - `cloud_bolt_rain`
 - `cloud_bolt_rain_fill`
-- `cloud_download`
-- `cloud_download_fill`
 - `cloud_drizzle`
 - `cloud_drizzle_fill`
-- `cloud_fill`
-- `cloud_fog`
 - `cloud_fog_fill`
 - `cloud_hail`
 - `cloud_hail_fill`
@@ -2694,31 +2654,18 @@ Each line is one icon, with its styles and other names.
 - `cloud_sun_fill`
 - `cloud_sun_rain`
 - `cloud_sun_rain_fill`
-- `cloud_upload`
-- `cloud_upload_fill`
 - `color_filter`
 - `color_filter_fill`
-- `command`
-- `compass`
-- `compass_fill`
 - `control`
-- `creditcard`
-- `creditcard_fill`
-- `crop_rotate`
 - `cube`
 - `cube_box`
 - `cube_box_fill`
 - `cube_fill`
 - `cursor_rays`
-- `decrease_indent`
 - `decrease_quotelevel`
-- `delete_left`
-- `delete_left_fill`
 - `delete_right`
 - `delete_right_fill`
-- `desktopcomputer`
 - `device_desktop`
-- `device_laptop`
 - `device_phone_landscape`
 - `dial`
 - `dial_fill`
@@ -2727,122 +2674,65 @@ Each line is one icon, with its styles and other names.
 - `divide_circle_fill`
 - `divide_square`
 - `divide_square_fill`
-- `doc`
 - `doc_append`
 - `doc_chart`
 - `doc_chart_fill`
-- `doc_checkmark`
-- `doc_checkmark_fill`
 - `doc_circle`
 - `doc_circle_fill`
-- `doc_fill`
-- `doc_person`
-- `doc_person_fill`
 - `doc_plaintext`
 - `doc_richtext`
-- `doc_text`
-- `doc_text_fill`
-- `doc_text_viewfinder`
 - `dot_radiowaves_left_right`
 - `dot_radiowaves_right`
 - `dot_square`
 - `dot_square_fill`
 - `download_circle`
 - `download_circle_fill`
-- `drop`
-- `drop_fill`
 - `drop_triangle`
 - `drop_triangle_fill`
-- `ear`
-- `eject`
-- `eject_fill`
 - `ellipses_bubble`
 - `ellipses_bubble_fill`
-- `ellipsis_circle`
-- `ellipsis_circle_fill`
 - `ellipsis_vertical_circle`
 - `ellipsis_vertical_circle_fill`
-- `envelope_badge`
-- `envelope_badge_fill`
 - `envelope_circle`
 - `envelope_circle_fill`
-- `envelope_open`
-- `envelope_open_fill`
 - `equal`
 - `equal_circle`
 - `equal_circle_fill`
 - `equal_square`
 - `equal_square_fill`
 - `escape`
-- `exclamationmark`
-- `exclamationmark_bubble`
-- `exclamationmark_bubble_fill`
-- `exclamationmark_octagon`
-- `exclamationmark_octagon_fill`
-- `exclamationmark_shield`
-- `exclamationmark_shield_fill`
 - `exclamationmark_square`
 - `exclamationmark_square_fill`
-- `exclamationmark_triangle`
-- `exclamationmark_triangle_fill`
-- `eye_slash`
-- `eye_slash_fill`
-- `eyedropper`
-- `eyedropper_full`
 - `eyedropper_halffull`
 - `eyeglasses`
 - `f_cursive`
 - `f_cursive_circle`
 - `f_cursive_circle_fill`
-- `film`
-- `film_fill`
-- `flag_circle`
-- `flag_circle_fill`
-- `flag_fill`
 - `flag_slash`
 - `flag_slash_fill`
-- `flame`
-- `flame_fill`
-- `floppy_disk`
 - `flowchart`
 - `flowchart_fill`
 - `folder_badge_minus`
-- `folder_badge_person_crop`
-- `folder_badge_plus`
 - `folder_circle`
 - `folder_circle_fill`
 - `folder_fill_badge_minus`
-- `folder_fill_badge_person_crop`
-- `folder_fill_badge_plus`
-- `forward_end`
 - `forward_end_alt`
 - `forward_end_alt_fill`
-- `forward_end_fill`
-- `forward_fill`
 - `function`
 - `fx`
 - `gamecontroller_alt_fill`
-- `gauge`
 - `gauge_badge_minus`
 - `gauge_badge_plus`
-- `gift`
 - `gift_alt`
 - `gift_alt_fill`
-- `gift_fill`
-- `globe`
-- `gobackward`
-- `gobackward_10`
 - `gobackward_15`
-- `gobackward_30`
 - `gobackward_45`
 - `gobackward_60`
 - `gobackward_75`
 - `gobackward_90`
 - `gobackward_minus`
 - `goforward`
-- `goforward_10`
 - `goforward_15`
-- `goforward_30`
 - `goforward_45`
 - `goforward_60`
 - `goforward_75`
@@ -2861,21 +2751,16 @@ Each line is one icon, with its styles and other names.
 - `grid_circle`
 - `grid_circle_fill`
 - `guitars`
-- `hammer`
-- `hammer_fill`
 - `hand_draw`
 - `hand_draw_fill`
 - `hand_point_left`
 - `hand_point_left_fill`
 - `hand_point_right`
 - `hand_point_right_fill`
-- `hand_raised`
-- `hand_raised_fill`
 - `hand_raised_slash`
 - `hand_raised_slash_fill`
 - `hare`
 - `hare_fill`
-- `headphones`
 - `heart_circle`
 - `heart_circle_fill`
 - `heart_slash`
@@ -2883,20 +2768,11 @@ Each line is one icon, with its styles and other names.
 - `heart_slash_circle_fill`
 - `heart_slash_fill`
 - `helm`
-- `hexagon`
-- `hexagon_fill`
-- `hifispeaker`
-- `hifispeaker_fill`
-- `hourglass`
 - `hourglass_bottomhalf_fill`
 - `hourglass_tophalf_fill`
 - `house_alt`
 - `house_alt_fill`
-- `house_fill`
-- `hurricane`
-- `increase_indent`
 - `increase_quotelevel`
-- `keyboard`
 - `keyboard_chevron_compact_down`
 - `largecircle_fill_circle`
 - `lasso`
@@ -2910,35 +2786,25 @@ Each line is one icon, with its styles and other names.
 - `lessthan_square_fill`
 - `light_max`
 - `light_min`
-- `lightbulb`
-- `lightbulb_fill`
 - `lightbulb_slash`
 - `lightbulb_slash_fill`
 - `line_horizontal_3`
 - `line_horizontal_3_decrease_circle`
 - `line_horizontal_3_decrease_circle_fill`
-- `link`
 - `link_circle`
 - `link_circle_fill`
-- `list_bullet`
 - `list_bullet_below_rectangle`
 - `list_bullet_indent`
 - `list_dash`
-- `list_number`
 - `list_number_rtl`
 - `location_circle`
 - `location_circle_fill`
-- `location_fill`
 - `location_north`
 - `location_north_fill`
 - `location_north_line`
 - `location_north_line_fill`
-- `location_slash`
-- `location_slash_fill`
 - `lock_circle`
 - `lock_circle_fill`
-- `lock_open`
-- `lock_open_fill`
 - `lock_rotation`
 - `lock_rotation_open`
 - `lock_shield`
@@ -2946,9 +2812,6 @@ Each line is one icon, with its styles and other names.
 - `lock_slash`
 - `lock_slash_fill`
 - `macwindow`
-- `map`
-- `map_fill`
-- `map_pin`
 - `map_pin_ellipse`
 - `map_pin_slash`
 - `memories`
@@ -2957,82 +2820,53 @@ Each line is one icon, with its styles and other names.
 - `metronome`
 - `mic_circle`
 - `mic_circle_fill`
-- `mic_slash_fill`
-- `minus`
-- `minus_circle_fill`
 - `minus_rectangle`
 - `minus_rectangle_fill`
 - `minus_slash_plus`
-- `minus_square`
-- `minus_square_fill`
-- `money_dollar`
 - `money_dollar_circle`
 - `money_dollar_circle_fill`
-- `money_euro`
 - `money_euro_circle`
 - `money_euro_circle_fill`
-- `money_pound`
 - `money_pound_circle`
 - `money_pound_circle_fill`
 - `money_rubl`
 - `money_rubl_circle`
 - `money_rubl_circle_fill`
-- `money_yen`
 - `money_yen_circle`
 - `money_yen_circle_fill`
-- `moon`
 - `moon_circle`
 - `moon_circle_fill`
-- `moon_fill`
 - `moon_stars`
 - `moon_stars_fill`
 - `moon_zzz`
 - `moon_zzz_fill`
-- `move`
 - `multiply`
 - `multiply_circle`
 - `multiply_circle_fill`
 - `multiply_square`
 - `multiply_square_fill`
-- `music_albums`
-- `music_albums_fill`
 - `music_house`
 - `music_house_fill`
 - `music_mic`
-- `music_note_list`
-- `number`
 - `number_circle`
 - `number_circle_fill`
 - `number_square`
 - `number_square_fill`
-- `option`
-- `paintbrush`
-- `paintbrush_fill`
 - `pano`
 - `pano_fill`
-- `paperplane`
-- `paperplane_fill`
 - `paragraph`
-- `pause_circle`
-- `pause_circle_fill`
 - `pause_rectangle`
 - `pause_rectangle_fill`
 - `pencil_circle`
 - `pencil_circle_fill`
 - `pencil_ellipsis_rectangle`
 - `pencil_outline`
-- `pencil_slash`
-- `percent`
-- `person_2`
 - `person_2_alt`
-- `person_2_fill`
 - `person_2_square_stack`
 - `person_2_square_stack_fill`
 - `person_alt`
 - `person_alt_circle`
 - `person_alt_circle_fill`
-- `person_badge_minus`
-- `person_badge_minus_fill`
 - `person_circle`
 - `person_circle_fill`
 - `person_crop_circle_badge_checkmark`
@@ -3049,62 +2883,38 @@ Each line is one icon, with its styles and other names.
 - `person_crop_rectangle_fill`
 - `person_crop_square`
 - `person_crop_square_fill`
-- `personalhotspot`
 - `perspective`
 - `phone_arrow_down_left`
 - `phone_arrow_right`
 - `phone_arrow_up_right`
-- `phone_badge_plus`
 - `phone_circle`
 - `phone_circle_fill`
-- `phone_down`
 - `phone_down_circle`
 - `phone_down_circle_fill`
-- `phone_down_fill`
 - `phone_fill_arrow_down_left`
 - `phone_fill_arrow_right`
 - `phone_fill_arrow_up_right`
 - `phone_fill_badge_plus`
-- `photo`
-- `photo_fill`
-- `photo_fill_on_rectangle_fill`
-- `photo_on_rectangle`
-- `piano`
-- `pin`
-- `pin_fill`
 - `pin_slash`
 - `pin_slash_fill`
-- `placemark`
-- `play_circle`
-- `play_circle_fill`
 - `play_rectangle`
 - `play_rectangle_fill`
 - `playpause`
 - `playpause_fill`
 - `plus_app`
 - `plus_app_fill`
-- `plus_bubble`
-- `plus_bubble_fill`
 - `plus_rectangle`
 - `plus_rectangle_fill`
 - `plus_rectangle_fill_on_rectangle_fill`
 - `plus_rectangle_on_rectangle`
 - `plus_slash_minus`
-- `plus_square`
-- `plus_square_fill`
 - `plusminus`
 - `plusminus_circle`
 - `plusminus_circle_fill`
-- `power`
 - `projective`
 - `purchased`
 - `purchased_circle`
 - `purchased_circle_fill`
-- `qrcode`
-- `qrcode_viewfinder`
-- `question`
-- `question_circle`
-- `question_circle_fill`
 - `question_diamond`
 - `question_diamond_fill`
 - `question_square`
@@ -3149,29 +2959,18 @@ Each line is one icon, with its styles and other names.
 - `rectangle_stack_fill_badge_plus`
 - `rectangle_stack_person_crop`
 - `rectangle_stack_person_crop_fill`
-- `repeat`
-- `repeat_1`
 - `resize`
 - `resize_h`
 - `resize_v`
-- `return_icon`
 - `rhombus`
 - `rhombus_fill`
-- `rocket`
-- `rocket_fill`
 - `rosette`
-- `rotate_left`
-- `rotate_left_fill`
-- `rotate_right`
-- `rotate_right_fill`
 - `scissors_alt`
 - `scope`
 - `scribble`
 - `search_circle`
 - `search_circle_fill`
 - `selection_pin_in_out`
-- `shield`
-- `shield_fill`
 - `shield_lefthalf_fill`
 - `shield_slash`
 - `shield_slash_fill`
@@ -3179,7 +2978,6 @@ Each line is one icon, with its styles and other names.
 - `shift_fill`
 - `sidebar_left`
 - `sidebar_right`
-- `signature`
 - `skew`
 - `slash_circle`
 - `slash_circle_fill`
@@ -3189,8 +2987,6 @@ Each line is one icon, with its styles and other names.
 - `smallcircle_circle_fill`
 - `smallcircle_fill_circle`
 - `smallcircle_fill_circle_fill`
-- `smiley`
-- `smiley_fill`
 - `smoke`
 - `smoke_fill`
 - `snow`
@@ -3200,13 +2996,8 @@ Each line is one icon, with its styles and other names.
 - `sort_up`
 - `sort_up_circle`
 - `sort_up_circle_fill`
-- `sparkles`
-- `speaker`
-- `speaker_1`
 - `speaker_2`
 - `speaker_2_fill`
-- `speaker_3`
-- `speaker_slash`
 - `speaker_slash_fill_rtl`
 - `speaker_slash_rtl`
 - `speaker_zzz`
@@ -3216,9 +3007,6 @@ Each line is one icon, with its styles and other names.
 - `speedometer`
 - `sportscourt`
 - `sportscourt_fill`
-- `square`
-- `square_arrow_down`
-- `square_arrow_down_fill`
 - `square_arrow_down_on_square`
 - `square_arrow_down_on_square_fill`
 - `square_arrow_left`
@@ -3231,20 +3019,15 @@ Each line is one icon, with its styles and other names.
 - `square_favorites_alt`
 - `square_favorites_alt_fill`
 - `square_favorites_fill`
-- `square_fill`
 - `square_fill_line_vertical_square`
 - `square_fill_line_vertical_square_fill`
-- `square_fill_on_circle_fill`
 - `square_fill_on_square_fill`
-- `square_grid_2x2`
-- `square_grid_2x2_fill`
 - `square_grid_3x2`
 - `square_grid_3x2_fill`
 - `square_grid_4x3_fill`
 - `square_lefthalf_fill`
 - `square_line_vertical_square`
 - `square_line_vertical_square_fill`
-- `square_on_circle`
 - `square_on_square`
 - `square_righthalf_fill`
 - `square_split_1x2`
@@ -3263,20 +3046,8 @@ Each line is one icon, with its styles and other names.
 - `square_stack_3d_up_slash_fill`
 - `square_stack_fill`
 - `squares_below_rectangle`
-- `star_circle`
-- `star_circle_fill`
-- `star_lefthalf_fill`
 - `star_slash`
 - `star_slash_fill`
-- `staroflife`
-- `staroflife_fill`
-- `stop`
-- `stop_circle`
-- `stop_circle_fill`
-- `stop_fill`
-- `stopwatch`
-- `stopwatch_fill`
-- `strikethrough`
 - `suit_club`
 - `suit_club_fill`
 - `suit_diamond`
@@ -3285,7 +3056,6 @@ Each line is one icon, with its styles and other names.
 - `suit_heart_fill`
 - `suit_spade`
 - `suit_spade_fill`
-- `sum`
 - `sun_dust`
 - `sun_dust_fill`
 - `sun_haze`
@@ -3298,10 +3068,8 @@ Each line is one icon, with its styles and other names.
 - `sunset_fill`
 - `t_bubble`
 - `t_bubble_fill`
-- `table`
 - `table_badge_more`
 - `table_badge_more_fill`
-- `table_fill`
 - `tag_circle`
 - `tag_circle_fill`
 - `text_append`
@@ -3316,26 +3084,17 @@ Each line is one icon, with its styles and other names.
 - `text_insert`
 - `text_justifyleft`
 - `text_justifyright`
-- `text_quote`
 - `textbox`
 - `textformat_123`
 - `textformat_abc`
-- `textformat_abc_dottedunderline`
 - `textformat_alt`
-- `textformat_size`
-- `thermometer`
 - `thermometer_snowflake`
 - `thermometer_sun`
-- `ticket`
-- `ticket_fill`
 - `tickets`
 - `tickets_fill`
 - `timelapse`
-- `timer`
-- `timer_fill`
 - `today`
 - `today_fill`
-- `tornado`
 - `tortoise`
 - `tortoise_fill`
 - `tram_fill`
@@ -3343,61 +3102,38 @@ Each line is one icon, with its styles and other names.
 - `trash_circle_fill`
 - `trash_slash`
 - `trash_slash_fill`
-- `tray`
 - `tray_2`
 - `tray_2_fill`
-- `tray_arrow_down`
-- `tray_arrow_down_fill`
-- `tray_arrow_up`
-- `tray_arrow_up_fill`
-- `tray_fill`
 - `tray_full`
 - `tray_full_fill`
-- `tree`
-- `triangle`
-- `triangle_fill`
 - `triangle_lefthalf_fill`
 - `triangle_righthalf_fill`
 - `tropicalstorm`
 - `tuningfork`
-- `tv`
 - `tv_circle`
 - `tv_circle_fill`
-- `tv_fill`
 - `tv_music_note`
 - `tv_music_note_fill`
 - `uiwindow_split_2x1`
-- `umbrella`
-- `umbrella_fill`
 - `upload_circle`
 - `upload_circle_fill`
 - `videocam_circle`
 - `videocam_circle_fill`
 - `view_2d`
 - `view_3d`
-- `viewfinder`
 - `viewfinder_circle`
 - `viewfinder_circle_fill`
 - `wand_rays`
 - `wand_rays_inverse`
-- `wand_stars`
 - `wand_stars_inverse`
-- `waveform`
 - `waveform_circle`
 - `waveform_circle_fill`
 - `waveform_path`
 - `waveform_path_badge_minus`
 - `waveform_path_badge_plus`
 - `waveform_path_ecg`
-- `wifi`
 - `wifi_exclamationmark`
-- `wifi_slash`
-- `wind`
 - `wind_snow`
-- `wrench`
-- `wrench_fill`
-- `xmark_octagon`
-- `xmark_octagon_fill`
 - `xmark_rectangle`
 - `xmark_rectangle_fill`
 - `xmark_seal`
@@ -3406,8 +3142,6 @@ Each line is one icon, with its styles and other names.
 - `xmark_shield_fill`
 - `xmark_square`
 - `xmark_square_fill`
-- `zoom_in`
-- `zoom_out`
 - `zzz`
 
 </details>
