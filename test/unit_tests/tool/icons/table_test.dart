@@ -1,6 +1,7 @@
 import 'package:bdd_framework/bdd_framework.dart';
 import 'package:checks/checks.dart';
 
+import '../../../../tool/icons/rtl.dart';
 import '../../../../tool/icons/table.dart';
 import 'fake_icons.dart';
 
@@ -8,22 +9,25 @@ void main() {
   final feature = BddFeature('Icon table');
 
   Bdd(feature)
-      .scenario('reads back every icon, name and reason the table spells')
+      .scenario('reads back every icon, name, reason and right-to-left decision the table spells')
       .given('a table with a plain pair, a pair with a fill twin, a glyph and a left-out icon')
       .when('the generator reads it')
       .then('it gets each of them as written')
       .run((_) {
         final iconTable = readFakeTable(
           pairsSource: '''
-            'close': IconPair(Icons.close, CupertinoIcons.xmark, aliases: {'cancel'}),
+            'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed, aliases: {'cancel'}),
             'favorite': IconPair(
               Icons.favorite_border,
               CupertinoIcons.heart,
+              rtl: .mirroredOnCupertino,
               fill: (Icons.favorite, CupertinoIcons.heart_fill),
               note: 'A heart means favourite on both',
             ),
           ''',
-          glyphsSource: "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis)",
+          // Spelled out, which the table may do instead of the shorthand.
+          glyphsSource:
+              "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis, rtl: Rtl.mirrored)",
           leftOutSource: "(Icons.add_box, 'no Cupertino counterpart')",
         );
 
@@ -59,6 +63,9 @@ void main() {
         check([
           for (final leftOutIcon in iconTable.leftOut) (leftOutIcon.icon.name, leftOutIcon.reason),
         ]).deepEquals([('add_box', 'no Cupertino counterpart')]);
+        check([
+          for (final tablePair in [...iconTable.pairs, ...iconTable.glyphs]) tablePair.rtl,
+        ]).deepEquals([Rtl.fixed, Rtl.mirroredOnCupertino, Rtl.mirrored]);
       });
 
   const pairsKey = 'pairs';
@@ -72,7 +79,7 @@ void main() {
       .when('the generator reads it')
       .then('it refuses <$entryKey> for <$problemKey>, and nothing else')
       .example(
-        val(pairsKey, "'close': IconPair(CupertinoIcons.xmark, CupertinoIcons.heart)"),
+        val(pairsKey, "'close': IconPair(CupertinoIcons.xmark, CupertinoIcons.heart, rtl: .fixed)"),
         val(leftOutKey, ''),
         val(entryKey, 'close'),
         val(problemKey, TableProblem.borrowedIcon),
@@ -84,7 +91,7 @@ void main() {
         val(problemKey, TableProblem.borrowedIcon),
       )
       .example(
-        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.x_mark)"),
+        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.x_mark, rtl: .fixed)"),
         val(leftOutKey, ''),
         val(entryKey, 'close'),
         val(problemKey, TableProblem.unknownIcon),
@@ -93,8 +100,8 @@ void main() {
         // `add` and `plus` share a code point, as in the real CupertinoIcons, so 2 names can't fool it.
         val(
           pairsKey,
-          "'add': IconPair(Icons.add, CupertinoIcons.add), "
-          "'plus': IconPair(Icons.add_box, CupertinoIcons.plus)",
+          "'add': IconPair(Icons.add, CupertinoIcons.add, rtl: .fixed), "
+          "'plus': IconPair(Icons.add_box, CupertinoIcons.plus, rtl: .fixed)",
         ),
         val(leftOutKey, ''),
         val(entryKey, 'plus'),
@@ -104,8 +111,8 @@ void main() {
         // A Material icon's styles are one icon, so 2 getters can't split them.
         val(
           pairsKey,
-          "'delete': IconPair(Icons.delete_outlined, CupertinoIcons.trash), "
-          "'bin': IconPair(Icons.delete, CupertinoIcons.trash_fill)",
+          "'delete': IconPair(Icons.delete_outlined, CupertinoIcons.trash, rtl: .fixed), "
+          "'bin': IconPair(Icons.delete, CupertinoIcons.trash_fill, rtl: .fixed)",
         ),
         val(leftOutKey, ''),
         val(entryKey, 'bin'),
@@ -122,7 +129,7 @@ void main() {
         val(problemKey, TableProblem.claimedTwice),
       )
       .example(
-        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.xmark)"),
+        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed)"),
         val(leftOutKey, "(CupertinoIcons.xmark, 'no counterpart')"),
         val(entryKey, 'CupertinoIcons.xmark'),
         val(problemKey, TableProblem.pairedAndLeftOut),
@@ -130,7 +137,7 @@ void main() {
       .example(
         val(
           pairsKey,
-          "'favorite': IconPair(Icons.favorite_border, CupertinoIcons.heart, "
+          "'favorite': IconPair(Icons.favorite_border, CupertinoIcons.heart, rtl: .fixed, "
           'fill: (Icons.favorite_border, CupertinoIcons.heart_fill))',
         ),
         val(leftOutKey, ''),
@@ -138,7 +145,19 @@ void main() {
         val(problemKey, TableProblem.fillIsPlain),
       )
       .example(
-        val(pairsKey, "'close': IconPair(closeIcon, CupertinoIcons.xmark)"),
+        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.xmark)"),
+        val(leftOutKey, ''),
+        val(entryKey, 'close'),
+        val(problemKey, TableProblem.noRtl),
+      )
+      .example(
+        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .sideways)"),
+        val(leftOutKey, ''),
+        val(entryKey, 'close'),
+        val(problemKey, TableProblem.noRtl),
+      )
+      .example(
+        val(pairsKey, "'close': IconPair(closeIcon, CupertinoIcons.xmark, rtl: .fixed)"),
         val(leftOutKey, ''),
         val(entryKey, 'close'),
         val(problemKey, TableProblem.unreadable),
@@ -167,7 +186,7 @@ void main() {
         (_) => check(
           () => readFakeTable(
             pairsSource:
-                "'delete': IconPair(Icons.delete_outlined, CupertinoIcons.trash, "
+                "'delete': IconPair(Icons.delete_outlined, CupertinoIcons.trash, rtl: .fixed, "
                 'fill: (Icons.delete, CupertinoIcons.trash_fill))',
           ),
         ).returnsNormally(),
@@ -181,8 +200,9 @@ void main() {
       .run(
         (_) => check(
           () => readFakeTable(
-            pairsSource: "'more': IconPair(Icons.more_vert, CupertinoIcons.ellipsis)",
-            glyphsSource: "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis)",
+            pairsSource: "'more': IconPair(Icons.more_vert, CupertinoIcons.ellipsis, rtl: .fixed)",
+            glyphsSource:
+                "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis, rtl: .fixed)",
           ),
         ).returnsNormally(),
       );
@@ -195,8 +215,8 @@ void main() {
       .when('the generator reads it')
       .then('it refuses <$entryKey> for <$problemKey>, and nothing else')
       .example(
-        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.xmark)"),
-        val(glyphsKey, "'xmark': IconPair(Icons.close, CupertinoIcons.xmark)"),
+        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed)"),
+        val(glyphsKey, "'xmark': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed)"),
         val(leftOutKey, ''),
         val(entryKey, 'xmark'),
         val(problemKey, TableProblem.repeatsPair),
@@ -204,10 +224,13 @@ void main() {
       .example(
         val(
           pairsKey,
-          "'favorite': IconPair(Icons.favorite_border, CupertinoIcons.heart, "
+          "'favorite': IconPair(Icons.favorite_border, CupertinoIcons.heart, rtl: .fixed, "
           'fill: (Icons.favorite, CupertinoIcons.heart_fill))',
         ),
-        val(glyphsKey, "'heartFill': IconPair(Icons.favorite, CupertinoIcons.heart_fill)"),
+        val(
+          glyphsKey,
+          "'heartFill': IconPair(Icons.favorite, CupertinoIcons.heart_fill, rtl: .fixed)",
+        ),
         val(leftOutKey, ''),
         val(entryKey, 'heartFill'),
         val(problemKey, TableProblem.repeatsPair),
@@ -216,8 +239,8 @@ void main() {
         val(pairsKey, ''),
         val(
           glyphsKey,
-          "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis), "
-          "'dots': IconPair(Icons.more_vert, CupertinoIcons.ellipsis)",
+          "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis, rtl: .fixed), "
+          "'dots': IconPair(Icons.more_vert, CupertinoIcons.ellipsis, rtl: .fixed)",
         ),
         val(leftOutKey, ''),
         val(entryKey, 'dots'),
@@ -225,7 +248,7 @@ void main() {
       )
       .example(
         val(pairsKey, ''),
-        val(glyphsKey, "'plusSquare': IconPair(Icons.add_box, CupertinoIcons.plus)"),
+        val(glyphsKey, "'plusSquare': IconPair(Icons.add_box, CupertinoIcons.plus, rtl: .fixed)"),
         val(leftOutKey, "(Icons.add_box, 'no Cupertino counterpart')"),
         val(entryKey, 'Icons.add_box'),
         val(problemKey, TableProblem.pairedAndLeftOut),
@@ -256,8 +279,8 @@ void main() {
             check(
               () => readFakeTable(
                 pairsSource:
-                    "'close': IconPair(CupertinoIcons.xmark, CupertinoIcons.heart), "
-                    "'add': IconPair(Icons.add, CupertinoIcons.x_mark)",
+                    "'close': IconPair(CupertinoIcons.xmark, CupertinoIcons.heart, rtl: .fixed), "
+                    "'add': IconPair(Icons.add, CupertinoIcons.x_mark, rtl: .fixed)",
               ),
             ).throws<IconTableException>().has('issues', (error) => error.issues).deepEquals([
               (entry: 'close', problem: TableProblem.borrowedIcon),

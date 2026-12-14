@@ -50,11 +50,11 @@ void main() {
         final doc = iconsDocSource(
           readFakeTable(
             pairsSource: '''
-                  'close': IconPair(Icons.close, CupertinoIcons.xmark, aliases: {'cancel'}),
-                  'add': IconPair(Icons.add, CupertinoIcons.add),
+                  'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed, aliases: {'cancel'}),
+                  'add': IconPair(Icons.add, CupertinoIcons.add, rtl: .fixed),
                   'favorite': IconPair(
                     Icons.favorite_border,
-                    CupertinoIcons.heart,
+                    CupertinoIcons.heart, rtl: .fixed,
                     fill: (Icons.favorite, CupertinoIcons.heart_fill),
                   ),
             ''',
@@ -77,8 +77,9 @@ void main() {
       .run((_) {
         final doc = iconsDocSource(
           readFakeTable(
-            pairsSource: "'more': IconPair(Icons.more_vert, CupertinoIcons.ellipsis)",
-            glyphsSource: "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis)",
+            pairsSource: "'more': IconPair(Icons.more_vert, CupertinoIcons.ellipsis, rtl: .fixed)",
+            glyphsSource:
+                "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis, rtl: .fixed)",
           ),
         );
 
@@ -96,8 +97,9 @@ void main() {
       .run((_) {
         final doc = iconsDocSource(
           readFakeTable(
-            pairsSource: "'close': IconPair(Icons.close, CupertinoIcons.xmark)",
-            glyphsSource: "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis)",
+            pairsSource: "'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed)",
+            glyphsSource:
+                "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis, rtl: .fixed)",
             leftOutSource: "(Icons.add_box, 'no Cupertino counterpart')",
           ),
         );
