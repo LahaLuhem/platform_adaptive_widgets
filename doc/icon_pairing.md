@@ -36,7 +36,8 @@ A `…Fill` twin exists only when both sides have a filled icon of their own, Cu
 
 ## Names
 
-What it means, not what it draws, in lowerCamelCase: `close`, not `xmark`.
+What it means, not what it draws, in lowerCamelCase: `close`, not `xmark`. [Glyphs](#glyphs) go by
+the drawing.
 
 | It's                    | Name it                 | Like                  |
 |-------------------------|-------------------------|-----------------------|
@@ -48,6 +49,18 @@ What it means, not what it draws, in lowerCamelCase: `close`, not `xmark`.
 One getter per pair. Where the HIG puts 2 actions on a symbol (Cancel and Close on `xmark`), take
 the one Material uses, `close`. The rest, and both platforms' own names, go in the
 [icon index](icons.md#index).
+
+<a id="glyphs"></a>
+
+## Glyphs
+
+A `PlatformGlyphs` getter draws the same shape on both looks. `PlatformGlyphs.ellipsisVertical`
+draws upright dots everywhere, `PlatformIcons.more` upright on Android and level on iOS.
+
+- **Name it by the shape,** in SF Symbols' words: `ellipsisVertical`, `squareArrowUp`.
+- **It may reuse a `PlatformIcons` getter's icon,** since a shape isn't a second idea, but never
+  another glyph's.
+- **It adds a shape `PlatformIcons` lacks.** `xmark` would only repeat `close`, so it's refused.
 
 <a id="left-out"></a>
 
