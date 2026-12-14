@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart' show Icons;
 const pairs = {
   // In each block: the HIG's standard icons in its order, then the rest by name.
 
-  // Semantic: the same meaning, drawn differently on each look.
+  // Drawn differently on each look.
   'duplicate': IconPair(
     Icons.file_copy_outlined,
     CupertinoIcons.plus_square_on_square,
@@ -40,7 +40,7 @@ const pairs = {
   'expand': IconPair(Icons.unfold_more_outlined, CupertinoIcons.rectangle_expand_vertical),
   'forward': IconPair(Icons.arrow_forward_outlined, CupertinoIcons.forward),
 
-  // Literal: the same meaning and drawing on both looks.
+  // Drawn alike on both looks.
   'cut': IconPair(Icons.content_cut_outlined, CupertinoIcons.scissors),
   'copy': IconPair(Icons.content_copy_outlined, CupertinoIcons.doc_on_doc),
   'paste': IconPair(Icons.content_paste_outlined, CupertinoIcons.doc_on_clipboard),
