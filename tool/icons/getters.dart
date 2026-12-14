@@ -1,6 +1,7 @@
 /// Writes `PlatformIcons` and `PlatformGlyphs` from a checked table.
 library;
 
+import 'rtl.dart';
 import 'table.dart';
 
 /// Where the generated getters go.
@@ -47,8 +48,15 @@ List<String> _getters(List<TablePair> tablePairs) => tablePairs
       final fill = tablePair.fill;
 
       return [
-        _getter(tablePair.getter, tablePair.material, tablePair.cupertino, note: tablePair.note),
-        if (fill != null) _getter('${tablePair.getter}Fill', fill.material, fill.cupertino),
+        _getter(
+          tablePair.getter,
+          tablePair.material,
+          tablePair.cupertino,
+          tablePair.rtl,
+          note: tablePair.note,
+        ),
+        if (fill != null)
+          _getter('${tablePair.getter}Fill', fill.material, fill.cupertino, tablePair.rtl),
       ];
     })
     .toList(growable: false);
@@ -60,18 +68,50 @@ List<String> _class(String className, List<String> getterSources) => getterSourc
 String _getter(
   String getterName,
   CatalogIcon materialIcon,
-  CatalogIcon cupertinoIcon, {
+  CatalogIcon cupertinoIcon,
+  Rtl rtl, {
   String? note,
-}) => [
-  ..._doc(
-    '[Icons.${materialIcon.name}] on Material, [CupertinoIcons.${cupertinoIcon.name}] on Cupertino.',
-  ),
-  if (note != null) ...[_docPrefix, ..._doc(note)],
-  '  static IconData get $getterName => switch (designLanguage) {',
-  '    .material => Icons.${materialIcon.name},',
-  '    .cupertino => CupertinoIcons.${cupertinoIcon.name},',
-  '  };',
-].join('\n');
+}) {
+  final mirroredLooks = rtl.mirroredLooks;
+
+  return [
+    ..._doc(
+      '[Icons.${materialIcon.name}] on Material, [CupertinoIcons.${cupertinoIcon.name}] on Cupertino.'
+      '${mirroredLooks == null ? '' : ' Mirrored in right-to-left on $mirroredLooks.'}',
+    ),
+    if (note != null) ...[_docPrefix, ..._doc(note)],
+    '  static IconData get $getterName => switch (designLanguage) {',
+    _arm(materialIcon, mirrored: rtl.mirrorsOn(.material)),
+    _arm(cupertinoIcon, mirrored: rtl.mirrorsOn(.cupertino)),
+    '  };',
+  ].join('\n');
+}
+
+/// [catalogIcon]'s arm: the icon itself where its own flag matches [mirrored], else a copy with it.
+///
+/// The catalogs' missing flags: https://github.com/flutter/flutter/issues/198596 (Cupertino) and
+/// https://github.com/flutter/flutter/issues/198597 (Material).
+String _arm(CatalogIcon catalogIcon, {required bool mirrored}) {
+  final look = '    .${catalogIcon.catalog.name} =>';
+  if (catalogIcon.mirrors == mirrored) {
+    return '$look ${catalogIcon.catalog.className}.${catalogIcon.name},';
+  }
+
+  final arguments = [
+    '0x${catalogIcon.codePoint.toRadixString(16)}',
+    ...catalogIcon.font,
+    if (mirrored) 'matchTextDirection: true',
+  ];
+  final line = '$look const IconData(${arguments.join(', ')}),';
+
+  return line.length <= _pageWidth
+      ? line
+      : [
+          '$look const IconData(',
+          for (final argument in arguments) '      $argument,',
+          '    ),',
+        ].join('\n');
+}
 
 /// [text] as doc lines, each ending on the word that crosses the page width.
 List<String> _doc(String text) {

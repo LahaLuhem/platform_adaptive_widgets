@@ -3,6 +3,7 @@ library;
 
 import 'package:collection/collection.dart';
 
+import 'rtl.dart';
 import 'table.dart';
 
 /// Where the index and the ledger go.
@@ -20,11 +21,13 @@ String iconsDocSource(IconTable iconTable) {
     String getterName,
     CatalogIcon materialIcon,
     CatalogIcon cupertinoIcon,
+    Rtl rtl,
     Set<String> aliases,
   ) => _row([
     _code(getterName),
     _code(materialIcon.name),
     _code(cupertinoIcon.name),
+    rtl.mirroredLooks ?? '',
     {
       ...aliases,
       ...namesOf(materialIcon),
@@ -38,9 +41,21 @@ String iconsDocSource(IconTable iconTable) {
           final fill = tablePair.fill;
 
           return [
-            indexRow(tablePair.getter, tablePair.material, tablePair.cupertino, tablePair.aliases),
+            indexRow(
+              tablePair.getter,
+              tablePair.material,
+              tablePair.cupertino,
+              tablePair.rtl,
+              tablePair.aliases,
+            ),
             if (fill != null)
-              indexRow('${tablePair.getter}Fill', fill.material, fill.cupertino, const {}),
+              indexRow(
+                '${tablePair.getter}Fill',
+                fill.material,
+                fill.cupertino,
+                tablePair.rtl,
+                const {},
+              ),
           ];
         })
         .toList(growable: false);
@@ -53,8 +68,8 @@ String iconsDocSource(IconTable iconTable) {
       if (rows.isEmpty)
         'No getters yet.'
       else ...[
-        '| Getter | Material | Cupertino | Also |',
-        '|---|---|---|---|',
+        '| Getter | Material | Cupertino | Mirrored in right-to-left | Also |',
+        '|---|---|---|---|---|',
         ...rows,
       ],
     ];
