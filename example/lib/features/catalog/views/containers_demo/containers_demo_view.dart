@@ -11,7 +11,6 @@ import '/features/catalog/widgets/property_editor/enum_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
-import '/features/core/data/constants/const_icons.dart';
 import 'containers_demo_view_model.dart';
 
 /// The Catalog's Lists & containers section.
@@ -29,10 +28,10 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
           description: 'Material ListTile · CupertinoListTile. No disabled look on iOS yet.',
           child: PropertyEditor(
             preview: PlatformListTile(
-              leading: ConstIcons.list,
+              leading: Icon(PlatformIcons.list),
               title: const Text('List tile'),
               subtitle: const Text('With leading and trailing'),
-              trailing: ConstIcons.forward,
+              trailing: Icon(PlatformIcons.forward),
               // Tappable, so disabling it has a tap to stop.
               onTap: viewModel.onListTileTapped,
               isEnabled: shouldEnable,

@@ -55,6 +55,30 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.archivebox_fill,
   };
 
+  /// [Icons.arrow_back_outlined] on Material, [CupertinoIcons.back] on Cupertino.
+  static IconData get back => switch (designLanguage) {
+    .material => Icons.arrow_back_outlined,
+    .cupertino => CupertinoIcons.back,
+  };
+
+  /// [Icons.unfold_less_outlined] on Material, [CupertinoIcons.rectangle_compress_vertical] on Cupertino.
+  static IconData get collapse => switch (designLanguage) {
+    .material => Icons.unfold_less_outlined,
+    .cupertino => CupertinoIcons.rectangle_compress_vertical,
+  };
+
+  /// [Icons.unfold_more_outlined] on Material, [CupertinoIcons.rectangle_expand_vertical] on Cupertino.
+  static IconData get expand => switch (designLanguage) {
+    .material => Icons.unfold_more_outlined,
+    .cupertino => CupertinoIcons.rectangle_expand_vertical,
+  };
+
+  /// [Icons.arrow_forward_outlined] on Material, [CupertinoIcons.forward] on Cupertino.
+  static IconData get forward => switch (designLanguage) {
+    .material => Icons.arrow_forward_outlined,
+    .cupertino => CupertinoIcons.forward,
+  };
+
   /// [Icons.content_cut_outlined] on Material, [CupertinoIcons.scissors] on Cupertino.
   static IconData get cut => switch (designLanguage) {
     .material => Icons.content_cut_outlined,
@@ -289,5 +313,149 @@ abstract final class PlatformIcons {
   static IconData get calendar => switch (designLanguage) {
     .material => Icons.calendar_month_outlined,
     .cupertino => CupertinoIcons.calendar,
+  };
+
+  /// [Icons.arrow_downward_outlined] on Material, [CupertinoIcons.arrow_down] on Cupertino.
+  static IconData get arrowDown => switch (designLanguage) {
+    .material => Icons.arrow_downward_outlined,
+    .cupertino => CupertinoIcons.arrow_down,
+  };
+
+  /// [Icons.west_outlined] on Material, [CupertinoIcons.arrow_left] on Cupertino.
+  static IconData get arrowLeft => switch (designLanguage) {
+    .material => Icons.west_outlined,
+    .cupertino => CupertinoIcons.arrow_left,
+  };
+
+  /// [Icons.east_outlined] on Material, [CupertinoIcons.arrow_right] on Cupertino.
+  static IconData get arrowRight => switch (designLanguage) {
+    .material => Icons.east_outlined,
+    .cupertino => CupertinoIcons.arrow_right,
+  };
+
+  /// [Icons.arrow_upward_outlined] on Material, [CupertinoIcons.arrow_up] on Cupertino.
+  static IconData get arrowUp => switch (designLanguage) {
+    .material => Icons.arrow_upward_outlined,
+    .cupertino => CupertinoIcons.arrow_up,
+  };
+
+  /// [Icons.block_outlined] on Material, [CupertinoIcons.nosign] on Cupertino.
+  static IconData get block => switch (designLanguage) {
+    .material => Icons.block_outlined,
+    .cupertino => CupertinoIcons.nosign,
+  };
+
+  /// [Icons.call_split_outlined] on Material, [CupertinoIcons.arrow_branch] on Cupertino.
+  static IconData get branch => switch (designLanguage) {
+    .material => Icons.call_split_outlined,
+    .cupertino => CupertinoIcons.arrow_branch,
+  };
+
+  /// [Icons.chat_bubble_outline] on Material, [CupertinoIcons.chat_bubble] on Cupertino.
+  static IconData get chat => switch (designLanguage) {
+    .material => Icons.chat_bubble_outline,
+    .cupertino => CupertinoIcons.chat_bubble,
+  };
+
+  /// [Icons.chat_bubble] on Material, [CupertinoIcons.chat_bubble_fill] on Cupertino.
+  static IconData get chatFill => switch (designLanguage) {
+    .material => Icons.chat_bubble,
+    .cupertino => CupertinoIcons.chat_bubble_fill,
+  };
+
+  /// [Icons.crop_outlined] on Material, [CupertinoIcons.crop] on Cupertino.
+  static IconData get crop => switch (designLanguage) {
+    .material => Icons.crop_outlined,
+    .cupertino => CupertinoIcons.crop,
+  };
+
+  /// [Icons.error_outline] on Material, [CupertinoIcons.exclamationmark_circle] on Cupertino.
+  static IconData get error => switch (designLanguage) {
+    .material => Icons.error_outline,
+    .cupertino => CupertinoIcons.exclamationmark_circle,
+  };
+
+  /// [Icons.error] on Material, [CupertinoIcons.exclamationmark_circle_fill] on Cupertino.
+  static IconData get errorFill => switch (designLanguage) {
+    .material => Icons.error,
+    .cupertino => CupertinoIcons.exclamationmark_circle_fill,
+  };
+
+  /// [Icons.info_outlined] on Material, [CupertinoIcons.info_circle] on Cupertino.
+  static IconData get info => switch (designLanguage) {
+    .material => Icons.info_outlined,
+    .cupertino => CupertinoIcons.info_circle,
+  };
+
+  /// [Icons.info] on Material, [CupertinoIcons.info_circle_fill] on Cupertino.
+  static IconData get infoFill => switch (designLanguage) {
+    .material => Icons.info,
+    .cupertino => CupertinoIcons.info_circle_fill,
+  };
+
+  /// [Icons.layers_outlined] on Material, [CupertinoIcons.layers] on Cupertino.
+  static IconData get layers => switch (designLanguage) {
+    .material => Icons.layers_outlined,
+    .cupertino => CupertinoIcons.layers,
+  };
+
+  /// [Icons.layers] on Material, [CupertinoIcons.layers_fill] on Cupertino.
+  static IconData get layersFill => switch (designLanguage) {
+    .material => Icons.layers,
+    .cupertino => CupertinoIcons.layers_fill,
+  };
+
+  /// [Icons.list_alt_outlined] on Material, [CupertinoIcons.square_list] on Cupertino.
+  static IconData get list => switch (designLanguage) {
+    .material => Icons.list_alt_outlined,
+    .cupertino => CupertinoIcons.square_list,
+  };
+
+  /// [Icons.list_alt] on Material, [CupertinoIcons.square_list_fill] on Cupertino.
+  static IconData get listFill => switch (designLanguage) {
+    .material => Icons.list_alt,
+    .cupertino => CupertinoIcons.square_list_fill,
+  };
+
+  /// [Icons.settings_outlined] on Material, [CupertinoIcons.gear] on Cupertino.
+  static IconData get settings => switch (designLanguage) {
+    .material => Icons.settings_outlined,
+    .cupertino => CupertinoIcons.gear,
+  };
+
+  /// [Icons.settings] on Material, [CupertinoIcons.gear_solid] on Cupertino.
+  static IconData get settingsFill => switch (designLanguage) {
+    .material => Icons.settings,
+    .cupertino => CupertinoIcons.gear_solid,
+  };
+
+  /// [Icons.smartphone_outlined] on Material, [CupertinoIcons.device_phone_portrait] on Cupertino.
+  static IconData get smartphone => switch (designLanguage) {
+    .material => Icons.smartphone_outlined,
+    .cupertino => CupertinoIcons.device_phone_portrait,
+  };
+
+  /// [Icons.star_border] on Material, [CupertinoIcons.star] on Cupertino.
+  static IconData get star => switch (designLanguage) {
+    .material => Icons.star_border,
+    .cupertino => CupertinoIcons.star,
+  };
+
+  /// [Icons.star] on Material, [CupertinoIcons.star_fill] on Cupertino.
+  static IconData get starFill => switch (designLanguage) {
+    .material => Icons.star,
+    .cupertino => CupertinoIcons.star_fill,
+  };
+
+  /// [Icons.text_fields_outlined] on Material, [CupertinoIcons.textformat] on Cupertino.
+  static IconData get textFormat => switch (designLanguage) {
+    .material => Icons.text_fields_outlined,
+    .cupertino => CupertinoIcons.textformat,
+  };
+
+  /// [Icons.tune_outlined] on Material, [CupertinoIcons.slider_horizontal_3] on Cupertino.
+  static IconData get tune => switch (designLanguage) {
+    .material => Icons.tune_outlined,
+    .cupertino => CupertinoIcons.slider_horizontal_3,
   };
 }

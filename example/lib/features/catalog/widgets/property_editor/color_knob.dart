@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
-
-import '/features/core/data/constants/const_icon_data.dart';
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 /// [ColorKnob]'s palette when the caller passes no other: recognisable hues, plus black and white.
 const _defaultSwatches = <Color>[
@@ -78,7 +77,7 @@ final class const _Swatch({required final Color? color, required final bool isSe
               : const BorderSide(color: Color(0x33000000)),
         ),
       ),
-      child: color == null ? Icon(ConstIconData.noColor, size: 16) : null,
+      child: color == null ? Icon(PlatformIcons.block, size: 16) : null,
     );
   }
 }

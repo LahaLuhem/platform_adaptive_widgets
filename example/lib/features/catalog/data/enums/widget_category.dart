@@ -26,20 +26,18 @@ enum WidgetCategory({
   /// Adapted per platform.
   Icon get icon => Icon(_iconData);
 
-  IconData get _iconData => switch (designLanguage) {
-    .material => switch (this) {
-      .buttons => Icons.smart_button,
-      .selection => Icons.tune,
-      .text => Icons.text_fields,
-      .containers => Icons.view_list,
-      .dialogs => Icons.chat_bubble_outline,
+  // The buttons and containers icons are this app's own metaphors, which `PlatformIcons` doesn't pair.
+  IconData get _iconData => switch (this) {
+    .buttons => switch (designLanguage) {
+      .material => Icons.smart_button,
+      .cupertino => CupertinoIcons.hand_draw,
     },
-    .cupertino => switch (this) {
-      .buttons => CupertinoIcons.hand_draw,
-      .selection => CupertinoIcons.slider_horizontal_3,
-      .text => CupertinoIcons.textformat,
-      .containers => CupertinoIcons.square_list,
-      .dialogs => CupertinoIcons.chat_bubble_2,
+    .selection => PlatformIcons.tune,
+    .text => PlatformIcons.textFormat,
+    .containers => switch (designLanguage) {
+      .material => Icons.view_list,
+      .cupertino => CupertinoIcons.square_list,
     },
+    .dialogs => PlatformIcons.chat,
   };
 }

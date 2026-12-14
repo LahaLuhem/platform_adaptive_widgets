@@ -2,7 +2,6 @@
 // ignore_for_file: prefer-match-file-name
 
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 class const PlatformTextFieldSnippet({super.key}) extends StatefulWidget {
@@ -25,7 +24,7 @@ class _PlatformTextFieldSnippetState() extends State<PlatformTextFieldSnippet> {
       PlatformTextField(
         controller: _controller,
         hintText: 'Search',
-        prefix: const Icon(Icons.search),
+        prefix: Icon(PlatformIcons.search),
         onSubmitted: _runSearch,
       );
   // #endregion

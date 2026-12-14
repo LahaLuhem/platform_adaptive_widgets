@@ -10,7 +10,6 @@ import '/features/catalog/widgets/property_editor/double_knob.dart';
 import '/features/catalog/widgets/property_editor/enum_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
-import '/features/core/data/constants/const_icons.dart';
 import 'buttons_demo_view_model.dart';
 
 /// A live `PlatformButton` playground. Only Cupertino gets a platform panel here, since Material puts
@@ -26,7 +25,7 @@ class const ButtonsDemoView({required final bool shouldEnable, super.key}) exten
         pressedOpacity: viewModel.cupertinoPressedOpacity,
         sizeStyle: viewModel.cupertinoSizeStyle,
       );
-      final addIcon = ConstIcons.add;
+      final addIcon = Icon(PlatformIcons.add);
       Future<void> onPressed() => viewModel.onButtonPressed('Playground');
 
       return Column(

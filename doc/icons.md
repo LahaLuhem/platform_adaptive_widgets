@@ -8,7 +8,7 @@ the [pairs table](../tool/icons/pairs.dart), so search here and edit there.
 ## Index
 
 | Getter | Material | Cupertino | Also |
-|---|---|---|---|
+|--------|----------|-----------|------|
 | `duplicate` | `file_copy_outlined` | `plus_square_on_square` |  |
 | `duplicateFill` | `file_copy` | `plus_square_fill_on_square_fill` |  |
 | `more` | `more_vert_outlined` | `ellipsis` |  |
@@ -16,6 +16,10 @@ the [pairs table](../tool/icons/pairs.dart), so search here and edit there.
 | `shareFill` | `share` | `square_arrow_up_fill` | `share_solid` |
 | `archive` | `archive_outlined` | `archivebox` |  |
 | `archiveFill` | `archive` | `archivebox_fill` |  |
+| `back` | `arrow_back_outlined` | `back` | `chevron_back` |
+| `collapse` | `unfold_less_outlined` | `rectangle_compress_vertical` |  |
+| `expand` | `unfold_more_outlined` | `rectangle_expand_vertical` |  |
+| `forward` | `arrow_forward_outlined` | `forward` | `chevron_forward` |
 | `cut` | `content_cut_outlined` | `scissors` | `cut_outlined` |
 | `copy` | `content_copy_outlined` | `doc_on_doc` | `copy_outlined` |
 | `paste` | `content_paste_outlined` | `doc_on_clipboard` | `paste_outlined` |
@@ -55,6 +59,30 @@ the [pairs table](../tool/icons/pairs.dart), so search here and edit there.
 | `likeFill` | `thumb_up` | `hand_thumbsup_fill` |  |
 | `alarm` | `alarm_outlined` | `alarm` |  |
 | `calendar` | `calendar_month_outlined` | `calendar` |  |
+| `arrowDown` | `arrow_downward_outlined` | `arrow_down` | `down_arrow` |
+| `arrowLeft` | `west_outlined` | `arrow_left` |  |
+| `arrowRight` | `east_outlined` | `arrow_right` |  |
+| `arrowUp` | `arrow_upward_outlined` | `arrow_up` | `up_arrow` |
+| `block` | `block_outlined` | `nosign` |  |
+| `branch` | `call_split_outlined` | `arrow_branch` |  |
+| `chat` | `chat_bubble_outline` | `chat_bubble` | `messenger_outline`, `conversation_bubble` |
+| `chatFill` | `chat_bubble` | `chat_bubble_fill` | `messenger` |
+| `crop` | `crop_outlined` | `crop` |  |
+| `error` | `error_outline` | `exclamationmark_circle` |  |
+| `errorFill` | `error` | `exclamationmark_circle_fill` |  |
+| `info` | `info_outlined` | `info_circle` | `info` |
+| `infoFill` | `info` | `info_circle_fill` |  |
+| `layers` | `layers_outlined` | `layers` |  |
+| `layersFill` | `layers` | `layers_fill` |  |
+| `list` | `list_alt_outlined` | `square_list` |  |
+| `listFill` | `list_alt` | `square_list_fill` |  |
+| `settings` | `settings_outlined` | `gear` | `gear_alt` |
+| `settingsFill` | `settings` | `gear_solid` | `gear_alt_fill` |
+| `smartphone` | `smartphone_outlined` | `device_phone_portrait` |  |
+| `star` | `star_border` | `star` |  |
+| `starFill` | `star` | `star_fill` |  |
+| `textFormat` | `text_fields_outlined` | `textformat` |  |
+| `tune` | `tune_outlined` | `slider_horizontal_3` |  |
 
 <a id="ledger"></a>
 
@@ -66,10 +94,10 @@ Each line is one icon, with its styles and other names.
 
 ### Material
 
-2184 icons: 36 paired, 1 left out, 2147 not looked at yet.
+2184 icons: 60 paired, 1 left out, 2123 not looked at yet.
 
-| Left out    | Why                                  |
-|---|---|
+| Left out | Why |
+|----------|-----|
 | `ios_share` | Material's copy of Apple's share box |
 
 <details>
@@ -232,24 +260,20 @@ Each line is one icon, with its styles and other names.
 - `apps_outage`
 - `architecture`
 - `area_chart`
-- `arrow_back`
 - `arrow_back_ios`
 - `arrow_back_ios_new`
 - `arrow_circle_down`
 - `arrow_circle_left`
 - `arrow_circle_right`
 - `arrow_circle_up`
-- `arrow_downward`
 - `arrow_drop_down`
 - `arrow_drop_down_circle`
 - `arrow_drop_up`
-- `arrow_forward`
 - `arrow_forward_ios`
 - `arrow_left`
 - `arrow_outward`
 - `arrow_right`
 - `arrow_right_alt`
-- `arrow_upward`
 - `art_track`
 - `article`
 - `aspect_ratio`
@@ -332,7 +356,6 @@ Each line is one icon, with its styles and other names.
 - `blind`
 - `blinds`
 - `blinds_closed`
-- `block`
 - `block_flipped`
 - `bloodtype`
 - `bluetooth`
@@ -413,7 +436,6 @@ Each line is one icon, with its styles and other names.
 - `call_missed`
 - `call_missed_outgoing`
 - `call_received`
-- `call_split`
 - `call_to_action`
 - `camera`
 - `camera_alt`
@@ -456,8 +478,6 @@ Each line is one icon, with its styles and other names.
 - `change_history`
 - `charging_station`
 - `chat`
-- `chat_bubble`, `messenger`
-- `chat_bubble_outline`, `messenger_outline`
 - `check`
 - `check_box`
 - `check_box_outline_blank`
@@ -546,7 +566,6 @@ Each line is one icon, with its styles and other names.
 - `credit_score`
 - `crib`
 - `crisis_alert`
-- `crop`
 - `crop_16_9`
 - `crop_3_2`
 - `crop_5_4`
@@ -698,7 +717,6 @@ Each line is one icon, with its styles and other names.
 - `e_mobiledata`
 - `earbuds`
 - `earbuds_battery`
-- `east`
 - `eco`
 - `edgesensor_high`
 - `edgesensor_low`
@@ -743,8 +761,6 @@ Each line is one icon, with its styles and other names.
 - `engineering`
 - `enhanced_encryption`
 - `equalizer`
-- `error`
-- `error_outline`
 - `escalator`
 - `escalator_warning`
 - `euro`
@@ -1047,7 +1063,6 @@ Each line is one icon, with its styles and other names.
 - `inbox`
 - `incomplete_circle`
 - `indeterminate_check_box`
-- `info`
 - `info_outline`
 - `input`
 - `insert_chart`
@@ -1118,7 +1133,6 @@ Each line is one icon, with its styles and other names.
 - `laptop_windows`
 - `last_page`
 - `launch`
-- `layers`
 - `layers_clear`
 - `leaderboard`
 - `leak_add`
@@ -1145,7 +1159,6 @@ Each line is one icon, with its styles and other names.
 - `linked_camera`
 - `liquor`
 - `list`
-- `list_alt`
 - `live_help`
 - `live_tv`
 - `living`
@@ -1735,7 +1748,6 @@ Each line is one icon, with its styles and other names.
 - `sentiment_very_dissatisfied`
 - `sentiment_very_satisfied`
 - `set_meal`
-- `settings`
 - `settings_accessibility`
 - `settings_applications`
 - `settings_backup_restore`
@@ -1815,7 +1827,6 @@ Each line is one icon, with its styles and other names.
 - `smart_display`
 - `smart_screen`
 - `smart_toy`
-- `smartphone`
 - `smoke_free`
 - `smoking_rooms`
 - `sms`
@@ -1881,8 +1892,6 @@ Each line is one icon, with its styles and other names.
 - `stacked_line_chart`
 - `stadium`
 - `stairs`
-- `star`
-- `star_border`
 - `star_border_purple500`
 - `star_half`
 - `star_outline`
@@ -1983,7 +1992,6 @@ Each line is one icon, with its styles and other names.
 - `terminal`
 - `terrain`
 - `text_decrease`
-- `text_fields`
 - `text_format`
 - `text_increase`
 - `text_rotate_up`
@@ -2050,7 +2058,6 @@ Each line is one icon, with its styles and other names.
 - `try_sms_star`
 - `tsunami`
 - `tty`
-- `tune`
 - `tungsten`
 - `turn_left`
 - `turn_right`
@@ -2068,9 +2075,7 @@ Each line is one icon, with its styles and other names.
 - `u_turn_right`
 - `umbrella`
 - `unarchive`
-- `unfold_less`
 - `unfold_less_double`
-- `unfold_more`
 - `unfold_more_double`
 - `unpublished`
 - `unsubscribe`
@@ -2176,7 +2181,6 @@ Each line is one icon, with its styles and other names.
 - `webhook`
 - `wechat`
 - `weekend`
-- `west`
 - `whatshot`
 - `wheelchair_pickup`
 - `where_to_vote`
@@ -2229,10 +2233,10 @@ Each line is one icon, with its styles and other names.
 
 ### Cupertino
 
-1234 icons: 46 paired, 3 left out, 1185 not looked at yet.
+1234 icons: 74 paired, 3 left out, 1157 not looked at yet.
 
 | Left out | Why |
-|---|---|
+|----------|-----|
 | `alarm_fill` | Material has no filled alarm |
 | `doc_on_clipboard_fill` | Material has no filled paste |
 | `doc_on_doc_fill` | Material has no filled copy |
@@ -2246,22 +2250,16 @@ Each line is one icon, with its styles and other names.
 - `book_solid`, `book_fill`
 - `bookmark`
 - `bookmark_solid`, `bookmark_fill`
-- `info`, `info_circle`
 - `reply`, `arrowshape_turn_up_left`
-- `conversation_bubble`, `chat_bubble`
 - `plus_circled`, `add_circled`, `plus_circle`
 - `minus_circled`, `minus_circle`
 - `flag`
 - `circle`
 - `circle_filled`, `circle_fill`
-- `back`, `chevron_back`
-- `forward`, `chevron_forward`
 - `home`, `house`
 - `shopping_cart`, `cart`
 - `phone`
 - `phone_solid`, `phone_fill`
-- `down_arrow`, `arrow_down`
-- `up_arrow`, `arrow_up`
 - `battery_charging`
 - `battery_empty`, `battery_0`
 - `battery_full`, `battery_100`
@@ -2296,8 +2294,6 @@ Each line is one icon, with its styles and other names.
 - `clear_circled`, `xmark_circle`
 - `clear_circled_solid`
 - `add_circled_solid`, `plus_circle_fill`
-- `gear`, `gear_alt`
-- `gear_solid`, `gear_alt_fill`
 - `gear_big`
 - `settings`
 - `settings_solid`
@@ -2375,7 +2371,6 @@ Each line is one icon, with its styles and other names.
 - `arrow_2_circlepath_circle_fill`
 - `arrow_2_squarepath`
 - `arrow_3_trianglepath`
-- `arrow_branch`
 - `arrow_counterclockwise_circle`
 - `arrow_counterclockwise_circle_fill`
 - `arrow_down_circle`
@@ -2396,7 +2391,6 @@ Each line is one icon, with its styles and other names.
 - `arrow_down_square_fill`
 - `arrow_down_to_line`
 - `arrow_down_to_line_alt`
-- `arrow_left`
 - `arrow_left_circle`
 - `arrow_left_circle_fill`
 - `arrow_left_right`
@@ -2409,7 +2403,6 @@ Each line is one icon, with its styles and other names.
 - `arrow_left_to_line`
 - `arrow_left_to_line_alt`
 - `arrow_merge`
-- `arrow_right`
 - `arrow_right_arrow_left`
 - `arrow_right_arrow_left_circle`
 - `arrow_right_arrow_left_circle_fill`
@@ -2611,7 +2604,6 @@ Each line is one icon, with its styles and other names.
 - `chart_pie_fill`
 - `chat_bubble_2`
 - `chat_bubble_2_fill`
-- `chat_bubble_fill`
 - `chat_bubble_text`
 - `chat_bubble_text_fill`
 - `checkmark_alt`
@@ -2703,7 +2695,6 @@ Each line is one icon, with its styles and other names.
 - `control`
 - `creditcard`
 - `creditcard_fill`
-- `crop`
 - `crop_rotate`
 - `cube`
 - `cube_box`
@@ -2720,7 +2711,6 @@ Each line is one icon, with its styles and other names.
 - `device_desktop`
 - `device_laptop`
 - `device_phone_landscape`
-- `device_phone_portrait`
 - `dial`
 - `dial_fill`
 - `divide`
@@ -2779,8 +2769,6 @@ Each line is one icon, with its styles and other names.
 - `exclamationmark`
 - `exclamationmark_bubble`
 - `exclamationmark_bubble_fill`
-- `exclamationmark_circle`
-- `exclamationmark_circle_fill`
 - `exclamationmark_octagon`
 - `exclamationmark_octagon_fill`
 - `exclamationmark_shield`
@@ -2900,15 +2888,12 @@ Each line is one icon, with its styles and other names.
 - `hurricane`
 - `increase_indent`
 - `increase_quotelevel`
-- `info_circle_fill`
 - `keyboard`
 - `keyboard_chevron_compact_down`
 - `largecircle_fill_circle`
 - `lasso`
-- `layers`
 - `layers_alt`
 - `layers_alt_fill`
-- `layers_fill`
 - `leaf_arrow_circlepath`
 - `lessthan`
 - `lessthan_circle`
@@ -3007,7 +2992,6 @@ Each line is one icon, with its styles and other names.
 - `music_house_fill`
 - `music_mic`
 - `music_note_list`
-- `nosign`
 - `number`
 - `number_circle`
 - `number_circle_fill`
@@ -3130,9 +3114,7 @@ Each line is one icon, with its styles and other names.
 - `rectangle_arrow_up_right_arrow_down_left_slash`
 - `rectangle_badge_checkmark`
 - `rectangle_badge_xmark`
-- `rectangle_compress_vertical`
 - `rectangle_dock`
-- `rectangle_expand_vertical`
 - `rectangle_fill`
 - `rectangle_fill_badge_checkmark`
 - `rectangle_fill_badge_xmark`
@@ -3193,7 +3175,6 @@ Each line is one icon, with its styles and other names.
 - `skew`
 - `slash_circle`
 - `slash_circle_fill`
-- `slider_horizontal_3`
 - `slider_horizontal_below_rectangle`
 - `slowmo`
 - `smallcircle_circle`
@@ -3255,8 +3236,6 @@ Each line is one icon, with its styles and other names.
 - `square_lefthalf_fill`
 - `square_line_vertical_square`
 - `square_line_vertical_square_fill`
-- `square_list`
-- `square_list_fill`
 - `square_on_circle`
 - `square_on_square`
 - `square_righthalf_fill`
@@ -3276,10 +3255,8 @@ Each line is one icon, with its styles and other names.
 - `square_stack_3d_up_slash_fill`
 - `square_stack_fill`
 - `squares_below_rectangle`
-- `star`
 - `star_circle`
 - `star_circle_fill`
-- `star_fill`
 - `star_lefthalf_fill`
 - `star_slash`
 - `star_slash_fill`
@@ -3333,7 +3310,6 @@ Each line is one icon, with its styles and other names.
 - `text_justifyright`
 - `text_quote`
 - `textbox`
-- `textformat`
 - `textformat_123`
 - `textformat_abc`
 - `textformat_abc_dottedunderline`

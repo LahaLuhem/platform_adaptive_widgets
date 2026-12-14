@@ -29,13 +29,13 @@ class const CatalogView({super.key}) extends StatelessWidget {
               if (viewModel.isAnySectionExpanded)
                 PlatformBarAction(
                   label: 'Collapse all',
-                  icon: ConstIcons.collapseAll,
+                  icon: Icon(PlatformIcons.collapse),
                   onPressed: viewModel.onCollapseAllPressed,
                 )
               else
                 PlatformBarAction(
                   label: 'Expand all',
-                  icon: ConstIcons.expandAll,
+                  icon: Icon(PlatformIcons.expand),
                   onPressed: viewModel.onExpandAllPressed,
                 ),
               PlatformBarAction(

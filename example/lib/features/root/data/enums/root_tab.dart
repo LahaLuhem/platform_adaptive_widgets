@@ -23,16 +23,16 @@ enum RootTab({
   /// The rest of the time.
   Icon get inactiveIcon => Icon(_iconData(isActive: false));
 
-  IconData _iconData({required bool isActive}) => switch (designLanguage) {
-    .material => switch (this) {
-      .catalog => isActive ? Icons.widgets : Icons.widgets_outlined,
-      .showcase => isActive ? Icons.engineering : Icons.engineering_outlined,
-      .about => isActive ? Icons.info : Icons.info_outline,
+  // The catalog and showcase icons are this app's own metaphors, which `PlatformIcons` doesn't pair.
+  IconData _iconData({required bool isActive}) => switch (this) {
+    .catalog => switch (designLanguage) {
+      .material => isActive ? Icons.widgets : Icons.widgets_outlined,
+      .cupertino => CupertinoIcons.square_grid_2x2,
     },
-    .cupertino => switch (this) {
-      .catalog => CupertinoIcons.square_grid_2x2,
-      .showcase => CupertinoIcons.gear,
-      .about => CupertinoIcons.info_circle,
+    .showcase => switch (designLanguage) {
+      .material => isActive ? Icons.engineering : Icons.engineering_outlined,
+      .cupertino => CupertinoIcons.gear,
     },
+    .about => isActive ? PlatformIcons.infoFill : PlatformIcons.info,
   };
 }
