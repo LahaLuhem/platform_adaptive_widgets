@@ -6,23 +6,8 @@ replaces it whole. A pattern's date marks the evidence behind its rule, and git 
 
 ## How to measure
 
-Build [`tool/size_harness`](../tool/size_harness/lib/main.dart) as it is and with the change, once
-per platform. Each build prints where its report went:
-
-```bash
-flutter build apk --release --analyze-size --target-platform=android-arm64
-```
-
-```bash
-flutter build ios --release --no-codesign --analyze-size
-```
-
-Then list what moved, with `cupertino` as the filter for Android or `material` for iOS to count only
-the look the platform doesn't draw:
-
-```bash
-dart tool/diff_size_reports.dart <before.json> <after.json> [filter]
-```
+Build the size harness as it is and with the change, once per platform, then diff the 2 reports
+with the [size report differ](../tool/README.md#size-report-differ).
 
 Each platform's base, what the harness keeps of the other look, is what the
 [size check](../.github/workflows/size-regression.yml) prints on every run. Android's is all
