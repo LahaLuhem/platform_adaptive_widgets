@@ -166,6 +166,9 @@ const pairs = {
   'tune': IconPair(Icons.tune_outlined, CupertinoIcons.slider_horizontal_3),
 };
 
+/// Each glyph's icons, by the getter's name: one shape on both looks.
+const Map<String, IconPair> glyphs = {};
+
 /// Icons with no counterpart on the other side, each with why.
 const List<(IconData, String)> leftOut = [
   (CupertinoIcons.doc_on_doc_fill, 'Material has no filled copy'),

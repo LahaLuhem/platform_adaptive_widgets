@@ -9,7 +9,7 @@ void main() {
 
   Bdd(feature)
       .scenario('reads back every icon, name and reason the table spells')
-      .given('a table with a plain pair, a pair with a fill twin and a left-out icon')
+      .given('a table with a plain pair, a pair with a fill twin, a glyph and a left-out icon')
       .when('the generator reads it')
       .then('it gets each of them as written')
       .run((_) {
@@ -23,6 +23,7 @@ void main() {
               note: 'A heart means favourite on both',
             ),
           ''',
+          glyphsSource: "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis)",
           leftOutSource: "(Icons.add_box, 'no Cupertino counterpart')",
         );
 
@@ -51,6 +52,10 @@ void main() {
           {'cancel'},
           <String>{},
         ]);
+        check([
+          for (final glyph in iconTable.glyphs)
+            (glyph.getter, glyph.material.name, glyph.cupertino.name),
+        ]).deepEquals([('ellipsis', 'more_horiz', 'ellipsis')]);
         check([
           for (final leftOutIcon in iconTable.leftOut) (leftOutIcon.icon.name, leftOutIcon.reason),
         ]).deepEquals([('add_box', 'no Cupertino counterpart')]);
@@ -166,6 +171,79 @@ void main() {
                 'fill: (Icons.delete, CupertinoIcons.trash_fill))',
           ),
         ).returnsNormally(),
+      );
+
+  Bdd(feature)
+      .scenario('lets a glyph reuse an icon a pair draws')
+      .given('a pair and a glyph that share a Cupertino icon')
+      .when('the generator reads it')
+      .then('it takes the glyph')
+      .run(
+        (_) => check(
+          () => readFakeTable(
+            pairsSource: "'more': IconPair(Icons.more_vert, CupertinoIcons.ellipsis)",
+            glyphsSource: "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis)",
+          ),
+        ).returnsNormally(),
+      );
+
+  const glyphsKey = 'glyphs';
+
+  Bdd(feature)
+      .scenario("refuses a glyph it can't place")
+      .given('a table with <$pairsKey>, <$glyphsKey> and <$leftOutKey>')
+      .when('the generator reads it')
+      .then('it refuses <$entryKey> for <$problemKey>, and nothing else')
+      .example(
+        val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.xmark)"),
+        val(glyphsKey, "'xmark': IconPair(Icons.close, CupertinoIcons.xmark)"),
+        val(leftOutKey, ''),
+        val(entryKey, 'xmark'),
+        val(problemKey, TableProblem.repeatsPair),
+      )
+      .example(
+        val(
+          pairsKey,
+          "'favorite': IconPair(Icons.favorite_border, CupertinoIcons.heart, "
+          'fill: (Icons.favorite, CupertinoIcons.heart_fill))',
+        ),
+        val(glyphsKey, "'heartFill': IconPair(Icons.favorite, CupertinoIcons.heart_fill)"),
+        val(leftOutKey, ''),
+        val(entryKey, 'heartFill'),
+        val(problemKey, TableProblem.repeatsPair),
+      )
+      .example(
+        val(pairsKey, ''),
+        val(
+          glyphsKey,
+          "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis), "
+          "'dots': IconPair(Icons.more_vert, CupertinoIcons.ellipsis)",
+        ),
+        val(leftOutKey, ''),
+        val(entryKey, 'dots'),
+        val(problemKey, TableProblem.claimedTwice),
+      )
+      .example(
+        val(pairsKey, ''),
+        val(glyphsKey, "'plusSquare': IconPair(Icons.add_box, CupertinoIcons.plus)"),
+        val(leftOutKey, "(Icons.add_box, 'no Cupertino counterpart')"),
+        val(entryKey, 'Icons.add_box'),
+        val(problemKey, TableProblem.pairedAndLeftOut),
+      )
+      .run(
+        (context) =>
+            check(
+              () => readFakeTable(
+                pairsSource: context.example.val(pairsKey) as String,
+                glyphsSource: context.example.val(glyphsKey) as String,
+                leftOutSource: context.example.val(leftOutKey) as String,
+              ),
+            ).throws<IconTableException>().has('issues', (error) => error.issues).deepEquals([
+              (
+                entry: context.example.val(entryKey) as String,
+                problem: context.example.val(problemKey) as TableProblem,
+              ),
+            ]),
       );
 
   Bdd(feature)

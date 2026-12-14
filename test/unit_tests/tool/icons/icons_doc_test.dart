@@ -89,10 +89,14 @@ void main() {
           {'delete'},
           {'favorite'},
           {'favorite_border'},
+          {'more_horiz'},
+          {'more_vert'},
         ]);
         check(_leftOut(cupertinoLedger)).isEmpty;
         check(_notLookedAt(cupertinoLedger)).deepEquals([
           {'add', 'plus'},
+          {'ellipsis'},
+          {'ellipsis_vertical'},
           {'heart'},
           {'heart_fill'},
           {'trash'},
