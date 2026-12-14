@@ -1,5 +1,5 @@
-/// Writes `PlatformIcons` and `doc/icons.md` from `tool/icons/pairs.dart`, so run it after each edit
-/// to the table.
+/// Writes `PlatformIcons`, `PlatformGlyphs` and `doc/icons.md` from `tool/icons/pairs.dart`, so run
+/// it after each edit to the table.
 library;
 
 import 'dart:io';

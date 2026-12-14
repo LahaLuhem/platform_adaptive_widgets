@@ -1,14 +1,18 @@
 # Icons
 
-Every `PlatformIcons` getter, and every catalog icon without one yet. The generator writes it from
-the [pairs table](../tool/icons/pairs.dart), so search here and edit there.
+Every `PlatformIcons` and `PlatformGlyphs` getter, and every catalog icon without one yet. The
+generator writes it from the [pairs table](../tool/icons/pairs.dart): search here, edit there.
 
 <a id="index"></a>
 
 ## Index
 
+<a id="index-platformicons"></a>
+
+### PlatformIcons
+
 | Getter | Material | Cupertino | Also |
-|--------|----------|-----------|------|
+|---|---|---|---|
 | `duplicate` | `file_copy_outlined` | `plus_square_on_square` |  |
 | `duplicateFill` | `file_copy` | `plus_square_fill_on_square_fill` |  |
 | `more` | `more_vert_outlined` | `ellipsis` |  |
@@ -84,6 +88,12 @@ the [pairs table](../tool/icons/pairs.dart), so search here and edit there.
 | `textFormat` | `text_fields_outlined` | `textformat` |  |
 | `tune` | `tune_outlined` | `slider_horizontal_3` |  |
 
+<a id="index-platformglyphs"></a>
+
+### PlatformGlyphs
+
+No getters yet.
+
 <a id="ledger"></a>
 
 ## Ledger
@@ -97,7 +107,7 @@ Each line is one icon, with its styles and other names.
 2184 icons: 60 paired, 1 left out, 2123 not looked at yet.
 
 | Left out | Why |
-|----------|-----|
+|---|---|
 | `ios_share` | Material's copy of Apple's share box |
 
 <details>
@@ -2236,7 +2246,7 @@ Each line is one icon, with its styles and other names.
 1234 icons: 74 paired, 3 left out, 1157 not looked at yet.
 
 | Left out | Why |
-|----------|-----|
+|---|---|
 | `alarm_fill` | Material has no filled alarm |
 | `doc_on_clipboard_fill` | Material has no filled paste |
 | `doc_on_doc_fill` | Material has no filled copy |

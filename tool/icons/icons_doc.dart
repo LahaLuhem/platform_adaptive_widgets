@@ -32,24 +32,40 @@ String iconsDocSource(IconTable iconTable) {
     }.difference({materialIcon.name, cupertinoIcon.name}).map(_code).join(', '),
   ]);
 
-  final indexRows = iconTable.pairs
-      .expand((tablePair) {
-        final fill = tablePair.fill;
+  List<String> index(String className, List<TablePair> tablePairs) {
+    final rows = tablePairs
+        .expand((tablePair) {
+          final fill = tablePair.fill;
 
-        return [
-          indexRow(tablePair.getter, tablePair.material, tablePair.cupertino, tablePair.aliases),
-          if (fill != null)
-            indexRow('${tablePair.getter}Fill', fill.material, fill.cupertino, const {}),
-        ];
-      })
-      .toList(growable: false);
+          return [
+            indexRow(tablePair.getter, tablePair.material, tablePair.cupertino, tablePair.aliases),
+            if (fill != null)
+              indexRow('${tablePair.getter}Fill', fill.material, fill.cupertino, const {}),
+          ];
+        })
+        .toList(growable: false);
+
+    return [
+      '<a id="index-${className.toLowerCase()}"></a>',
+      '',
+      '### $className',
+      '',
+      if (rows.isEmpty)
+        'No getters yet.'
+      else ...[
+        '| Getter | Material | Cupertino | Also |',
+        '|---|---|---|---|',
+        ...rows,
+      ],
+    ];
+  }
 
   String ledger(Catalog catalog) {
     // An icon's base is its first name, and every name for its code point labels it.
     final baseIcons = iconTable.catalogIcons
         .where((icon) => icon.catalog == catalog && icon.name == icon.base)
         .toList(growable: false);
-    final pairedBases = iconTable.pairs
+    final pairedBases = [...iconTable.pairs, ...iconTable.glyphs]
         .expand((tablePair) => tablePair.icons)
         .where((icon) => icon.catalog == catalog)
         .map((icon) => icon.base)
@@ -82,7 +98,7 @@ String iconsDocSource(IconTable iconTable) {
       if (leftOutIcons.isNotEmpty) ...[
         '',
         '| Left out | Why |',
-        '|----------|-----|',
+        '|---|---|',
         for (final icon in leftOutIcons)
           _row([label(icon), reasonOfBase[icon.base]!.replaceAll('|', r'\|')]),
       ],
@@ -101,20 +117,16 @@ String iconsDocSource(IconTable iconTable) {
   return [
     '# Icons',
     '',
-    'Every `PlatformIcons` getter, and every catalog icon without one yet. The generator writes it from',
-    'the [pairs table](../tool/icons/pairs.dart), so search here and edit there.',
+    'Every `PlatformIcons` and `PlatformGlyphs` getter, and every catalog icon without one yet. The',
+    'generator writes it from the [pairs table](../tool/icons/pairs.dart): search here, edit there.',
     '',
     '<a id="index"></a>',
     '',
     '## Index',
     '',
-    if (indexRows.isEmpty)
-      'No getters yet.'
-    else ...[
-      '| Getter | Material | Cupertino | Also |',
-      '|--------|----------|-----------|------|',
-      ...indexRows,
-    ],
+    ...index('PlatformIcons', iconTable.pairs),
+    '',
+    ...index('PlatformGlyphs', iconTable.glyphs),
     '',
     '<a id="ledger"></a>',
     '',
