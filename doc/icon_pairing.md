@@ -57,7 +57,8 @@ the one Material uses, `close`. The rest, and both platforms' own names, go in t
 A `PlatformGlyphs` getter draws the same shape on both looks. `PlatformGlyphs.ellipsisVertical`
 draws upright dots everywhere, `PlatformIcons.more` upright on Android and level on iOS.
 
-- **Name it by the shape,** in SF Symbols' words: `ellipsisVertical`, `squareArrowUp`.
+- **Name it by the shape,** in SF Symbols' words: `ellipsisVertical`, `squareArrowUp`, and
+  `chevronBackward` for a chevron that flips in right-to-left.
 - **It may reuse a `PlatformIcons` getter's icon,** since a shape isn't a second idea, but never
   another glyph's.
 - **It adds a shape `PlatformIcons` lacks.** `xmark` would only repeat `close`, so it's refused.

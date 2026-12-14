@@ -167,14 +167,33 @@ const pairs = {
 };
 
 /// Each glyph's icons, by the getter's name: one shape on both looks.
-const Map<String, IconPair> glyphs = {};
+const glyphs = {
+  'archivebox': IconPair(
+    Icons.inventory_2_outlined,
+    CupertinoIcons.archivebox,
+    fill: (Icons.inventory_2, CupertinoIcons.archivebox_fill),
+  ),
+  'chevronBackward': IconPair(Icons.chevron_left_outlined, CupertinoIcons.left_chevron),
+  'chevronForward': IconPair(Icons.chevron_right_outlined, CupertinoIcons.right_chevron),
+  'chevronUpChevronDown': IconPair(
+    Icons.unfold_more_outlined,
+    CupertinoIcons.chevron_up_chevron_down,
+  ),
+  'ellipsis': IconPair(Icons.more_horiz_outlined, CupertinoIcons.ellipsis),
+  'ellipsisVertical': IconPair(Icons.more_vert_outlined, CupertinoIcons.ellipsis_vertical),
+  'plusSquareOnSquare': IconPair(
+    Icons.library_add_outlined,
+    CupertinoIcons.plus_square_on_square,
+    fill: (Icons.library_add, CupertinoIcons.plus_square_fill_on_square_fill),
+  ),
+  'squareArrowUp': IconPair(Icons.ios_share_outlined, CupertinoIcons.square_arrow_up),
+};
 
 /// Icons with no counterpart on the other side, each with why.
 const List<(IconData, String)> leftOut = [
   (CupertinoIcons.doc_on_doc_fill, 'Material has no filled copy'),
   (CupertinoIcons.doc_on_clipboard_fill, 'Material has no filled paste'),
   (CupertinoIcons.alarm_fill, 'Material has no filled alarm'),
-  (Icons.ios_share, "Material's copy of Apple's share box"),
 ];
 
 /// A getter's icons: Material's, then Cupertino's.

@@ -92,7 +92,18 @@ generator writes it from the [pairs table](../tool/icons/pairs.dart): search her
 
 ### PlatformGlyphs
 
-No getters yet.
+| Getter | Material | Cupertino | Also |
+|---|---|---|---|
+| `archivebox` | `inventory_2_outlined` | `archivebox` |  |
+| `archiveboxFill` | `inventory_2` | `archivebox_fill` |  |
+| `chevronBackward` | `chevron_left_outlined` | `left_chevron` | `chevron_left` |
+| `chevronForward` | `chevron_right_outlined` | `right_chevron` | `chevron_right` |
+| `chevronUpChevronDown` | `unfold_more_outlined` | `chevron_up_chevron_down` |  |
+| `ellipsis` | `more_horiz_outlined` | `ellipsis` | `keyboard_control_outlined` |
+| `ellipsisVertical` | `more_vert_outlined` | `ellipsis_vertical` |  |
+| `plusSquareOnSquare` | `library_add_outlined` | `plus_square_on_square` | `my_library_add_outlined` |
+| `plusSquareOnSquareFill` | `library_add` | `plus_square_fill_on_square_fill` | `my_library_add` |
+| `squareArrowUp` | `ios_share_outlined` | `square_arrow_up` | `share` |
 
 <a id="ledger"></a>
 
@@ -104,11 +115,7 @@ Each line is one icon, with its styles and other names.
 
 ### Material
 
-2184 icons: 60 paired, 1 left out, 2123 not looked at yet.
-
-| Left out | Why |
-|---|---|
-| `ios_share` | Material's copy of Apple's share box |
+2184 icons: 66 paired, 0 left out, 2118 not looked at yet.
 
 <details>
 <summary>Not looked at yet</summary>
@@ -495,8 +502,6 @@ Each line is one icon, with its styles and other names.
 - `checklist`
 - `checklist_rtl`
 - `checkroom`
-- `chevron_left`
-- `chevron_right`
 - `child_care`
 - `child_friendly`
 - `chrome_reader_mode`
@@ -1091,7 +1096,6 @@ Each line is one icon, with its styles and other names.
 - `interests`
 - `interpreter_mode`
 - `inventory`
-- `inventory_2`
 - `invert_colors`, `invert_colors_on`
 - `invert_colors_off`
 - `iron`
@@ -1114,7 +1118,6 @@ Each line is one icon, with its styles and other names.
 - `keyboard_backspace`
 - `keyboard_capslock`
 - `keyboard_command_key`
-- `keyboard_control`, `more_horiz`
 - `keyboard_control_key`
 - `keyboard_double_arrow_down`
 - `keyboard_double_arrow_left`
@@ -1151,7 +1154,6 @@ Each line is one icon, with its styles and other names.
 - `legend_toggle`
 - `lens`
 - `lens_blur`
-- `library_add`, `my_library_add`
 - `library_add_check`
 - `library_books`, `my_library_books`
 - `library_music`, `my_library_music`
@@ -2243,7 +2245,7 @@ Each line is one icon, with its styles and other names.
 
 ### Cupertino
 
-1234 icons: 74 paired, 3 left out, 1157 not looked at yet.
+1234 icons: 78 paired, 3 left out, 1153 not looked at yet.
 
 | Left out | Why |
 |---|---|
@@ -2254,8 +2256,6 @@ Each line is one icon, with its styles and other names.
 <details>
 <summary>Not looked at yet</summary>
 
-- `left_chevron`, `chevron_left`
-- `right_chevron`, `chevron_right`
 - `book`
 - `book_solid`, `book_fill`
 - `bookmark`
@@ -2648,7 +2648,6 @@ Each line is one icon, with its styles and other names.
 - `chevron_right_square`
 - `chevron_right_square_fill`
 - `chevron_up`
-- `chevron_up_chevron_down`
 - `chevron_up_circle`
 - `chevron_up_circle_fill`
 - `chevron_up_square`
@@ -2761,7 +2760,6 @@ Each line is one icon, with its styles and other names.
 - `ellipses_bubble_fill`
 - `ellipsis_circle`
 - `ellipsis_circle_fill`
-- `ellipsis_vertical`
 - `ellipsis_vertical_circle`
 - `ellipsis_vertical_circle_fill`
 - `envelope_badge`
