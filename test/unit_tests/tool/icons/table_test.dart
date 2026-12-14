@@ -330,4 +330,61 @@ void main() {
           readCatalog(catalogSource, catalog).length,
         ).equals('static const IconData '.allMatches(catalogSource).length);
       });
+
+  Bdd(feature)
+      .scenario('reads which icons its catalog mirrors')
+      .given("a catalog with an icon that sets matchTextDirection and one that doesn't")
+      .when('the generator reads it')
+      .then('only the first mirrors')
+      .run((_) {
+        final catalogIcons = readCatalog('''
+abstract final class CupertinoIcons {
+  static const IconData back = IconData(0xf001, matchTextDirection: true);
+  static const IconData xmark = IconData(0xf002);
+}
+''', .cupertino);
+
+        check({
+          for (final catalogIcon in catalogIcons.values) catalogIcon.name: catalogIcon.mirrors,
+        }).deepEquals({'back': true, 'xmark': false});
+      });
+
+  const fontKey = 'font';
+
+  Bdd(feature)
+      .scenario("names each icon's font the way code outside its catalog can")
+      .given('a <$catalogKey> icon declared as <$declarationKey>')
+      .when('the generator reads it')
+      .then('its font is <$fontKey>')
+      .example(
+        val(catalogKey, Catalog.material),
+        val(
+          declarationKey,
+          '/// material icon named "add".\n'
+          "static const IconData add = IconData(0xe001, fontFamily: 'MaterialIcons');",
+        ),
+        val(fontKey, ["fontFamily: 'MaterialIcons'"]),
+      )
+      .example(
+        // The catalog names its font by its own constants, which a copy elsewhere has to qualify.
+        val(catalogKey, Catalog.cupertino),
+        val(
+          declarationKey,
+          'static const IconData add = '
+          'IconData(0xf001, fontFamily: iconFont, fontPackage: iconFontPackage);',
+        ),
+        val(fontKey, [
+          'fontFamily: CupertinoIcons.iconFont',
+          'fontPackage: CupertinoIcons.iconFontPackage',
+        ]),
+      )
+      .run((context) {
+        final catalog = context.example.val(catalogKey) as Catalog;
+        final catalogIcons = readCatalog(
+          'abstract final class ${catalog.className} {\n${context.example.val(declarationKey)}\n}',
+          catalog,
+        );
+
+        check(catalogIcons['add']!.font).deepEquals(context.example.val(fontKey) as List<String>);
+      });
 }

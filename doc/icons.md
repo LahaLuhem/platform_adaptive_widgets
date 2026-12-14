@@ -11,99 +11,99 @@ generator writes it from the [pairs table](../tool/icons/pairs.dart): search her
 
 ### PlatformIcons
 
-| Getter | Material | Cupertino | Also |
-|---|---|---|---|
-| `duplicate` | `file_copy_outlined` | `plus_square_on_square` |  |
-| `duplicateFill` | `file_copy` | `plus_square_fill_on_square_fill` |  |
-| `more` | `more_vert_outlined` | `ellipsis` |  |
-| `share` | `share_outlined` | `square_arrow_up` | `export`, `share` |
-| `shareFill` | `share` | `square_arrow_up_fill` | `share_solid` |
-| `archive` | `archive_outlined` | `archivebox` |  |
-| `archiveFill` | `archive` | `archivebox_fill` |  |
-| `back` | `arrow_back_outlined` | `back` | `chevron_back` |
-| `collapse` | `unfold_less_outlined` | `rectangle_compress_vertical` |  |
-| `expand` | `unfold_more_outlined` | `rectangle_expand_vertical` |  |
-| `forward` | `arrow_forward_outlined` | `forward` | `chevron_forward` |
-| `cut` | `content_cut_outlined` | `scissors` | `cut_outlined` |
-| `copy` | `content_copy_outlined` | `doc_on_doc` | `copy_outlined` |
-| `paste` | `content_paste_outlined` | `doc_on_clipboard` | `paste_outlined` |
-| `done` | `done_outlined` | `checkmark` | `save`, `check_mark` |
-| `close` | `close_outlined` | `xmark` | `cancel`, `deselect`, `clear` |
-| `delete` | `delete_outlined` | `trash` | `delete` |
-| `deleteFill` | `delete` | `trash_fill` | `delete_solid` |
-| `undo` | `undo_outlined` | `arrow_uturn_left` |  |
-| `redo` | `redo_outlined` | `arrow_uturn_right` |  |
-| `compose` | `edit_square` | `square_pencil` | `create`, `create_solid`, `square_pencil_fill` |
-| `rename` | `drive_file_rename_outline_outlined` | `pencil` |  |
-| `folder` | `folder_outlined` | `folder` | `moveTo` |
-| `folderFill` | `folder` | `folder_fill` | `folder_solid` |
-| `attach` | `attach_file_outlined` | `paperclip` |  |
-| `add` | `add_outlined` | `plus` | `add` |
-| `select` | `check_circle_outlined` | `checkmark_circle` | `check_mark_circled` |
-| `selectFill` | `check_circle` | `checkmark_circle_fill` | `check_mark_circled_solid` |
-| `superscript` | `superscript_outlined` | `textformat_superscript` |  |
-| `subscript` | `subscript_outlined` | `textformat_subscript` |  |
-| `bold` | `format_bold_outlined` | `bold` |  |
-| `italic` | `format_italic_outlined` | `italic` |  |
-| `underline` | `format_underlined_outlined` | `underline` | `format_underline_outlined` |
-| `alignLeft` | `format_align_left_outlined` | `text_alignleft` |  |
-| `alignCenter` | `format_align_center_outlined` | `text_aligncenter` | `center` |
-| `alignRight` | `format_align_right_outlined` | `text_alignright` |  |
-| `alignJustified` | `format_align_justify_outlined` | `text_justify` | `justified` |
-| `search` | `search_outlined` | `search` |  |
-| `find` | `find_in_page_outlined` | `doc_text_search` | `findAndReplace`, `findNext`, `findPrevious`, `useSelectionForFind` |
-| `filter` | `filter_list_outlined` | `line_horizontal_3_decrease` |  |
-| `print` | `print_outlined` | `printer` |  |
-| `printFill` | `print` | `printer_fill` |  |
-| `account` | `account_circle_outlined` | `person_crop_circle` | `user`, `profile`, `profile_circled` |
-| `accountFill` | `account_circle` | `person_crop_circle_fill` |  |
-| `dislike` | `thumb_down_outlined` | `hand_thumbsdown` |  |
-| `dislikeFill` | `thumb_down` | `hand_thumbsdown_fill` |  |
-| `like` | `thumb_up_outlined` | `hand_thumbsup` |  |
-| `likeFill` | `thumb_up` | `hand_thumbsup_fill` |  |
-| `alarm` | `alarm_outlined` | `alarm` |  |
-| `calendar` | `calendar_month_outlined` | `calendar` |  |
-| `arrowDown` | `arrow_downward_outlined` | `arrow_down` | `down_arrow` |
-| `arrowLeft` | `west_outlined` | `arrow_left` |  |
-| `arrowRight` | `east_outlined` | `arrow_right` |  |
-| `arrowUp` | `arrow_upward_outlined` | `arrow_up` | `up_arrow` |
-| `block` | `block_outlined` | `nosign` |  |
-| `branch` | `call_split_outlined` | `arrow_branch` |  |
-| `chat` | `chat_bubble_outline` | `chat_bubble` | `messenger_outline`, `conversation_bubble` |
-| `chatFill` | `chat_bubble` | `chat_bubble_fill` | `messenger` |
-| `crop` | `crop_outlined` | `crop` |  |
-| `error` | `error_outline` | `exclamationmark_circle` |  |
-| `errorFill` | `error` | `exclamationmark_circle_fill` |  |
-| `info` | `info_outlined` | `info_circle` | `info` |
-| `infoFill` | `info` | `info_circle_fill` |  |
-| `layers` | `layers_outlined` | `layers` |  |
-| `layersFill` | `layers` | `layers_fill` |  |
-| `list` | `list_alt_outlined` | `square_list` |  |
-| `listFill` | `list_alt` | `square_list_fill` |  |
-| `settings` | `settings_outlined` | `gear` | `gear_alt` |
-| `settingsFill` | `settings` | `gear_solid` | `gear_alt_fill` |
-| `smartphone` | `smartphone_outlined` | `device_phone_portrait` |  |
-| `star` | `star_border` | `star` |  |
-| `starFill` | `star` | `star_fill` |  |
-| `textFormat` | `text_fields_outlined` | `textformat` |  |
-| `tune` | `tune_outlined` | `slider_horizontal_3` |  |
+| Getter | Material | Cupertino | Mirrored in right-to-left | Also |
+|---|---|---|---|---|
+| `duplicate` | `file_copy_outlined` | `plus_square_on_square` |  |  |
+| `duplicateFill` | `file_copy` | `plus_square_fill_on_square_fill` |  |  |
+| `more` | `more_vert_outlined` | `ellipsis` |  |  |
+| `share` | `share_outlined` | `square_arrow_up` |  | `export`, `share` |
+| `shareFill` | `share` | `square_arrow_up_fill` |  | `share_solid` |
+| `archive` | `archive_outlined` | `archivebox` |  |  |
+| `archiveFill` | `archive` | `archivebox_fill` |  |  |
+| `back` | `arrow_back_outlined` | `back` | both looks | `chevron_back` |
+| `collapse` | `unfold_less_outlined` | `rectangle_compress_vertical` |  |  |
+| `expand` | `unfold_more_outlined` | `rectangle_expand_vertical` |  |  |
+| `forward` | `arrow_forward_outlined` | `forward` | both looks | `chevron_forward` |
+| `cut` | `content_cut_outlined` | `scissors` | Cupertino | `cut_outlined` |
+| `copy` | `content_copy_outlined` | `doc_on_doc` |  | `copy_outlined` |
+| `paste` | `content_paste_outlined` | `doc_on_clipboard` |  | `paste_outlined` |
+| `done` | `done_outlined` | `checkmark` |  | `save`, `check_mark` |
+| `close` | `close_outlined` | `xmark` |  | `cancel`, `deselect`, `clear` |
+| `delete` | `delete_outlined` | `trash` |  | `delete` |
+| `deleteFill` | `delete` | `trash_fill` |  | `delete_solid` |
+| `undo` | `undo_outlined` | `arrow_uturn_left` | both looks |  |
+| `redo` | `redo_outlined` | `arrow_uturn_right` | both looks |  |
+| `compose` | `edit_square` | `square_pencil` |  | `create`, `create_solid`, `square_pencil_fill` |
+| `rename` | `drive_file_rename_outline_outlined` | `pencil` |  |  |
+| `folder` | `folder_outlined` | `folder` |  | `moveTo` |
+| `folderFill` | `folder` | `folder_fill` |  | `folder_solid` |
+| `attach` | `attach_file_outlined` | `paperclip` |  |  |
+| `add` | `add_outlined` | `plus` |  | `add` |
+| `select` | `check_circle_outlined` | `checkmark_circle` |  | `check_mark_circled` |
+| `selectFill` | `check_circle` | `checkmark_circle_fill` |  | `check_mark_circled_solid` |
+| `superscript` | `superscript_outlined` | `textformat_superscript` |  |  |
+| `subscript` | `subscript_outlined` | `textformat_subscript` |  |  |
+| `bold` | `format_bold_outlined` | `bold` |  |  |
+| `italic` | `format_italic_outlined` | `italic` |  |  |
+| `underline` | `format_underlined_outlined` | `underline` |  | `format_underline_outlined` |
+| `alignLeft` | `format_align_left_outlined` | `text_alignleft` |  |  |
+| `alignCenter` | `format_align_center_outlined` | `text_aligncenter` |  | `center` |
+| `alignRight` | `format_align_right_outlined` | `text_alignright` |  |  |
+| `alignJustified` | `format_align_justify_outlined` | `text_justify` |  | `justified` |
+| `search` | `search_outlined` | `search` |  |  |
+| `find` | `find_in_page_outlined` | `doc_text_search` |  | `findAndReplace`, `findNext`, `findPrevious`, `useSelectionForFind` |
+| `filter` | `filter_list_outlined` | `line_horizontal_3_decrease` |  |  |
+| `print` | `print_outlined` | `printer` |  |  |
+| `printFill` | `print` | `printer_fill` |  |  |
+| `account` | `account_circle_outlined` | `person_crop_circle` |  | `user`, `profile`, `profile_circled` |
+| `accountFill` | `account_circle` | `person_crop_circle_fill` |  |  |
+| `dislike` | `thumb_down_outlined` | `hand_thumbsdown` |  |  |
+| `dislikeFill` | `thumb_down` | `hand_thumbsdown_fill` |  |  |
+| `like` | `thumb_up_outlined` | `hand_thumbsup` |  |  |
+| `likeFill` | `thumb_up` | `hand_thumbsup_fill` |  |  |
+| `alarm` | `alarm_outlined` | `alarm` |  |  |
+| `calendar` | `calendar_month_outlined` | `calendar` | Cupertino |  |
+| `arrowDown` | `arrow_downward_outlined` | `arrow_down` |  | `down_arrow` |
+| `arrowLeft` | `west_outlined` | `arrow_left` |  |  |
+| `arrowRight` | `east_outlined` | `arrow_right` |  |  |
+| `arrowUp` | `arrow_upward_outlined` | `arrow_up` |  | `up_arrow` |
+| `block` | `block_outlined` | `nosign` |  |  |
+| `branch` | `call_split_outlined` | `arrow_branch` | Material |  |
+| `chat` | `chat_bubble_outline` | `chat_bubble` | Cupertino | `messenger_outline`, `conversation_bubble` |
+| `chatFill` | `chat_bubble` | `chat_bubble_fill` | Cupertino | `messenger` |
+| `crop` | `crop_outlined` | `crop` |  |  |
+| `error` | `error_outline` | `exclamationmark_circle` |  |  |
+| `errorFill` | `error` | `exclamationmark_circle_fill` |  |  |
+| `info` | `info_outlined` | `info_circle` |  | `info` |
+| `infoFill` | `info` | `info_circle_fill` |  |  |
+| `layers` | `layers_outlined` | `layers` |  |  |
+| `layersFill` | `layers` | `layers_fill` |  |  |
+| `list` | `list_alt_outlined` | `square_list` | both looks |  |
+| `listFill` | `list_alt` | `square_list_fill` | both looks |  |
+| `settings` | `settings_outlined` | `gear` |  | `gear_alt` |
+| `settingsFill` | `settings` | `gear_solid` |  | `gear_alt_fill` |
+| `smartphone` | `smartphone_outlined` | `device_phone_portrait` |  |  |
+| `star` | `star_border` | `star` |  |  |
+| `starFill` | `star` | `star_fill` |  |  |
+| `textFormat` | `text_fields_outlined` | `textformat` |  |  |
+| `tune` | `tune_outlined` | `slider_horizontal_3` |  |  |
 
 <a id="index-platformglyphs"></a>
 
 ### PlatformGlyphs
 
-| Getter | Material | Cupertino | Also |
-|---|---|---|---|
-| `archivebox` | `inventory_2_outlined` | `archivebox` |  |
-| `archiveboxFill` | `inventory_2` | `archivebox_fill` |  |
-| `chevronBackward` | `chevron_left_outlined` | `left_chevron` | `chevron_left` |
-| `chevronForward` | `chevron_right_outlined` | `right_chevron` | `chevron_right` |
-| `chevronUpChevronDown` | `unfold_more_outlined` | `chevron_up_chevron_down` |  |
-| `ellipsis` | `more_horiz_outlined` | `ellipsis` | `keyboard_control_outlined` |
-| `ellipsisVertical` | `more_vert_outlined` | `ellipsis_vertical` |  |
-| `plusSquareOnSquare` | `library_add_outlined` | `plus_square_on_square` | `my_library_add_outlined` |
-| `plusSquareOnSquareFill` | `library_add` | `plus_square_fill_on_square_fill` | `my_library_add` |
-| `squareArrowUp` | `ios_share_outlined` | `square_arrow_up` | `share` |
+| Getter | Material | Cupertino | Mirrored in right-to-left | Also |
+|---|---|---|---|---|
+| `archivebox` | `inventory_2_outlined` | `archivebox` |  |  |
+| `archiveboxFill` | `inventory_2` | `archivebox_fill` |  |  |
+| `chevronBackward` | `chevron_left_outlined` | `left_chevron` | both looks | `chevron_left` |
+| `chevronForward` | `chevron_right_outlined` | `right_chevron` | both looks | `chevron_right` |
+| `chevronUpChevronDown` | `unfold_more_outlined` | `chevron_up_chevron_down` |  |  |
+| `ellipsis` | `more_horiz_outlined` | `ellipsis` |  | `keyboard_control_outlined` |
+| `ellipsisVertical` | `more_vert_outlined` | `ellipsis_vertical` |  |  |
+| `plusSquareOnSquare` | `library_add_outlined` | `plus_square_on_square` |  | `my_library_add_outlined` |
+| `plusSquareOnSquareFill` | `library_add` | `plus_square_fill_on_square_fill` |  | `my_library_add` |
+| `squareArrowUp` | `ios_share_outlined` | `square_arrow_up` |  | `share` |
 
 <a id="ledger"></a>
 

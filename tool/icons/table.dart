@@ -55,9 +55,16 @@ Future<IconTable> loadIconTable() async {
   );
 }
 
-/// An icon: its catalog, its name there, its code point and its base, the name it shares with its other
-/// styles and other names.
-typedef CatalogIcon = ({Catalog catalog, String name, int codePoint, String base});
+/// A catalog icon. `base` is the name its other styles and names share, `font` the arguments that pick
+/// its font.
+typedef CatalogIcon = ({
+  Catalog catalog,
+  String name,
+  int codePoint,
+  String base,
+  bool mirrors,
+  List<String> font,
+});
 
 /// A getter's icons, as the table spells them.
 typedef TablePair = ({
@@ -82,6 +89,25 @@ extension TablePairIcons on TablePair {
       if (fill != null) ...[fill.material, fill.cupertino],
     ];
   }
+}
+
+/// Where a right-to-left decision mirrors.
+extension RtlLooks on Rtl {
+  /// Whether [catalog]'s look mirrors.
+  bool mirrorsOn(Catalog catalog) => switch (this) {
+    .fixed => false,
+    .mirrored => true,
+    .mirroredOnMaterial => catalog == .material,
+    .mirroredOnCupertino => catalog == .cupertino,
+  };
+
+  /// The looks that mirror, in words, or null where neither does.
+  String? get mirroredLooks => switch (this) {
+    .fixed => null,
+    .mirrored => 'both looks',
+    .mirroredOnMaterial => 'Material',
+    .mirroredOnCupertino => 'Cupertino',
+  };
 }
 
 /// An icon left out, and why.
@@ -134,11 +160,13 @@ Map<String, CatalogIcon> readCatalog(String catalogSource, Catalog catalog) {
     final docText = field.documentationComment?.tokens.map((token) => token.lexeme).join('\n');
     for (final iconVariable in field.fields.variables) {
       final name = iconVariable.name.lexeme;
-      final codePoint = switch (iconVariable.initializer) {
+      final (codePoint, namedArguments) = switch (iconVariable.initializer) {
         MethodInvocation(
-          argumentList: ArgumentList(arguments: [IntegerLiteral(value: final codePoint?), ...]),
+          argumentList: ArgumentList(
+            arguments: [IntegerLiteral(value: final codePoint?), ...final otherArguments],
+          ),
         ) =>
-          codePoint,
+          (codePoint, otherArguments.whereType<NamedArgument>()),
         _ => throw FormatException("${catalog.className}.$name isn't IconData(0x…)"),
       };
       // An icon's styles are a family, which Material's docs name. Cupertino has no styles.
@@ -157,12 +185,29 @@ Map<String, CatalogIcon> readCatalog(String catalogSource, Catalog catalog) {
           codePoint,
           () => baseOfFamily.putIfAbsent(family, () => name),
         ),
+        mirrors: namedArguments.any(
+          (argument) =>
+              argument.name.lexeme == _mirroring &&
+              argument.argumentExpression.toSource() == 'true',
+        ),
+        font: [
+          for (final argument in namedArguments.where(
+            (argument) => argument.name.lexeme != _mirroring,
+          ))
+            '${argument.name.lexeme}: ${switch (argument.argumentExpression) {
+              // The catalog names its font from inside its class, which a copy elsewhere can't.
+              SimpleIdentifier(:final name) => '${catalog.className}.$name',
+              final expression => expression.toSource(),
+            }}',
+        ],
       );
     }
   }
 
   return catalogIcons;
 }
+
+const _mirroring = 'matchTextDirection';
 
 // Every Material style's docs say `material icon named "favorite"`, with the style after it.
 final _materialFamily = RegExp('material icon named "([^"]+)"');
