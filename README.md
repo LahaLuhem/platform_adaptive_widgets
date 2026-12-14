@@ -32,6 +32,7 @@ Where one platform needs something special, there's a typed setting for it.
   - [Interaction](#interaction)
   - [Layout](#layout)
   - [Painting](#painting)
+    - [Icons](#icons)
     - [Generic Platform Widgets](#generic-platform-widgets)
     - [Platform Theme](#platform-theme)
     - [Platform value selectors](#platform-value-selectors)
@@ -213,6 +214,20 @@ Each widget renders the native counterpart listed. The `*Data` column is what tu
 | `PlatformProgressBar`       | `LinearProgressIndicator`   | `CupertinoLinearActivityIndicator`                | `MaterialProgressBarData`, `CupertinoProgressBarData`             |
 | `PlatformProgressIndicator` | `CircularProgressIndicator` | `CupertinoActivityIndicator`                      | `MaterialProgressIndicatorData`, `CupertinoProgressIndicatorData` |
 
+#### Icons
+
+`PlatformIcons` draws each look's own icon for an idea, and `PlatformGlyphs` one shape on both
+looks. Release builds keep only their own look's icons.
+
+```dart
+Icon(PlatformIcons.close) // Icons.close_outlined on Material, CupertinoIcons.xmark on Cupertino
+```
+
+Add [`cupertino_icons`](https://pub.dev/packages/cupertino_icons) to your app, which the package
+leaves to you.
+[The index](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icons.md#index)
+lists every getter under each name that leads to it.
+
 <details>
 <summary><b>Utilities</b>: generic platform widgets, theme access, value selectors, extensions, and models</summary>
 
@@ -257,7 +272,7 @@ so they're deprecated:
 | `platformValueNullable<T>(material:, cupertino:)` | Deprecated. Nullable variant of `platformValue`.                |
 | `platformLazyValue<T>(material:, cupertino:)`     | Deprecated. Calls only the current platform's callback.         |
 | `platformLazyNullable<T>(material:, cupertino:)`  | Deprecated. Nullable variant of `platformLazyValue`.            |
-| `platformIcon(material:, cupertino:)`             | Deprecated. The `IconData` for the current platform.            |
+| `platformIcon(material:, cupertino:)`             | Deprecated. `PlatformIcons` replaces it.                        |
 
 #### Other Extensions
 
@@ -270,7 +285,7 @@ so they're deprecated:
 | Model                      | Description                                                                                                                                                                                              |
 |----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Date`, `Month`, `Weekday` | Calendar value types taken by `showPlatformDatePicker`. Re-exported from [`minted_chronology`](https://pub.dev/packages/minted_chronology), which refuses impossible dates instead of rolling them over. |
-| `PlatformAdaptiveIcons`    | Deprecated. A holder for an app's icon getters. Static getters that switch on `designLanguage` do the same.                                                                                              |
+| `PlatformAdaptiveIcons`    | Deprecated. A holder for an app's icon getters. `PlatformIcons` replaces it.                                                                                                                             |
 | `PlatformValidity`         | Whether a `PlatformTextField`'s value passed its checks, from any form library.                                                                                                                          |
 | `PlatformLabelPosition`    | Where a text field's label sits: in the field, or outside it.                                                                                                                                            |
 | `CupertinoTextFieldStyle`  | A Cupertino text field's look off a section, SwiftUI's `bordered` or `plain`.                                                                                                                            |

@@ -9,7 +9,7 @@ import '/src/utils/design_language.dart';
 /// Icons that draw Material's icon or Cupertino's, whichever look `designLanguage` picks. The pairs
 /// follow [the pairing rules](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icon_pairing.md).
 ///
-/// A release build ships only its own look's icon font ([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#icon-per-look)).
+/// A release build keeps only its own look's icons ([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#icon-per-look)).
 abstract final class PlatformIcons {
   /// [Icons.file_copy_outlined] on Material, [CupertinoIcons.plus_square_on_square] on Cupertino.
   static IconData get duplicate => switch (designLanguage) {

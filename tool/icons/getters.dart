@@ -32,7 +32,7 @@ String platformIconsSource(IconTable iconTable) {
     "/// Icons that draw Material's icon or Cupertino's, whichever look `designLanguage` picks. The pairs",
     '/// follow [the pairing rules]($_docs/icon_pairing.md).',
     '///',
-    "/// A release build ships only its own look's icon font ([measured]($_docs/costs.md#icon-per-look)).",
+    "/// A release build keeps only its own look's icons ([measured]($_docs/costs.md#icon-per-look)).",
     ..._class('PlatformIcons', iconGetters),
     '',
     '/// Icons that draw one shape on both looks, named by the shape ([the rules]($_docs/icon_pairing.md#glyphs)).',
