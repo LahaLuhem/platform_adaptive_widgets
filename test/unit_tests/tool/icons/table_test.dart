@@ -75,13 +75,13 @@ void main() {
         val(pairsKey, "'close': IconPair(CupertinoIcons.xmark, CupertinoIcons.heart)"),
         val(leftOutKey, ''),
         val(entryKey, 'close'),
-        val(problemKey, TableProblem.borrowedGlyph),
+        val(problemKey, TableProblem.borrowedIcon),
       )
       .example(
         val(pairsKey, ''),
         val(leftOutKey, "(FluentIcons.add, 'no counterpart')"),
         val(entryKey, 'FluentIcons.add'),
-        val(problemKey, TableProblem.borrowedGlyph),
+        val(problemKey, TableProblem.borrowedIcon),
       )
       .example(
         val(pairsKey, "'close': IconPair(Icons.close, CupertinoIcons.x_mark)"),
@@ -90,7 +90,7 @@ void main() {
         val(problemKey, TableProblem.unknownIcon),
       )
       .example(
-        // `add` and `plus` are one glyph, as in the real CupertinoIcons, so 2 names can't fool it.
+        // `add` and `plus` share a code point, as in the real CupertinoIcons, so 2 names can't fool it.
         val(
           pairsKey,
           "'add': IconPair(Icons.add, CupertinoIcons.add), "
@@ -260,7 +260,7 @@ void main() {
                     "'add': IconPair(Icons.add, CupertinoIcons.x_mark)",
               ),
             ).throws<IconTableException>().has('issues', (error) => error.issues).deepEquals([
-              (entry: 'close', problem: TableProblem.borrowedGlyph),
+              (entry: 'close', problem: TableProblem.borrowedIcon),
               (entry: 'add', problem: TableProblem.unknownIcon),
             ]),
       );

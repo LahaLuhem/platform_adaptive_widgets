@@ -53,8 +53,8 @@ Future<IconTable> loadIconTable() async {
   );
 }
 
-/// An icon: its catalog, its name there, its glyph's code point and its base, the name it shares with
-/// its other styles and other names.
+/// An icon: its catalog, its name there, its code point and its base, the name it shares with its other
+/// styles and other names.
 typedef CatalogIcon = ({Catalog catalog, String name, int codePoint, String base});
 
 /// A getter's icons, as the table spells them.
@@ -95,7 +95,7 @@ typedef IconTable = ({
 /// What the generator refuses in a table.
 enum TableProblem({required final String meaning}) {
   unreadable(meaning: "isn't written as literals the generator can read"),
-  borrowedGlyph(meaning: 'takes an icon from outside its catalog'),
+  borrowedIcon(meaning: 'takes an icon from outside its catalog'),
   unknownIcon(meaning: "names an icon its catalog doesn't have"),
   claimedTwice(meaning: 'shares an icon, in some style or name, with another entry'),
   pairedAndLeftOut(meaning: 'is left out, but paired too, in some style or name'),
@@ -123,7 +123,7 @@ Map<String, CatalogIcon> readCatalog(String catalogSource, Catalog catalog) {
       // Skips `Icons.adaptive`, which holds icons rather than being one.
       .where((field) => field.isStatic && field.fields.type?.toSource() == 'IconData');
   final catalogIcons = <String, CatalogIcon>{};
-  final baseOfGlyph = <int, String>{};
+  final baseOfCodePoint = <int, String>{};
   final baseOfFamily = <String, String>{};
 
   for (final field in iconFields) {
@@ -148,8 +148,8 @@ Map<String, CatalogIcon> readCatalog(String catalogSource, Catalog catalog) {
         catalog: catalog,
         name: name,
         codePoint: codePoint,
-        // A glyph keeps the base it was first drawn under, so its other names share it.
-        base: baseOfGlyph.putIfAbsent(
+        // A code point keeps the base it was first drawn under, so its other names share it.
+        base: baseOfCodePoint.putIfAbsent(
           codePoint,
           () => baseOfFamily.putIfAbsent(family, () => name),
         ),
@@ -287,7 +287,7 @@ final class _TableReader(
           iconIdentifier,
           Catalog.values.firstWhere(
             (catalog) => catalog.className == iconIdentifier.prefix.name,
-            orElse: () => throw const _EntryProblem(.borrowedGlyph),
+            orElse: () => throw const _EntryProblem(.borrowedIcon),
           ),
         ),
         reason: _string(reasonExpression),
@@ -316,7 +316,7 @@ final class _TableReader(
 
   CatalogIcon _icon(Expression expression, Catalog catalog) {
     if (expression is! PrefixedIdentifier) throw const _EntryProblem(.unreadable);
-    if (expression.prefix.name != catalog.className) throw const _EntryProblem(.borrowedGlyph);
+    if (expression.prefix.name != catalog.className) throw const _EntryProblem(.borrowedIcon);
 
     final catalogIcons = switch (catalog) {
       .material => _materialIcons,

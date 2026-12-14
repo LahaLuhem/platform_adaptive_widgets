@@ -11,10 +11,10 @@ const iconsDocPath = 'doc/icons.md';
 /// [iconTable] as `doc/icons.md`: a row per getter, then each catalog's icons and what the table did
 /// with them.
 String iconsDocSource(IconTable iconTable) {
-  final iconsOfGlyph = iconTable.catalogIcons.groupListsBy(_glyph);
-  // Every name for an icon's glyph, in catalog order.
+  final iconsOfCodePoint = iconTable.catalogIcons.groupListsBy(_codePoint);
+  // Every name for an icon's code point, in catalog order.
   Iterable<String> namesOf(CatalogIcon catalogIcon) =>
-      iconsOfGlyph[_glyph(catalogIcon)]!.map((icon) => icon.name);
+      iconsOfCodePoint[_codePoint(catalogIcon)]!.map((icon) => icon.name);
 
   String indexRow(
     String getterName,
@@ -45,7 +45,7 @@ String iconsDocSource(IconTable iconTable) {
       .toList(growable: false);
 
   String ledger(Catalog catalog) {
-    // An icon's base is its first name, and every name for that glyph labels it.
+    // An icon's base is its first name, and every name for its code point labels it.
     final baseIcons = iconTable.catalogIcons
         .where((icon) => icon.catalog == catalog && icon.name == icon.base)
         .toList(growable: false);
@@ -126,7 +126,7 @@ String iconsDocSource(IconTable iconTable) {
   ].join('\n');
 }
 
-({Catalog catalog, int codePoint}) _glyph(CatalogIcon catalogIcon) =>
+({Catalog catalog, int codePoint}) _codePoint(CatalogIcon catalogIcon) =>
     (catalog: catalogIcon.catalog, codePoint: catalogIcon.codePoint);
 
 String _code(String name) => '`$name`';

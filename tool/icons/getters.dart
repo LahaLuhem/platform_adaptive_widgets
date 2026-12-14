@@ -35,10 +35,10 @@ String platformIconsSource(IconTable iconTable) {
       "import '/src/utils/design_language.dart';",
       '',
     ],
-    "/// Icons that draw Material's glyph or Cupertino's, whichever look `designLanguage` picks. The pairs",
+    "/// Icons that draw Material's icon or Cupertino's, whichever look `designLanguage` picks. The pairs",
     '/// follow [the pairing rules]($_docs/icon_pairing.md).',
     '///',
-    "/// A release build keeps only its own look's glyphs ([measured]($_docs/costs.md#icon-per-look)).",
+    "/// A release build ships only its own look's icon font ([measured]($_docs/costs.md#icon-per-look)).",
     if (getterSources.isEmpty)
       'abstract final class PlatformIcons;'
     else ...[
