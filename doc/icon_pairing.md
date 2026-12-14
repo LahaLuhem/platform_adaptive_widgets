@@ -26,7 +26,7 @@ Cupertino's only `bluetooth` pairs with Material's `bluetooth`, and "connected" 
 ## Plain or filled
 
 The plain getter is the outline. On Material that's usually the `_outlined` style, but
-`star_outlined` and `favorite_outlined` are still solid, so go by the glyph: those outlines are
+`star_outlined` and `favorite_outlined` are still solid, so go by the drawing: those outlines are
 `star_border` and `favorite_border`.
 
 A `…Fill` twin exists only when both sides have a filled icon of their own, Cupertino's `_fill`
