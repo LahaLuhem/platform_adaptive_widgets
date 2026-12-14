@@ -312,7 +312,7 @@ compile-time constant, so the other look's branches are dead code the compiler d
   dispatch shapes that defeat pruning, and
 - a **size benchmark** ([`tool/check_size_regression.dart`](./tool/check_size_regression.dart))
   builds for Android and iOS with `--analyze-size`, and fails if either keeps more of the other look
-  than its budget.
+  than its budget, or any of its icons.
 
 The mechanism and byte counts are in [`APPENDIX.md`](./APPENDIX.md#aot-pruning-rules). Branching on
 the look yourself?

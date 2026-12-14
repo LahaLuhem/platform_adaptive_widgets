@@ -29,10 +29,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # `flutter create` below gets the harness's packages, and the check uses none.
       - uses: LahaLuhem/dartender/actions/setup-flutter@main
-        with:
-          pub-get: false
       # The harness keeps no platform folders in git, so this makes the one it builds.
       - working-directory: tool/size_harness
         run: flutter create --platforms=${{ matrix.platform }} .

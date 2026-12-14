@@ -3,6 +3,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:record_use/record_use.dart';
+
 /// A harness build, and the look its platform doesn't draw, which the check counts.
 enum _Build({
   /// The report's `type`, which also starts its file name.
@@ -12,6 +14,10 @@ enum _Build({
   /// Sits just above what the build can't help keeping, so a leaked sheet trips it and SDK drift doesn't.
   /// Raise it only for SDK growth, never for a leak: APPENDIX.md#aot-pruning-rules.
   required final int budget,
+
+  /// The icon font of the look it doesn't draw, which must keep no icon, and of the one it does.
+  required final String otherIconFont,
+  required final String drawnIconFont,
 
   /// Whole files a widget of the drawn look holds, left out of the count.
   final Set<String> excludedFiles = const {},
@@ -30,11 +36,19 @@ enum _Build({
     },
     // The raw sheet's iOS side.
     otherLookPackages: {'package:smooth_sheets', 'package:navigator_resizable'},
+    otherIconFont: 'CupertinoIcons',
+    drawnIconFont: 'MaterialIcons',
   ),
 
   /// Keeps material_ui's bundled assets and the `TimeOfDay` the time picker takes. Matching by name
   /// also catches Flutter's `FrameAwaitingMaterialization`, a few stray bytes.
-  ios(reportType: 'ios', otherLook: 'Material', budget: 13 * 1024);
+  ios(
+    reportType: 'ios',
+    otherLook: 'Material',
+    budget: 13 * 1024,
+    otherIconFont: 'MaterialIcons',
+    drawnIconFont: 'CupertinoIcons',
+  );
 
   bool excludes(_Symbol symbol) => excludedFiles.any((file) => symbol.path.contains('$file/'));
 }
@@ -44,6 +58,11 @@ const _maxOffendersShown = 30;
 
 /// `flutter build --analyze-size` writes its report here, named for its type, and keeps the earlier ones.
 final _reportsDir = Directory('${Platform.environment['HOME']!}/.flutter-devtools');
+
+/// Where each harness build records the `IconData` constants it kept, which the icon tree shaker reads.
+final _harnessBuildsDir = Directory('tool/size_harness/.dart_tool/flutter_build');
+const _recordName = 'recorded_uses.json';
+
 final _reportName = RegExp(
   '^(${_Build.values.map((build) => build.reportType).join('|')})-code-size-analysis_.*\\.json\$',
 );
@@ -70,6 +89,21 @@ Future<void> main(List<String> args) async {
     exit(65);
   }
 
+  final recordFile = _newestRecord();
+  if (recordFile == null) {
+    stderr.writeln('No $_recordName under ${_harnessBuildsDir.path} to check icons in.');
+    exit(66);
+  }
+  final iconsByFont = _iconsByFont(
+    Recordings.fromJson(jsonDecode(recordFile.readAsStringSync()) as Map<String, Object?>),
+  );
+  // The harness draws its own look's icons, so none recorded means the check can't see a leak either.
+  if (iconsByFont[build.drawnIconFont] == null) {
+    stderr.writeln('No ${build.drawnIconFont} icon recorded in ${recordFile.path}.');
+    exit(65);
+  }
+  final otherIcons = iconsByFont[build.otherIconFont] ?? const <int>{};
+
   final lookName = build.otherLook.toLowerCase();
   final symbols = _symbolsMentioning(lookName, build.otherLookPackages, rootNode, rootNode.name);
   final countedSymbols = symbols.where((symbol) => !build.excludes(symbol)).toList(growable: false)
@@ -85,9 +119,24 @@ Future<void> main(List<String> args) async {
     ..writeln('${reportIndent}source: ${file.path}')
     ..writeln('$reportIndent${build.otherLook} symbols: ${countedSymbols.length}')
     ..writeln('$reportIndent${build.otherLook} bytes:   $countedBytes (budget: ${build.budget})')
-    ..writeln('${reportIndent}left out, held whole by the drawn look: $excludedBytes');
+    ..writeln('${reportIndent}left out, held whole by the drawn look: $excludedBytes')
+    ..writeln('${reportIndent}icons record: ${recordFile.path}')
+    ..writeln('$reportIndent${build.otherLook} icons:   ${otherIcons.length} (budget: 0)');
 
-  if (countedBytes <= build.budget) return stdout.writeln('  PASS');
+  final codeFits = countedBytes <= build.budget;
+  if (codeFits && otherIcons.isEmpty) return stdout.writeln('  PASS');
+
+  if (otherIcons.isNotEmpty) {
+    stderr
+      ..writeln(
+        '\nFAIL: the build keeps ${build.otherLook} icons: ${otherIcons.map(_hex).join(', ')}.',
+      )
+      ..writeln(
+        'Something names a ${build.otherLook} icon outside a `designLanguage` switch. Draw icons '
+        'through `PlatformIcons` and `PlatformGlyphs`. See APPENDIX.md#aot-pruning-rules.',
+      );
+  }
+  if (codeFits) exit(1);
 
   stderr
     ..writeln('\nFAIL: ${build.otherLook} bytes ($countedBytes) exceed budget (${build.budget}).')
@@ -109,6 +158,48 @@ Future<void> main(List<String> args) async {
 
   exit(1);
 }
+
+File? _newestRecord() {
+  if (!_harnessBuildsDir.existsSync()) return null;
+
+  final recordFiles =
+      _harnessBuildsDir
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.uri.pathSegments.last == _recordName)
+          .toList(growable: false)
+        ..sort((a, b) => a.lastModifiedSync().compareTo(b.lastModifiedSync()));
+
+  return recordFiles.lastOrNull;
+}
+
+/// The code points of each icon font's `IconData` constants in [recordings].
+Map<String, Set<int>> _iconsByFont(Recordings recordings) {
+  final iconsByFont = <String, Set<int>>{};
+  for (final MapEntry(key: definition, value: references) in recordings.instances.entries) {
+    if (definition case Class(
+      name: 'IconData',
+      library: Library(uri: 'package:flutter/src/widgets/icon_data.dart'),
+    )) {
+      for (final reference in references) {
+        if (reference case InstanceConstantReference(
+          instanceConstant: InstanceConstant(
+            fields: {
+              'codePoint': IntConstant(value: final codePoint),
+              'fontFamily': StringConstant(value: final fontFamily),
+            },
+          ),
+        )) {
+          iconsByFont.putIfAbsent(fontFamily, () => {}).add(codePoint);
+        }
+      }
+    }
+  }
+
+  return iconsByFont;
+}
+
+String _hex(int codePoint) => '0x${codePoint.toRadixString(16)}';
 
 File? _newestReport() {
   if (!_reportsDir.existsSync()) return null;
