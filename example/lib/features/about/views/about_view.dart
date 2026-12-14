@@ -111,7 +111,7 @@ class const AboutView({
                   spacing: 8,
                   children: [
                     PlatformButton(
-                      // Deliberately unmatched: no AppRoute case, so errorBuilder takes over.
+                      // Deliberately unmatched: no RootTab case, so errorBuilder takes over.
                       onPressed: () => context.go('/no-such-route'),
                       emphasis: .medium,
                       child: const Text('Open a broken link'),

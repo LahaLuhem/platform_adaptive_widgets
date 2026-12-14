@@ -5,9 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-import '/app/router/app_route.dart';
+import '/app/root_tab.dart';
 
-/// The `errorBuilder` target for [AppRouter]. Not a route, so it has no [AppRoute] case: unmatched locations
+/// The `errorBuilder` target for [AppRouter]. Not a tab, so it has no [RootTab] case: unmatched locations
 /// land here instead of the framework's red error page.
 class const ErrorView({
   /// What go_router tripped on, when it says.
@@ -36,7 +36,7 @@ class const ErrorView({
                 ),
                 if (routingError != null) Text(routingError.message, textAlign: .center),
                 PlatformButton(
-                  onPressed: () => context.goNamed(AppRoute.catalog.name),
+                  onPressed: () => context.goNamed(RootTab.catalog.name),
                   emphasis: .high,
                   child: const Text('Back to Catalog'),
                 ),

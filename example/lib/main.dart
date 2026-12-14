@@ -64,7 +64,7 @@ class _ExampleAppState() extends State<_ExampleApp> {
   /// (the `system` case).
   Brightness? _cupertinoBrightnessFor(ThemeMode themeMode) => switch (themeMode) {
     ThemeMode.system => null,
-    ThemeMode.light => Brightness.light,
-    ThemeMode.dark => Brightness.dark,
+    ThemeMode.light => .light,
+    ThemeMode.dark => .dark,
   };
 }

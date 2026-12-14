@@ -10,6 +10,7 @@ import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/uri_converter.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:collection/collection.dart';
 
 import 'rtl.dart';
 
@@ -108,6 +109,19 @@ extension RtlLooks on Rtl {
     .mirroredOnMaterial => 'Material',
     .mirroredOnCupertino => 'Cupertino',
   };
+}
+
+/// Every name each icon goes by: all the names its catalog gives its code point, in catalog order.
+final class IconNames(final List<CatalogIcon> _catalogIcons) {
+  late final Map<({Catalog catalog, int codePoint}), List<CatalogIcon>> _iconsOfCodePoint =
+      _catalogIcons.groupListsBy(_codePoint);
+
+  /// [catalogIcon]'s names, its own included.
+  Iterable<String> of(CatalogIcon catalogIcon) =>
+      _iconsOfCodePoint[_codePoint(catalogIcon)]!.map((icon) => icon.name);
+
+  static ({Catalog catalog, int codePoint}) _codePoint(CatalogIcon catalogIcon) =>
+      (catalog: catalogIcon.catalog, codePoint: catalogIcon.codePoint);
 }
 
 /// An icon left out, and why.

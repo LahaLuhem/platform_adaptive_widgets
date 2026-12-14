@@ -1,11 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-import '/features/about/views/about_view.dart';
-import '/features/catalog/views/catalog_view.dart';
+import '/app/root_tab.dart';
 import '/features/core/data/models/app_args.dart';
-import '/features/root/data/enums/root_tab.dart';
-import '/features/showcase/views/showcase_view.dart';
 
 /// Managed-mode tab shell (the `main.dart` entry point): [PlatformTabScaffold] owns the selected-tab
 /// state and caches each tab's `view`.
@@ -20,11 +17,7 @@ class const RootTabsView({super.key}) extends StatelessWidget {
           inactiveIcon: tab.inactiveIcon,
           activeIcon: tab.activeIcon,
           label: tab.label,
-          view: switch (tab) {
-            .catalog => const CatalogView(),
-            .showcase => const ShowcaseView(),
-            .about => const AboutView(args: _args),
-          },
+          view: tab.view(_args),
         ),
     ],
   );
