@@ -16,15 +16,18 @@ dart run tool/generate_icons.dart
 ```
 
 Pair icons in [`icons/pairs.dart`](./icons/pairs.dart) by
-[the pairing rules](../doc/icons/README.md), or leave one out in
-[`icons/left_out.dart`](./icons/left_out.dart) with why, then run it. It checks every entry against
-material_ui's and cupertino_ui's icon catalogs first, so a typo or a missing right-to-left call
-stops it before it writes anything. Then it rewrites every file that starts with
-`// Generated from tool/icons/pairs.dart`, and the JSONL files in [`doc/icons/`](../doc/icons/),
-which can't carry that comment.
+[the pairing rules](../doc/icons/README.md), then run the generator. An icon with no counterpart
+needs nothing, and [`icons/left_out.dart`](./icons/left_out.dart) takes one left out for another
+reason, with why.
+
+The generator checks every entry against material_ui's and cupertino_ui's icon catalogs first, so a
+typo or a missing right-to-left call stops it before it writes anything. Then it rewrites every file
+that starts with `// Generated from tool/icons/pairs.dart`, and the JSONL files in
+[`doc/icons/`](../doc/icons/), which can't carry that comment.
 
 Don't edit those files by hand. The icons guard in `test/guards/` fails CI when one doesn't match
-the table, so a hand edit or a forgotten run can't land.
+the table, so a hand edit or a forgotten run can't land. After a catalog release, it names the new
+icons.
 
 ## Size check
 

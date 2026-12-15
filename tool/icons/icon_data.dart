@@ -38,7 +38,7 @@ String iconIndexSource(IconTable iconTable) {
 }
 
 /// Every icon of both catalogs, in catalog order, with its styles and other names on one line: the
-/// getters that draw it, why it's left out, or that nobody has looked at it yet.
+/// getters that draw it, why it's left out, or `unpaired` when the table pairs it with nothing.
 String iconLedgerSource(IconTable iconTable) {
   final namesOf = IconNames(iconTable.catalogIcons).of;
   final gettersOfBase = <(Catalog, String), List<String>>{};
@@ -65,10 +65,20 @@ String iconLedgerSource(IconTable iconTable) {
         )) {
           (final getters?, _) => {'status': 'paired', 'getters': getters},
           (_, final reason?) => {'status': 'leftOut', 'why': reason},
-          _ => {'status': 'notLookedAt'},
+          _ => {'status': 'unpaired'},
         },
       },
   ]);
+}
+
+/// What [ledger] files that [committedLedger] doesn't, as `catalog icon`: what a catalog release added.
+Set<String> iconsNewSince(String committedLedger, String ledger) {
+  Set<String> filed(String jsonl) => {
+    for (final line in _jsonl.decode(jsonl).cast<Map<String, Object?>>())
+      '${line['catalog']} ${line['icon']}',
+  };
+
+  return filed(ledger).difference(filed(committedLedger));
 }
 
 const _jsonl = JsonlCodec();

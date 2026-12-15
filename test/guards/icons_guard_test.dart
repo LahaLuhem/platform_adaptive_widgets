@@ -37,13 +37,19 @@ void main() {
     });
 
     test('the committed ledger is what the generator writes', () {
+      final committed = File(iconLedgerPath).readAsStringSync();
+      final ledger = iconLedgerSource(iconTable);
+      final added = iconsNewSince(committed, ledger);
+      final whatsNew = added.isEmpty
+          ? ''
+          : 'The catalogs add ${added.join(', ')}. Pair any that has a counterpart in $tablePath. ';
+
       check(
         because:
-            'Edit $tablePath or $leftOutPath, never $iconLedgerPath. A catalog release changes it '
-            'too, so run '
-            '`flutter pub upgrade`, then `dart run tool/generate_icons.dart`.',
-        File(iconLedgerPath).readAsStringSync(),
-      ).equals(iconLedgerSource(iconTable));
+            '${whatsNew}Edit $tablePath or $leftOutPath, never $iconLedgerPath, then run '
+            '`dart run tool/generate_icons.dart`.',
+        committed,
+      ).equals(ledger);
     });
 
     test("the example's entries are what the generator writes", () {
