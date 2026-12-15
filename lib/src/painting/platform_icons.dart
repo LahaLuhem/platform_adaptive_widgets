@@ -74,12 +74,6 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.back,
   };
 
-  /// [Icons.battery_charging_full_outlined] on Material, [CupertinoIcons.battery_charging] on Cupertino.
-  static IconData get batteryCharging => switch (designLanguage) {
-    .material => Icons.battery_charging_full_outlined,
-    .cupertino => CupertinoIcons.battery_charging,
-  };
-
   /// [Icons.battery_0_bar_outlined] on Material, [CupertinoIcons.battery_0] on Cupertino. Mirrored in
   /// right-to-left on Cupertino.
   static IconData get batteryEmpty => switch (designLanguage) {
@@ -349,10 +343,16 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.textformat_size,
   };
 
-  /// [Icons.today_outlined] on Material, [CupertinoIcons.calendar_today] on Cupertino.
+  /// [Icons.today_outlined] on Material, [CupertinoIcons.calendar_today] on Cupertino. Mirrored in right-to-left
+  /// on Cupertino.
   static IconData get today => switch (designLanguage) {
     .material => Icons.today_outlined,
-    .cupertino => CupertinoIcons.calendar_today,
+    .cupertino => const IconData(
+      0xf8b6,
+      fontFamily: CupertinoIcons.iconFont,
+      fontPackage: CupertinoIcons.iconFontPackage,
+      matchTextDirection: true,
+    ),
   };
 
   /// [Icons.tornado_outlined] on Material, [CupertinoIcons.tornado] on Cupertino.
@@ -1329,12 +1329,6 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.cloud_fog,
   };
 
-  /// [Icons.folder_open_outlined] on Material, [CupertinoIcons.folder_open] on Cupertino.
-  static IconData get folderOpen => switch (designLanguage) {
-    .material => Icons.folder_open_outlined,
-    .cupertino => CupertinoIcons.folder_open,
-  };
-
   /// [Icons.sports_esports_outlined] on Material, [CupertinoIcons.gamecontroller] on Cupertino.
   static IconData get gameController => switch (designLanguage) {
     .material => Icons.sports_esports_outlined,
@@ -1697,19 +1691,29 @@ abstract final class PlatformIcons {
   };
 
   /// [Icons.volume_off_outlined] on Material, [CupertinoIcons.speaker_slash] on Cupertino. Mirrored
-  /// in right-to-left on Material.
+  /// in right-to-left on both looks.
   ///
   /// Material draws no outline speaker, so both its getters are solid.
   static IconData get mute => switch (designLanguage) {
     .material => const IconData(0xf4a7, fontFamily: 'MaterialIcons', matchTextDirection: true),
-    .cupertino => CupertinoIcons.speaker_slash,
+    .cupertino => const IconData(
+      0xf7ee,
+      fontFamily: CupertinoIcons.iconFont,
+      fontPackage: CupertinoIcons.iconFontPackage,
+      matchTextDirection: true,
+    ),
   };
 
   /// [Icons.volume_off] on Material, [CupertinoIcons.speaker_slash_fill] on Cupertino. Mirrored in right-to-left
-  /// on Material.
+  /// on both looks.
   static IconData get muteFill => switch (designLanguage) {
     .material => const IconData(0xe6c4, fontFamily: 'MaterialIcons', matchTextDirection: true),
-    .cupertino => CupertinoIcons.speaker_slash_fill,
+    .cupertino => const IconData(
+      0xf3b9,
+      fontFamily: CupertinoIcons.iconFont,
+      fontPackage: CupertinoIcons.iconFontPackage,
+      matchTextDirection: true,
+    ),
   };
 
   /// [Icons.create_new_folder_outlined] on Material, [CupertinoIcons.folder_badge_plus] on Cupertino.

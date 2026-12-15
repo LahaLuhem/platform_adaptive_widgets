@@ -7,7 +7,6 @@
 {"holder":"PlatformIcons","getter":"archiveFill","material":"archive","cupertino":"archivebox_fill","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"airplane","material":"flight_outlined","cupertino":"airplane","mirrors":["cupertino"],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"back","material":"arrow_back_outlined","cupertino":"back","mirrors":["material","cupertino"],"otherNames":["chevron_back"]}
-{"holder":"PlatformIcons","getter":"batteryCharging","material":"battery_charging_full_outlined","cupertino":"battery_charging","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"batteryEmpty","material":"battery_0_bar_outlined","cupertino":"battery_0","mirrors":["cupertino"],"otherNames":["battery_empty"]}
 {"holder":"PlatformIcons","getter":"batteryFull","material":"battery_full_outlined","cupertino":"battery_100","mirrors":["cupertino"],"otherNames":["battery_full"]}
 {"holder":"PlatformIcons","getter":"batteryLow","material":"battery_2_bar_outlined","cupertino":"battery_25","mirrors":["cupertino"],"otherNames":["battery_25_percent"]}
@@ -47,7 +46,7 @@
 {"holder":"PlatformIcons","getter":"rotateRightFill","material":"rotate_right","cupertino":"rotate_right_fill","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"spellCheck","material":"spellcheck_outlined","cupertino":"textformat_abc_dottedunderline","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"textSize","material":"format_size_outlined","cupertino":"textformat_size","mirrors":[],"otherNames":[]}
-{"holder":"PlatformIcons","getter":"today","material":"today_outlined","cupertino":"calendar_today","mirrors":[],"otherNames":[]}
+{"holder":"PlatformIcons","getter":"today","material":"today_outlined","cupertino":"calendar_today","mirrors":["cupertino"],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"tornado","material":"tornado_outlined","cupertino":"tornado","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"tree","material":"park_outlined","cupertino":"tree","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"umbrella","material":"umbrella_outlined","cupertino":"umbrella","mirrors":[],"otherNames":[]}
@@ -189,7 +188,6 @@
 {"holder":"PlatformIcons","getter":"flaskFill","material":"science","cupertino":"lab_flask_solid","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"floppyDisk","material":"save_outlined","cupertino":"floppy_disk","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"fog","material":"foggy","cupertino":"cloud_fog","mirrors":[],"otherNames":[]}
-{"holder":"PlatformIcons","getter":"folderOpen","material":"folder_open_outlined","cupertino":"folder_open","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"gameController","material":"sports_esports_outlined","cupertino":"gamecontroller","mirrors":[],"otherNames":["game_controller"]}
 {"holder":"PlatformIcons","getter":"gameControllerFill","material":"sports_esports","cupertino":"gamecontroller_fill","mirrors":[],"otherNames":["game_controller_solid"]}
 {"holder":"PlatformIcons","getter":"globe","material":"language_outlined","cupertino":"globe","mirrors":[],"otherNames":[]}
@@ -245,8 +243,8 @@
 {"holder":"PlatformIcons","getter":"moveToInbox","material":"move_to_inbox_outlined","cupertino":"tray_arrow_down","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"moveToInboxFill","material":"move_to_inbox","cupertino":"tray_arrow_down_fill","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"music","material":"music_note_outlined","cupertino":"music_note","mirrors":[],"otherNames":[]}
-{"holder":"PlatformIcons","getter":"mute","material":"volume_off_outlined","cupertino":"speaker_slash","mirrors":["material"],"otherNames":[]}
-{"holder":"PlatformIcons","getter":"muteFill","material":"volume_off","cupertino":"speaker_slash_fill","mirrors":["material"],"otherNames":[]}
+{"holder":"PlatformIcons","getter":"mute","material":"volume_off_outlined","cupertino":"speaker_slash","mirrors":["material","cupertino"],"otherNames":[]}
+{"holder":"PlatformIcons","getter":"muteFill","material":"volume_off","cupertino":"speaker_slash_fill","mirrors":["material","cupertino"],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"newFolder","material":"create_new_folder_outlined","cupertino":"folder_badge_plus","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"newFolderFill","material":"create_new_folder","cupertino":"folder_fill_badge_plus","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"notifications","material":"notifications_outlined","cupertino":"bell","mirrors":[],"otherNames":[]}

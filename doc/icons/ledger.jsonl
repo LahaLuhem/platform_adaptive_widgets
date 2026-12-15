@@ -240,7 +240,7 @@
 {"catalog":"material","icon":"battery_5_bar","names":["battery_5_bar"],"status":"unpaired"}
 {"catalog":"material","icon":"battery_6_bar","names":["battery_6_bar"],"status":"unpaired"}
 {"catalog":"material","icon":"battery_alert","names":["battery_alert"],"status":"unpaired"}
-{"catalog":"material","icon":"battery_charging_full","names":["battery_charging_full"],"status":"paired","getters":["PlatformIcons.batteryCharging"]}
+{"catalog":"material","icon":"battery_charging_full","names":["battery_charging_full"],"status":"unpaired"}
 {"catalog":"material","icon":"battery_full","names":["battery_full"],"status":"paired","getters":["PlatformIcons.batteryFull"]}
 {"catalog":"material","icon":"battery_saver","names":["battery_saver"],"status":"unpaired"}
 {"catalog":"material","icon":"battery_std","names":["battery_std"],"status":"unpaired"}
@@ -814,7 +814,7 @@
 {"catalog":"material","icon":"folder_copy","names":["folder_copy"],"status":"unpaired"}
 {"catalog":"material","icon":"folder_delete","names":["folder_delete"],"status":"unpaired"}
 {"catalog":"material","icon":"folder_off","names":["folder_off"],"status":"unpaired"}
-{"catalog":"material","icon":"folder_open","names":["folder_open"],"status":"paired","getters":["PlatformIcons.folderOpen"]}
+{"catalog":"material","icon":"folder_open","names":["folder_open"],"status":"unpaired"}
 {"catalog":"material","icon":"folder_shared","names":["folder_shared"],"status":"paired","getters":["PlatformIcons.sharedFolder","PlatformIcons.sharedFolderFill"]}
 {"catalog":"material","icon":"folder_special","names":["folder_special"],"status":"unpaired"}
 {"catalog":"material","icon":"folder_zip","names":["folder_zip"],"status":"unpaired"}
@@ -2212,7 +2212,7 @@
 {"catalog":"cupertino","icon":"phone_solid","names":["phone_solid","phone_fill"],"status":"paired","getters":["PlatformIcons.phoneFill"]}
 {"catalog":"cupertino","icon":"down_arrow","names":["down_arrow","arrow_down"],"status":"paired","getters":["PlatformIcons.arrowDown"]}
 {"catalog":"cupertino","icon":"up_arrow","names":["up_arrow","arrow_up"],"status":"paired","getters":["PlatformIcons.arrowUp"]}
-{"catalog":"cupertino","icon":"battery_charging","names":["battery_charging"],"status":"paired","getters":["PlatformIcons.batteryCharging"]}
+{"catalog":"cupertino","icon":"battery_charging","names":["battery_charging"],"status":"leftOut","why":"Draws the full battery, with no bolt"}
 {"catalog":"cupertino","icon":"battery_empty","names":["battery_empty","battery_0"],"status":"paired","getters":["PlatformIcons.batteryEmpty"]}
 {"catalog":"cupertino","icon":"battery_full","names":["battery_full","battery_100"],"status":"paired","getters":["PlatformIcons.batteryFull"]}
 {"catalog":"cupertino","icon":"battery_75_percent","names":["battery_75_percent"],"status":"unpaired"}
@@ -2235,7 +2235,7 @@
 {"catalog":"cupertino","icon":"collections_solid","names":["collections_solid","rectangle_stack_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"folder","names":["folder"],"status":"paired","getters":["PlatformIcons.folder"]}
 {"catalog":"cupertino","icon":"folder_solid","names":["folder_solid","folder_fill"],"status":"paired","getters":["PlatformIcons.folderFill"]}
-{"catalog":"cupertino","icon":"folder_open","names":["folder_open"],"status":"paired","getters":["PlatformIcons.folderOpen"]}
+{"catalog":"cupertino","icon":"folder_open","names":["folder_open"],"status":"leftOut","why":"Draws the closed folder"}
 {"catalog":"cupertino","icon":"delete","names":["delete","trash"],"status":"paired","getters":["PlatformIcons.delete"]}
 {"catalog":"cupertino","icon":"delete_solid","names":["delete_solid","trash_fill"],"status":"paired","getters":["PlatformIcons.deleteFill"]}
 {"catalog":"cupertino","icon":"delete_simple","names":["delete_simple"],"status":"unpaired"}
