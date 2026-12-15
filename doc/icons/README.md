@@ -10,7 +10,7 @@ and [what it leaves out](../../tool/icons/left_out.dart):
 | File | One line per |
 |---|---|
 | [`index.jsonl`](index.jsonl) | Getter: its icons, the looks that mirror it, and every other name that leads to it |
-| [`ledger.jsonl`](ledger.jsonl) | Catalog icon: the getters that draw it, why it's left out, or that nobody has looked at it yet |
+| [`ledger.jsonl`](ledger.jsonl) | Catalog icon: the getters that draw it, why it's left out, or `unpaired` |
 
 <a id="which-icons"></a>
 
@@ -100,10 +100,13 @@ draws upright dots everywhere, `PlatformIcons.more` upright on Android and level
 
 ## Left out
 
-An idea missing on one side stays out, and [`left_out.dart`](../../tool/icons/left_out.dart) says
-why in a few words, like "no Cupertino counterpart". The [ledger](ledger.jsonl) then tells "looked
-at, left out" from "not looked at yet". Where these rules don't decide, it's the package's call, and
-the entry says that too. One entry covers every style and name of an icon.
+An idea missing on one side stays out, and the [ledger](ledger.jsonl) files its icons as
+`unpaired`. [`left_out.dart`](../../tool/icons/left_out.dart) is only for an icon left out for
+another reason, like a drawing another name already covers, and says why in a few words. Where these
+rules don't decide, it's the package's call, and the entry says that too. One entry covers every
+style and name of an icon.
+
+When a catalog release adds icons, the icons guard fails and names them, so none lands unseen.
 
 <a id="finding-names"></a>
 

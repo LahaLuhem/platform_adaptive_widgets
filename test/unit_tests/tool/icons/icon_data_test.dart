@@ -33,6 +33,11 @@ Map<String, String> _ledger(String jsonl, String catalog) => {
     },
 };
 
+/// [jsonl] without [catalog]'s [icon], as a ledger written before a release added it.
+String _without(String jsonl, String catalog, String icon) => const JsonlCodec().encode(
+  _lines(jsonl).where((line) => (line['catalog'], line['icon']) != (catalog, icon)).toList(),
+);
+
 /// The names of [icon]'s ledger line in [jsonl].
 String _ledgerNames(String jsonl, String icon) =>
     _sorted(_lines(jsonl).singleWhere((line) => line['icon'] == icon)['names']);
@@ -73,8 +78,7 @@ void main() {
 
   Bdd(feature)
       .scenario(
-        'files every catalog icon once: paired with its getters, left out with why, or not '
-        'looked at yet',
+        'files every catalog icon once: paired with its getters, left out with why, or unpaired',
       )
       .given('2 pairs, a glyph that shares a Cupertino icon with one of them, and a left-out icon')
       .when('the generator writes the ledger')
@@ -93,26 +97,42 @@ void main() {
         );
 
         check(_ledger(ledger, 'material')).deepEquals({
-          'add': 'notLookedAt',
+          'add': 'unpaired',
           'add_box': 'left out: no Cupertino counterpart',
-          'bookmark_border': 'notLookedAt',
+          'bookmark_border': 'unpaired',
           'close': 'paired PlatformIcons.close',
-          'delete': 'notLookedAt',
-          'favorite': 'notLookedAt',
-          'favorite_border': 'notLookedAt',
+          'delete': 'unpaired',
+          'favorite': 'unpaired',
+          'favorite_border': 'unpaired',
           'more_horiz': 'paired PlatformGlyphs.ellipsis',
           'more_vert': 'paired PlatformIcons.more',
         });
         check(_ledger(ledger, 'cupertino')).deepEquals({
-          'add': 'notLookedAt',
+          'add': 'unpaired',
           'ellipsis': 'paired PlatformIcons.more, PlatformGlyphs.ellipsis',
-          'ellipsis_vertical': 'notLookedAt',
-          'heart': 'notLookedAt',
-          'heart_fill': 'notLookedAt',
-          'trash': 'notLookedAt',
-          'trash_fill': 'notLookedAt',
+          'ellipsis_vertical': 'unpaired',
+          'heart': 'unpaired',
+          'heart_fill': 'unpaired',
+          'trash': 'unpaired',
+          'trash_fill': 'unpaired',
           'xmark': 'paired PlatformIcons.close',
         });
         check(_ledgerNames(ledger, 'bookmark_border')).equals('bookmark_border bookmark_outline');
+      });
+
+  Bdd(feature)
+      .scenario('names the icons a catalog release adds, not the ones the table filed differently')
+      .given('a committed ledger without the Cupertino add, from a table that paired nothing')
+      .when('the table pairs close and the ledger is written again')
+      .then('only the Cupertino add is new, though Material has an add and close changed status')
+      .run((_) {
+        final committed = _without(iconLedgerSource(readFakeTable()), 'cupertino', 'add');
+        final ledger = iconLedgerSource(
+          readFakeTable(
+            pairsSource: "'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed)",
+          ),
+        );
+
+        check(iconsNewSince(committed, ledger)).deepEquals({'cupertino add'});
       });
 }

@@ -2,7 +2,7 @@
 // ignore_for_file: prefer-match-file-name
 
 /// What `PlatformIcons` and `PlatformGlyphs` are generated from, paired by `doc/icons/README.md`.
-/// What has no pair goes in `left_out.dart`.
+/// An icon left out for more than a missing counterpart goes in `left_out.dart`.
 /// The generator reads this file as text, it never runs.
 library;
 
