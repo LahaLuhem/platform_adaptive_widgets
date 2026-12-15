@@ -61,6 +61,24 @@ Future<T?> showPlatformSheet<T>({
   bool useSafeArea = kDefaultUseSafeArea,
   Color? backgroundColor,
   RouteSettings? routeSettings,
+}) => _showSheet<T>(
+  context: context,
+  builder: builder,
+  appBarBuilder: appBarBuilder,
+  unsavedChanges: unsavedChanges,
+  useSafeArea: useSafeArea,
+  backgroundColor: backgroundColor,
+  routeSettings: routeSettings,
+);
+
+Future<T?> _showSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  required PlatformAppBarData Function(BuildContext context)? appBarBuilder,
+  required PlatformUnsavedChanges? unsavedChanges,
+  required bool useSafeArea,
+  required Color? backgroundColor,
+  required RouteSettings? routeSettings,
 }) => switch (designLanguage) {
   .material => showModalBottomSheet<T>(
     context: context,
