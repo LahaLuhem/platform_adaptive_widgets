@@ -59,34 +59,60 @@ Future<T?> showPlatformRawModalBottomSheet<T>({
     hasCupertinoBuilder: cupertinoBuilder != null,
   );
 
-  return switch (designLanguage) {
-    .material => showMaterialSheetRoute(
-      context: context,
-      builder: materialBuilder ?? builder!,
-      materialModalBottomSheetData: materialModalBottomSheetData,
-      anchorPoint: anchorPoint,
-      barrierColor: barrierColor,
-      barrierDismissible: barrierDismissible,
-      routeSettings: routeSettings,
-      useRootNavigator: useRootNavigator,
-      requestFocus: requestFocus,
-    ),
-    .cupertino => showModalSheet<T>(
-      context: context,
-      // Sized to the content, and paints nothing around it.
-      builder: (context) => Sheet(child: (cupertinoBuilder ?? builder!)(context)),
-      useRootNavigator: useRootNavigator ?? kDefaultUseRootNavigator,
-      barrierDismissible: barrierDismissible,
-      // Always, as on iOS. A PopScope in the content can still ask first.
-      swipeDismissible: true,
-      // Without a label, a screen reader gets no dismiss on the barrier.
-      barrierLabel: CupertinoLocalizations.of(context).modalBarrierDismissLabel,
-      // smooth_sheets would paint a dynamic colour's light value in dark mode too.
-      barrierColor: CupertinoDynamicColor.resolve(
-        barrierColor ?? kCupertinoModalBarrierColor,
-        context,
-      ),
-      routeSettings: routeSettings,
-    ),
-  };
+  return _showRawModalBottomSheet<T>(
+    context: context,
+    builder: switch (designLanguage) {
+      .material => materialBuilder ?? builder!,
+      .cupertino => cupertinoBuilder ?? builder!,
+    },
+    anchorPoint: anchorPoint,
+    barrierColor: barrierColor,
+    barrierDismissible: barrierDismissible,
+    routeSettings: routeSettings,
+    useRootNavigator: useRootNavigator,
+    requestFocus: requestFocus,
+    materialModalBottomSheetData: materialModalBottomSheetData,
+  );
 }
+
+// Takes the one builder its look uses, since a call handing over both would trip the AOT-pruning guard.
+Future<T?> _showRawModalBottomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  required Offset? anchorPoint,
+  required Color? barrierColor,
+  required bool barrierDismissible,
+  required RouteSettings? routeSettings,
+  required bool? useRootNavigator,
+  required bool? requestFocus,
+  required MaterialModalBottomSheetData materialModalBottomSheetData,
+}) => switch (designLanguage) {
+  .material => showMaterialSheetRoute(
+    context: context,
+    builder: builder,
+    materialModalBottomSheetData: materialModalBottomSheetData,
+    anchorPoint: anchorPoint,
+    barrierColor: barrierColor,
+    barrierDismissible: barrierDismissible,
+    routeSettings: routeSettings,
+    useRootNavigator: useRootNavigator,
+    requestFocus: requestFocus,
+  ),
+  .cupertino => showModalSheet<T>(
+    context: context,
+    // Sized to the content, and paints nothing around it.
+    builder: (context) => Sheet(child: builder(context)),
+    useRootNavigator: useRootNavigator ?? kDefaultUseRootNavigator,
+    barrierDismissible: barrierDismissible,
+    // Always, as on iOS. A PopScope in the content can still ask first.
+    swipeDismissible: true,
+    // Without a label, a screen reader gets no dismiss on the barrier.
+    barrierLabel: CupertinoLocalizations.of(context).modalBarrierDismissLabel,
+    // smooth_sheets would paint a dynamic colour's light value in dark mode too.
+    barrierColor: CupertinoDynamicColor.resolve(
+      barrierColor ?? kCupertinoModalBarrierColor,
+      context,
+    ),
+    routeSettings: routeSettings,
+  ),
+};
