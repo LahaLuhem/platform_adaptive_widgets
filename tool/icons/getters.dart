@@ -1,7 +1,6 @@
 /// Writes `PlatformIcons` and `PlatformGlyphs` from a checked table.
 library;
 
-import 'rtl.dart';
 import 'table.dart';
 
 /// Where the generated getters go.
@@ -11,11 +10,14 @@ const _pageWidth = 100;
 const _docPrefix = '  ///';
 const _docs = 'https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc';
 
-/// [iconTable] as the getters' source: `PlatformIcons` from its pairs, `PlatformGlyphs` from its
-/// glyphs, with a getter per entry and per fill twin, in table order.
+/// [iconTable] as the getters' source: each of its getters in its class, in table order.
 String platformIconsSource(IconTable iconTable) {
-  final iconGetters = _getters(iconTable.pairs);
-  final glyphGetters = _getters(iconTable.glyphs);
+  List<String> getterSources(String holder) => iconTable.getters
+      .where((getter) => getter.holder == holder)
+      .map(_getter)
+      .toList(growable: false);
+  final iconGetters = getterSources('PlatformIcons');
+  final glyphGetters = getterSources('PlatformGlyphs');
 
   return [
     '// Generated from tool/icons/pairs.dart: edit that, then `dart run tool/generate_icons.dart`.',
@@ -30,59 +32,35 @@ String platformIconsSource(IconTable iconTable) {
       '',
     ],
     "/// Icons that draw Material's icon or Cupertino's, whichever look `designLanguage` picks. The pairs",
-    '/// follow [the pairing rules]($_docs/icon_pairing.md).',
+    '/// follow [the pairing rules]($_docs/icons/README.md).',
     '///',
     "/// A release build keeps only its own look's icons ([measured]($_docs/costs.md#icon-per-look)).",
     ..._class('PlatformIcons', iconGetters),
     '',
-    '/// Icons that draw one shape on both looks, named by the shape ([the rules]($_docs/icon_pairing.md#glyphs)).',
+    '/// Icons that draw one shape on both looks, named by the shape ([the rules]($_docs/icons/README.md#glyphs)).',
     '/// [PlatformIcons] pairs by meaning instead.',
     ..._class('PlatformGlyphs', glyphGetters),
     '',
   ].join('\n');
 }
 
-/// A getter per entry in [tablePairs] and per fill twin.
-List<String> _getters(List<TablePair> tablePairs) => tablePairs
-    .expand((tablePair) {
-      final fill = tablePair.fill;
-
-      return [
-        _getter(
-          tablePair.getter,
-          tablePair.material,
-          tablePair.cupertino,
-          tablePair.rtl,
-          note: tablePair.note,
-        ),
-        if (fill != null)
-          _getter('${tablePair.getter}Fill', fill.material, fill.cupertino, tablePair.rtl),
-      ];
-    })
-    .toList(growable: false);
-
 List<String> _class(String className, List<String> getterSources) => getterSources.isEmpty
     ? ['abstract final class $className;']
     : ['abstract final class $className {', getterSources.join('\n\n'), '}'];
 
-String _getter(
-  String getterName,
-  CatalogIcon materialIcon,
-  CatalogIcon cupertinoIcon,
-  Rtl rtl, {
-  String? note,
-}) {
-  final mirroredLooks = rtl.mirroredLooks;
+String _getter(TableGetter getter) {
+  final mirroredLooks = getter.rtl.mirroredLooks;
+  final note = getter.note;
 
   return [
     ..._doc(
-      '[Icons.${materialIcon.name}] on Material, [CupertinoIcons.${cupertinoIcon.name}] on Cupertino.'
+      '[Icons.${getter.material.name}] on Material, [CupertinoIcons.${getter.cupertino.name}] on Cupertino.'
       '${mirroredLooks == null ? '' : ' Mirrored in right-to-left on $mirroredLooks.'}',
     ),
     if (note != null) ...[_docPrefix, ..._doc(note)],
-    '  static IconData get $getterName => switch (designLanguage) {',
-    iconLine('.material =>', materialIcon, mirrored: rtl.mirrorsOn(.material)),
-    iconLine('.cupertino =>', cupertinoIcon, mirrored: rtl.mirrorsOn(.cupertino)),
+    '  static IconData get ${getter.name} => switch (designLanguage) {',
+    iconLine('.material =>', getter.material, mirrored: getter.rtl.mirrorsOn(.material)),
+    iconLine('.cupertino =>', getter.cupertino, mirrored: getter.rtl.mirrorsOn(.cupertino)),
     '  };',
   ].join('\n');
 }

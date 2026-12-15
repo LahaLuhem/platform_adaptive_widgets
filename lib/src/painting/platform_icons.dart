@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart' show Icons;
 import '/src/utils/design_language.dart';
 
 /// Icons that draw Material's icon or Cupertino's, whichever look `designLanguage` picks. The pairs
-/// follow [the pairing rules](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icon_pairing.md).
+/// follow [the pairing rules](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icons/README.md).
 ///
 /// A release build keeps only its own look's icons ([measured](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md#icon-per-look)).
 abstract final class PlatformIcons {
@@ -2642,7 +2642,7 @@ abstract final class PlatformIcons {
   };
 }
 
-/// Icons that draw one shape on both looks, named by the shape ([the rules](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icon_pairing.md#glyphs)).
+/// Icons that draw one shape on both looks, named by the shape ([the rules](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icons/README.md#glyphs)).
 /// [PlatformIcons] pairs by meaning instead.
 abstract final class PlatformGlyphs {
   /// [Icons.inventory_2_outlined] on Material, [CupertinoIcons.archivebox] on Cupertino.

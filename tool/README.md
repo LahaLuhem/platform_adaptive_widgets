@@ -5,7 +5,7 @@ root. None of them ship with the package.
 
 | Tool                                      | What it does                                                    | When to run it                                    |
 |-------------------------------------------|-----------------------------------------------------------------|---------------------------------------------------|
-| [Icon generator](#icon-generator)         | Writes the icon getters and their docs from one table           | After editing `icons/pairs.dart`                  |
+| [Icon generator](#icon-generator)         | Writes the icon getters and their data from the table           | After editing a file in `icons/`                  |
 | [Size check](#size-check)                 | Fails when a release build keeps the look it doesn't draw       | CI runs it on every PR, or try it before you push |
 | [Size report differ](#size-report-differ) | Lists what grew or shrank between 2 builds                      | When measuring what a change costs                |
 
@@ -16,10 +16,12 @@ dart run tool/generate_icons.dart
 ```
 
 Pair icons in [`icons/pairs.dart`](./icons/pairs.dart) by
-[the pairing rules](../doc/icon_pairing.md), then run it. It checks every entry against
+[the pairing rules](../doc/icons/README.md), or leave one out in
+[`icons/left_out.dart`](./icons/left_out.dart) with why, then run it. It checks every entry against
 material_ui's and cupertino_ui's icon catalogs first, so a typo or a missing right-to-left call
 stops it before it writes anything. Then it rewrites every file that starts with
-`// Generated from tool/icons/pairs.dart`.
+`// Generated from tool/icons/pairs.dart`, and the JSONL files in [`doc/icons/`](../doc/icons/),
+which can't carry that comment.
 
 Don't edit those files by hand. The icons guard in `test/guards/` fails CI when one doesn't match
 the table, so a hand edit or a forgotten run can't land.

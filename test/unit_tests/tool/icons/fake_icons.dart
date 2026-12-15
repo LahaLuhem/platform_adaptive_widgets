@@ -48,7 +48,8 @@ IconTable readFakeTable({
   String glyphsSource = '',
   String leftOutSource = '',
 }) => readIconTable(
-  'const pairs = {$pairsSource};\nconst glyphs = {$glyphsSource};\nconst leftOut = [$leftOutSource];',
+  'const pairs = {$pairsSource};\nconst glyphs = {$glyphsSource};',
+  'const leftOut = [$leftOutSource];',
   materialIcons: readCatalog(_materialCatalog, .material),
   cupertinoIcons: readCatalog(_cupertinoCatalog, .cupertino),
 );

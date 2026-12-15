@@ -58,6 +58,7 @@ dev_dependencies:
       ref: main
   flutter_test:
     sdk: flutter
+  monolib_dart: ^0.1.5   # tool/icons/icon_data.dart
   record_use: ^1.1.1   # tool/check_size_regression.dart
   # Analysis
   # dcm check-unused-files lib --exclude-public-api

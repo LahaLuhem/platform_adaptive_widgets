@@ -31,6 +31,9 @@ enum Catalog({required final String className, required final String library}) {
 /// The pairs table, which the generator reads as text.
 const tablePath = 'tool/icons/pairs.dart';
 
+/// What the table leaves out, read the same way.
+const leftOutPath = 'tool/icons/left_out.dart';
+
 final String _root = Directory.current.absolute.path;
 final String? _flutterRoot = Platform.environment['FLUTTER_ROOT'];
 
@@ -43,14 +46,16 @@ final UriConverter _packageUris = AnalysisContextCollection(
 
 /// The repo's table, checked against the catalogs the package resolves.
 Future<IconTable> loadIconTable() async {
-  final (materialSource, cupertinoSource, tableSource) = await (
+  final (materialSource, cupertinoSource, tableSource, leftOutSource) = await (
     Catalog.material.read(),
     Catalog.cupertino.read(),
     File(tablePath).readAsString(),
+    File(leftOutPath).readAsString(),
   ).wait;
 
   return readIconTable(
     tableSource,
+    leftOutSource,
     materialIcons: readCatalog(materialSource, .material),
     cupertinoIcons: readCatalog(cupertinoSource, .cupertino),
   );
@@ -134,6 +139,50 @@ typedef IconTable = ({
   List<LeftOutIcon> leftOut,
   List<CatalogIcon> catalogIcons,
 });
+
+/// A getter the table makes, and the class that holds it.
+typedef TableGetter = ({
+  String holder,
+  String name,
+  CatalogIcon material,
+  CatalogIcon cupertino,
+  Rtl rtl,
+  Set<String> aliases,
+  String? note,
+});
+
+extension TableGetters on IconTable {
+  /// A getter per entry and per fill twin, in table order: pairs in `PlatformIcons`, glyphs in
+  /// `PlatformGlyphs`. A twin mirrors as its entry does, and its aliases and note stay with the entry.
+  List<TableGetter> get getters => [
+    for (final (holder, tablePairs) in [('PlatformIcons', pairs), ('PlatformGlyphs', glyphs)])
+      ...tablePairs.expand((tablePair) {
+        final fill = tablePair.fill;
+
+        return [
+          (
+            holder: holder,
+            name: tablePair.getter,
+            material: tablePair.material,
+            cupertino: tablePair.cupertino,
+            rtl: tablePair.rtl,
+            aliases: tablePair.aliases,
+            note: tablePair.note,
+          ),
+          if (fill != null)
+            (
+              holder: holder,
+              name: '${tablePair.getter}Fill',
+              material: fill.material,
+              cupertino: fill.cupertino,
+              rtl: tablePair.rtl,
+              aliases: const <String>{},
+              note: null,
+            ),
+        ];
+      }),
+  ];
+}
 
 /// What the generator refuses in a table.
 enum TableProblem({required final String meaning}) {
@@ -226,17 +275,26 @@ const _mirroring = 'matchTextDirection';
 // Every Material style's docs say `material icon named "favorite"`, with the style after it.
 final _materialFamily = RegExp('material icon named "([^"]+)"');
 
-/// Reads [tableSource], the pairs table, against each catalog's icons by name.
+/// Reads [tableSource], the pairs table, and [leftOutSource], what it leaves out, against each
+/// catalog's icons by name.
 ///
 /// Throws an [IconTableException] naming every entry it can't place.
 IconTable readIconTable(
-  String tableSource, {
+  String tableSource,
+  String leftOutSource, {
   required Map<String, CatalogIcon> materialIcons,
   required Map<String, CatalogIcon> cupertinoIcons,
-}) => _TableReader(materialIcons, cupertinoIcons).read(tableSource);
+}) => _TableReader(materialIcons, cupertinoIcons).read(tableSource, leftOutSource);
 
 CompilationUnit _parse(String source) =>
     parseString(content: source, featureSet: .latestLanguageVersion()).unit;
+
+/// What each top-level variable in [source] is set to, by name.
+Map<String, Expression?> _initializers(String source) => {
+  for (final declaration in _parse(source).declarations.whereType<TopLevelVariableDeclaration>())
+    for (final variable in declaration.variables.variables)
+      variable.name.lexeme: variable.initializer,
+};
 
 /// Why one entry can't be read, caught where its name is known.
 final class const _EntryProblem(final TableProblem problem) implements Exception;
@@ -250,17 +308,12 @@ final class _TableReader(
 ) {
   final List<TableIssue> _issues = [];
 
-  IconTable read(String tableSource) {
-    final declarations = _parse(tableSource).declarations.whereType<TopLevelVariableDeclaration>();
-    final initializers = {
-      for (final declaration in declarations)
-        for (final variable in declaration.variables.variables)
-          variable.name.lexeme: variable.initializer,
-    };
+  IconTable read(String tableSource, String leftOutSource) {
+    final tableInitializers = _initializers(tableSource);
     final iconTable = switch ((
-      initializers['pairs'],
-      initializers['glyphs'],
-      initializers['leftOut'],
+      tableInitializers['pairs'],
+      tableInitializers['glyphs'],
+      _initializers(leftOutSource)['leftOut'],
     )) {
       (
         SetOrMapLiteral(elements: final pairElements),
@@ -274,7 +327,7 @@ final class _TableReader(
           catalogIcons: [..._materialIcons.values, ..._cupertinoIcons.values],
         ),
       _ => throw const FormatException(
-        'The table needs `pairs` and `glyphs` map literals and a `leftOut` list one.',
+        'The table needs `pairs` and `glyphs` map literals, and the left-out file a `leftOut` list.',
       ),
     };
 

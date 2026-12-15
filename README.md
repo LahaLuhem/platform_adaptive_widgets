@@ -224,9 +224,11 @@ Icon(PlatformIcons.close) // Icons.close_outlined on Material, CupertinoIcons.xm
 ```
 
 Add [`cupertino_icons`](https://pub.dev/packages/cupertino_icons) to your app, which the package
-leaves to you.
-[The index](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/icons.md#index)
-lists every getter under each name that leads to it.
+leaves to you. The
+[API docs](https://pub.dev/documentation/platform_adaptive_widgets/latest/platform_adaptive_widgets/PlatformIcons-class.html)
+list every getter, and the example's Icons tab draws and searches them.
+[`doc/icons/`](https://github.com/LahaLuhem/platform_adaptive_widgets/tree/master/doc/icons) holds
+the pairing rules and the data behind them.
 
 <details>
 <summary><b>Utilities</b>: generic platform widgets, theme access, value selectors, extensions, and models</summary>

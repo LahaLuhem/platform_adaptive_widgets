@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/icons/entries.dart';
 import '../../tool/icons/getters.dart';
-import '../../tool/icons/icons_doc.dart';
+import '../../tool/icons/icon_data.dart';
 import '../../tool/icons/table.dart';
 
 void main() {
@@ -28,13 +28,22 @@ void main() {
       ).equals(platformIconsSource(iconTable));
     });
 
-    test('the committed index and ledger are what the generator writes', () {
+    test('the committed index is what the generator writes', () {
       check(
         because:
-            'Edit $tablePath, never $iconsDocPath. A catalog release changes it too, so run '
+            'Edit $tablePath, never $iconIndexPath, then run `dart run tool/generate_icons.dart`.',
+        File(iconIndexPath).readAsStringSync(),
+      ).equals(iconIndexSource(iconTable));
+    });
+
+    test('the committed ledger is what the generator writes', () {
+      check(
+        because:
+            'Edit $tablePath or $leftOutPath, never $iconLedgerPath. A catalog release changes it '
+            'too, so run '
             '`flutter pub upgrade`, then `dart run tool/generate_icons.dart`.',
-        File(iconsDocPath).readAsStringSync(),
-      ).equals(iconsDocSource(iconTable));
+        File(iconLedgerPath).readAsStringSync(),
+      ).equals(iconLedgerSource(iconTable));
     });
 
     test("the example's entries are what the generator writes", () {

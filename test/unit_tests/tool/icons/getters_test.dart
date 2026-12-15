@@ -1,4 +1,3 @@
-import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:bdd_framework/bdd_framework.dart';
 import 'package:checks/checks.dart';
@@ -6,6 +5,7 @@ import 'package:checks/checks.dart';
 import '../../../../tool/icons/getters.dart';
 import '../../../../tool/icons/rtl.dart';
 import '../../../../tool/icons/table.dart';
+import 'generated_getters.dart';
 
 CatalogIcon _icon(Catalog catalog, String name, int codePoint, {bool mirrors = false}) => (
   catalog: catalog,
@@ -22,41 +22,24 @@ CatalogIcon _icon(Catalog catalog, String name, int codePoint, {bool mirrors = f
   },
 );
 
-TablePair _pair(
-  String getter,
-  CatalogIcon material,
-  CatalogIcon cupertino, {
-  Rtl rtl = .fixed,
-  ({CatalogIcon material, CatalogIcon cupertino})? fill,
-}) => (
+TablePair _pair(String getter, CatalogIcon material, CatalogIcon cupertino, {Rtl rtl = .fixed}) => (
   getter: getter,
   material: material,
   cupertino: cupertino,
   rtl: rtl,
-  fill: fill,
+  fill: null,
   aliases: const {},
   note: null,
 );
 
 final _close = _icon(.material, 'close', 0xe001);
 final _xmark = _icon(.cupertino, 'xmark', 0xf001);
-final _favoriteBorder = _icon(.material, 'favorite_border', 0xe002);
-final _heart = _icon(.cupertino, 'heart', 0xf002);
-final _favorite = _icon(.material, 'favorite', 0xe003);
-final _heartFill = _icon(.cupertino, 'heart_fill', 0xf003);
+final _moreHoriz = _icon(.material, 'more_horiz', 0xe004);
+final _ellipsis = _icon(.cupertino, 'ellipsis', 0xf004);
 
 final IconTable _table = (
-  pairs: [
-    _pair('close', _close, _xmark),
-    _pair('favorite', _favoriteBorder, _heart, fill: (material: _favorite, cupertino: _heartFill)),
-  ],
-  glyphs: [
-    _pair(
-      'ellipsis',
-      _icon(.material, 'more_horiz', 0xe004),
-      _icon(.cupertino, 'ellipsis', 0xf004),
-    ),
-  ],
+  pairs: [_pair('close', _close, _xmark)],
+  glyphs: [_pair('ellipsis', _moreHoriz, _ellipsis)],
   leftOut: [],
   catalogIcons: [],
 );
@@ -64,12 +47,9 @@ final IconTable _table = (
 IconTable _tableOf(List<TablePair> pairs) =>
     (pairs: pairs, glyphs: [], leftOut: [], catalogIcons: []);
 
-CompilationUnit _parse(String source) =>
-    parseString(content: source, featureSet: .latestLanguageVersion()).unit;
-
 /// The static getters [className] declares in [source].
 List<String> _getterNames(String source, String className) =>
-    _parse(source).declarations
+    parseSource(source).declarations
         .whereType<ClassDeclaration>()
         .singleWhere((declaration) => declaration.namePart.typeName.lexeme == className)
         .body
@@ -86,22 +66,7 @@ const _fixedCopy = 'a fixed copy';
 /// What [look]'s arm of [getterName] in [source] draws: [catalogIcon] as the catalog declares it,
 /// or a copy of it, mirrored or not.
 String _draws(String source, String getterName, String look, CatalogIcon catalogIcon) {
-  final getterBody = _parse(source).declarations
-      .whereType<ClassDeclaration>()
-      .expand((declaration) => declaration.body.members)
-      .whereType<MethodDeclaration>()
-      .singleWhere((member) => member.name.lexeme == getterName)
-      .body;
-  final armExpression = switch (getterBody) {
-    ExpressionFunctionBody(
-      expression: SwitchExpression(
-        expression: SimpleIdentifier(name: 'designLanguage'),
-        :final cases,
-      ),
-    ) =>
-      cases.singleWhere((arm) => arm.guardedPattern.pattern.toSource() == '.$look').expression,
-    _ => throw StateError("$getterName doesn't switch on designLanguage"),
-  };
+  final armExpression = getterArms(source)[getterName]![look]!;
 
   return switch (armExpression) {
     PrefixedIdentifier()
@@ -129,25 +94,32 @@ void main() {
   final feature = BddFeature('PlatformIcons getters');
 
   Bdd(feature)
-      .scenario('writes a getter per pair and per fill twin, each drawing its catalog icons')
-      .given('a table with a plain pair, a pair with a fill twin and a glyph')
-      .when('the generator writes PlatformIcons')
-      .then('each getter draws its Material icon on Material and its Cupertino one on Cupertino')
+      .scenario("writes each of the table's getters into its class, drawing its catalog icons")
+      .given('a table with a pair and a glyph')
+      .when('the generator writes the getters')
+      .then(
+        'each class holds its getters, each drawing its Material icon on Material and its '
+        'Cupertino one on Cupertino',
+      )
       .run((_) {
         final generatedSource = platformIconsSource(_table);
 
-        check(_getterNames(generatedSource, 'PlatformIcons'))
-            .deepEquals(['close', 'favorite', 'favoriteFill']);
+        check([
+          _getterNames(generatedSource, 'PlatformIcons'),
+          _getterNames(generatedSource, 'PlatformGlyphs'),
+        ]).deepEquals([
+          ['close'],
+          ['ellipsis'],
+        ]);
         check([
           for (final (getter, materialIcon, cupertinoIcon) in [
             ('close', _close, _xmark),
-            ('favorite', _favoriteBorder, _heart),
-            ('favoriteFill', _favorite, _heartFill),
+            ('ellipsis', _moreHoriz, _ellipsis),
           ]) ...[
             _draws(generatedSource, getter, 'material', materialIcon),
             _draws(generatedSource, getter, 'cupertino', cupertinoIcon),
           ],
-        ]).deepEquals(List.filled(6, _catalogIcon));
+        ]).deepEquals(List.filled(4, _catalogIcon));
       });
 
   const rtlKey = 'rtl';
@@ -195,39 +167,6 @@ void main() {
       });
 
   Bdd(feature)
-      .scenario('mirrors a fill twin as its getter')
-      .given('a pair with a fill twin, mirrored on Cupertino only')
-      .when('the generator writes PlatformIcons')
-      .then('the twin mirrors on Cupertino too')
-      .run((_) {
-        final generatedSource = platformIconsSource(
-          _tableOf([
-            _pair(
-              'favorite',
-              _favoriteBorder,
-              _heart,
-              rtl: .mirroredOnCupertino,
-              fill: (material: _favorite, cupertino: _heartFill),
-            ),
-          ]),
-        );
-
-        check(_draws(generatedSource, 'favoriteFill', 'cupertino', _heartFill))
-            .equals(_mirroredCopy);
-      });
-
-  Bdd(feature)
-      .scenario('writes each glyph into PlatformGlyphs')
-      .given('a table with pairs and a glyph')
-      .when('the generator writes PlatformGlyphs')
-      .then('it holds the glyph and no pair')
-      .run(
-        (_) =>
-            check(_getterNames(platformIconsSource(_table), 'PlatformGlyphs'))
-                .deepEquals(['ellipsis']),
-      );
-
-  Bdd(feature)
       .scenario('a table with only glyphs still imports what they draw')
       .given('a table with a glyph and no pairs')
       .when('the generator writes the getters')
@@ -240,7 +179,7 @@ void main() {
           catalogIcons: [],
         ));
 
-        check(_parse(generatedSource).directives).isNotEmpty;
+        check(parseSource(generatedSource).directives).isNotEmpty;
       });
 
   Bdd(feature)
@@ -251,7 +190,7 @@ void main() {
       .run((_) {
         final generatedSource = platformIconsSource(_tableOf([]));
 
-        check(_parse(generatedSource).directives).isEmpty;
+        check(parseSource(generatedSource).directives).isEmpty;
         check([
           _getterNames(generatedSource, 'PlatformIcons'),
           _getterNames(generatedSource, 'PlatformGlyphs'),
