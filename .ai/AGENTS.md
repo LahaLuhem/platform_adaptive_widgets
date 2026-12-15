@@ -269,5 +269,6 @@ For everything else, naming, idioms, class structure, DCM rules, markdown conven
   [`APPENDIX.md#two-entry-point-example`](../APPENDIX.md#two-entry-point-example)).
 - **Check [`doc/costs.md`](../doc/costs.md) before measuring what a pattern costs, and record what
   you measure there.** It says how to measure, and its numbers save measuring the same thing twice.
-- **Pair icons in `tool/icons/pairs.dart` by [`doc/icons/README.md`](../doc/icons/README.md),**
-  never by a shared name, then run the [icon generator](../tool/README.md#icon-generator).
+- **Pair icons in `tool/icons/pairs.dart`, glyphs in `glyphs.dart`, by
+  [`doc/icons/README.md`](../doc/icons/README.md),** never by a shared name, then run the
+  [icon generator](../tool/README.md#icon-generator).

@@ -15,14 +15,15 @@ root. None of them ship with the package.
 dart run tool/generate_icons.dart
 ```
 
-Pair icons in [`icons/pairs.dart`](./icons/pairs.dart) by
-[the pairing rules](../doc/icons/README.md), then run it. An icon with no counterpart needs nothing.
-One left out for another reason goes in [`icons/left_out.dart`](./icons/left_out.dart), with why.
+Pair icons in [`icons/pairs.dart`](./icons/pairs.dart), and glyphs in
+[`icons/glyphs.dart`](./icons/glyphs.dart), by [the pairing rules](../doc/icons/README.md), then
+run it. An icon with no counterpart needs nothing. One left out for another reason goes in
+[`icons/left_out.dart`](./icons/left_out.dart), with why.
 
 It checks every entry against both icon catalogs first, so a typo or a missing right-to-left call
 stops it before it writes. Then it rewrites every file starting with
-`// Generated from tool/icons/pairs.dart`, plus the JSONL files in [`doc/icons/`](../doc/icons/),
-which can't carry that comment.
+`// Generated from tool/icons/`, plus the JSONL files in [`doc/icons/`](../doc/icons/), which can't
+carry that comment.
 
 Don't edit those by hand. The icons guard in `test/guards/` fails CI on any mismatch, and names a
 catalog release's new icons.

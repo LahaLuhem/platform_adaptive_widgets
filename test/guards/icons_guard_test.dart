@@ -19,19 +19,29 @@ void main() {
       iconTable = await loadIconTable();
     });
 
-    test('the committed getters are what the generator writes from the table', () {
+    test('the committed PlatformIcons is what the generator writes from the pairs table', () {
       check(
         because:
-            'Edit $tablePath, never $platformIconsPath, then run '
+            'Edit $pairsPath, never $platformIconsPath, then run '
             '`dart run tool/generate_icons.dart`.',
         File(platformIconsPath).readAsStringSync(),
       ).equals(platformIconsSource(iconTable));
     });
 
+    test('the committed PlatformGlyphs is what the generator writes from the glyphs table', () {
+      check(
+        because:
+            'Edit $glyphsPath, never $platformGlyphsPath, then run '
+            '`dart run tool/generate_icons.dart`.',
+        File(platformGlyphsPath).readAsStringSync(),
+      ).equals(platformGlyphsSource(iconTable));
+    });
+
     test('the committed index is what the generator writes', () {
       check(
         because:
-            'Edit $tablePath, never $iconIndexPath, then run `dart run tool/generate_icons.dart`.',
+            'Edit $pairsPath or $glyphsPath, never $iconIndexPath, then run '
+            '`dart run tool/generate_icons.dart`.',
         File(iconIndexPath).readAsStringSync(),
       ).equals(iconIndexSource(iconTable));
     });
@@ -42,11 +52,11 @@ void main() {
       final added = iconsNewSince(committed, ledger);
       final whatsNew = added.isEmpty
           ? ''
-          : 'The catalogs add ${added.join(', ')}. Pair any that has a counterpart in $tablePath. ';
+          : 'The catalogs add ${added.join(', ')}. Pair any that has a counterpart in $pairsPath or $glyphsPath. ';
 
       check(
         because:
-            '${whatsNew}Edit $tablePath or $leftOutPath, never $iconLedgerPath, then run '
+            '${whatsNew}Edit $pairsPath, $glyphsPath or $leftOutPath, never $iconLedgerPath, then run '
             '`dart run tool/generate_icons.dart`.',
         committed,
       ).equals(ledger);
@@ -55,7 +65,8 @@ void main() {
     test("the example's entries are what the generator writes", () {
       check(
         because:
-            'Edit $tablePath, never $iconEntriesPath, then run `dart run tool/generate_icons.dart`.',
+            'Edit $pairsPath or $glyphsPath, never $iconEntriesPath, then run '
+            '`dart run tool/generate_icons.dart`.',
         File(iconEntriesPath).readAsStringSync(),
       ).equals(iconEntriesSource(iconTable));
     });

@@ -5,27 +5,27 @@ import '../../../../tool/icons/table.dart';
 const _materialCatalog = '''
 abstract final class Icons {
   /// material icon named "add".
-  static const IconData add = IconData(0xe001);
+  static const IconData add = IconData(0xe001, fontFamily: 'MaterialIcons');
   /// material icon named "add box".
-  static const IconData add_box = IconData(0xe002);
+  static const IconData add_box = IconData(0xe002, fontFamily: 'MaterialIcons');
   /// material icon named "bookmark border".
-  static const IconData bookmark_border = IconData(0xe008);
+  static const IconData bookmark_border = IconData(0xe008, fontFamily: 'MaterialIcons');
   /// material icon named "bookmark outline".
-  static const IconData bookmark_outline = IconData(0xe008);
+  static const IconData bookmark_outline = IconData(0xe008, fontFamily: 'MaterialIcons');
   /// material icon named "close".
-  static const IconData close = IconData(0xe003);
+  static const IconData close = IconData(0xe003, fontFamily: 'MaterialIcons');
   /// material icon named "delete".
-  static const IconData delete = IconData(0xe006);
+  static const IconData delete = IconData(0xe006, fontFamily: 'MaterialIcons');
   /// material icon named "delete" (outlined).
-  static const IconData delete_outlined = IconData(0xe007);
+  static const IconData delete_outlined = IconData(0xe007, fontFamily: 'MaterialIcons');
   /// material icon named "favorite".
-  static const IconData favorite = IconData(0xe004);
+  static const IconData favorite = IconData(0xe004, fontFamily: 'MaterialIcons');
   /// material icon named "favorite border".
-  static const IconData favorite_border = IconData(0xe005);
+  static const IconData favorite_border = IconData(0xe005, fontFamily: 'MaterialIcons');
   /// material icon named "more horiz".
-  static const IconData more_horiz = IconData(0xe009);
+  static const IconData more_horiz = IconData(0xe009, fontFamily: 'MaterialIcons');
   /// material icon named "more vert".
-  static const IconData more_vert = IconData(0xe00a);
+  static const IconData more_vert = IconData(0xe00a, fontFamily: 'MaterialIcons');
 }
 ''';
 const _cupertinoCatalog = '''
@@ -48,7 +48,8 @@ IconTable readFakeTable({
   String glyphsSource = '',
   String leftOutSource = '',
 }) => readIconTable(
-  'const pairs = {$pairsSource};\nconst glyphs = {$glyphsSource};',
+  'const pairs = {$pairsSource};',
+  'const glyphs = {$glyphsSource};',
   'const leftOut = [$leftOutSource];',
   materialIcons: readCatalog(_materialCatalog, .material),
   cupertinoIcons: readCatalog(_cupertinoCatalog, .cupertino),

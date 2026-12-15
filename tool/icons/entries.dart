@@ -12,14 +12,16 @@ const _pageWidth = 100;
 /// [iconTable] as the example's entries: one per getter, in table order.
 String iconEntriesSource(IconTable iconTable) {
   final iconNames = IconNames(iconTable.catalogIcons);
+  final declarations = fontDeclarations(iconTable.getters);
 
   return [
-    '// Generated from tool/icons/pairs.dart: edit that, then `dart run tool/generate_icons.dart`.',
+    "// Generated from tool/icons/'s tables: edit those, then `dart run tool/generate_icons.dart`.",
     '',
     "import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;",
     "import 'package:flutter/widgets.dart' show IconData;",
     "import 'package:material_ui/material_ui.dart' show Icons;",
     '',
+    if (declarations.isNotEmpty) ...[...declarations, ''],
     "/// A getter: its class, each look's icon and its name, and every name that leads to it.",
     'typedef IconEntry = ({',
     '  String holder,',

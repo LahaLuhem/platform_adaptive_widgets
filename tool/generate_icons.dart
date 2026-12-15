@@ -1,5 +1,5 @@
 /// Writes `PlatformIcons`, `PlatformGlyphs`, `doc/icons/`'s index and ledger, and the example's icon
-/// entries from `tool/icons/pairs.dart`, so run it after each edit to the table.
+/// entries from `tool/icons/`'s tables, so run it after each edit to one.
 library;
 
 import 'dart:io';
@@ -19,6 +19,7 @@ Future<void> main() async {
   }
 
   File(platformIconsPath).writeAsStringSync(platformIconsSource(iconTable));
+  File(platformGlyphsPath).writeAsStringSync(platformGlyphsSource(iconTable));
   File(iconIndexPath).writeAsStringSync(iconIndexSource(iconTable));
   File(iconLedgerPath).writeAsStringSync(iconLedgerSource(iconTable));
   File(iconEntriesPath)

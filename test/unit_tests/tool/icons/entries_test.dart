@@ -113,7 +113,25 @@ void main() {
               "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis, rtl: .fixed)",
         );
 
-        check(_entryLooks(iconEntriesSource(table)))
-            .deepEquals(_getterLooks(platformIconsSource(table)));
+        check(_entryLooks(iconEntriesSource(table))).deepEquals({
+          ..._getterLooks(platformIconsSource(table)),
+          ..._getterLooks(platformGlyphsSource(table)),
+        });
+      });
+
+  Bdd(feature)
+      .scenario("declares Material's font once when entries copy Material icons")
+      .given('2 pairs mirrored on Material, whose Material icons the catalog leaves fixed')
+      .when('the generator writes the entries')
+      .then("it declares Material's font once")
+      .run((_) {
+        final table = readFakeTable(
+          pairsSource: '''
+            'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .mirroredOnMaterial),
+            'add': IconPair(Icons.add, CupertinoIcons.add, rtl: .mirroredOnMaterial),
+          ''',
+        );
+
+        check(topLevelDeclarations(iconEntriesSource(table), '_materialIconFont')).equals(1);
       });
 }

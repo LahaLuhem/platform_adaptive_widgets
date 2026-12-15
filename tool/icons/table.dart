@@ -29,9 +29,12 @@ enum Catalog({required final String className, required final String library}) {
 }
 
 /// The pairs table, which the generator reads as text.
-const tablePath = 'tool/icons/pairs.dart';
+const pairsPath = 'tool/icons/pairs.dart';
 
-/// What the table leaves out, read the same way.
+/// The glyphs table, read the same way.
+const glyphsPath = 'tool/icons/glyphs.dart';
+
+/// What the tables leave out, read the same way.
 const leftOutPath = 'tool/icons/left_out.dart';
 
 final String _root = Directory.current.absolute.path;
@@ -46,15 +49,17 @@ final UriConverter _packageUris = AnalysisContextCollection(
 
 /// The repo's table, checked against the catalogs the package resolves.
 Future<IconTable> loadIconTable() async {
-  final (materialSource, cupertinoSource, tableSource, leftOutSource) = await (
+  final (materialSource, cupertinoSource, pairsSource, glyphsSource, leftOutSource) = await (
     Catalog.material.read(),
     Catalog.cupertino.read(),
-    File(tablePath).readAsString(),
+    File(pairsPath).readAsString(),
+    File(glyphsPath).readAsString(),
     File(leftOutPath).readAsString(),
   ).wait;
 
   return readIconTable(
-    tableSource,
+    pairsSource,
+    glyphsSource,
     leftOutSource,
     materialIcons: readCatalog(materialSource, .material),
     cupertinoIcons: readCatalog(cupertinoSource, .cupertino),
@@ -62,7 +67,7 @@ Future<IconTable> loadIconTable() async {
 }
 
 /// A catalog icon. `base` is the name its other styles and names share, `font` the arguments that pick
-/// its font.
+/// its font, and `fontDeclaration` the constant a copy's file declares for them.
 typedef CatalogIcon = ({
   Catalog catalog,
   String name,
@@ -70,6 +75,7 @@ typedef CatalogIcon = ({
   String base,
   bool mirrors,
   List<String> font,
+  String? fontDeclaration,
 });
 
 /// A getter's icons, as the table spells them.
@@ -239,6 +245,16 @@ Map<String, CatalogIcon> readCatalog(String catalogSource, Catalog catalog) {
               (throw FormatException("${catalog.className}.$name's docs don't name its icon")),
         .cupertino => name,
       };
+      final fontArguments = [
+        for (final argument in namedArguments)
+          if (argument.name.lexeme != _mirroring) argument,
+      ];
+      final spelledFamily = fontArguments
+          .where((argument) => argument.name.lexeme == 'fontFamily')
+          .map((argument) => argument.argumentExpression)
+          .whereType<SimpleStringLiteral>()
+          .firstOrNull;
+      final fontConstant = '_${catalog.name}IconFont';
       catalogIcons[name] = (
         catalog: catalog,
         name: name,
@@ -254,15 +270,18 @@ Map<String, CatalogIcon> readCatalog(String catalogSource, Catalog catalog) {
               argument.argumentExpression.toSource() == 'true',
         ),
         font: [
-          for (final argument in namedArguments.where(
-            (argument) => argument.name.lexeme != _mirroring,
-          ))
+          for (final argument in fontArguments)
             '${argument.name.lexeme}: ${switch (argument.argumentExpression) {
               // The catalog names its font from inside its class, which a copy elsewhere can't.
               SimpleIdentifier(:final name) => '${catalog.className}.$name',
+              // Or spells it out, which a copy's file names once instead.
+              final expression when expression == spelledFamily => fontConstant,
               final expression => expression.toSource(),
             }}',
         ],
+        fontDeclaration: spelledFamily == null
+            ? null
+            : 'const $fontConstant = ${spelledFamily.toSource()};',
       );
     }
   }
@@ -275,16 +294,16 @@ const _mirroring = 'matchTextDirection';
 // Every Material style's docs say `material icon named "favorite"`, with the style after it.
 final _materialFamily = RegExp('material icon named "([^"]+)"');
 
-/// Reads [tableSource], the pairs table, and [leftOutSource], what it leaves out, against each
-/// catalog's icons by name.
+/// Reads the pairs and glyphs tables, and what they leave out, against each catalog's icons by name.
 ///
 /// Throws an [IconTableException] naming every entry it can't place.
 IconTable readIconTable(
-  String tableSource,
+  String pairsSource,
+  String glyphsSource,
   String leftOutSource, {
   required Map<String, CatalogIcon> materialIcons,
   required Map<String, CatalogIcon> cupertinoIcons,
-}) => _TableReader(materialIcons, cupertinoIcons).read(tableSource, leftOutSource);
+}) => _TableReader(materialIcons, cupertinoIcons).read(pairsSource, glyphsSource, leftOutSource);
 
 CompilationUnit _parse(String source) =>
     parseString(content: source, featureSet: .latestLanguageVersion()).unit;
@@ -308,11 +327,10 @@ final class _TableReader(
 ) {
   final List<TableIssue> _issues = [];
 
-  IconTable read(String tableSource, String leftOutSource) {
-    final tableInitializers = _initializers(tableSource);
+  IconTable read(String pairsSource, String glyphsSource, String leftOutSource) {
     final iconTable = switch ((
-      tableInitializers['pairs'],
-      tableInitializers['glyphs'],
+      _initializers(pairsSource)['pairs'],
+      _initializers(glyphsSource)['glyphs'],
       _initializers(leftOutSource)['leftOut'],
     )) {
       (
@@ -327,7 +345,7 @@ final class _TableReader(
           catalogIcons: [..._materialIcons.values, ..._cupertinoIcons.values],
         ),
       _ => throw const FormatException(
-        'The table needs `pairs` and `glyphs` map literals, and the left-out file a `leftOut` list.',
+        'The pairs and glyphs files need a `pairs` and a `glyphs` map, the left-out file a `leftOut` list.',
       ),
     };
 

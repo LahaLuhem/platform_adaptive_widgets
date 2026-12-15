@@ -14,11 +14,15 @@ CatalogIcon _icon(Catalog catalog, String name, int codePoint, {bool mirrors = f
   base: name,
   mirrors: mirrors,
   font: switch (catalog) {
-    .material => ["fontFamily: 'MaterialIcons'"],
+    .material => ['fontFamily: _materialIconFont'],
     .cupertino => [
       'fontFamily: CupertinoIcons.iconFont',
       'fontPackage: CupertinoIcons.iconFontPackage',
     ],
+  },
+  fontDeclaration: switch (catalog) {
+    .material => "const _materialIconFont = 'MaterialIcons';",
+    .cupertino => null,
   },
 );
 
@@ -46,6 +50,17 @@ final IconTable _table = (
 
 IconTable _tableOf(List<TablePair> pairs) =>
     (pairs: pairs, glyphs: [], leftOut: [], catalogIcons: []);
+
+/// The classes [source] declares.
+List<String> _classNames(String source) =>
+    parseSource(source).declarations
+        .whereType<ClassDeclaration>()
+        .map((declaration) => declaration.namePart.typeName.lexeme)
+        .toList(growable: false);
+
+/// Whether [source] imports anything.
+bool _imports(String source) =>
+    parseSource(source).directives.whereType<ImportDirective>().isNotEmpty;
 
 /// The static getters [className] declares in [source].
 List<String> _getterNames(String source, String className) =>
@@ -94,30 +109,35 @@ void main() {
   final feature = BddFeature('PlatformIcons getters');
 
   Bdd(feature)
-      .scenario("writes each of the table's getters into its class, drawing its catalog icons")
+      .scenario('writes pairs into PlatformIcons and glyphs into PlatformGlyphs, a library each')
       .given('a table with a pair and a glyph')
       .when('the generator writes the getters')
       .then(
-        'each class holds its getters, each drawing its Material icon on Material and its '
-        'Cupertino one on Cupertino',
+        'each library declares only its class, whose getters draw their Material icon on '
+        'Material and their Cupertino one on Cupertino',
       )
       .run((_) {
-        final generatedSource = platformIconsSource(_table);
+        final iconsSource = platformIconsSource(_table);
+        final glyphsSource = platformGlyphsSource(_table);
 
+        check([_classNames(iconsSource), _classNames(glyphsSource)]).deepEquals([
+          ['PlatformIcons'],
+          ['PlatformGlyphs'],
+        ]);
         check([
-          _getterNames(generatedSource, 'PlatformIcons'),
-          _getterNames(generatedSource, 'PlatformGlyphs'),
+          _getterNames(iconsSource, 'PlatformIcons'),
+          _getterNames(glyphsSource, 'PlatformGlyphs'),
         ]).deepEquals([
           ['close'],
           ['ellipsis'],
         ]);
         check([
-          for (final (getter, materialIcon, cupertinoIcon) in [
-            ('close', _close, _xmark),
-            ('ellipsis', _moreHoriz, _ellipsis),
+          for (final (source, getter, materialIcon, cupertinoIcon) in [
+            (iconsSource, 'close', _close, _xmark),
+            (glyphsSource, 'ellipsis', _moreHoriz, _ellipsis),
           ]) ...[
-            _draws(generatedSource, getter, 'material', materialIcon),
-            _draws(generatedSource, getter, 'cupertino', cupertinoIcon),
+            _draws(source, getter, 'material', materialIcon),
+            _draws(source, getter, 'cupertino', cupertinoIcon),
           ],
         ]).deepEquals(List.filled(4, _catalogIcon));
       });
@@ -167,33 +187,58 @@ void main() {
       });
 
   Bdd(feature)
-      .scenario('a table with only glyphs still imports what they draw')
+      .scenario('a library imports only for getters of its own, so none is left unused')
       .given('a table with a glyph and no pairs')
       .when('the generator writes the getters')
-      .then('it imports the catalogs and designLanguage')
+      .then("PlatformGlyphs' library imports what its glyph draws, PlatformIcons' imports nothing")
       .run((_) {
-        final generatedSource = platformIconsSource((
-          pairs: [],
+        final glyphsOnly = (
+          pairs: <TablePair>[],
           glyphs: _table.glyphs,
-          leftOut: [],
-          catalogIcons: [],
-        ));
+          leftOut: <LeftOutIcon>[],
+          catalogIcons: <CatalogIcon>[],
+        );
 
-        check(parseSource(generatedSource).directives).isNotEmpty;
+        check([
+          _imports(platformGlyphsSource(glyphsOnly)),
+          _imports(platformIconsSource(glyphsOnly)),
+        ]).deepEquals([true, false]);
       });
 
   Bdd(feature)
-      .scenario('an empty table still writes both classes, with no import left unused')
+      .scenario('an empty table still declares both classes')
       .given('a table with no pairs and no glyphs')
       .when('the generator writes the getters')
-      .then('it declares PlatformIcons and PlatformGlyphs, each empty, and imports nothing')
+      .then('each library declares its class, empty')
       .run((_) {
-        final generatedSource = platformIconsSource(_tableOf([]));
+        final empty = _tableOf([]);
 
-        check(parseSource(generatedSource).directives).isEmpty;
         check([
-          _getterNames(generatedSource, 'PlatformIcons'),
-          _getterNames(generatedSource, 'PlatformGlyphs'),
+          _getterNames(platformIconsSource(empty), 'PlatformIcons'),
+          _getterNames(platformGlyphsSource(empty), 'PlatformGlyphs'),
         ]).deepEquals([<String>[], <String>[]]);
+      });
+
+  const rtlOfBothKey = 'rtl';
+  const declarationsKey = 'declarations';
+
+  Bdd(feature)
+      .scenario("declares Material's font once, and only where a getter copies a Material icon")
+      .given('2 pairs whose Material icons the catalog leaves fixed, both rtl: <$rtlOfBothKey>')
+      .when('the generator writes PlatformIcons')
+      .then("it declares Material's font <$declarationsKey> times")
+      .example(val(rtlOfBothKey, Rtl.fixed), val(declarationsKey, 0))
+      .example(val(rtlOfBothKey, Rtl.mirroredOnMaterial), val(declarationsKey, 1))
+      .run((context) {
+        final rtl = context.example.val(rtlOfBothKey) as Rtl;
+        final generatedSource = platformIconsSource(
+          _tableOf([
+            _pair('close', _close, _xmark, rtl: rtl),
+            _pair('more', _moreHoriz, _ellipsis, rtl: rtl),
+          ]),
+        );
+
+        check(topLevelDeclarations(generatedSource, '_materialIconFont'))
+            .equals(context.example.val(declarationsKey) as int);
       });
 }
