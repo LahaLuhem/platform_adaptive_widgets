@@ -75,6 +75,25 @@ final _entryPoints = <String, ({_Open byDefault, _Open withSafeArea})>{
       ),
     ),
   ),
+  'openPlatformSheet': (
+    byDefault: (tester) => _openOver(
+      tester,
+      (context) => unawaited(
+        openPlatformSheet<void>(context: context, appBarBuilder: _bar, builder: (_) => _body),
+      ),
+    ),
+    withSafeArea: (tester) => _openOver(
+      tester,
+      (context) => unawaited(
+        openPlatformSheet<void>(
+          context: context,
+          appBarBuilder: _bar,
+          useSafeArea: true,
+          builder: (_) => _body,
+        ),
+      ),
+    ),
+  ),
   'showPlatformFullscreenDialog': (
     byDefault: (tester) => _openOver(
       tester,
@@ -90,6 +109,29 @@ final _entryPoints = <String, ({_Open byDefault, _Open withSafeArea})>{
       tester,
       (context) => unawaited(
         showPlatformFullscreenDialog<void>(
+          context: context,
+          appBarBuilder: _bar,
+          useSafeArea: true,
+          builder: (_) => _body,
+        ),
+      ),
+    ),
+  ),
+  'openPlatformFullscreenDialog': (
+    byDefault: (tester) => _openOver(
+      tester,
+      (context) => unawaited(
+        openPlatformFullscreenDialog<void>(
+          context: context,
+          appBarBuilder: _bar,
+          builder: (_) => _body,
+        ),
+      ),
+    ),
+    withSafeArea: (tester) => _openOver(
+      tester,
+      (context) => unawaited(
+        openPlatformFullscreenDialog<void>(
           context: context,
           appBarBuilder: _bar,
           useSafeArea: true,
