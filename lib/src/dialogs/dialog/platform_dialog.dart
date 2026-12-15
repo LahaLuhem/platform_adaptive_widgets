@@ -43,6 +43,28 @@ Future<T?> showPlatformFullscreenDialog<T>({
   bool useRootNavigator = kDefaultUseRootNavigator,
   bool? requestFocus,
   MaterialFullscreenDialogData materialDialogData = const MaterialFullscreenDialogData(),
+}) => _showFullscreenDialog<T>(
+  context: context,
+  appBarBuilder: appBarBuilder,
+  builder: builder,
+  useSafeArea: useSafeArea,
+  backgroundColor: backgroundColor,
+  routeSettings: routeSettings,
+  useRootNavigator: useRootNavigator,
+  requestFocus: requestFocus,
+  materialDialogData: materialDialogData,
+);
+
+Future<T?> _showFullscreenDialog<T>({
+  required BuildContext context,
+  required PlatformAppBarData Function(BuildContext context) appBarBuilder,
+  required WidgetBuilder builder,
+  required bool useSafeArea,
+  required Color? backgroundColor,
+  required RouteSettings? routeSettings,
+  required bool useRootNavigator,
+  required bool? requestFocus,
+  required MaterialFullscreenDialogData materialDialogData,
 }) {
   // Built by the package rather than the caller, so the close button and page background can't be
   // forgotten.
@@ -118,37 +140,65 @@ Future<T?> showPlatformRawDialog<T>({
     hasCupertinoBuilder: cupertinoBuilder != null,
   );
 
-  return switch (designLanguage) {
-    .material => showMaterialDialogRoute(
-      context: context,
-      // No Dialog wrap, the caller owns the surface.
-      builder: materialBuilder ?? builder!,
-      isFullscreenRoute: false,
-      anchorPoint: anchorPoint,
-      barrierColor: barrierColor,
-      barrierDismissible: barrierDismissible,
-      barrierLabel: barrierLabel,
-      routeSettings: routeSettings,
-      useRootNavigator: useRootNavigator,
-      requestFocus: requestFocus,
-      animationStyle: null,
-      traversalEdgeBehavior: null,
-      useSafeArea: kDefaultMaterialDialogUseSafeArea,
-    ),
-    .cupertino => showCupertinoDialogRoute(
-      context: context,
-      // No CupertinoPopupSurface wrap, the caller owns the surface.
-      builder: cupertinoBuilder ?? builder!,
-      anchorPoint: anchorPoint,
-      barrierColor: barrierColor,
-      barrierDismissible: barrierDismissible,
-      barrierLabel: barrierLabel,
-      routeSettings: routeSettings,
-      useRootNavigator: useRootNavigator,
-      requestFocus: requestFocus,
-    ),
+  final contentBuilder = switch (designLanguage) {
+    .material => materialBuilder ?? builder!,
+    .cupertino => cupertinoBuilder ?? builder!,
   };
+
+  return _showRawDialog<T>(
+    context: context,
+    builder: contentBuilder,
+    anchorPoint: anchorPoint,
+    barrierColor: barrierColor,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: barrierLabel,
+    routeSettings: routeSettings,
+    useRootNavigator: useRootNavigator,
+    requestFocus: requestFocus,
+  );
 }
+
+// Takes the one builder its look uses, since a call handing over both would trip the AOT-pruning guard.
+Future<T?> _showRawDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  required Offset? anchorPoint,
+  required Color? barrierColor,
+  required bool? barrierDismissible,
+  required String? barrierLabel,
+  required RouteSettings? routeSettings,
+  required bool useRootNavigator,
+  required bool? requestFocus,
+}) => switch (designLanguage) {
+  .material => showMaterialDialogRoute(
+    context: context,
+    // No Dialog wrap, the caller owns the surface.
+    builder: builder,
+    isFullscreenRoute: false,
+    anchorPoint: anchorPoint,
+    barrierColor: barrierColor,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: barrierLabel,
+    routeSettings: routeSettings,
+    useRootNavigator: useRootNavigator,
+    requestFocus: requestFocus,
+    animationStyle: null,
+    traversalEdgeBehavior: null,
+    useSafeArea: kDefaultMaterialDialogUseSafeArea,
+  ),
+  .cupertino => showCupertinoDialogRoute(
+    context: context,
+    // No CupertinoPopupSurface wrap, the caller owns the surface.
+    builder: builder,
+    anchorPoint: anchorPoint,
+    barrierColor: barrierColor,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: barrierLabel,
+    routeSettings: routeSettings,
+    useRootNavigator: useRootNavigator,
+    requestFocus: requestFocus,
+  ),
+};
 
 /// A page route rather than a dialog one, since that's what a Cupertino full-screen modal is. See [showMaterialDialogRoute].
 Future<T?> _showCupertinoFullscreenDialog<T>({
