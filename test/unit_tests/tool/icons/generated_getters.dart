@@ -30,3 +30,11 @@ Map<String, Map<String, Expression>> getterArms(String source) => {
       _ => throw StateError("${getter.name.lexeme} doesn't switch on designLanguage"),
     },
 };
+
+/// How many times [source] declares the top-level [name].
+int topLevelDeclarations(String source, String name) =>
+    parseSource(source).declarations
+        .whereType<TopLevelVariableDeclaration>()
+        .expand((declaration) => declaration.variables.variables)
+        .where((variable) => variable.name.lexeme == name)
+        .length;

@@ -4,8 +4,9 @@ A `PlatformIcons` getter is one idea with a Material and a Cupertino drawing. Th
 icons differently, and a shared name can hide 2 drawings, so names never settle a pair. These rules
 do: the package's [pairing principles](../../APPENDIX.md#pairing-principles), applied to icons.
 
-The generator writes 2 files next to this one from the [pairs table](../../tool/icons/pairs.dart)
-and [what it leaves out](../../tool/icons/left_out.dart):
+The generator writes 2 files next to this one from the [pairs](../../tool/icons/pairs.dart) and
+[glyphs](../../tool/icons/glyphs.dart) tables, and
+[what they leave out](../../tool/icons/left_out.dart):
 
 | File | One line per |
 |---|---|
@@ -93,7 +94,7 @@ the one Material uses, `close`. The rest, and both platforms' own names, go in t
 A `PlatformGlyphs` getter draws the same shape on both looks. `PlatformGlyphs.ellipsisVertical`
 draws upright dots everywhere, `PlatformIcons.more` upright on Android and level on iOS.
 
-- **Name it by the shape,** in SF Symbols' words: `ellipsisVertical`, `squareArrowUp`, and
+- **Name it by the shape,** in SF Symbols' words: `ellipsisVertical`, `squareAndArrowUp`, and
   `chevronBackward` for a chevron that flips in right-to-left.
 - **It may reuse a `PlatformIcons` getter's icon,** since a shape isn't a second idea, but never
   another glyph's.

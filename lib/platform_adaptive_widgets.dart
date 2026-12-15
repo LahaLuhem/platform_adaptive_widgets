@@ -66,6 +66,7 @@ export 'src/layout/tab_scaffold/platform_tab_scaffold_data.dart';
 export 'src/painting/list_tile/platform_list_tile.dart';
 export 'src/painting/list_tile/platform_list_tile_data.dart';
 export 'src/painting/platform_adaptive_icons.dart';
+export 'src/painting/platform_glyphs.dart';
 export 'src/painting/platform_icons.dart';
 export 'src/painting/platform_theme.dart';
 export 'src/painting/progress_bar/platform_progress_bar.dart';

@@ -1,29 +1,62 @@
-/// Writes `PlatformIcons` and `PlatformGlyphs` from a checked table.
+/// Writes `PlatformIcons` and `PlatformGlyphs` from a checked table, a library each.
 library;
 
 import 'table.dart';
 
-/// Where the generated getters go.
+/// Where the generated `PlatformIcons` goes.
 const platformIconsPath = 'lib/src/painting/platform_icons.dart';
+
+/// Where the generated `PlatformGlyphs` goes.
+const platformGlyphsPath = 'lib/src/painting/platform_glyphs.dart';
 
 const _pageWidth = 100;
 const _docPrefix = '  ///';
 const _docs = 'https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc';
 
-/// [iconTable] as the getters' source: each of its getters in its class, in table order.
-String platformIconsSource(IconTable iconTable) {
-  List<String> getterSources(String holder) => iconTable.getters
-      .where((getter) => getter.holder == holder)
-      .map(_getter)
+/// [iconTable]'s pairs as `PlatformIcons`, in table order.
+String platformIconsSource(IconTable iconTable) => _library(
+  iconTable,
+  tablePath: pairsPath,
+  className: 'PlatformIcons',
+  classDoc: [
+    "/// Icons that draw Material's icon or Cupertino's, whichever look `designLanguage` picks. The pairs",
+    '/// follow [the pairing rules]($_docs/icons/README.md).',
+    '///',
+    "/// A release build keeps only its own look's icons ([measured]($_docs/costs.md#icon-per-look)).",
+  ],
+);
+
+/// [iconTable]'s glyphs as `PlatformGlyphs`, in table order.
+String platformGlyphsSource(IconTable iconTable) => _library(
+  iconTable,
+  tablePath: glyphsPath,
+  className: 'PlatformGlyphs',
+  classDoc: [
+    '/// Icons that draw one shape on both looks, named by the shape ([the rules]($_docs/icons/README.md#glyphs)).',
+    '/// [PlatformIcons] pairs by meaning instead.',
+  ],
+  // For the class doc's link.
+  docImport: platformIconsPath.replaceFirst('lib', ''),
+);
+
+String _library(
+  IconTable iconTable, {
+  required String tablePath,
+  required String className,
+  required List<String> classDoc,
+  String? docImport,
+}) {
+  final getters = iconTable.getters
+      .where((getter) => getter.holder == className)
       .toList(growable: false);
-  final iconGetters = getterSources('PlatformIcons');
-  final glyphGetters = getterSources('PlatformGlyphs');
+  final declarations = fontDeclarations(getters);
 
   return [
-    '// Generated from tool/icons/pairs.dart: edit that, then `dart run tool/generate_icons.dart`.',
+    '// Generated from $tablePath: edit that, then `dart run tool/generate_icons.dart`.',
     '',
-    // An empty table would leave these unused.
-    if (iconGetters.isNotEmpty || glyphGetters.isNotEmpty) ...[
+    if (docImport != null) ...["/// @docImport '$docImport';", 'library;', ''],
+    // An empty class would leave these unused.
+    if (getters.isNotEmpty) ...[
       "import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;",
       "import 'package:flutter/widgets.dart' show IconData;",
       "import 'package:material_ui/material_ui.dart' show Icons;",
@@ -31,22 +64,18 @@ String platformIconsSource(IconTable iconTable) {
       "import '/src/utils/design_language.dart';",
       '',
     ],
-    "/// Icons that draw Material's icon or Cupertino's, whichever look `designLanguage` picks. The pairs",
-    '/// follow [the pairing rules]($_docs/icons/README.md).',
-    '///',
-    "/// A release build keeps only its own look's icons ([measured]($_docs/costs.md#icon-per-look)).",
-    ..._class('PlatformIcons', iconGetters),
-    '',
-    '/// Icons that draw one shape on both looks, named by the shape ([the rules]($_docs/icons/README.md#glyphs)).',
-    '/// [PlatformIcons] pairs by meaning instead.',
-    ..._class('PlatformGlyphs', glyphGetters),
+    if (declarations.isNotEmpty) ...[...declarations, ''],
+    ...classDoc,
+    if (getters.isEmpty)
+      'abstract final class $className;'
+    else ...[
+      'abstract final class $className {',
+      getters.map(_getter).join('\n\n'),
+      '}',
+    ],
     '',
   ].join('\n');
 }
-
-List<String> _class(String className, List<String> getterSources) => getterSources.isEmpty
-    ? ['abstract final class $className;']
-    : ['abstract final class $className {', getterSources.join('\n\n'), '}'];
 
 String _getter(TableGetter getter) {
   final mirroredLooks = getter.rtl.mirroredLooks;
@@ -65,6 +94,20 @@ String _getter(TableGetter getter) {
   ].join('\n');
 }
 
+/// The constants [getters]' copies name their fonts by, each once.
+List<String> fontDeclarations(Iterable<TableGetter> getters) => {
+  for (final getter in getters)
+    for (final (catalogIcon, mirrored) in [
+      (getter.material, getter.rtl.mirrorsOn(.material)),
+      (getter.cupertino, getter.rtl.mirrorsOn(.cupertino)),
+    ])
+      if (_isCopied(catalogIcon, mirrored: mirrored)) ?catalogIcon.fontDeclaration,
+}.toList(growable: false);
+
+/// Whether a getter draws a copy of [catalogIcon], since its own flag isn't [mirrored].
+bool _isCopied(CatalogIcon catalogIcon, {required bool mirrored}) =>
+    catalogIcon.mirrors != mirrored;
+
 /// [head], then [catalogIcon]: the icon itself where its own flag matches [mirrored], else a copy
 /// with it. The getters' arms and the example's entries both use it, so they draw the same.
 ///
@@ -72,7 +115,7 @@ String _getter(TableGetter getter) {
 /// https://github.com/flutter/flutter/issues/198597 (Material).
 String iconLine(String head, CatalogIcon catalogIcon, {required bool mirrored}) {
   final prefix = '    $head';
-  if (catalogIcon.mirrors == mirrored) {
+  if (!_isCopied(catalogIcon, mirrored: mirrored)) {
     return '$prefix ${catalogIcon.catalog.className}.${catalogIcon.name},';
   }
 

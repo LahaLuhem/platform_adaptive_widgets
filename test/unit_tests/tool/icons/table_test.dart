@@ -337,24 +337,39 @@ void main() {
             ]),
       );
 
-  const tableKey = 'pairs table';
-  const leftOutListKey = 'left-out list';
+  const pairsFileKey = 'pairs file';
+  const glyphsFileKey = 'glyphs file';
+  const leftOutFileKey = 'left-out file';
 
   Bdd(feature)
-      .scenario('refuses a table or left-out file without its literals')
-      .given('a pairs table declaring <$tableKey> and a left-out file declaring <$leftOutListKey>')
+      .scenario('refuses a pairs, glyphs or left-out file without its literal')
+      .given(
+        'a pairs file declaring <$pairsFileKey>, a glyphs file <$glyphsFileKey> and a left-out '
+        'file <$leftOutFileKey>',
+      )
       .when('the generator reads them')
-      .then('it stops, rather than read the missing ones as empty')
-      .example(val(tableKey, 'const pairs = {};'), val(leftOutListKey, 'const leftOut = [];'))
+      .then('it stops, rather than read the missing one as empty')
       .example(
-        val(tableKey, 'const pairs = {};\nconst glyphs = {};'),
-        val(leftOutListKey, 'const pairs = {};'),
+        val(pairsFileKey, 'const glyphs = {};'),
+        val(glyphsFileKey, 'const glyphs = {};'),
+        val(leftOutFileKey, 'const leftOut = [];'),
+      )
+      .example(
+        val(pairsFileKey, 'const pairs = {};'),
+        val(glyphsFileKey, 'const pairs = {};'),
+        val(leftOutFileKey, 'const leftOut = [];'),
+      )
+      .example(
+        val(pairsFileKey, 'const pairs = {};'),
+        val(glyphsFileKey, 'const glyphs = {};'),
+        val(leftOutFileKey, 'const pairs = {};'),
       )
       .run(
         (context) => check(
           () => readIconTable(
-            context.example.val(tableKey) as String,
-            context.example.val(leftOutListKey) as String,
+            context.example.val(pairsFileKey) as String,
+            context.example.val(glyphsFileKey) as String,
+            context.example.val(leftOutFileKey) as String,
             materialIcons: const {},
             cupertinoIcons: const {},
           ),
@@ -423,12 +438,13 @@ abstract final class CupertinoIcons {
       });
 
   const fontKey = 'font';
+  const constantKey = 'font constant';
 
   Bdd(feature)
       .scenario("names each icon's font the way code outside its catalog can")
       .given('a <$catalogKey> icon declared as <$declarationKey>')
       .when('the generator reads it')
-      .then('its font is <$fontKey>')
+      .then('its font is <$fontKey>, and a copy declares <$constantKey>')
       .example(
         val(catalogKey, Catalog.material),
         val(
@@ -436,7 +452,9 @@ abstract final class CupertinoIcons {
           '/// material icon named "add".\n'
           "static const IconData add = IconData(0xe001, fontFamily: 'MaterialIcons');",
         ),
-        val(fontKey, ["fontFamily: 'MaterialIcons'"]),
+        // The catalog spells its font out, so a copy names it through a constant of its own.
+        val(fontKey, ['fontFamily: _materialIconFont']),
+        val(constantKey, "const _materialIconFont = 'MaterialIcons';"),
       )
       .example(
         // The catalog names its font by its own constants, which a copy elsewhere has to qualify.
@@ -450,6 +468,7 @@ abstract final class CupertinoIcons {
           'fontFamily: CupertinoIcons.iconFont',
           'fontPackage: CupertinoIcons.iconFontPackage',
         ]),
+        val(constantKey, null),
       )
       .run((context) {
         final catalog = context.example.val(catalogKey) as Catalog;
@@ -458,6 +477,8 @@ abstract final class CupertinoIcons {
           catalog,
         );
 
-        check(catalogIcons['add']!.font).deepEquals(context.example.val(fontKey) as List<String>);
+        final catalogIcon = catalogIcons['add']!;
+        check(catalogIcon.font).deepEquals(context.example.val(fontKey) as List<String>);
+        check(catalogIcon.fontDeclaration).equals(context.example.val(constantKey) as String?);
       });
 }
