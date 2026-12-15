@@ -8,9 +8,9 @@
 {"holder":"PlatformIcons","getter":"airplane","material":"flight_outlined","cupertino":"airplane","mirrors":["cupertino"],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"back","material":"arrow_back_outlined","cupertino":"back","mirrors":["material","cupertino"],"otherNames":["chevron_back"]}
 {"holder":"PlatformIcons","getter":"batteryCharging","material":"battery_charging_full_outlined","cupertino":"battery_charging","mirrors":[],"otherNames":[]}
-{"holder":"PlatformIcons","getter":"batteryEmpty","material":"battery_0_bar_outlined","cupertino":"battery_0","mirrors":[],"otherNames":["battery_empty"]}
-{"holder":"PlatformIcons","getter":"batteryFull","material":"battery_full_outlined","cupertino":"battery_100","mirrors":[],"otherNames":["battery_full"]}
-{"holder":"PlatformIcons","getter":"batteryLow","material":"battery_2_bar_outlined","cupertino":"battery_25","mirrors":[],"otherNames":["battery_25_percent"]}
+{"holder":"PlatformIcons","getter":"batteryEmpty","material":"battery_0_bar_outlined","cupertino":"battery_0","mirrors":["cupertino"],"otherNames":["battery_empty"]}
+{"holder":"PlatformIcons","getter":"batteryFull","material":"battery_full_outlined","cupertino":"battery_100","mirrors":["cupertino"],"otherNames":["battery_full"]}
+{"holder":"PlatformIcons","getter":"batteryLow","material":"battery_2_bar_outlined","cupertino":"battery_25","mirrors":["cupertino"],"otherNames":["battery_25_percent"]}
 {"holder":"PlatformIcons","getter":"book","material":"book_outlined","cupertino":"book","mirrors":[],"otherNames":[]}
 {"holder":"PlatformIcons","getter":"bookFill","material":"book","cupertino":"book_fill","mirrors":[],"otherNames":["book_solid"]}
 {"holder":"PlatformIcons","getter":"bug","material":"bug_report_outlined","cupertino":"ant","mirrors":[],"otherNames":[]}
@@ -398,9 +398,9 @@
 {"holder":"PlatformGlyphs","getter":"arrowDownToLine","material":"vertical_align_bottom_outlined","cupertino":"arrow_down_to_line","mirrors":[],"otherNames":[]}
 {"holder":"PlatformGlyphs","getter":"arrowForwardCircle","material":"arrow_circle_right_outlined","cupertino":"arrow_right_circle","mirrors":["material","cupertino"],"otherNames":[]}
 {"holder":"PlatformGlyphs","getter":"arrowForwardCircleFill","material":"arrow_circle_right","cupertino":"arrow_right_circle_fill","mirrors":["material","cupertino"],"otherNames":[]}
-{"holder":"PlatformGlyphs","getter":"arrowRightArrowLeft","material":"swap_horiz_outlined","cupertino":"arrow_right_arrow_left","mirrors":[],"otherNames":[]}
-{"holder":"PlatformGlyphs","getter":"arrowRightArrowLeftCircle","material":"swap_horizontal_circle_outlined","cupertino":"arrow_right_arrow_left_circle","mirrors":[],"otherNames":[]}
-{"holder":"PlatformGlyphs","getter":"arrowRightArrowLeftCircleFill","material":"swap_horizontal_circle","cupertino":"arrow_right_arrow_left_circle_fill","mirrors":[],"otherNames":[]}
+{"holder":"PlatformGlyphs","getter":"arrowLeftArrowRight","material":"swap_horiz_outlined","cupertino":"arrow_right_arrow_left","mirrors":[],"otherNames":[]}
+{"holder":"PlatformGlyphs","getter":"arrowLeftArrowRightCircle","material":"swap_horizontal_circle_outlined","cupertino":"arrow_right_arrow_left_circle","mirrors":[],"otherNames":[]}
+{"holder":"PlatformGlyphs","getter":"arrowLeftArrowRightCircleFill","material":"swap_horizontal_circle","cupertino":"arrow_right_arrow_left_circle_fill","mirrors":[],"otherNames":[]}
 {"holder":"PlatformGlyphs","getter":"arrowtriangleDown","material":"arrow_drop_down_outlined","cupertino":"arrowtriangle_down","mirrors":[],"otherNames":[]}
 {"holder":"PlatformGlyphs","getter":"arrowtriangleDownFill","material":"arrow_drop_down","cupertino":"arrowtriangle_down_fill","mirrors":[],"otherNames":[]}
 {"holder":"PlatformGlyphs","getter":"arrowtriangleLeft","material":"arrow_left_outlined","cupertino":"arrowtriangle_left","mirrors":[],"otherNames":[]}

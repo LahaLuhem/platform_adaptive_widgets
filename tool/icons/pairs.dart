@@ -49,9 +49,21 @@ const pairs = {
     CupertinoIcons.battery_charging,
     rtl: .fixed,
   ),
-  'batteryEmpty': IconPair(Icons.battery_0_bar_outlined, CupertinoIcons.battery_0, rtl: .fixed),
-  'batteryFull': IconPair(Icons.battery_full_outlined, CupertinoIcons.battery_100, rtl: .fixed),
-  'batteryLow': IconPair(Icons.battery_2_bar_outlined, CupertinoIcons.battery_25, rtl: .fixed),
+  'batteryEmpty': IconPair(
+    Icons.battery_0_bar_outlined,
+    CupertinoIcons.battery_0,
+    rtl: .mirroredOnCupertino,
+  ),
+  'batteryFull': IconPair(
+    Icons.battery_full_outlined,
+    CupertinoIcons.battery_100,
+    rtl: .mirroredOnCupertino,
+  ),
+  'batteryLow': IconPair(
+    Icons.battery_2_bar_outlined,
+    CupertinoIcons.battery_25,
+    rtl: .mirroredOnCupertino,
+  ),
   'book': IconPair(
     Icons.book_outlined,
     CupertinoIcons.book,
@@ -1152,12 +1164,12 @@ const glyphs = {
     rtl: .mirrored,
     fill: (Icons.arrow_circle_right, CupertinoIcons.arrow_right_circle_fill),
   ),
-  'arrowRightArrowLeft': IconPair(
+  'arrowLeftArrowRight': IconPair(
     Icons.swap_horiz_outlined,
     CupertinoIcons.arrow_right_arrow_left,
     rtl: .fixed,
   ),
-  'arrowRightArrowLeftCircle': IconPair(
+  'arrowLeftArrowRightCircle': IconPair(
     Icons.swap_horizontal_circle_outlined,
     CupertinoIcons.arrow_right_arrow_left_circle,
     rtl: .fixed,
