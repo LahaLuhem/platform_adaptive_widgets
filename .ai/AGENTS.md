@@ -72,8 +72,7 @@ platform_adaptive_widgets/
 ├── tool/                                       Icon generator and size checks (see tool/README.md)
 ├── doc/costs.md                                What widgets and patterns add to app size
 ├── doc/design_language.md                      Which `designLanguage` shapes keep pruning
-├── doc/icon_pairing.md                         How Material and Cupertino icons get paired
-├── doc/icons.md                                Generated: each icon getter, and every icon's status
+├── doc/icons/                                  Icon pairing rules, plus generated JSONL: getters, every icon's status
 ├── analysis_options.yaml                       Includes dartender's shared lints
 ├── pubspec.yaml                                Deps + topics
 ├── .pubignore                                  What `flutter pub publish` ships
@@ -270,5 +269,5 @@ For everything else, naming, idioms, class structure, DCM rules, markdown conven
   [`APPENDIX.md#two-entry-point-example`](../APPENDIX.md#two-entry-point-example)).
 - **Check [`doc/costs.md`](../doc/costs.md) before measuring what a pattern costs, and record what
   you measure there.** It says how to measure, and its numbers save measuring the same thing twice.
-- **Pair icons in `tool/icons/pairs.dart` by [`doc/icon_pairing.md`](../doc/icon_pairing.md),**
+- **Pair icons in `tool/icons/pairs.dart` by [`doc/icons/README.md`](../doc/icons/README.md),**
   never by a shared name, then run the [icon generator](../tool/README.md#icon-generator).

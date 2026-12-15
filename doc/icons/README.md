@@ -2,7 +2,15 @@
 
 A `PlatformIcons` getter is one idea with a Material and a Cupertino drawing. The 2 catalogs name
 icons differently, and a shared name can hide 2 drawings, so names never settle a pair. These rules
-do: the package's [pairing principles](../APPENDIX.md#pairing-principles), applied to icons.
+do: the package's [pairing principles](../../APPENDIX.md#pairing-principles), applied to icons.
+
+The generator writes 2 files next to this one from the [pairs table](../../tool/icons/pairs.dart)
+and [what it leaves out](../../tool/icons/left_out.dart):
+
+| File | One line per |
+|---|---|
+| [`index.jsonl`](index.jsonl) | Getter: its icons, the looks that mirror it, and every other name that leads to it |
+| [`ledger.jsonl`](ledger.jsonl) | Catalog icon: the getters that draw it, why it's left out, or that nobody has looked at it yet |
 
 <a id="which-icons"></a>
 
@@ -73,7 +81,7 @@ the drawing.
 
 One getter per pair. Where the HIG puts 2 actions on a symbol (Cancel and Close on `xmark`), take
 the one Material uses, `close`. The rest, and both platforms' own names, go in the
-[icon index](icons.md#index).
+[index](index.jsonl).
 
 <a id="glyphs"></a>
 
@@ -92,10 +100,10 @@ draws upright dots everywhere, `PlatformIcons.more` upright on Android and level
 
 ## Left out
 
-An idea missing on one side stays out, and the [pairs table](../tool/icons/pairs.dart) says why in a
-few words, like "no Cupertino counterpart". That tells "looked at, left out" from "not looked at
-yet". Where these rules don't decide, it's the package's call, and the table says that too. One
-entry covers every style and name of an icon.
+An idea missing on one side stays out, and [`left_out.dart`](../../tool/icons/left_out.dart) says
+why in a few words, like "no Cupertino counterpart". The [ledger](ledger.jsonl) then tells "looked
+at, left out" from "not looked at yet". Where these rules don't decide, it's the package's call, and
+the entry says that too. One entry covers every style and name of an icon.
 
 <a id="finding-names"></a>
 

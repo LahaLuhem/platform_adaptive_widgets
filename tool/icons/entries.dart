@@ -2,7 +2,6 @@
 library;
 
 import 'getters.dart';
-import 'rtl.dart';
 import 'table.dart';
 
 /// Where the example's entries go.
@@ -10,30 +9,9 @@ const iconEntriesPath = 'example/lib/features/icons/data/icon_entries.dart';
 
 const _pageWidth = 100;
 
-/// [iconTable] as the example's entries: one per getter of both classes, fill twins included.
+/// [iconTable] as the example's entries: one per getter, in table order.
 String iconEntriesSource(IconTable iconTable) {
   final iconNames = IconNames(iconTable.catalogIcons);
-  Iterable<String> entries(String holder, List<TablePair> tablePairs) =>
-      tablePairs.expand((tablePair) {
-        final fill = tablePair.fill;
-
-        return [
-          _entry(holder, tablePair.getter, tablePair.material, tablePair.cupertino, tablePair.rtl, {
-            ...tablePair.aliases,
-            ...iconNames.of(tablePair.material),
-            ...iconNames.of(tablePair.cupertino),
-          }),
-          if (fill != null)
-            _entry(
-              holder,
-              '${tablePair.getter}Fill',
-              fill.material,
-              fill.cupertino,
-              tablePair.rtl,
-              {...iconNames.of(fill.material), ...iconNames.of(fill.cupertino)},
-            ),
-        ];
-      });
 
   return [
     '// Generated from tool/icons/pairs.dart: edit that, then `dart run tool/generate_icons.dart`.',
@@ -55,32 +33,29 @@ String iconEntriesSource(IconTable iconTable) {
     '',
     '/// Every `PlatformIcons` and `PlatformGlyphs` getter, in table order.',
     'final iconEntries = <IconEntry>[',
-    ...entries('PlatformIcons', iconTable.pairs),
-    ...entries('PlatformGlyphs', iconTable.glyphs),
+    for (final getter in iconTable.getters)
+      _entry(getter, {
+        ...getter.aliases,
+        ...iconNames.of(getter.material),
+        ...iconNames.of(getter.cupertino),
+      }),
     '];',
     '',
   ].join('\n');
 }
 
-String _entry(
-  String holder,
-  String getter,
-  CatalogIcon materialIcon,
-  CatalogIcon cupertinoIcon,
-  Rtl rtl,
-  Set<String> otherNames,
-) {
-  final names = {getter, ...otherNames}.map((name) => "'$name'");
+String _entry(TableGetter getter, Set<String> otherNames) {
+  final names = {getter.name, ...otherNames}.map((name) => "'$name'");
   final namesLine = '    names: {${names.join(', ')}},';
 
   return [
     '  (',
-    "    holder: '$holder',",
-    "    getter: '$getter',",
-    iconLine('materialIcon:', materialIcon, mirrored: rtl.mirrorsOn(.material)),
-    "    materialName: '${materialIcon.name}',",
-    iconLine('cupertinoIcon:', cupertinoIcon, mirrored: rtl.mirrorsOn(.cupertino)),
-    "    cupertinoName: '${cupertinoIcon.name}',",
+    "    holder: '${getter.holder}',",
+    "    getter: '${getter.name}',",
+    iconLine('materialIcon:', getter.material, mirrored: getter.rtl.mirrorsOn(.material)),
+    "    materialName: '${getter.material.name}',",
+    iconLine('cupertinoIcon:', getter.cupertino, mirrored: getter.rtl.mirrorsOn(.cupertino)),
+    "    cupertinoName: '${getter.cupertino.name}',",
     if (namesLine.length <= _pageWidth)
       namesLine
     else ...[

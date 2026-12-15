@@ -7,6 +7,23 @@ import 'fake_icons.dart';
 
 void main() {
   final feature = BddFeature('Icon table');
+  final spelledTable = readFakeTable(
+    pairsSource: '''
+      'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed, aliases: {'cancel'}),
+      'favorite': IconPair(
+        Icons.favorite_border,
+        CupertinoIcons.heart,
+        rtl: .mirroredOnCupertino,
+        fill: (Icons.favorite, CupertinoIcons.heart_fill),
+        aliases: {'like'},
+        note: 'A heart means favourite on both',
+      ),
+    ''',
+    // Spelled out, which the table may do instead of the shorthand.
+    glyphsSource:
+        "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis, rtl: Rtl.mirrored)",
+    leftOutSource: "(Icons.add_box, 'no Cupertino counterpart')",
+  );
 
   Bdd(feature)
       .scenario('reads back every icon, name, reason and right-to-left decision the table spells')
@@ -14,22 +31,7 @@ void main() {
       .when('the generator reads it')
       .then('it gets each of them as written')
       .run((_) {
-        final iconTable = readFakeTable(
-          pairsSource: '''
-            'close': IconPair(Icons.close, CupertinoIcons.xmark, rtl: .fixed, aliases: {'cancel'}),
-            'favorite': IconPair(
-              Icons.favorite_border,
-              CupertinoIcons.heart,
-              rtl: .mirroredOnCupertino,
-              fill: (Icons.favorite, CupertinoIcons.heart_fill),
-              note: 'A heart means favourite on both',
-            ),
-          ''',
-          // Spelled out, which the table may do instead of the shorthand.
-          glyphsSource:
-              "'ellipsis': IconPair(Icons.more_horiz, CupertinoIcons.ellipsis, rtl: Rtl.mirrored)",
-          leftOutSource: "(Icons.add_box, 'no Cupertino counterpart')",
-        );
+        final iconTable = spelledTable;
 
         check([
           for (final tablePair in iconTable.pairs)
@@ -54,7 +56,7 @@ void main() {
         ]);
         check([for (final tablePair in iconTable.pairs) tablePair.aliases]).deepEquals([
           {'cancel'},
-          <String>{},
+          {'like'},
         ]);
         check([
           for (final glyph in iconTable.glyphs)
@@ -66,6 +68,53 @@ void main() {
         check([
           for (final tablePair in [...iconTable.pairs, ...iconTable.glyphs]) tablePair.rtl,
         ]).deepEquals([Rtl.fixed, Rtl.mirroredOnCupertino, Rtl.mirrored]);
+      });
+
+  Bdd(feature)
+      .scenario(
+        'makes a getter per pair and per fill twin, pairs in PlatformIcons, glyphs in '
+        'PlatformGlyphs',
+      )
+      .given('a table with a plain pair, a pair with a fill twin and a glyph')
+      .when('the generator lists its getters')
+      .then(
+        "each pair's twin follows it, named <getter>Fill, drawing the fill icons with the pair's "
+        'right-to-left decision and no aliases or note',
+      )
+      .run((_) {
+        check([
+          for (final getter in spelledTable.getters)
+            (
+              getter.holder,
+              getter.name,
+              getter.material.name,
+              getter.cupertino.name,
+              getter.rtl,
+              getter.aliases.join(' '),
+              getter.note,
+            ),
+        ]).deepEquals([
+          ('PlatformIcons', 'close', 'close', 'xmark', Rtl.fixed, 'cancel', null),
+          (
+            'PlatformIcons',
+            'favorite',
+            'favorite_border',
+            'heart',
+            Rtl.mirroredOnCupertino,
+            'like',
+            'A heart means favourite on both',
+          ),
+          (
+            'PlatformIcons',
+            'favoriteFill',
+            'favorite',
+            'heart_fill',
+            Rtl.mirroredOnCupertino,
+            '',
+            null,
+          ),
+          ('PlatformGlyphs', 'ellipsis', 'more_horiz', 'ellipsis', Rtl.mirrored, '', null),
+        ]);
       });
 
   const pairsKey = 'pairs';
@@ -286,6 +335,30 @@ void main() {
               (entry: 'close', problem: TableProblem.borrowedIcon),
               (entry: 'add', problem: TableProblem.unknownIcon),
             ]),
+      );
+
+  const tableKey = 'pairs table';
+  const leftOutListKey = 'left-out list';
+
+  Bdd(feature)
+      .scenario('refuses a table or left-out file without its literals')
+      .given('a pairs table declaring <$tableKey> and a left-out file declaring <$leftOutListKey>')
+      .when('the generator reads them')
+      .then('it stops, rather than read the missing ones as empty')
+      .example(val(tableKey, 'const pairs = {};'), val(leftOutListKey, 'const leftOut = [];'))
+      .example(
+        val(tableKey, 'const pairs = {};\nconst glyphs = {};'),
+        val(leftOutListKey, 'const pairs = {};'),
+      )
+      .run(
+        (context) => check(
+          () => readIconTable(
+            context.example.val(tableKey) as String,
+            context.example.val(leftOutListKey) as String,
+            materialIcons: const {},
+            cupertinoIcons: const {},
+          ),
+        ).throws<FormatException>(),
       );
 
   const declarationKey = 'declaration';
