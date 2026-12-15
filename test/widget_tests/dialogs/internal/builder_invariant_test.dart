@@ -12,10 +12,17 @@ typedef _Show = Future<void> Function(
   WidgetBuilder? cupertinoBuilder,
 });
 
-// Every showPlatformXxx taking the builder trio shares one guard, so they share one examples table.
+// Every function taking the builder trio shares one guard, so they share one examples table.
 final _entryPoints = <String, _Show>{
   'showPlatformRawDialog': (context, {builder, materialBuilder, cupertinoBuilder}) =>
       showPlatformRawDialog<void>(
+        context: context,
+        builder: builder,
+        materialBuilder: materialBuilder,
+        cupertinoBuilder: cupertinoBuilder,
+      ),
+  'openPlatformRawDialog': (context, {builder, materialBuilder, cupertinoBuilder}) =>
+      openPlatformRawDialog<void>(
         context: context,
         builder: builder,
         materialBuilder: materialBuilder,
@@ -28,10 +35,17 @@ final _entryPoints = <String, _Show>{
         materialBuilder: materialBuilder,
         cupertinoBuilder: cupertinoBuilder,
       ),
+  'openPlatformRawModalBottomSheet': (context, {builder, materialBuilder, cupertinoBuilder}) =>
+      openPlatformRawModalBottomSheet<void>(
+        context: context,
+        builder: builder,
+        materialBuilder: materialBuilder,
+        cupertinoBuilder: cupertinoBuilder,
+      ),
 };
 
 void main() {
-  final feature = BddFeature('showPlatformXxx builder invariant');
+  final feature = BddFeature('Builder invariant');
 
   Bdd(feature)
       .scenario('refuses no builder at all')

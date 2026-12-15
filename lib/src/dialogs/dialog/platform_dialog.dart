@@ -11,10 +11,53 @@ import '/src/dialogs/dialog/platform_dialog_data.dart';
 import '/src/dialogs/internal/builder_invariant.dart';
 import '/src/dialogs/internal/const_values.dart';
 import '/src/dialogs/internal/dialog_routes.dart';
+import '/src/dialogs/internal/until_content_gone.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
 import '/src/layout/scaffold/platform_scaffold.dart';
 import '/src/layout/scaffold/platform_scaffold_data.dart';
 import '/src/utils/design_language.dart';
+
+/// Shows a full-screen modal dialog: [Dialog.fullscreen] on Material, a full-screen [CupertinoPageRoute]
+/// on Cupertino. It's for long or multistep tasks. Extra content or a short task fits [openPlatformSheet].
+///
+/// You hand over the page's parts, the bar and the body, and the package builds a [PlatformScaffold]
+/// from them. That way the bar gets each platform's close button (M3's X, Cupertino's Cancel) and the
+/// body sits on a page background. On Cupertino the bar is the only way out, since a full-screen page
+/// can't be swiped back.
+///
+/// Both builders get the dialog's own context, so an action in the bar, like a Save, closes this dialog
+/// through it, whichever navigator opened it. A body that doesn't scroll wants [useSafeArea], or iOS draws
+/// it under the bar.
+///
+/// Returns what the bar's action pops, or null for any other way out. It completes once the dialog's
+/// widgets are gone, so you can dispose what they use right after the `await`.
+///
+/// Guidelines: [M3 full-screen dialogs](https://m3.material.io/components/dialogs/guidelines),
+/// [HIG full-screen modals](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices).
+Future<T?> openPlatformFullscreenDialog<T>({
+  required BuildContext context,
+  required PlatformAppBarData Function(BuildContext context) appBarBuilder,
+  required WidgetBuilder builder,
+  bool useSafeArea = kDefaultUseSafeArea,
+  Color? backgroundColor,
+  RouteSettings? routeSettings,
+  bool useRootNavigator = kDefaultUseRootNavigator,
+  bool? requestFocus,
+  MaterialFullscreenDialogData materialDialogData = const MaterialFullscreenDialogData(),
+}) => untilContentGone<T>(
+  builder,
+  (builder) => _showFullscreenDialog<T>(
+    context: context,
+    appBarBuilder: appBarBuilder,
+    builder: builder,
+    useSafeArea: useSafeArea,
+    backgroundColor: backgroundColor,
+    routeSettings: routeSettings,
+    useRootNavigator: useRootNavigator,
+    requestFocus: requestFocus,
+    materialDialogData: materialDialogData,
+  ),
+);
 
 /// Shows a full-screen modal dialog: [Dialog.fullscreen] on Material, a full-screen [CupertinoPageRoute]
 /// on Cupertino. It's for long or multistep tasks. Extra content or a short task fits [showPlatformSheet].
@@ -109,6 +152,61 @@ Future<T?> _showFullscreenDialog<T>({
 
 /// Shows a modal dialog with no surface wrapped around your content at all. You get the platform's barrier
 /// and transition, and everything inside is yours: a floating image, a hand-painted card, an onboarding
+/// coachmark. Content or a short task fits [openPlatformSheet] instead.
+///
+/// **On Cupertino, tapping outside does nothing by default.** That matches the HIG, where an alert closes
+/// from a button rather than a tap outside, and there's no system back button to fall back on. So your
+/// content needs its own way out, like a [PlatformCloseButton], or the dialog is a dead end. `barrierDismissible: true`
+/// opts out.
+///
+/// Either pass [builder] for content shared across both, or pass [materialBuilder] and [cupertinoBuilder]
+/// together. Mixing the 2 trips an assert.
+///
+/// Returns what your content pops, or null for any other way out. It completes once your content is gone,
+/// so you can dispose what it uses right after the `await`.
+///
+/// Guidelines: [M3 dialogs](https://m3.material.io/components/dialogs/guidelines),
+/// [HIG modality](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices).
+Future<T?> openPlatformRawDialog<T>({
+  required BuildContext context,
+  WidgetBuilder? builder,
+  WidgetBuilder? materialBuilder,
+  WidgetBuilder? cupertinoBuilder,
+  Offset? anchorPoint,
+  Color? barrierColor,
+  bool? barrierDismissible,
+  String? barrierLabel,
+  RouteSettings? routeSettings,
+  bool useRootNavigator = kDefaultUseRootNavigator,
+  bool? requestFocus,
+}) {
+  assertBuilderInvariant(
+    hasBuilder: builder != null,
+    hasMaterialBuilder: materialBuilder != null,
+    hasCupertinoBuilder: cupertinoBuilder != null,
+  );
+
+  return untilContentGone<T>(
+    switch (designLanguage) {
+      .material => materialBuilder ?? builder!,
+      .cupertino => cupertinoBuilder ?? builder!,
+    },
+    (builder) => _showRawDialog<T>(
+      context: context,
+      builder: builder,
+      anchorPoint: anchorPoint,
+      barrierColor: barrierColor,
+      barrierDismissible: barrierDismissible,
+      barrierLabel: barrierLabel,
+      routeSettings: routeSettings,
+      useRootNavigator: useRootNavigator,
+      requestFocus: requestFocus,
+    ),
+  );
+}
+
+/// Shows a modal dialog with no surface wrapped around your content at all. You get the platform's barrier
+/// and transition, and everything inside is yours: a floating image, a hand-painted card, an onboarding
 /// coachmark. Content or a short task fits [showPlatformSheet] instead.
 ///
 /// **On Cupertino, tapping outside does nothing by default.** That matches the HIG, where an alert closes
@@ -140,14 +238,12 @@ Future<T?> showPlatformRawDialog<T>({
     hasCupertinoBuilder: cupertinoBuilder != null,
   );
 
-  final contentBuilder = switch (designLanguage) {
-    .material => materialBuilder ?? builder!,
-    .cupertino => cupertinoBuilder ?? builder!,
-  };
-
   return _showRawDialog<T>(
     context: context,
-    builder: contentBuilder,
+    builder: switch (designLanguage) {
+      .material => materialBuilder ?? builder!,
+      .cupertino => cupertinoBuilder ?? builder!,
+    },
     anchorPoint: anchorPoint,
     barrierColor: barrierColor,
     barrierDismissible: barrierDismissible,
