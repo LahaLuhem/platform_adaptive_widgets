@@ -2,7 +2,6 @@
 // ignore_for_file: prefer-match-file-name
 
 /// What `PlatformIcons` and `PlatformGlyphs` are generated from, paired by `doc/icons/README.md`.
-/// An icon left out for more than a missing counterpart goes in `left_out.dart`.
 /// The generator reads this file as text, it never runs.
 library;
 
@@ -44,11 +43,6 @@ const pairs = {
   ),
   'airplane': IconPair(Icons.flight_outlined, CupertinoIcons.airplane, rtl: .mirroredOnCupertino),
   'back': IconPair(Icons.arrow_back_outlined, CupertinoIcons.back, rtl: .mirrored),
-  'batteryCharging': IconPair(
-    Icons.battery_charging_full_outlined,
-    CupertinoIcons.battery_charging,
-    rtl: .fixed,
-  ),
   'batteryEmpty': IconPair(
     Icons.battery_0_bar_outlined,
     CupertinoIcons.battery_0,
@@ -167,7 +161,7 @@ const pairs = {
     rtl: .fixed,
   ),
   'textSize': IconPair(Icons.format_size_outlined, CupertinoIcons.textformat_size, rtl: .fixed),
-  'today': IconPair(Icons.today_outlined, CupertinoIcons.calendar_today, rtl: .fixed),
+  'today': IconPair(Icons.today_outlined, CupertinoIcons.calendar_today, rtl: .mirroredOnCupertino),
   'tornado': IconPair(Icons.tornado_outlined, CupertinoIcons.tornado, rtl: .fixed),
   'tree': IconPair(Icons.park_outlined, CupertinoIcons.tree, rtl: .fixed),
   'umbrella': IconPair(
@@ -567,7 +561,6 @@ const pairs = {
     note: 'CupertinoIcons has no outline floppy disk.',
   ),
   'fog': IconPair(Icons.foggy, CupertinoIcons.cloud_fog, rtl: .fixed),
-  'folderOpen': IconPair(Icons.folder_open_outlined, CupertinoIcons.folder_open, rtl: .fixed),
   'gameController': IconPair(
     Icons.sports_esports_outlined,
     CupertinoIcons.gamecontroller,
@@ -720,7 +713,7 @@ const pairs = {
   'mute': IconPair(
     Icons.volume_off_outlined,
     CupertinoIcons.speaker_slash,
-    rtl: .mirroredOnMaterial,
+    rtl: .mirrored,
     fill: (Icons.volume_off, CupertinoIcons.speaker_slash_fill),
     note: 'Material draws no outline speaker, so both its getters are solid.',
   ),

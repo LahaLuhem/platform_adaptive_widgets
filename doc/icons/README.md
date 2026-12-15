@@ -56,6 +56,9 @@ platform does. The catalogs' own flags don't decide.
 - **Cupertino** flips where SF Symbols does, as SwiftUI draws it under
   `.environment(\.layoutDirection, .rightToLeft)`. Even `scissors`, a right-handed tool the HIG's
   advice for custom icons would leave alone.
+- **Where Apple redraws a symbol** for right-to-left instead of flipping it, Cupertino mirrors
+  anyway, unless that turns digits, letters or quote marks backwards: `mute` mirrors,
+  `numberedList` and `quote` stay put.
 - **A getter named for a side never flips,** on either look: left stays left, even where Android's
   drawable mirrors, like `format_align_left`'s.
 - **Otherwise Apple's newer, flipping name wins** where a drawing has 2: undo is
@@ -101,12 +104,12 @@ draws upright dots everywhere, `PlatformIcons.more` upright on Android and level
 ## Left out
 
 An idea missing on one side stays out, and the [ledger](ledger.jsonl) files its icons as
-`unpaired`. [`left_out.dart`](../../tool/icons/left_out.dart) is only for an icon left out for
-another reason, like a drawing another name already covers, and says why in a few words. Where these
-rules don't decide, it's the package's call, and the entry says that too. One entry covers every
-style and name of an icon.
+`unpaired`. An icon left out for any other reason, like a drawing another name already covers, goes
+in [`left_out.dart`](../../tool/icons/left_out.dart) with why in a few words. Where these rules
+don't decide, it's the package's call, and the entry says so. One entry covers every style and name
+of an icon.
 
-When a catalog release adds icons, the icons guard fails and names them, so none lands unseen.
+A catalog release's new icons fail the icons guard, which names them.
 
 <a id="finding-names"></a>
 
