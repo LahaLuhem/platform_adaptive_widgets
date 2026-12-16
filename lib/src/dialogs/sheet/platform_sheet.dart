@@ -2,6 +2,7 @@
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport '/src/dialogs/dialog/platform_dialog.dart';
+/// @docImport '/src/layout/app_bar/platform_required_input.dart';
 library;
 
 import 'dart:async';
@@ -39,10 +40,8 @@ import '/src/utils/design_language.dart';
 /// Pass [appBarListenable] and [appBarBuilder] reruns each time it notifies, so the bar can follow state
 /// kept outside the sheet, like a Save held until a form is valid. The body isn't rebuilt.
 ///
-/// Holding a Save until the input's in is your call, through its `isEnabled`. The HIG asks for it
-/// ([HIG entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data#Best-practices)),
-/// while M3's full-screen dialog never disables it
-/// ([M3 full-screen dialogs](https://m3.material.io/components/dialogs/guidelines)).
+/// A Save that waits on the input wants a [PlatformRequiredInput] on its action, which holds it the way
+/// each platform's guidelines ask.
 ///
 /// Pass [unsavedChanges] and closing the sheet asks first, with an action sheet on iOS and a dialog on
 /// Android. A Save that closes it through `Navigator.pop` doesn't ask.

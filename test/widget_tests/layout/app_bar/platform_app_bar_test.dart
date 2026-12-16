@@ -84,6 +84,49 @@ Finder _sheetWayOut(WidgetTester tester) => switch (designLanguage) {
   .cupertino => find.text(cancelLabel(tester.element(find.byKey(_sheetBody)))),
 };
 
+typedef _HeldAction = PlatformBarAction Function(
+  VoidCallback onPressed,
+  PlatformRequiredInput requiredInput,
+);
+
+// Each look builds a plain action and a debounced one through different code.
+final _heldActions = <String, _HeldAction>{
+  'a plain action': (onPressed, requiredInput) =>
+      PlatformBarAction(label: _save, requiredInput: requiredInput, onPressed: onPressed),
+  'a debounced action': (onPressed, requiredInput) =>
+      .debounced(label: _save, requiredInput: requiredInput, onPressed: () async => onPressed()),
+};
+
+// Taps a Save that waits on input, and lists what the tap ran.
+Future<List<String>> _tapHeldSave(
+  WidgetTester tester,
+  _HeldAction heldAction, {
+  required bool isComplete,
+  bool? isCompleteAtTap,
+}) async {
+  final taps = <String>[];
+  var isInputComplete = isComplete;
+  await _pump(
+    tester,
+    PlatformAppBar(
+      primaryAction: heldAction(
+        () => taps.add('pressed'),
+        PlatformRequiredInput(
+          isComplete: () => isInputComplete,
+          onIncomplete: () => taps.add('incomplete'),
+        ),
+      ),
+    ),
+  );
+
+  // Changed without a rebuild, as when the app passes no appBarListenable.
+  isInputComplete = isCompleteAtTap ?? isComplete;
+  await tester.tap(find.text(_save));
+  await tester.pump();
+
+  return taps;
+}
+
 Finder _buttonOf(Finder content) => find
     .ancestor(
       of: content,
@@ -689,4 +732,48 @@ void main() {
 
     check(errors).deepEquals([error]);
   });
+
+  final requiredInput = BddFeature('PlatformBarAction.requiredInput');
+
+  // The HIG makes a button available only once the data it needs is in.
+  Bdd(requiredInput)
+      .scenario('holds the action on iOS until its input is in')
+      .runOutlineWidgets<_HeldAction>(
+        examples: _heldActions,
+        outline: (tester, heldAction) async =>
+            check(await _tapHeldSave(tester, heldAction, isComplete: false)).isEmpty,
+        variant: iosOnly,
+      );
+
+  // M3's full-screen dialog keeps its confirm on and shows the field errors instead.
+  Bdd(requiredInput)
+      .scenario('answers a tap on Android with onIncomplete while its input is missing')
+      .runOutlineWidgets<_HeldAction>(
+        examples: _heldActions,
+        outline: (tester, heldAction) async =>
+            check(await _tapHeldSave(tester, heldAction, isComplete: false))
+                .deepEquals(['incomplete']),
+        variant: androidOnly,
+      );
+
+  Bdd(requiredInput)
+      .scenario('runs the action once its input is in')
+      .runOutlineWidgets<_HeldAction>(
+        examples: _heldActions,
+        outline: (tester, heldAction) async =>
+            check(await _tapHeldSave(tester, heldAction, isComplete: true)).deepEquals(['pressed']),
+      );
+
+  // A bar iOS drew while the input was in can still be tapped after it goes missing again.
+  Bdd(requiredInput)
+      .scenario(
+        "answers a tap with onIncomplete when the input went missing since the bar's last build",
+      )
+      .runOutlineWidgets<_HeldAction>(
+        examples: _heldActions,
+        outline: (tester, heldAction) async =>
+            check(await _tapHeldSave(tester, heldAction, isComplete: true, isCompleteAtTap: false))
+                .deepEquals(['incomplete']),
+        variant: iosOnly,
+      );
 }
