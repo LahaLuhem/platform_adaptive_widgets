@@ -794,7 +794,9 @@ The 3 kinds:
 - **`widget_tests/`**: `bdd_framework`'s widget runner, `Bdd(feature).scenario(...)` ended by
   `.runWidgets` or `.runOutlineWidgets` from `test/support/platform_scenario.dart`, which make an
   example row per platform since the runner takes no `variant:`. Scenarios run as Android and iOS
-  (`bothPlatforms`). `androidOnly` and `iosOnly` are for what only one look's code does.
+  (`bothPlatforms`). `androidOnly` and `iosOnly` are for what only one look's code does. Code no
+  look owns, like an assert that runs before the look is picked, runs once as `androidOnly`, since
+  its iOS row would only ever go red with the Android one.
 - **`guards/`**: rules over `lib/src`, a file each. The AST guards run from `guards_test.dart`, so
   they share one analysis of `lib/` from `test/support/lib_src.dart`. A guard that reads only
   lines, like `doc_example_guard_test.dart`, runs on its own.

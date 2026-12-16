@@ -45,6 +45,7 @@ final _entryPoints = <String, _Show>{
 };
 
 void main() {
+  // The assert runs before the look is picked, so once is enough.
   final feature = BddFeature('Builder invariant');
 
   Bdd(feature)
@@ -56,6 +57,7 @@ void main() {
 
           check(() => show(context)).throws<AssertionError>();
         },
+        variant: androidOnly,
       );
 
   Bdd(feature)
@@ -74,6 +76,7 @@ void main() {
             () => show(context, cupertinoBuilder: (_) => const SizedBox()),
           ).throws<AssertionError>();
         },
+        variant: androidOnly,
       );
 
   Bdd(feature)
@@ -100,6 +103,7 @@ void main() {
             ),
           ).throws<AssertionError>();
         },
+        variant: androidOnly,
       );
 
   // The refusals above all pass on an assert that refuses every call.
@@ -123,5 +127,6 @@ void main() {
             ),
           ).returnsNormally();
         },
+        variant: androidOnly,
       );
 }
