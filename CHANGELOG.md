@@ -2,6 +2,12 @@
 ### Added
 - \[#113\] PlatformIcons: icons for what they mean
 - \[#113\] PlatformGlyphs: icons for their shape
+- \[#114\] openPlatformSheet, openPlatformFullscreenDialog, openPlatformRawDialog and openPlatformRawModalBottomSheet: their future completes once the content is gone, so what it used can be disposed right after the await
+- \[#114\] appBarListenable on openPlatformSheet and openPlatformFullscreenDialog, for a bar that follows state kept outside them
+- \[#114\] PlatformRequiredInput, for PlatformBarAction.requiredInput: iOS holds the action until its input is in, Android keeps it on and asks for the input on a tap
+
+### Deprecated
+- \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
 
 ## [3.3.0] - 2026-12-12
 ### Added
