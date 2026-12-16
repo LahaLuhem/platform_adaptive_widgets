@@ -19,18 +19,21 @@ final class const AnimatedRows({
   State<AnimatedRows> createState() => _AnimatedRowsState();
 }
 
-/// How a row comes in and goes out.
+/// How a row comes in and goes out, on an animation per thing it moves.
 @internal
 abstract interface class RowMotion {
-  /// Draws [row] at [animation], 0 gone and 1 in.
-  Widget transition(Animation<double> animation, Widget row);
+  /// How many animations a row runs on.
+  int get tracks;
 
-  /// Runs [controller] to 1 coming in, 0 going out.
-  TickerFuture run(AnimationController controller, {required bool isComingIn});
+  /// Draws [row] at [animations], one per track, each 0 gone and 1 in.
+  Widget transition(List<Animation<double>> animations, Widget row);
+
+  /// Runs [controllers] to 1 coming in, 0 going out, and completes once they all have.
+  Future<void> run(List<AnimationController> controllers, {required bool isComingIn});
 }
 
 final class _Row(var Widget widget) {
-  AnimationController? controller;
+  List<AnimationController>? controllers;
   var isLeaving = false;
 }
 
@@ -41,6 +44,12 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
   void didUpdateWidget(AnimatedRows oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    if (widget.motion != oldWidget.motion) {
+      // A new motion, as on a look switch, has its own animations, so rows start it at rest.
+      _rows
+        ..forEach(_settle)
+        ..removeWhere((row) => row.isLeaving);
+    }
     final oldRows = oldWidget.rows;
     final rows = widget.rows;
     // Ends first, as Flutter matches children. The diff alone pairs unkeyed rows from the end, which
@@ -81,9 +90,7 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
 
   @override
   void dispose() {
-    for (final row in _rows) {
-      row.controller?.dispose();
-    }
+    _rows.forEach(_settle);
 
     super.dispose();
   }
@@ -113,25 +120,31 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
   void _run(_Row row, {required bool isComingIn}) {
     if (asksForLessMotion) {
       if (isComingIn) {
-        row.controller?.value = 1;
+        row.controllers?.forEach((controller) => controller.value = 1);
       } else {
         _remove(row);
       }
 
       return;
     }
-    final controller = row.controller ??= AnimationController(
-      vsync: this,
-      value: isComingIn ? 0 : 1,
+    final controllers = row.controllers ??= List.generate(
+      widget.motion.tracks,
+      (_) => AnimationController(vsync: this, value: isComingIn ? 0 : 1),
     );
-    final running = widget.motion.run(controller, isComingIn: isComingIn);
+    final running = widget.motion.run(controllers, isComingIn: isComingIn);
     // A stopped run never completes, so a row brought back stays.
     unawaited(isComingIn ? running : running.then((_) => setState(() => _remove(row))));
   }
 
   void _remove(_Row row) {
     _rows.remove(row);
-    row.controller?.dispose();
+    _settle(row);
+  }
+
+  /// Disposes [row]'s animations, leaving it at rest.
+  void _settle(_Row row) {
+    row.controllers?.forEach((controller) => controller.dispose());
+    row.controllers = null;
   }
 
   @override
@@ -140,7 +153,10 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
       KeyedSubtree(
         // So a row keeps its state as others come and go.
         key: ObjectKey(row),
-        child: widget.motion.transition(row.controller ?? kAlwaysCompleteAnimation, row.widget),
+        child: widget.motion.transition(
+          row.controllers ?? List.filled(widget.motion.tracks, kAlwaysCompleteAnimation),
+          row.widget,
+        ),
       ),
   ]);
 }
