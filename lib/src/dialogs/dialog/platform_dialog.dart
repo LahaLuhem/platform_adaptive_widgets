@@ -34,6 +34,9 @@ import '/src/utils/design_language.dart';
 ///
 /// Guidelines: [M3 full-screen dialogs](https://m3.material.io/components/dialogs/guidelines),
 /// [HIG full-screen modals](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices).
+///
+/// Example:
+/// {@example /example/lib/snippets/dialogs/dialog/platform_dialog.dart#fullscreen_dialog}
 Future<T?> openPlatformFullscreenDialog<T>({
   required BuildContext context,
   required PlatformAppBarData Function(BuildContext context) appBarBuilder,
@@ -59,23 +62,10 @@ Future<T?> openPlatformFullscreenDialog<T>({
   ),
 );
 
-/// Shows a full-screen modal dialog: [Dialog.fullscreen] on Material, a full-screen [CupertinoPageRoute]
-/// on Cupertino. It's for long or multistep tasks. Extra content or a short task fits [showPlatformSheet].
-///
-/// You hand over the page's parts, the bar and the body, and the package builds a [PlatformScaffold]
-/// from them. That way the bar gets each platform's close button (M3's X, Cupertino's Cancel) and the
-/// body sits on a page background. On Cupertino the bar is the only way out, since a full-screen page
-/// can't be swiped back.
-///
-/// Both builders get the dialog's own context, so an action in the bar, like a Save, closes this dialog
-/// through it, whichever navigator opened it. A body that doesn't scroll wants [useSafeArea], or iOS draws
-/// it under the bar.
-///
-/// Guidelines: [M3 full-screen dialogs](https://m3.material.io/components/dialogs/guidelines),
-/// [HIG full-screen modals](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices).
-///
-/// Example:
-/// {@example /example/lib/snippets/dialogs/dialog/platform_dialog.dart#fullscreen_dialog}
+/// Like [openPlatformFullscreenDialog], but completes at the pop, with the dialog's widgets still up.
+@Deprecated(
+  'Use openPlatformFullscreenDialog, whose future completes once the dialog is gone. Goes in the next major.',
+)
 Future<T?> showPlatformFullscreenDialog<T>({
   required BuildContext context,
   required PlatformAppBarData Function(BuildContext context) appBarBuilder,
@@ -205,20 +195,10 @@ Future<T?> openPlatformRawDialog<T>({
   );
 }
 
-/// Shows a modal dialog with no surface wrapped around your content at all. You get the platform's barrier
-/// and transition, and everything inside is yours: a floating image, a hand-painted card, an onboarding
-/// coachmark. Content or a short task fits [showPlatformSheet] instead.
-///
-/// **On Cupertino, tapping outside does nothing by default.** That matches the HIG, where an alert closes
-/// from a button rather than a tap outside, and there's no system back button to fall back on. So your
-/// content needs its own way out, like a [PlatformCloseButton], or the dialog is a dead end. `barrierDismissible: true`
-/// opts out.
-///
-/// Either pass [builder] for content shared across both, or pass [materialBuilder] and [cupertinoBuilder]
-/// together. Mixing the 2 trips an assert.
-///
-/// Guidelines: [M3 dialogs](https://m3.material.io/components/dialogs/guidelines),
-/// [HIG modality](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices).
+/// Like [openPlatformRawDialog], but completes at the pop, with your content still up.
+@Deprecated(
+  'Use openPlatformRawDialog, whose future completes once its content is gone. Goes in the next major.',
+)
 Future<T?> showPlatformRawDialog<T>({
   required BuildContext context,
   WidgetBuilder? builder,

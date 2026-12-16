@@ -29,7 +29,7 @@ the base.
 | `PlatformSearchBar`               | 217 B                | 0 B             | Android: cupertino_ui's text selection toolbar, which material_ui's adaptive toolbar keeps                                                                                 |
 | `PlatformSingleSelectList`        | 8.9 KB               | 0 B             | cupertino_ui's radio, which material_ui's `Radio` keeps whole. The size check leaves it out                                                                                |
 | `PlatformMultiSelectList`         | 9.3 KB               | 0 B             | cupertino_ui's checkbox, which material_ui's `Checkbox` keeps whole. The size check leaves it out                                                                          |
-| `showPlatformRawModalBottomSheet` | 0 B                  | 0 B             | Nothing. smooth_sheets, the iOS side, drops out of Android. iOS grows 133 KB, 84.6 KB of it smooth_sheets itself                                                           |
+| `openPlatformRawModalBottomSheet` | 0 B                  | 0 B             | Nothing. smooth_sheets, the iOS side, drops out of Android. iOS grows 133 KB, 84.6 KB of it smooth_sheets itself                                                           |
 | `PlatformBarAction.debounced`     | 4.1 KB               | 0 B             | Android: cupertino_ui's activity indicator, which material_ui's `CircularProgressIndicator` keeps for its `.adaptive` arm. The app grows 26 KB on Android and 15 KB on iOS |
 
 The iOS base is material_ui's bundled shaders and icon font, and the `TimeOfDay` the time picker

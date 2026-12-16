@@ -23,7 +23,7 @@ const kDefaultMaterialDialogInsetAnimationCurve = Curves.decelerate;
 /// Default value for [MaterialFullscreenDialogData.semanticsRole]. Same as `Dialog.fullscreen`'s.
 const kDefaultMaterialDialogSemanticsRole = SemanticsRole.dialog;
 
-/// Material-side settings for `showPlatformFullscreenDialog`, passed as its `materialDialogData`.
+/// Material-side settings for `openPlatformFullscreenDialog`, passed as its `materialDialogData`.
 ///
 /// Only what a full-screen dialog honours. The background is the flat `backgroundColor` on the show
 /// function, shared with Cupertino.
@@ -46,6 +46,6 @@ final class const MaterialFullscreenDialogData({
   /// Forwards to [Dialog.semanticsRole].
   final SemanticsRole semanticsRole = kDefaultMaterialDialogSemanticsRole,
 }) {
-  /// Creates Material-side settings for `showPlatformFullscreenDialog`.
+  /// Creates Material-side settings for `openPlatformFullscreenDialog`.
   this;
 }
