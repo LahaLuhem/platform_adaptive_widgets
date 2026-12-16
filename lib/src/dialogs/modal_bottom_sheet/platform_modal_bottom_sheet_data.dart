@@ -1,4 +1,4 @@
-// Per-platform records for showPlatformRawModalBottomSheet and showPlatformChoices (no shared private
+// Per-platform records for openPlatformRawModalBottomSheet and showPlatformChoices (no shared private
 // base. Material's showModalBottomSheet and Cupertino's showCupertinoModalPopup have only a small set
 // of overlapping show-function args that live as flat parameters. Everything else is platform-only).
 // ignore_for_file: prefer-match-file-name
@@ -33,7 +33,7 @@ const kDefaultMaterialModalBottomSheetUseSafeArea = false;
 @Deprecated('Goes with CupertinoModalPopupData.semanticsDismissible in the next major.')
 const kDefaultCupertinoModalPopupSemanticsDismissible = false;
 
-/// Material-side settings for `showPlatformRawModalBottomSheet` and `showPlatformChoices`, passed as
+/// Material-side settings for `openPlatformRawModalBottomSheet` and `showPlatformChoices`, passed as
 /// `materialModalBottomSheetData`. None of it reaches Cupertino.
 final class const MaterialModalBottomSheetData({
   /// The sheet's fill, passed to [showModalBottomSheet].
