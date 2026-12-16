@@ -65,25 +65,7 @@ class _Surfaces extends StatelessWidget {
         },
       ),
 
-      // showPlatformSheet, top-level switch dispatch. The guard reaches the confirm's switch too.
-      PlatformButton(
-        onPressed: () => showPlatformSheet<void>(
-          context: context,
-          appBarBuilder: (_) => PlatformAppBar(
-            title: const Text('title'),
-            primaryAction: PlatformBarAction(label: 'save', onPressed: () {}),
-          ),
-          unsavedChanges: PlatformUnsavedChanges(
-            hasChanges: () => true,
-            message: 'discard?',
-            discardLabel: 'discard',
-          ),
-          builder: (_) => const Text('sheet'),
-        ),
-        emphasis: .low,
-        child: const Text('sheet'),
-      ),
-      // openPlatformSheet, its twin's dispatch inside the wait for the content to go.
+      // openPlatformSheet, top-level switch dispatch. The guard reaches the confirm's switch too.
       PlatformButton(
         onPressed: () => openPlatformSheet<void>(
           context: context,
@@ -99,12 +81,12 @@ class _Surfaces extends StatelessWidget {
           builder: (_) => const Text('sheet'),
         ),
         emphasis: .low,
-        child: const Text('open sheet'),
+        child: const Text('sheet'),
       ),
 
-      // showPlatformRawDialog, top-level switch dispatch, with a builder per platform.
+      // openPlatformRawDialog, top-level switch dispatch, with a builder per platform.
       PlatformButton(
-        onPressed: () => showPlatformRawDialog<void>(
+        onPressed: () => openPlatformRawDialog<void>(
           context: context,
           // Not platform widgets: one in a closure stays in the other platform's build and hides a leak
           // of the same widgets.
@@ -114,53 +96,18 @@ class _Surfaces extends StatelessWidget {
         emphasis: .low,
         child: const Text('raw dialog'),
       ),
-      // openPlatformRawDialog, its twin's dispatch inside the wait for the content to go.
-      PlatformButton(
-        onPressed: () => openPlatformRawDialog<void>(
-          context: context,
-          materialBuilder: (_) => const Text('m'),
-          cupertinoBuilder: (_) => const Text('c'),
-        ),
-        emphasis: .low,
-        child: const Text('open raw dialog'),
-      ),
 
-      // showPlatformRawModalBottomSheet, top-level switch dispatch, smooth_sheets on Cupertino.
-      PlatformButton(
-        onPressed: () => showPlatformRawModalBottomSheet<void>(
-          context: context,
-          builder: (_) => const Text('r'),
-        ),
-        emphasis: .low,
-        child: const Text('raw sheet'),
-      ),
-      // openPlatformRawModalBottomSheet, its twin's dispatch inside the wait for the content to go.
+      // openPlatformRawModalBottomSheet, top-level switch dispatch, smooth_sheets on Cupertino.
       PlatformButton(
         onPressed: () => openPlatformRawModalBottomSheet<void>(
           context: context,
           builder: (_) => const Text('r'),
         ),
         emphasis: .low,
-        child: const Text('open raw sheet'),
+        child: const Text('raw sheet'),
       ),
 
-      // showPlatformFullscreenDialog, top-level switch dispatch. Its bar builds both kinds of action.
-      PlatformButton(
-        onPressed: () => showPlatformFullscreenDialog<void>(
-          context: context,
-          appBarBuilder: (_) => PlatformAppBar(
-            title: const Text('title'),
-            actions: [
-              PlatformBarAction(label: 'undo', icon: Icon(PlatformIcons.undo), onPressed: () {}),
-            ],
-            primaryAction: PlatformBarAction(label: 'save', onPressed: () {}),
-          ),
-          builder: (_) => const Text('page'),
-        ),
-        emphasis: .low,
-        child: const Text('fullscreen dialog'),
-      ),
-      // openPlatformFullscreenDialog, its twin's dispatch inside the wait for the content to go.
+      // openPlatformFullscreenDialog, top-level switch dispatch. Its bar builds both kinds of action.
       PlatformButton(
         onPressed: () => openPlatformFullscreenDialog<void>(
           context: context,
@@ -174,7 +121,7 @@ class _Surfaces extends StatelessWidget {
           builder: (_) => const Text('page'),
         ),
         emphasis: .low,
-        child: const Text('open fullscreen dialog'),
+        child: const Text('fullscreen dialog'),
       ),
 
       // showPlatformConfirm, through the alert's top-level switch dispatch.
