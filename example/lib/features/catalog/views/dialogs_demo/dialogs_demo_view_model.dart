@@ -81,7 +81,7 @@ final class DialogsDemoViewModel() extends ViewModel {
 
   Future<void> onShowSheetPressed() async {
     _listNameController.clear();
-    final saved = await showPlatformSheet<String>(
+    final saved = await openPlatformSheet<String>(
       context: context,
       appBarBuilder: (context) => PlatformAppBar(
         title: const Text('New list'),
@@ -110,7 +110,7 @@ final class DialogsDemoViewModel() extends ViewModel {
     await showPlatformToast(context: context, message: 'Saved: $saved');
   }
 
-  Future<void> onShowRawDialogPressed() => showPlatformRawDialog(
+  Future<void> onShowRawDialogPressed() => openPlatformRawDialog(
     context: context,
     barrierDismissible: _shouldDismissDialogOnBarrierTap,
     builder: (_) => const Center(
@@ -128,7 +128,7 @@ final class DialogsDemoViewModel() extends ViewModel {
   );
 
   Future<void> onShowFullscreenDialogPressed() async {
-    final saved = await showPlatformFullscreenDialog<String>(
+    final saved = await openPlatformFullscreenDialog<String>(
       context: context,
       appBarBuilder: (context) => PlatformAppBar(
         title: const Text('New event'),
@@ -183,7 +183,7 @@ final class DialogsDemoViewModel() extends ViewModel {
     );
   }
 
-  Future<void> onShowRawBottomSheetPressed() => showPlatformRawModalBottomSheet(
+  Future<void> onShowRawBottomSheetPressed() => openPlatformRawModalBottomSheet(
     context: context,
     builder: (_) => const SafeArea(
       child: Column(
