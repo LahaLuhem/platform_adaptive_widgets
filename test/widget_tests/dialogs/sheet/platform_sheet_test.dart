@@ -334,4 +334,21 @@ void main() {
         },
         variant: iosOnly,
       );
+
+  // The assert runs before the look is picked.
+  Bdd(feature)
+      .scenario('refuses an appBarListenable without an appBarBuilder')
+      .runWidgets((tester) async {
+        final context = await _pumpPhone(tester);
+        final notifier = ValueNotifier(0);
+        addTearDown(notifier.dispose);
+
+        check(
+          () => openPlatformSheet<void>(
+            context: context,
+            appBarListenable: notifier,
+            builder: (_) => const SizedBox(),
+          ),
+        ).throws<AssertionError>();
+      }, variant: androidOnly);
 }
