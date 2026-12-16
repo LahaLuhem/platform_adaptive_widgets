@@ -6,6 +6,9 @@
 - \[#114\] appBarListenable on openPlatformSheet and openPlatformFullscreenDialog, for a bar that follows state kept outside them
 - \[#114\] PlatformRequiredInput, for PlatformBarAction.requiredInput: iOS holds the action until its input is in, Android keeps it on and asks for the input on a tap
 
+### Changed
+- \[#111\] On Android, PlatformFormSection's rows move on M3's standard springs: they fade ahead of growing or shrinking, and settle sooner
+
 ### Deprecated
 - \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
 
