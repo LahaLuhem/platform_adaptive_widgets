@@ -25,7 +25,7 @@ class _PlatformSheetSnippetState() extends State<PlatformSheetSnippet> {
   Future<void> _openPressed() async {
     // #region platform_sheet
     _nameController.clear();
-    final name = await showPlatformSheet<String>(
+    final name = await openPlatformSheet<String>(
       context: context,
       appBarBuilder: (context) => PlatformAppBar(
         title: const Text('New list'),

@@ -14,7 +14,7 @@ class const FullscreenDialogSnippet({super.key}) extends StatelessWidget {
 
   Future<void> _openPressed(BuildContext context) async {
     // #region fullscreen_dialog
-    final choice = await showPlatformFullscreenDialog<String>(
+    final choice = await openPlatformFullscreenDialog<String>(
       context: context,
       // The bar brings the close button. Its context is the dialog's, so Done closes this dialog.
       appBarBuilder: (context) => PlatformAppBar(
