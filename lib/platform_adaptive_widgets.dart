@@ -59,6 +59,7 @@ export 'src/layout/app/platform_app_data.dart';
 export 'src/layout/app_bar/platform_app_bar.dart';
 export 'src/layout/app_bar/platform_app_bar_data.dart';
 export 'src/layout/app_bar/platform_bar_action.dart' show PlatformBarAction;
+export 'src/layout/app_bar/platform_required_input.dart';
 export 'src/layout/scaffold/platform_scaffold.dart';
 export 'src/layout/scaffold/platform_scaffold_data.dart';
 export 'src/layout/tab_scaffold/platform_tab_scaffold.dart';

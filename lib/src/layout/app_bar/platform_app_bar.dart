@@ -247,13 +247,28 @@ class const PlatformAppBar({
   }
 }
 
+// Read at the tap as well, so the action's own work never runs before its input is in, on a bar that
+// hasn't rebuilt since either.
+VoidCallback _onceInputIsIn(PlatformBarAction action, VoidCallback onPressed) {
+  final requiredInput = action.requiredInput;
+  if (requiredInput == null) return onPressed;
+
+  return () {
+    if (requiredInput.isComplete()) {
+      onPressed();
+    } else {
+      requiredInput.onIncomplete();
+    }
+  };
+}
+
 class const _MaterialBarAction(final PlatformBarAction action, {super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (action) {
     PlainBarAction(:final isEnabled, :final onPressed) => _MaterialBarButton(
       action,
-      onPressed: !isEnabled ? null : onPressed,
+      onPressed: !isEnabled ? null : _onceInputIsIn(action, onPressed),
     ),
     final DebouncedBarAction debouncedAction => _DebouncedBarAction(
       debouncedAction,
@@ -331,6 +346,9 @@ class const _MaterialSpinner({required final bool isInTextButton}) extends State
   );
 }
 
+// iOS keeps an action off until its input is in, as the HIG asks.
+bool _isInputIn(PlatformBarAction action) => action.requiredInput?.isComplete() ?? true;
+
 class const _CupertinoBarAction(
   final PlatformBarAction action, {
   final bool isPrimary = false,
@@ -341,7 +359,7 @@ class const _CupertinoBarAction(
     PlainBarAction(:final isEnabled, :final onPressed) => _CupertinoBarButton(
       action,
       isPrimary: isPrimary,
-      onPressed: !isEnabled ? null : onPressed,
+      onPressed: !isEnabled || !_isInputIn(action) ? null : _onceInputIsIn(action, onPressed),
     ),
     final DebouncedBarAction debouncedAction => _DebouncedBarAction(
       debouncedAction,
@@ -349,7 +367,7 @@ class const _CupertinoBarAction(
       buttonBuilder: (onPressed, swap) => _CupertinoBarButton(
         action,
         isPrimary: isPrimary,
-        onPressed: onPressed,
+        onPressed: _isInputIn(action) ? onPressed : null,
         swap: swap,
         // Built only here, so an app with no debounced action ships no spinner.
         spinner: !swap.hasSpinner ? null : const _CupertinoSpinner(),
@@ -530,15 +548,17 @@ class _DebouncedBarActionState()
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: _swapStageNotifier,
-    builder: (_, stage, _) =>
-        widget.buttonBuilder(!widget.action.isEnabled || stage.isBusy ? null : _onPressed, (
-          transitionBuilder:
-              widget.action.transitionBuilder ?? AnimatedSwitcher.defaultTransitionBuilder,
-          content: _contentSwapAnimation,
-          spinner: _swapAnimationController,
-          hasSpinner: stage.hasSpinner,
-          isBusy: stage.isBusy,
-        )),
+    builder: (_, stage, _) => widget.buttonBuilder(
+      !widget.action.isEnabled || stage.isBusy ? null : _onceInputIsIn(widget.action, _onPressed),
+      (
+        transitionBuilder:
+            widget.action.transitionBuilder ?? AnimatedSwitcher.defaultTransitionBuilder,
+        content: _contentSwapAnimation,
+        spinner: _swapAnimationController,
+        hasSpinner: stage.hasSpinner,
+        isBusy: stage.isBusy,
+      ),
+    ),
   );
 }
 

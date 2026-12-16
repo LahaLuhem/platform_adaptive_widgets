@@ -1,13 +1,15 @@
 /// @docImport '/src/dialogs/sheet/platform_sheet.dart';
 library;
 
+import 'package:flutter/foundation.dart';
+
 /// Work the person hasn't saved in an [openPlatformSheet], so closing the sheet can ask first.
 ///
 /// The ask's text has no default, since neither SDK's localizations carry one to fall back on.
 final class const PlatformUnsavedChanges({
   /// Whether closing now would lose anything. It's asked at each try, so it sees changes made after
   /// the sheet opened.
-  required final bool Function() hasChanges,
+  required final ValueGetter<bool> hasChanges,
 
   /// The ask's question, like "Discard this list?".
   required final String message,

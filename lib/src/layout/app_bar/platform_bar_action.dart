@@ -5,6 +5,8 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '/src/layout/app_bar/platform_required_input.dart';
+
 /// How long a [PlatformBarAction.debounced]'s work runs before the bar shows it busy. M3's line between
 /// instant and short waits, and the package's own pick on iOS, where the HIG gives none.
 @internal
@@ -19,8 +21,12 @@ sealed class const PlatformBarAction._({
   /// Edit that has no good one.
   final Widget? icon,
 
-  /// The way to disable it, like a Done that waits for the last step.
+  /// Turns it off on every platform, like a Done that waits for the last step. A Save that waits on the
+  /// person's input wants [requiredInput] instead, which keeps M3's Save on.
   final bool isEnabled = true,
+
+  /// Input it waits on, held the way each platform holds it. See [PlatformRequiredInput].
+  final PlatformRequiredInput? requiredInput,
 }) {
   /// Creates an action for a bar like [PlatformAppBar]. Slow work wants [PlatformBarAction.debounced].
   const factory({
@@ -28,6 +34,7 @@ sealed class const PlatformBarAction._({
     required VoidCallback onPressed,
     Widget? icon,
     bool isEnabled,
+    PlatformRequiredInput? requiredInput,
   }) = PlainBarAction;
 
   /// Creates an action whose work takes a moment, like a save. Taps are ignored until the work is done.
@@ -49,6 +56,7 @@ sealed class const PlatformBarAction._({
     required AsyncCallback onPressed,
     Widget? icon,
     bool isEnabled,
+    PlatformRequiredInput? requiredInput,
     AnimatedSwitcherTransitionBuilder? transitionBuilder,
   }) = DebouncedBarAction;
 
@@ -63,6 +71,7 @@ final class const PlainBarAction({
   @override required final VoidCallback onPressed,
   super.icon,
   super.isEnabled,
+  super.requiredInput,
 }) extends PlatformBarAction {
   this : super._();
 }
@@ -74,6 +83,7 @@ final class const DebouncedBarAction({
   @override required final AsyncCallback onPressed,
   super.icon,
   super.isEnabled,
+  super.requiredInput,
   final AnimatedSwitcherTransitionBuilder? transitionBuilder,
 }) extends PlatformBarAction {
   this : super._();
