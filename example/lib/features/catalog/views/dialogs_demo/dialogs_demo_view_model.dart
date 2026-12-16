@@ -20,8 +20,6 @@ final class DialogsDemoViewModel() extends ViewModel {
   String? _draftOutcome;
   Date? _selectedDate;
   TimeOfDay? _selectedTime;
-  final _listNameController = TextEditingController();
-  final _listNameFormKey = GlobalKey<FormState>();
 
   String get alertTitle => _alertTitle;
 
@@ -81,7 +79,8 @@ final class DialogsDemoViewModel() extends ViewModel {
   }
 
   Future<void> onShowSheetPressed() async {
-    _listNameController.clear();
+    final listNameController = TextEditingController();
+    final listNameFormKey = GlobalKey<FormState>();
     final saved = await openPlatformSheet<String>(
       context: context,
       appBarBuilder: (context) => PlatformAppBar(
@@ -90,15 +89,15 @@ final class DialogsDemoViewModel() extends ViewModel {
           label: 'Save',
           // iOS holds it until a name is in. Android keeps it on, and a tap shows the field's error.
           requiredInput: PlatformRequiredInput(
-            isComplete: () => _listNameController.text.isNotEmpty,
-            onIncomplete: () => _listNameFormKey.currentState?.validate(),
+            isComplete: () => listNameController.text.isNotEmpty,
+            onIncomplete: () => listNameFormKey.currentState?.validate(),
           ),
-          onPressed: () => Navigator.maybeOf(context)?.pop(_listNameController.text),
+          onPressed: () => Navigator.maybeOf(context)?.pop(listNameController.text),
         ),
       ),
-      appBarListenable: _listNameController,
+      appBarListenable: listNameController,
       unsavedChanges: PlatformUnsavedChanges(
-        hasChanges: () => _listNameController.text.isNotEmpty,
+        hasChanges: () => listNameController.text.isNotEmpty,
         message: 'Discard this list?',
         discardLabel: 'Discard List',
       ),
@@ -106,9 +105,9 @@ final class DialogsDemoViewModel() extends ViewModel {
       builder: (_) => Padding(
         padding: const .all(16),
         child: Form(
-          key: _listNameFormKey,
+          key: listNameFormKey,
           child: PlatformTextFormField(
-            controller: _listNameController,
+            controller: listNameController,
             label: 'Name',
             autofocus: true,
             validator: (name) => (name ?? '').isEmpty ? 'Name the list' : null,
@@ -116,6 +115,8 @@ final class DialogsDemoViewModel() extends ViewModel {
         ),
       ),
     );
+    // Safe right away: the sheet's widgets are gone by now.
+    listNameController.dispose();
     // Every way out but Save returns null, so only Save gets a toast.
     if (saved == null || !context.mounted) return;
     await showPlatformToast(context: context, message: 'Saved: $saved');
@@ -139,6 +140,8 @@ final class DialogsDemoViewModel() extends ViewModel {
   );
 
   Future<void> onShowFullscreenDialogPressed() async {
+    final titleController = TextEditingController();
+    final titleFormKey = GlobalKey<FormState>();
     final saved = await openPlatformFullscreenDialog<String>(
       context: context,
       appBarBuilder: (context) => PlatformAppBar(
@@ -146,15 +149,35 @@ final class DialogsDemoViewModel() extends ViewModel {
         primaryAction: PlatformBarAction.debounced(
           label: 'Save',
           transitionBuilder: AnimatedSwitcher.defaultTransitionBuilder,
+          // iOS holds it until a title is in. Android keeps it on, and a tap shows the field's error.
+          requiredInput: PlatformRequiredInput(
+            isComplete: () => titleController.text.isNotEmpty,
+            onIncomplete: () => titleFormKey.currentState?.validate(),
+          ),
           onPressed: () async {
             // A fake slow save, so the spinner shows.
             await Future<void>.delayed(const Duration(seconds: 2));
-            if (context.mounted) Navigator.maybeOf(context)?.pop('Team lunch');
+            if (context.mounted) Navigator.maybeOf(context)?.pop(titleController.text);
           },
         ),
       ),
-      builder: (_) => const Center(child: Text('Team lunch')),
+      appBarListenable: titleController,
+      useSafeArea: true,
+      builder: (_) => Padding(
+        padding: const .all(16),
+        child: Form(
+          key: titleFormKey,
+          child: PlatformTextFormField(
+            controller: titleController,
+            label: 'Title',
+            autofocus: true,
+            validator: (title) => (title ?? '').isEmpty ? 'Give the event a title' : null,
+          ),
+        ),
+      ),
     );
+    // Safe right away: the dialog's widgets are gone by now.
+    titleController.dispose();
     // The bar's close button returns null, so only Save gets a toast.
     if (saved == null || !context.mounted) return;
     await showPlatformToast(context: context, message: 'Saved: $saved');
@@ -244,11 +267,5 @@ final class DialogsDemoViewModel() extends ViewModel {
     final picked = await showPlatformTimePicker(context: context, initialTime: TimeOfDay.now());
     _selectedTime = picked;
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _listNameController.dispose();
-    super.dispose();
   }
 }
