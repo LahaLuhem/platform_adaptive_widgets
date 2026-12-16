@@ -32,6 +32,11 @@ import '/src/utils/design_language.dart';
 /// Pass [appBarListenable] and [appBarBuilder] reruns each time it notifies, so the bar can follow state
 /// kept outside the dialog, like a Save held until a form is valid. The body isn't rebuilt.
 ///
+/// Holding a Save until the input's in is your call, through its `isEnabled`. The HIG asks for it
+/// ([HIG entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data#Best-practices)),
+/// while M3's full-screen dialog never disables it
+/// ([M3 full-screen dialogs](https://m3.material.io/components/dialogs/guidelines)).
+///
 /// Returns what the bar's action pops, or null for any other way out. It completes once the dialog's
 /// widgets are gone, so you can dispose what they use right after the `await`.
 ///

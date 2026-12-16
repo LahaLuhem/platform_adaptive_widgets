@@ -9,11 +9,13 @@ import '/src/dialogs/internal/platform_confirm_alert.dart';
 import '/src/dialogs/platform_action_kind.dart';
 import '/src/dialogs/platform_alert_dialog_data.dart';
 
-/// Asks before an action and answers whether the person confirmed. Closing it any other way answers
-/// `false`. [AlertDialog] on Material, [CupertinoAlertDialog] on Cupertino.
+/// Asks before an action, with [AlertDialog] on Material and [CupertinoAlertDialog] on Cupertino.
 ///
 /// Cancel comes translated and placed per platform. Name the action in [confirmLabel], like Delete,
 /// not OK.
+///
+/// Returns whether the person confirmed, or `false` for any other way out. It completes as soon as it
+/// closes, while the dialog is still on its way out.
 ///
 /// Guidelines: [M3 dialogs](https://m3.material.io/components/dialogs/guidelines),
 /// [HIG alerts](https://developer.apple.com/design/human-interface-guidelines/alerts).

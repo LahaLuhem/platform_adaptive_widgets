@@ -15,11 +15,17 @@ import '/src/utils/design_language.dart';
 /// Shows a date picker. [showDatePicker] on Material, a [CupertinoDatePicker] in a bottom
 /// popup on Cupertino.
 ///
-/// The Cupertino wheel reports as it turns and the value comes back once the popup closes. [CupertinoDatePickerData.changeReportingBehavior]
+/// On Cupertino the wheel's last report is the pick, and [CupertinoDatePickerData.changeReportingBehavior]
 /// decides how often it reports.
 ///
 /// Per-platform tuning lives in [materialDatePickerData] / [cupertinoDatePickerData], the latter shared
 /// with [showPlatformTimePicker] since Cupertino draws both with one widget.
+///
+/// Returns the picked date, or null if none was picked. It completes as soon as it closes, while the
+/// picker is still on its way out.
+///
+/// Guidelines: [M3 date pickers](https://m3.material.io/components/date-pickers/guidelines),
+/// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).
 ///
 /// Example:
 /// {@example /example/lib/snippets/dialogs/date_picker/platform_date_picker.dart#platform_date_picker}
