@@ -1,6 +1,5 @@
-/// @docImport 'package:cupertino_ui/cupertino_ui.dart';
-/// @docImport '/src/dialogs/sheet/platform_sheet.dart';
-/// @docImport '/src/interaction/close_button/platform_close_button.dart';
+/// @docImport '../../interaction/close_button/platform_close_button.dart';
+/// @docImport '../sheet/platform_sheet.dart';
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
@@ -11,6 +10,7 @@ import '/src/dialogs/dialog/platform_dialog_data.dart';
 import '/src/dialogs/internal/builder_invariant.dart';
 import '/src/dialogs/internal/const_values.dart';
 import '/src/dialogs/internal/dialog_routes.dart';
+import '/src/dialogs/internal/optional_listenable_builder.dart';
 import '/src/dialogs/internal/until_content_gone.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
 import '/src/layout/scaffold/platform_scaffold.dart';
@@ -29,6 +29,9 @@ import '/src/utils/design_language.dart';
 /// through it, whichever navigator opened it. A body that doesn't scroll wants [useSafeArea], or iOS draws
 /// it under the bar.
 ///
+/// Pass [appBarListenable] and [appBarBuilder] reruns each time it notifies, so the bar can follow state
+/// kept outside the dialog, like a Save held until a form is valid. The body isn't rebuilt.
+///
 /// Returns what the bar's action pops, or null for any other way out. It completes once the dialog's
 /// widgets are gone, so you can dispose what they use right after the `await`.
 ///
@@ -41,6 +44,7 @@ Future<T?> openPlatformFullscreenDialog<T>({
   required BuildContext context,
   required PlatformAppBarData Function(BuildContext context) appBarBuilder,
   required WidgetBuilder builder,
+  Listenable? appBarListenable,
   bool useSafeArea = kDefaultUseSafeArea,
   Color? backgroundColor,
   RouteSettings? routeSettings,
@@ -52,6 +56,7 @@ Future<T?> openPlatformFullscreenDialog<T>({
   (builder) => _showFullscreenDialog<T>(
     context: context,
     appBarBuilder: appBarBuilder,
+    appBarListenable: appBarListenable,
     builder: builder,
     useSafeArea: useSafeArea,
     backgroundColor: backgroundColor,
@@ -79,6 +84,7 @@ Future<T?> showPlatformFullscreenDialog<T>({
 }) => _showFullscreenDialog<T>(
   context: context,
   appBarBuilder: appBarBuilder,
+  appBarListenable: null,
   builder: builder,
   useSafeArea: useSafeArea,
   backgroundColor: backgroundColor,
@@ -91,6 +97,7 @@ Future<T?> showPlatformFullscreenDialog<T>({
 Future<T?> _showFullscreenDialog<T>({
   required BuildContext context,
   required PlatformAppBarData Function(BuildContext context) appBarBuilder,
+  required Listenable? appBarListenable,
   required WidgetBuilder builder,
   required bool useSafeArea,
   required Color? backgroundColor,
@@ -101,11 +108,16 @@ Future<T?> _showFullscreenDialog<T>({
 }) {
   // Built by the package rather than the caller, so the close button and page background can't be
   // forgotten.
-  Widget page(BuildContext context) => PlatformScaffold(
-    appBarData: appBarBuilder(context),
-    backgroundColor: backgroundColor,
-    useSafeArea: useSafeArea,
-    body: builder(context),
+  Widget page(BuildContext context) => OptionalListenableBuilder(
+    listenable: appBarListenable,
+    builder: (context, body) => PlatformScaffold(
+      appBarData: appBarBuilder(context),
+      backgroundColor: backgroundColor,
+      useSafeArea: useSafeArea,
+      body: body!,
+    ),
+    // Built once and handed through, so a notification rebuilds the bar but not the body.
+    child: builder(context),
   );
 
   return switch (designLanguage) {

@@ -10,6 +10,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show showCupertinoSheet;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show AppBarTheme, Colors, showModalBottomSheet;
 
+import '/src/dialogs/internal/optional_listenable_builder.dart';
 import '/src/dialogs/internal/platform_destructive_confirm.dart';
 import '/src/dialogs/internal/until_content_gone.dart';
 import '/src/dialogs/sheet/platform_unsaved_changes.dart';
@@ -35,6 +36,9 @@ import '/src/utils/design_language.dart';
 /// Name a confirming action by what it does, like Save or Create, as M3 asks of a full-screen dialog. iOS
 /// draws it semibold either way.
 ///
+/// Pass [appBarListenable] and [appBarBuilder] reruns each time it notifies, so the bar can follow state
+/// kept outside the sheet, like a Save held until a form is valid. The body isn't rebuilt.
+///
 /// Pass [unsavedChanges] and closing the sheet asks first, with an action sheet on iOS and a dialog on
 /// Android. A Save that closes it through `Navigator.pop` doesn't ask.
 ///
@@ -59,22 +63,31 @@ Future<T?> openPlatformSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   PlatformAppBarData Function(BuildContext context)? appBarBuilder,
+  Listenable? appBarListenable,
   PlatformUnsavedChanges? unsavedChanges,
   bool useSafeArea = kDefaultUseSafeArea,
   Color? backgroundColor,
   RouteSettings? routeSettings,
-}) => untilContentGone<T>(
-  builder,
-  (builder) => _showSheet<T>(
-    context: context,
-    builder: builder,
-    appBarBuilder: appBarBuilder,
-    unsavedChanges: unsavedChanges,
-    useSafeArea: useSafeArea,
-    backgroundColor: backgroundColor,
-    routeSettings: routeSettings,
-  ),
-);
+}) {
+  assert(
+    appBarListenable == null || appBarBuilder != null,
+    'appBarListenable reruns appBarBuilder, so pass one too.',
+  );
+
+  return untilContentGone<T>(
+    builder,
+    (builder) => _showSheet<T>(
+      context: context,
+      builder: builder,
+      appBarBuilder: appBarBuilder,
+      appBarListenable: appBarListenable,
+      unsavedChanges: unsavedChanges,
+      useSafeArea: useSafeArea,
+      backgroundColor: backgroundColor,
+      routeSettings: routeSettings,
+    ),
+  );
+}
 
 /// Like [openPlatformSheet], but completes at the pop, with the sheet's widgets still up.
 @Deprecated(
@@ -92,6 +105,7 @@ Future<T?> showPlatformSheet<T>({
   context: context,
   builder: builder,
   appBarBuilder: appBarBuilder,
+  appBarListenable: null,
   unsavedChanges: unsavedChanges,
   useSafeArea: useSafeArea,
   backgroundColor: backgroundColor,
@@ -102,6 +116,7 @@ Future<T?> _showSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   required PlatformAppBarData Function(BuildContext context)? appBarBuilder,
+  required Listenable? appBarListenable,
   required PlatformUnsavedChanges? unsavedChanges,
   required bool useSafeArea,
   required Color? backgroundColor,
@@ -129,7 +144,10 @@ Future<T?> _showSheet<T>({
               AppBarTheme(
                 // On the sheet's own color and rounded corners, rather than a band of the bar's.
                 data: AppBarTheme.of(context).copyWith(backgroundColor: Colors.transparent),
-                child: bar(context).materialBuilder(context),
+                child: OptionalListenableBuilder(
+                  listenable: appBarListenable,
+                  builder: (context, _) => bar(context).materialBuilder(context),
+                ),
               ),
             Flexible(child: useSafeArea ? SafeArea(child: builder(context)) : builder(context)),
           ],
@@ -146,12 +164,17 @@ Future<T?> _showSheet<T>({
     // guarded sheet could still close through a list.
     scrollableBuilder: (context, _) => _UnsavedChangesScope(
       unsavedChanges,
-      child: PlatformScaffold(
-        // Without a bar, a swipe would be the only way out.
-        appBarData: appBarBuilder?.call(context) ?? const PlatformAppBar(),
-        backgroundColor: backgroundColor,
-        useSafeArea: useSafeArea,
-        body: builder(context),
+      child: OptionalListenableBuilder(
+        listenable: appBarListenable,
+        builder: (context, body) => PlatformScaffold(
+          // Without a bar, a swipe would be the only way out.
+          appBarData: appBarBuilder?.call(context) ?? const PlatformAppBar(),
+          backgroundColor: backgroundColor,
+          useSafeArea: useSafeArea,
+          body: body!,
+        ),
+        // Built once and handed through, so a notification rebuilds the bar but not the body.
+        child: builder(context),
       ),
     ),
   ),
