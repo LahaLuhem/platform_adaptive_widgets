@@ -14,7 +14,7 @@ const _statusBarHeight = 24.0;
 const _save = 'Save';
 const _saved = 'saved';
 
-Future<String?> _open(BuildContext context) => showPlatformFullscreenDialog<String>(
+Future<String?> _open(BuildContext context) => openPlatformFullscreenDialog<String>(
   context: context,
   appBarBuilder: (_) => _bar,
   builder: (_) => _body,
@@ -33,7 +33,7 @@ Future<int> _seeThroughPixels(WidgetTester tester) async {
 }
 
 void main() {
-  final feature = BddFeature('showPlatformFullscreenDialog');
+  final feature = BddFeature('openPlatformFullscreenDialog');
 
   Bdd(feature).scenario('covers the whole screen, status bar included').runWidgets((tester) async {
     tester.view.padding = FakeViewPadding(top: _statusBarHeight * tester.view.devicePixelRatio);
@@ -68,7 +68,7 @@ void main() {
         onGenerateRoute: (_) => PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox()),
       ),
     );
-    final result = showPlatformFullscreenDialog<String>(
+    final result = openPlatformFullscreenDialog<String>(
       context: tester.element(find.byType(SizedBox).last),
       appBarBuilder: (context) => PlatformAppBar(
         primaryAction: PlatformBarAction(

@@ -25,12 +25,12 @@ Future<BuildContext> _pumpPage(WidgetTester tester) async {
   return tester.element(find.byKey(_pageKey));
 }
 
-Future<void> _show(
+Future<void> _open(
   BuildContext context, {
   Widget content = _content,
   Color? barrierColor,
   bool barrierDismissible = true,
-}) => showPlatformRawModalBottomSheet<void>(
+}) => openPlatformRawModalBottomSheet<void>(
   context: context,
   builder: (_) => content,
   barrierColor: barrierColor,
@@ -48,14 +48,14 @@ Color? _barrierColor(WidgetTester tester) =>
     tester.widget<ModalBarrier>(find.byType(ModalBarrier).last).color;
 
 void main() {
-  final feature = BddFeature('showPlatformRawModalBottomSheet');
+  final feature = BddFeature('openPlatformRawModalBottomSheet');
 
   Bdd(feature)
       .scenario('closes on a tap outside only when barrierDismissible allows it')
       .runOutlineWidgets<bool>(
         examples: {'dismissible': true, 'not dismissible': false},
         outline: (tester, barrierDismissible) async {
-          unawaited(_show(await _pumpPage(tester), barrierDismissible: barrierDismissible));
+          unawaited(_open(await _pumpPage(tester), barrierDismissible: barrierDismissible));
           await pumpTransition(tester);
           check(_isUp()).isTrue;
 
@@ -72,7 +72,7 @@ void main() {
       .runOutlineWidgets<bool>(
         examples: {'dismissible': true, 'not dismissible': false},
         outline: (tester, barrierDismissible) async {
-          unawaited(_show(await _pumpPage(tester), barrierDismissible: barrierDismissible));
+          unawaited(_open(await _pumpPage(tester), barrierDismissible: barrierDismissible));
           await pumpTransition(tester);
           check(_isUp()).isTrue;
 
@@ -88,7 +88,7 @@ void main() {
       .runWidgets((tester) async {
         var attempts = 0;
         unawaited(
-          _show(
+          _open(
             await _pumpPage(tester),
             content: PopScope<void>(
               canPop: false,
@@ -109,7 +109,7 @@ void main() {
 
   Bdd(feature).scenario('closes when a screen reader dismisses it').runWidgets((tester) async {
     final semantics = tester.ensureSemantics();
-    unawaited(_show(await _pumpPage(tester)));
+    unawaited(_open(await _pumpPage(tester)));
     await pumpTransition(tester);
 
     tester.semantics.performAction(
@@ -123,7 +123,7 @@ void main() {
   });
 
   Bdd(feature).scenario('sits at the bottom, as tall as its content').runWidgets((tester) async {
-    unawaited(_show(await _pumpPage(tester)));
+    unawaited(_open(await _pumpPage(tester)));
     await pumpTransition(tester);
 
     final content = tester.getRect(find.byKey(_contentKey));
@@ -134,14 +134,14 @@ void main() {
   Bdd(feature).scenario('leaves the page behind in place').runWidgets((tester) async {
     final context = await _pumpPage(tester);
     final page = tester.getRect(find.byKey(_pageKey));
-    unawaited(_show(context));
+    unawaited(_open(context));
     await pumpTransition(tester);
 
     check(tester.getRect(find.byKey(_pageKey))).equals(page);
   }, variant: iosOnly);
 
   Bdd(feature).scenario('tints the barrier with barrierColor').runWidgets((tester) async {
-    unawaited(_show(await _pumpPage(tester), barrierColor: _tint));
+    unawaited(_open(await _pumpPage(tester), barrierColor: _tint));
     await pumpTransition(tester);
 
     check(_barrierColor(tester)).equals(_tint);
@@ -156,7 +156,7 @@ void main() {
       because: 'dark mode took',
       dark,
     ).not(.it()..equals(kCupertinoModalBarrierColor.toARGB32()));
-    unawaited(_show(context));
+    unawaited(_open(context));
     await pumpTransition(tester);
 
     check(_barrierColor(tester)?.toARGB32()).equals(dark);
