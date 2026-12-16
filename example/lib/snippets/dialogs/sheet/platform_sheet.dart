@@ -15,6 +15,7 @@ class _PlatformSheetSnippetState() extends State<PlatformSheetSnippet> {
   @override
   void dispose() {
     _nameController.dispose();
+
     super.dispose();
   }
 
@@ -31,9 +32,13 @@ class _PlatformSheetSnippetState() extends State<PlatformSheetSnippet> {
         title: const Text('New list'),
         primaryAction: PlatformBarAction(
           label: 'Save',
+          // The HIG holds it until a name is in, M3 never disables it.
+          isEnabled: isMaterial || _nameController.text.isNotEmpty,
           onPressed: () => Navigator.maybeOf(context)?.pop(_nameController.text),
         ),
       ),
+      // The bar follows the name as it's typed.
+      appBarListenable: _nameController,
       // Closing with a name typed in asks first.
       unsavedChanges: PlatformUnsavedChanges(
         hasChanges: () => _nameController.text.isNotEmpty,
