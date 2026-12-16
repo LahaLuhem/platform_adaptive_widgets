@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart' show SpringSimulation;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
-    show InputDecorationTheme, OutlineInputBorder, UnderlineInputBorder;
+    show InputDecorationTheme, OutlineInputBorder, Springs, UnderlineInputBorder;
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/form_section/platform_form_section_data.dart';
@@ -20,9 +20,9 @@ import '/src/interaction/internal/section_header.dart';
 /// Groups a form's rows: an inset-grouped [CupertinoFormSection] on Cupertino, a headed column on
 /// Material. A [PlatformTextFormField] inside draws as a row.
 ///
-/// Rows that come and go fade in place on Cupertino, as in SwiftUI, and grow in and out on Material,
-/// as with Compose's `AnimatedVisibility`. None of it when the device asks for less motion. Key a row
-/// that comes and goes before others of its type, so each keeps its state.
+/// Rows that come and go fade in place on Cupertino, as in SwiftUI, and on Material grow and fade on
+/// M3's standard springs. None of it when the device asks for less motion. Key a row that comes and
+/// goes before others of its type, so each keeps its state.
 ///
 /// Known Flutter gap: on Cupertino, rows and sections keep iOS 14's spacing, a few points off SwiftUI's
 /// ([flutter/flutter#198327](https://github.com/flutter/flutter/issues/198327)).
@@ -31,6 +31,7 @@ import '/src/interaction/internal/section_header.dart';
 /// ([flutter/flutter#198465](https://github.com/flutter/flutter/issues/198465)).
 ///
 /// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
+/// [M3 motion](https://m3.material.io/styles/motion/overview/how-it-works),
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
 ///
 /// Example:
@@ -139,13 +140,16 @@ final class const _CupertinoRowMotion() implements RowMotion {
   static const _duration = Duration(milliseconds: 250);
 
   @override
-  Widget transition(Animation<double> animation, Widget row) =>
-      FadeTransition(opacity: animation, child: row);
+  int get tracks => 1;
 
   @override
-  TickerFuture run(AnimationController controller, {required bool isComingIn}) {
+  Widget transition(List<Animation<double>> animations, Widget row) =>
+      FadeTransition(opacity: animations.single, child: row);
+
+  @override
+  Future<void> run(List<AnimationController> controllers, {required bool isComingIn}) {
     // On the controller, so a row turned back halfway takes half the time.
-    controller.duration = _duration;
+    final controller = controllers.single..duration = _duration;
 
     return isComingIn
         ? controller.animateTo(1, curve: Curves.easeInOut)
@@ -153,46 +157,67 @@ final class const _CupertinoRowMotion() implements RowMotion {
   }
 }
 
-/// Compose's `AnimatedVisibility` in a column: a row fades in as it grows from under the one above,
-/// and back out.
+/// What a Material row moves, each on M3's standard spring for its kind.
+enum _MaterialTrack {
+  size(Springs.standardDefaultSpatial),
+  opacity(Springs.standardDefaultEffects);
+
+  new(this.spring);
+
+  final SpringDescription spring;
+}
+
+/// Compose's `AnimatedVisibility` in a column, on M3's springs: a row fades in as it grows from under
+/// the one above, and back out.
 final class const _MaterialRowMotion() implements RowMotion {
-  // Compose's spring(stiffness = Spring.StiffnessMediumLow), no bounce.
-  static final _spring = SpringDescription.withDampingRatio(mass: 1, stiffness: 400);
   // Compose stops within Spring.DefaultDisplacementThreshold, whatever the speed.
   static const _tolerance = Tolerance(distance: 0.01, velocity: .infinity);
 
   @override
-  Widget transition(Animation<double> animation, Widget row) => AnimatedBuilder(
-    animation: animation,
-    builder: (context, child) => ClipRect(
-      // Only while part hidden, so a settled row's floated label, past its top, still shows.
-      clipBehavior: animation.value < 1 ? .hardEdge : .none,
-      child: Align(
-        // Compose expands from the bottom edge and shrinks towards it.
-        alignment: .bottomCenter,
-        heightFactor: animation.value,
-        child: child,
-      ),
-    ),
-    child: FadeTransition(
-      opacity: animation,
-      // The section stretches its rows, which Align would undo.
-      child: SizedBox(width: .infinity, child: row),
-    ),
-  );
+  int get tracks => _MaterialTrack.values.length;
 
   @override
-  TickerFuture run(AnimationController controller, {required bool isComingIn}) {
-    final simulation = SpringSimulation(
-      _spring,
-      controller.value,
-      isComingIn ? 1 : 0,
-      controller.velocity,
-      // Compose lands on the target, and a row short of it would keep its clip.
-      snapToEnd: true,
-      tolerance: _tolerance,
-    );
+  Widget transition(List<Animation<double>> animations, Widget row) {
+    final size = animations[_MaterialTrack.size.index];
 
-    return isComingIn ? controller.animateWith(simulation) : controller.animateBackWith(simulation);
+    return AnimatedBuilder(
+      animation: size,
+      builder: (context, child) => ClipRect(
+        // Only while part hidden, so a settled row's floated label, past its top, still shows.
+        clipBehavior: size.value < 1 ? .hardEdge : .none,
+        child: Align(
+          // Compose expands from the bottom edge and shrinks towards it.
+          alignment: .bottomCenter,
+          heightFactor: size.value,
+          child: child,
+        ),
+      ),
+      child: FadeTransition(
+        opacity: animations[_MaterialTrack.opacity.index],
+        // The section stretches its rows, which Align would undo.
+        child: SizedBox(width: .infinity, child: row),
+      ),
+    );
   }
+
+  @override
+  Future<void> run(List<AnimationController> controllers, {required bool isComingIn}) =>
+      Future.wait(
+        _MaterialTrack.values.map((track) {
+          final controller = controllers[track.index];
+          final simulation = SpringSimulation(
+            track.spring,
+            controller.value,
+            isComingIn ? 1 : 0,
+            controller.velocity,
+            // Compose lands on the target, and a row short of it would keep its clip.
+            snapToEnd: true,
+            tolerance: _tolerance,
+          );
+
+          return isComingIn
+              ? controller.animateWith(simulation)
+              : controller.animateBackWith(simulation);
+        }),
+      );
 }
