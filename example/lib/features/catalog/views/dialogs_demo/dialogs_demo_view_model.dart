@@ -87,9 +87,12 @@ final class DialogsDemoViewModel() extends ViewModel {
         title: const Text('New list'),
         primaryAction: PlatformBarAction(
           label: 'Save',
+          // The HIG holds it until a name is in, M3 never disables it.
+          isEnabled: isMaterial || _listNameController.text.isNotEmpty,
           onPressed: () => Navigator.maybeOf(context)?.pop(_listNameController.text),
         ),
       ),
+      appBarListenable: _listNameController,
       unsavedChanges: PlatformUnsavedChanges(
         hasChanges: () => _listNameController.text.isNotEmpty,
         message: 'Discard this list?',
