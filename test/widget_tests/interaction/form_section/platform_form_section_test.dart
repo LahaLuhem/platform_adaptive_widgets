@@ -1,5 +1,6 @@
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
@@ -40,6 +41,13 @@ Future<void> _pumpRows(WidgetTester tester, List<Widget> rows) => pumpInPlatform
 );
 
 double _bottomOfRows(WidgetTester tester) => tester.getTopLeft(find.byKey(_belowKey)).dy;
+
+double _opacityOf(WidgetTester tester, Key row) => tester
+    .widget<FadeTransition>(
+      find.ancestor(of: find.byKey(row), matching: find.byType(FadeTransition)).first,
+    )
+    .opacity
+    .value;
 
 Finder _fieldLabelled(String label) => find.descendant(
   of: find.widgetWithText(PlatformTextFormField, label),
@@ -115,6 +123,24 @@ void main() {
       ..isGreaterThan(without)
       ..isLessThan(withRow);
     check(because: 'gone once out', find.byKey(_addedKey).evaluate()).isEmpty;
+  }, variant: androidOnly);
+
+  Bdd(feature).scenario('fades a leaving row out before it has given back its room').runWidgets((
+    tester,
+  ) async {
+    await _pumpRows(tester, const [_shown, _added]);
+    final without = tester.getBottomLeft(find.byKey(_shownKey)).dy;
+
+    await _pumpRows(tester, const [_shown]);
+    bool isFading() =>
+        find.byKey(_addedKey).evaluate().isNotEmpty && _opacityOf(tester, _addedKey) > 0;
+    for (var frame = 0; isFading() && frame < 60; frame++) {
+      await tester.pump(_frame);
+    }
+
+    check(because: 'it stays once faded', find.byKey(_addedKey).evaluate()).isNotEmpty;
+    check(because: 'it fades out', _opacityOf(tester, _addedKey)).equals(0);
+    check(because: 'with room still to give back', _bottomOfRows(tester)).isGreaterThan(without);
   }, variant: androidOnly);
 
   Bdd(feature).scenario('fades in an added row at full height').runWidgets((tester) async {
@@ -265,4 +291,29 @@ void main() {
         },
         variant: androidOnly,
       );
+
+  Bdd(feature).scenario('carries on when its look switches under it').runWidgets((tester) async {
+    // No PlatformApp, which remounts everything on a switch, so the section lives through it, as
+    // under `flutter run`'s platform toggle.
+    Future<void> pumpRows(List<Widget> rows) => tester.pumpWidget(
+      MediaQuery.fromView(
+        view: tester.view,
+        child: Directionality(
+          textDirection: .ltr,
+          child: Column(children: [PlatformFormSection(children: rows)]),
+        ),
+      ),
+    );
+    await pumpRows(const [_shown]);
+    await pumpRows(const [_shown, _added]);
+    await tester.pumpAndSettle();
+
+    debugDefaultTargetPlatformOverride = .iOS;
+    await pumpRows(const [_shown, _added]);
+    await pumpRows(const [_shown]);
+    await tester.pumpAndSettle();
+
+    check(tester.takeException()).isNull;
+    check(because: 'gone once out', find.byKey(_addedKey).evaluate()).isEmpty;
+  }, variant: androidOnly);
 }
