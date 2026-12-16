@@ -20,6 +20,12 @@ import '/src/utils/design_language.dart';
 /// which is why [cupertinoTimePickerData] is a [CupertinoDatePickerData]. Date-only fields on it, like
 /// [CupertinoDatePickerData.showDayOfWeek], are simply ignored here.
 ///
+/// Returns the picked time, or null if none was picked. It completes as soon as it closes, while the
+/// picker is still on its way out.
+///
+/// Guidelines: [M3 time pickers](https://m3.material.io/components/time-pickers/guidelines),
+/// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).
+///
 /// Example:
 /// {@example /example/lib/snippets/dialogs/time_picker/platform_time_picker.dart#platform_time_picker}
 Future<TimeOfDay?> showPlatformTimePicker({

@@ -14,12 +14,14 @@ import '/src/utils/design_language.dart';
 /// Lines the header up with the rows' text.
 const _kMaterialChoicesHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 24, 8);
 
-/// Offers a few choices and answers with the picked one's [PlatformChoice.value], or null if the
-/// person backs out. An action sheet on Cupertino, a bottom sheet of rows on Material.
+/// Offers a few choices, as an action sheet on Cupertino and a bottom sheet of rows on Material.
 ///
 /// Leave Cancel out of [choices], the package handles backing out. For a single choice, use
 /// [showPlatformConfirm]. Keep it short. Choices show in the set's order, except that iOS moves
 /// destructive ones to the top.
+///
+/// Returns the picked one's [PlatformChoice.value], or null for any other way out. It completes as soon
+/// as it closes, while the sheet is still on its way out.
 ///
 /// Known Flutter gaps:
 ///

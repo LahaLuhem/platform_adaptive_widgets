@@ -12,7 +12,7 @@ import '/src/dialogs/platform_alert_dialog_data.dart';
 const kDefaultPlatformAcknowledgeOkLabel = 'OK';
 
 /// Shows an alert with one OK button, [AlertDialog] on Material and [CupertinoAlertDialog] on Cupertino.
-/// The returned future completes once it's dismissed.
+/// Its future completes as soon as it closes, while the alert is still on its way out.
 ///
 /// For anything the app shouldn't continue past until it's been seen: errors, irreversible confirmations.
 /// Routine feedback wants `showPlatformToast` instead, or on Cupertino, showing the change itself.
