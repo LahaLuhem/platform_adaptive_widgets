@@ -1,7 +1,7 @@
 /// @docImport '/src/dialogs/sheet/platform_sheet.dart';
 library;
 
-/// Work the person hasn't saved in a [showPlatformSheet], so closing the sheet can ask first.
+/// Work the person hasn't saved in an [openPlatformSheet], so closing the sheet can ask first.
 ///
 /// The ask's text has no default, since neither SDK's localizations carry one to fall back on.
 final class const PlatformUnsavedChanges({

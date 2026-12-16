@@ -21,8 +21,9 @@ const _kCupertinoCloseButtonLabel = 'Close';
 
 /// A round X that closes its route: M3's [CloseButton] on Material, UIKit's iOS 18 close button on Cupertino.
 ///
-/// For content with no bar, like a [showPlatformRawModalBottomSheet] or [showPlatformRawDialog]. Put it
-/// top-leading, where the HIG puts Close. It pops through [Navigator.maybePop], so a [PopScope] can ask first.
+/// For content with no bar, like an [openPlatformRawModalBottomSheet] or [openPlatformRawDialog]. Put
+/// it top-leading, where the HIG puts Close. It pops through [Navigator.maybePop], so a [PopScope] can
+/// ask first.
 ///
 /// Known gap: cupertino_ui has no Close string yet, so this copies the one
 /// [flutter/packages#13589](https://github.com/flutter/packages/pull/13589) adds.

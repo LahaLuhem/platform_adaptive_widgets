@@ -80,7 +80,7 @@ renames don't break callers.
   class PlatformSingleSelectList<T> extends PlatformWidgetBase { … }
 
   // Exception (a modal's result type may be null / void):
-  Future<T?> showPlatformSheet<T>(…) { … }
+  Future<T?> openPlatformSheet<T>(…) { … }
   ```
 
   Bounded `T` is a subtype of unbounded `T` in parameter positions, so wrapping Flutter's raw-`<T>`
@@ -899,11 +899,12 @@ The primary constructor needs its own doc too, hung on its `this;` body.
 
 ### Link the M3 and HIG pages behind a widget
 
-Every public `PlatformXxx` and `showPlatformXxx` dartdoc ends its prose with a `Guidelines:` line
-linking the M3 and HIG pages for what it maps to. A claim about one platform in the text above (a
-default, a "prefer X on iOS") links its own section inline. Link, don't quote. HIG links take a
-section anchor (`#Best-practices`). M3 pages have no stable anchors, so link the page's tab
-(`/guidelines`, `/accessibility`).
+Every public `PlatformXxx`, `showPlatformXxx` and `openPlatformXxx` dartdoc ends its prose with a
+`Guidelines:` line linking the M3 and HIG pages for what it maps to. A deprecated one points at its
+replacement instead. A claim about one platform in the text above (a default, a "prefer X on iOS")
+links its own section inline. Link, don't quote. HIG links take a section anchor
+(`#Best-practices`). M3 pages have no stable anchors, so link the page's tab (`/guidelines`,
+`/accessibility`).
 
 ```dart
 /// iOS has no toast, so prefer showing the change itself

@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart'
 /// and `PlatformTabScaffold`.
 const kDefaultResizeToAvoidBottomInset = true;
 
-/// Default value for `useSafeArea` on `PlatformScaffold`, `showPlatformSheet` and `showPlatformFullscreenDialog`.
+/// Default value for `useSafeArea` on `PlatformScaffold`, `openPlatformSheet` and `openPlatformFullscreenDialog`.
 /// Off, so a list can scroll under an iOS bar.
 const kDefaultUseSafeArea = false;
 
@@ -63,7 +63,7 @@ base class const MaterialScaffoldData({
   /// Forwards to [Scaffold.onEndDrawerChanged].
   final void Function(bool)? onEndDrawerChanged,
 
-  /// A sheet that stays put, unlike the one `showPlatformSheet` puts up.
+  /// A sheet that stays put, unlike the one `openPlatformSheet` puts up.
   final Widget? bottomSheet,
 
   /// `CupertinoPageScaffold` has no such slot. For a Cupertino tab bar reach for `PlatformTabScaffold`,

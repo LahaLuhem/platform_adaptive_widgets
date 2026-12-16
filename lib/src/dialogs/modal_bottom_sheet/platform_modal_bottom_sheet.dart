@@ -78,27 +78,10 @@ Future<T?> openPlatformRawModalBottomSheet<T>({
   );
 }
 
-/// Shows a modal that slides up from the bottom, [showModalBottomSheet] on Material and smooth_sheets'
-/// [showModalSheet] on Cupertino, with nothing added around your content. Content or a short task fits
-/// [showPlatformSheet] instead, and an action sheet [showPlatformChoices].
-///
-/// Material's [showModalBottomSheet] still paints a sheet, which you can flatten with a transparent
-/// `backgroundColor` on [materialModalBottomSheetData]. Cupertino's paints nothing.
-///
-/// On Cupertino it sits at your content's height and closes on a swipe down or a tap above, as an iOS sheet
-/// does. A [PopScope] in the content can ask first, and a [PlatformCloseButton] adds a visible way out.
-/// [anchorPoint] and [requestFocus] only reach Material, since smooth_sheets takes neither.
-///
-/// Known gaps: cupertino_ui's own sheet would do, once it dims and closes on a tap above
-/// ([flutter/flutter#196168](https://github.com/flutter/flutter/issues/196168)), sizes to its content
-/// ([flutter/flutter#169832](https://github.com/flutter/flutter/issues/169832)) and asks a [PopScope] before
-/// a swipe ([flutter/flutter#171878](https://github.com/flutter/flutter/issues/171878)).
-///
-/// Either pass [builder] for content shared across both, or pass [materialBuilder] and [cupertinoBuilder]
-/// together. Mixing the 2 trips an assert.
-///
-/// Guidelines: [M3 bottom sheets](https://m3.material.io/components/bottom-sheets/guidelines),
-/// [HIG modality](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices).
+/// Like [openPlatformRawModalBottomSheet], but completes at the pop, with your content still up.
+@Deprecated(
+  'Use openPlatformRawModalBottomSheet, whose future completes once its content is gone. Goes in the next major.',
+)
 Future<T?> showPlatformRawModalBottomSheet<T>({
   required BuildContext context,
   WidgetBuilder? builder,
