@@ -63,7 +63,7 @@ Future<String?> _open(
   Widget body = const SizedBox(key: _bodyKey, height: 200),
   PlatformAppBarData Function(BuildContext context)? appBarBuilder = _titleBar,
   PlatformUnsavedChanges? unsavedChanges,
-}) => showPlatformSheet<String>(
+}) => openPlatformSheet<String>(
   context: context,
   appBarBuilder: appBarBuilder,
   builder: (_) => body,
@@ -107,7 +107,7 @@ Future<double> _sheetHeightAround(WidgetTester tester, double bodyHeight) async 
 }
 
 void main() {
-  final feature = BddFeature('showPlatformSheet');
+  final feature = BddFeature('openPlatformSheet');
 
   Bdd(feature)
       .scenario("closes with null through its bar's own way out")
