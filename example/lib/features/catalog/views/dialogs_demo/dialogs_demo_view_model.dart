@@ -21,6 +21,7 @@ final class DialogsDemoViewModel() extends ViewModel {
   Date? _selectedDate;
   TimeOfDay? _selectedTime;
   final _listNameController = TextEditingController();
+  final _listNameFormKey = GlobalKey<FormState>();
 
   String get alertTitle => _alertTitle;
 
@@ -87,8 +88,11 @@ final class DialogsDemoViewModel() extends ViewModel {
         title: const Text('New list'),
         primaryAction: PlatformBarAction(
           label: 'Save',
-          // The HIG holds it until a name is in, M3 never disables it.
-          isEnabled: isMaterial || _listNameController.text.isNotEmpty,
+          // iOS holds it until a name is in. Android keeps it on, and a tap shows the field's error.
+          requiredInput: PlatformRequiredInput(
+            isComplete: () => _listNameController.text.isNotEmpty,
+            onIncomplete: () => _listNameFormKey.currentState?.validate(),
+          ),
           onPressed: () => Navigator.maybeOf(context)?.pop(_listNameController.text),
         ),
       ),
@@ -101,10 +105,14 @@ final class DialogsDemoViewModel() extends ViewModel {
       useSafeArea: true,
       builder: (_) => Padding(
         padding: const .all(16),
-        child: PlatformTextField(
-          controller: _listNameController,
-          hintText: 'Name',
-          autofocus: true,
+        child: Form(
+          key: _listNameFormKey,
+          child: PlatformTextFormField(
+            controller: _listNameController,
+            label: 'Name',
+            autofocus: true,
+            validator: (name) => (name ?? '').isEmpty ? 'Name the list' : null,
+          ),
         ),
       ),
     );

@@ -11,6 +11,7 @@ class const PlatformSheetSnippet({super.key}) extends StatefulWidget {
 
 class _PlatformSheetSnippetState() extends State<PlatformSheetSnippet> {
   final _nameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
@@ -32,8 +33,11 @@ class _PlatformSheetSnippetState() extends State<PlatformSheetSnippet> {
         title: const Text('New list'),
         primaryAction: PlatformBarAction(
           label: 'Save',
-          // The HIG holds it until a name is in, M3 never disables it.
-          isEnabled: isMaterial || _nameController.text.isNotEmpty,
+          // iOS holds it until a name is in. Android keeps it on, and a tap shows the field's error.
+          requiredInput: PlatformRequiredInput(
+            isComplete: () => _nameController.text.isNotEmpty,
+            onIncomplete: () => _formKey.currentState?.validate(),
+          ),
           onPressed: () => Navigator.maybeOf(context)?.pop(_nameController.text),
         ),
       ),
@@ -49,7 +53,14 @@ class _PlatformSheetSnippetState() extends State<PlatformSheetSnippet> {
       useSafeArea: true,
       builder: (_) => Padding(
         padding: const EdgeInsets.all(16),
-        child: PlatformTextField(controller: _nameController, hintText: 'Name'),
+        child: Form(
+          key: _formKey,
+          child: PlatformTextFormField(
+            controller: _nameController,
+            label: 'Name',
+            validator: (name) => (name ?? '').isEmpty ? 'Name the list' : null,
+          ),
+        ),
       ),
     );
     // #endregion
