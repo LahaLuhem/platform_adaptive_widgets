@@ -312,7 +312,9 @@ where it lives and whether one look can override it.
   Material's `ButtonStyle` or `CupertinoProgressIndicatorData.animating`. With nothing to keep in
   sync, it goes on that platform's record. So does a setting the other widget takes but ignores,
   like a text field's `keyboardAppearance`, which only iOS reads
-  ([principle 2](#pairing-principles)).
+  ([principle 2](#pairing-principles)). An item passed in a set, like a `PlatformChoice`, has no
+  record, since one per item would bloat every row. Its platform-only field sits flat on it, named
+  for its platform: `materialIcon`.
 
 ### Where each bucket lives
 
@@ -564,6 +566,7 @@ other arm drops out depends on the dispatch's shape:
 | Value selectors (`platformValue` and co)                                           | ✗       | Both values are built at the call site, before the selector picks one ([cost](./doc/costs.md#both-looks-in-one-call)).                                                                                                                         |
 | A closure or tear-off passed as an argument (`PlatformWidget`, the lazy selectors) | ✗       | The tree-shaker counts every closure and tear-off as run, even one nothing calls ([source](https://github.com/dart-lang/sdk/blob/fa8c1270c374c1346931583a17c3b7f278d3822d/pkg/vm/lib/transformations/type_flow/summary_collector.dart#L1897)). |
 | A function in a `*Data` record's default                                           | ✗       | The record's constant keeps it, and all it builds, though only one look reads the field. Its body switches on `designLanguage` ([cost](./doc/costs.md#plain-widget-read)).                                                                     |
+| A one-look field on an item that can be `const`                                    | ✗       | One const instance of the class keeps the field, and all it holds, on every instance ([cost](./doc/costs.md#const-item-field)).                                                                                                                |
 
 ### Internal rules the package follows
 
@@ -572,6 +575,8 @@ other arm drops out depends on the dispatch's shape:
 2. **Widgets dispatch through [`PlatformWidgetBase`](#platform-widget-base-hierarchy).**
 3. **`static const` defaults naming Cupertino types don't leak.** AOT keeps them as metadata and
    drops them when unused ([measured](./doc/costs.md#cupertino-const-defaults)).
+4. **A one-look value on an item lives on a class no constant can be an instance of**, like the one
+   `PlatformChoice.icon` builds.
 
 ### Why the both-looks helpers are deprecated
 

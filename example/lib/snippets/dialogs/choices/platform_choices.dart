@@ -2,6 +2,7 @@
 // ignore_for_file: prefer-match-file-name
 
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 enum DraftAction() {
@@ -22,9 +23,19 @@ class const PlatformChoicesSnippet({super.key}) extends StatelessWidget {
     final draftAction = await showPlatformChoices(
       context: context,
       title: 'Unsent draft',
-      choices: const {
-        PlatformChoice(value: DraftAction.save, label: 'Save Draft', actionKind: .normal),
-        PlatformChoice(value: DraftAction.delete, label: 'Delete Draft', actionKind: .delete),
+      choices: {
+        PlatformChoice.icon(
+          value: DraftAction.save,
+          label: 'Save Draft',
+          actionKind: .normal,
+          materialIcon: const Icon(Icons.drafts_outlined),
+        ),
+        PlatformChoice.icon(
+          value: DraftAction.delete,
+          label: 'Delete Draft',
+          actionKind: .delete,
+          materialIcon: const Icon(Icons.delete_outline),
+        ),
       },
     );
     // #endregion

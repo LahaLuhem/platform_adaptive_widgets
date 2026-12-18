@@ -413,7 +413,8 @@ Every widget parameter falls into one of 3 buckets:
   **and** on a private `_PlatformXxxData` abstract base inherited by `MaterialXxxData` and
   `CupertinoXxxData`. The per-platform record's value overrides the widget default on its branch.
 - **Visual, platform-only**: declared on `MaterialXxxData` or `CupertinoXxxData`, whichever platform
-  exposes the concept.
+  exposes the concept. An item passed in a set has no record, so it takes the field flat, prefixed
+  with its platform: `PlatformChoice.materialIcon`.
 
 Field-ordering inside the `_PlatformXxxData` base and the per-platform records: keep the same field
 order across the trio for the shared-visual fields, so readers diffing the 3 see only real
