@@ -5,12 +5,15 @@
 - \[#114\] openPlatformSheet, openPlatformFullscreenDialog, openPlatformRawDialog and openPlatformRawModalBottomSheet: their future completes once the content is gone, so what it used can be disposed right after the await
 - \[#114\] appBarListenable on openPlatformSheet and openPlatformFullscreenDialog, for a bar that follows state kept outside them
 - \[#114\] PlatformRequiredInput, for PlatformBarAction.requiredInput: iOS holds the action until its input is in, Android keeps it on and asks for the input on a tap
+- \[#119\] PlatformChoice.icon: a choice whose row leads with an icon on Material. iOS draws none, as its action sheets don't
+- \[#119\] MenuPickerItem.icon and PlatformMenuAction.icon, any widget, drawn on both looks
 
 ### Changed
 - \[#111\] On Android, PlatformFormSection's rows move on M3's standard springs: they fade ahead of growing or shrinking, and settle sooner
 
 ### Deprecated
 - \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
+- \[#119\] MenuPickerItem.iconData and PlatformMenuAction.iconData. Use their icon, which takes any widget
 
 ## [3.3.0] - 2026-12-12
 ### Added
