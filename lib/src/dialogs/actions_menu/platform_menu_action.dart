@@ -4,6 +4,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '/src/dialogs/platform_action_kind.dart';
+import '/src/utils/internal/deprecation_messages.dart';
 
 /// One action in a [PlatformActionsMenu]. Its constructor says what it does, so a delete or discard
 /// can't ship without the message its confirm asks.
@@ -12,6 +13,10 @@ final class PlatformMenuAction {
   final String label;
 
   /// Sits after the label on Cupertino and before it on Material.
+  final Widget? icon;
+
+  /// Drawn as an [Icon] where [icon] goes.
+  @Deprecated(kUseIconMessage)
   final IconData? iconData;
 
   /// The way to disable it, which greys it out on both.
@@ -30,7 +35,8 @@ final class PlatformMenuAction {
   const new normal({
     required this.label,
     required this.onPressed,
-    this.iconData,
+    this.icon,
+    @Deprecated(kUseIconMessage) this.iconData,
     this.isEnabled = true,
   }) : actionKind = .normal,
        confirmMessage = null;
@@ -40,7 +46,8 @@ final class PlatformMenuAction {
     required this.label,
     required String this.confirmMessage,
     required this.onPressed,
-    this.iconData,
+    this.icon,
+    @Deprecated(kUseIconMessage) this.iconData,
     this.isEnabled = true,
   }) : actionKind = .delete;
 
@@ -49,7 +56,8 @@ final class PlatformMenuAction {
     required this.label,
     required String this.confirmMessage,
     required this.onPressed,
-    this.iconData,
+    this.icon,
+    @Deprecated(kUseIconMessage) this.iconData,
     this.isEnabled = true,
   }) : actionKind = .discard;
 }

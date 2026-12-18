@@ -204,9 +204,7 @@ final class _MaterialMenuPickerState() extends State<_MaterialMenuPicker> {
       (index) => DropdownMenuEntry(
         value: index,
         label: widget.menuPickerItems[index].label ?? '',
-        leadingIcon: widget.menuPickerItems[index].iconData == null
-            ? null
-            : Icon(widget.menuPickerItems[index].iconData),
+        leadingIcon: widget.menuPickerItems[index]._drawnIcon,
       ),
       growable: false,
     ),
@@ -304,9 +302,7 @@ final class _CupertinoMenuPickerState() extends State<_CupertinoMenuPicker> {
           },
           // iOS's slots. Only the trailing one hides at accessibility text sizes, so the checkmark leads.
           leading: index != snapshot.selectedIndex ? null : const Icon(CupertinoIcons.check_mark),
-          trailing: snapshot.menuPickerItems[index].iconData == null
-              ? null
-              : Icon(snapshot.menuPickerItems[index].iconData),
+          trailing: snapshot.menuPickerItems[index]._drawnIcon,
           child: Text(snapshot.menuPickerItems[index].label ?? ''),
         ),
         growable: false,
@@ -371,7 +367,7 @@ final class _CupertinoMenuPickerState() extends State<_CupertinoMenuPicker> {
                 ),
                 child: CupertinoCheckmarkRow(
                   label: snapshot.menuPickerItems[index].label ?? '',
-                  iconData: snapshot.menuPickerItems[index].iconData,
+                  icon: snapshot.menuPickerItems[index]._drawnIcon,
                   isPicked: index == snapshot.selectedIndex,
                   onTap: () {
                     Navigator.of(context).pop();
@@ -512,7 +508,7 @@ final class _CupertinoWheelPopupState() extends State<_CupertinoWheelPopup> {
               Row(
                 mainAxisSize: .min,
                 spacing: 8,
-                children: [if (item.iconData != null) Icon(item.iconData), Text(item.label ?? '')],
+                children: [?item._drawnIcon, Text(item.label ?? '')],
               ),
           ],
         ),
@@ -582,3 +578,12 @@ typedef _PickerSnapshot = ({
   int? selectedIndex,
   ValueChanged<int> onPicked,
 });
+
+extension on MenuPickerItem {
+  // The deprecated iconData stands in until the next major removes it.
+  Widget? get _drawnIcon {
+    final iconData = this.iconData;
+
+    return icon ?? (iconData == null ? null : Icon(iconData));
+  }
+}

@@ -12,7 +12,7 @@ final class const CupertinoCheckmarkRow({
   required final String label,
   required final bool isPicked,
   required final VoidCallback onTap,
-  final IconData? iconData,
+  final Widget? icon,
   final bool isEnabled = true,
   super.key,
 }) extends StatelessWidget {
@@ -27,7 +27,7 @@ final class const CupertinoCheckmarkRow({
     // Nor a disabled one (https://github.com/flutter/flutter/issues/195327).
     enabled: isEnabled ? null : false,
     child: CupertinoListTile(
-      leading: iconData == null ? null : Icon(iconData),
+      leading: icon,
       title: Text(label),
       trailing: isPicked ? const Icon(CupertinoIcons.check_mark) : null,
       onTap: isEnabled ? onTap : null,

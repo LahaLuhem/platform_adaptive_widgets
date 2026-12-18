@@ -56,7 +56,7 @@ class const PlatformActionsMenu({
             isEnabled: action.isEnabled,
             child: MenuItemButton(
               autofocus: action == firstEnabledAction,
-              leadingIcon: action.iconData == null ? null : Icon(action.iconData),
+              leadingIcon: action._drawnIcon,
               onPressed: !action.isEnabled ? null : () => unawaited(_run(context, action)),
               child: Text(action.label),
             ),
@@ -81,7 +81,7 @@ class const PlatformActionsMenu({
           CupertinoMenuItem(
             isDestructiveAction: action.actionKind != .normal,
             // iOS 18's slot, which hides at accessibility text sizes as iOS does.
-            trailing: action.iconData == null ? null : Icon(action.iconData),
+            trailing: action._drawnIcon,
             onPressed: !action.isEnabled ? null : () => unawaited(_run(context, action)),
             child: Text(action.label),
           ),
@@ -112,12 +112,25 @@ class const PlatformActionsMenu({
   void _debugAssertUsage() {
     assert(actions.isNotEmpty, 'Pass at least 1 action.');
     assert(
-      actions.map((action) => action.iconData != null).toSet().length == 1,
+      actions.map((action) => action._drawnIcon != null).toSet().length == 1,
       'Give every action an icon, or none, as the HIG asks.',
+    );
+    assert(
+      actions.every((action) => action.icon == null || action.iconData == null),
+      'Pass icon or iconData, not both.',
     );
     assert(
       actions.map((action) => action.label).toSet().length == actions.length,
       'Give each action its own label, or the person cannot tell them apart.',
     );
+  }
+}
+
+extension on PlatformMenuAction {
+  // The deprecated iconData stands in until the next major removes it.
+  Widget? get _drawnIcon {
+    final iconData = this.iconData;
+
+    return icon ?? (iconData == null ? null : Icon(iconData));
   }
 }

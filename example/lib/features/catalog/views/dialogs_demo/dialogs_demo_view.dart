@@ -166,18 +166,18 @@ class const DialogsDemoView({required final bool shouldEnable, super.key}) exten
             actions: {
               PlatformMenuAction.normal(
                 label: 'Share List',
-                iconData: PlatformIcons.share,
+                icon: Icon(PlatformIcons.share),
                 onPressed: viewModel.onShareListPressed,
               ),
               PlatformMenuAction.normal(
                 label: 'Print',
-                iconData: PlatformIcons.print,
+                icon: Icon(PlatformIcons.print),
                 onPressed: viewModel.onPrintPressed,
               ),
               PlatformMenuAction.delete(
                 label: 'Delete List',
                 confirmMessage: 'This deletes the list and its reminders.',
-                iconData: PlatformIcons.delete,
+                icon: Icon(PlatformIcons.delete),
                 onPressed: viewModel.onDeleteListPressed,
               ),
             },
