@@ -7,6 +7,8 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show InputBorder, InputDecorationThemeData;
 
+import '/src/utils/internal/deprecation_messages.dart';
+
 /// Matches `DropdownMenu`'s own default.
 const kDefaultMaterialMenuPickerShowTrailingIcon = true;
 
@@ -58,9 +60,13 @@ final class const MenuPickerItem({
   /// The row's text. Left out, the row shows none.
   final String? label,
 
-  /// Leads the row on Material. Cupertino's wheel shows the label alone.
-  final IconData? iconData,
+  /// Drawn on both looks, as their pickers draw one: before the label on Material and in iOS's wheel
+  /// and page, after it in iOS's menu.
+  final Widget? icon,
+
+  /// Drawn as an [Icon] where [icon] goes.
+  @Deprecated(kUseIconMessage) final IconData? iconData,
 }) {
   /// Creates a menu picker item.
-  this;
+  this : assert(icon == null || iconData == null, 'Pass icon or iconData, not both.');
 }

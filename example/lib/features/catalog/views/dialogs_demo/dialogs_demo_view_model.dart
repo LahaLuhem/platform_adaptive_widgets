@@ -251,6 +251,8 @@ final class DialogsDemoViewModel() extends ViewModel {
           actionKind: .delete,
           materialIcon: const Icon(Icons.delete_outline),
         ),
+        // No icon, to show its label still lines up with the others.
+        const PlatformChoice(value: 'kept', label: 'Keep Editing', actionKind: .normal),
       },
     );
     notifyListeners();

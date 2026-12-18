@@ -50,18 +50,18 @@ class const _Page({
 Set<PlatformMenuAction> _actions(List<String> pressedLabels, {bool withIcons = false}) => {
   PlatformMenuAction.normal(
     label: _share,
-    iconData: withIcons ? _shareIcon : null,
+    icon: withIcons ? const Icon(_shareIcon) : null,
     onPressed: () => pressedLabels.add(_share),
   ),
   PlatformMenuAction.normal(
     label: _print,
-    iconData: withIcons ? _printIcon : null,
+    icon: withIcons ? const Icon(_printIcon) : null,
     onPressed: () => pressedLabels.add(_print),
   ),
   PlatformMenuAction.delete(
     label: _delete,
     confirmMessage: _confirmMessage,
-    iconData: withIcons ? _deleteIcon : null,
+    icon: withIcons ? const Icon(_deleteIcon) : null,
     onPressed: () => pressedLabels.add(_delete),
   ),
 };
@@ -191,6 +191,18 @@ void main() {
         check(iconX < labelX).equals(designLanguage == .material);
       });
 
+  Bdd(feature).scenario('still shows an iconData icon').runWidgets((tester) async {
+    await _pump(
+      tester,
+      const _Page(
+        actions: {PlatformMenuAction.normal(label: _share, iconData: _shareIcon, onPressed: noop)},
+      ),
+    );
+    await _tap(tester, _more);
+
+    check(find.byIcon(_shareIcon).evaluate()).isNotEmpty;
+  }, variant: androidOnly);
+
   Bdd(feature)
       .scenario('refuses a menu the guidelines rule out')
       .runOutlineWidgets<Set<PlatformMenuAction>>(
@@ -199,6 +211,14 @@ void main() {
           'with icons on only some actions': {
             _actions([], withIcons: true).first,
             ..._actions([]).skip(1),
+          },
+          'with an icon passed both ways': {
+            const PlatformMenuAction.normal(
+              label: _share,
+              icon: Icon(_shareIcon),
+              iconData: _shareIcon,
+              onPressed: noop,
+            ),
           },
           // 2 separate Share actions, which a person couldn't tell apart.
           'with 2 actions sharing a label': {_actions([]).first, _actions([]).first},

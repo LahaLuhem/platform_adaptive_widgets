@@ -9,6 +9,10 @@ const kUseSwitchMessage = 'Switch on designLanguage instead.';
 const kUseIconGettersMessage =
     'Use PlatformIcons, or for an icon it lacks, a static getter that switches on designLanguage.';
 
+/// The deprecation for an item's `IconData`, which a widget replaces.
+@internal
+const kUseIconMessage = 'Use icon, which takes any widget.';
+
 /// The deprecation for a flat text field setting that only iOS reads.
 @internal
 const kOnlyIosReadsMessage = 'Only iOS reads it, so it moved to cupertinoTextFieldData.';

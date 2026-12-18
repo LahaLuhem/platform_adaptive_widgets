@@ -171,12 +171,12 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
                 leadingIcon: Icon(PlatformIcons.crop),
                 menuPickerItemTransformer: (direction) => MenuPickerItem(
                   label: direction.name,
-                  iconData: switch (direction) {
+                  icon: Icon(switch (direction) {
                     .left => PlatformIcons.arrowLeft,
                     .right => PlatformIcons.arrowRight,
                     .up => PlatformIcons.arrowUp,
                     .down => PlatformIcons.arrowDown,
-                  },
+                  }),
                 ),
               ),
             ],
@@ -199,7 +199,7 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
               isEnabled: shouldEnable,
               labelText: 'Item',
               menuPickerItemTransformer: (item) =>
-                  MenuPickerItem(label: 'Item $item', iconData: PlatformIcons.star),
+                  MenuPickerItem(label: 'Item $item', icon: Icon(PlatformIcons.star)),
             ),
             knobs: const [],
             cupertinoKnobs: [

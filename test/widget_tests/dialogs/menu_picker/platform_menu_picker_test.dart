@@ -32,6 +32,7 @@ class const _Picker({
   final int? current,
   final bool asIconButton = false,
   final bool withIcons = false,
+  final bool withIconData = false,
   final String Function(int item) label = _label,
   final ValueChanged<int>? onSelected,
 }) extends StatelessWidget {
@@ -42,8 +43,11 @@ class const _Picker({
     leadingIcon: const Icon(_leadingIcon),
     labelText: 'Pick',
     onSelected: onSelected,
-    menuPickerItemTransformer: (item) =>
-        MenuPickerItem(label: label(item), iconData: withIcons ? _icon : null),
+    menuPickerItemTransformer: (item) => MenuPickerItem(
+      label: label(item),
+      icon: withIcons ? const Icon(_icon) : null,
+      iconData: withIconData ? _icon : null,
+    ),
     materialMenuPickerData: asIconButton
         ? const MaterialMenuPickerData.iconButton()
         : const MaterialMenuPickerData(),
@@ -308,6 +312,18 @@ void main() {
               .isNotEmpty;
         },
       );
+
+  Bdd(feature).scenario('still shows an iconData icon').runWidgets((tester) async {
+    await _pump(tester, const _Picker(count: 4, withIconData: true));
+
+    await _open(tester);
+
+    check(find.byIcon(_icon).evaluate()).isNotEmpty;
+  }, variant: androidOnly);
+
+  Bdd(feature).scenario('refuses an icon passed both ways').runWidgets((tester) async {
+    check(() => MenuPickerItem(icon: const Icon(_icon), iconData: _icon)).throws<AssertionError>();
+  }, variant: androidOnly);
 
   Bdd(feature).scenario("marks a short list's picked row at an accessibility text size").runWidgets(
     (tester) async {
