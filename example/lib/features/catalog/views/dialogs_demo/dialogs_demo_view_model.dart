@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show TimeOfDay;
+import 'package:material_ui/material_ui.dart' show Icons, TimeOfDay;
 import 'package:minted_chronology/minted_chronology.dart' show DateConstants;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
@@ -238,9 +238,19 @@ final class DialogsDemoViewModel() extends ViewModel {
     _draftOutcome = await showPlatformChoices(
       context: context,
       title: 'Unsent draft',
-      choices: const {
-        PlatformChoice(value: 'saved', label: 'Save Draft', actionKind: .normal),
-        PlatformChoice(value: 'deleted', label: 'Delete Draft', actionKind: .delete),
+      choices: {
+        PlatformChoice.icon(
+          value: 'saved',
+          label: 'Save Draft',
+          actionKind: .normal,
+          materialIcon: const Icon(Icons.drafts_outlined),
+        ),
+        PlatformChoice.icon(
+          value: 'deleted',
+          label: 'Delete Draft',
+          actionKind: .delete,
+          materialIcon: const Icon(Icons.delete_outline),
+        ),
       },
     );
     notifyListeners();

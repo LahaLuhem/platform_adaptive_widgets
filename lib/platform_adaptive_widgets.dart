@@ -4,7 +4,7 @@ export 'package:minted_chronology/minted_chronology.dart' show Date, Month, Week
 export 'src/dialogs/acknowledge/platform_acknowledge.dart';
 export 'src/dialogs/actions_menu/platform_actions_menu.dart';
 export 'src/dialogs/actions_menu/platform_menu_action.dart';
-export 'src/dialogs/choices/platform_choice.dart';
+export 'src/dialogs/choices/platform_choice.dart' show PlatformChoice;
 export 'src/dialogs/choices/platform_choices.dart';
 export 'src/dialogs/confirm/platform_confirm.dart';
 export 'src/dialogs/date_picker/platform_date_picker.dart';

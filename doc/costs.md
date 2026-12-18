@@ -159,6 +159,23 @@ builds, though only its own look reads the field. **Switch its body on `designLa
 
 *2026-11-02.*
 
+<a id="const-item-field"></a>
+
+### A one-look field on an item that can be `const`
+
+`PlatformChoice.materialIcon`, read only in the Material arm. iOS drops it from a choice built at
+runtime. But **one `const` instance of the class anywhere, even one with no icon, keeps the field on
+every instance**, with all it holds. So the icon lives on a class only `PlatformChoice.icon` builds,
+which can't be const.
+
+- **iOS**, against the same app with no icon: a const choice holding `Icon(Icons.share)` kept the
+  glyph and grew `app.so` by 17.9 KB. Holding `Badge(child: Icon(...))`, it kept 59,484 B of
+  material_ui and grew it by 309 KB. The split kept neither, for about 1 KB of code that builds the
+  set at runtime.
+- **Android:** draws it, so nothing to drop.
+
+*Probe app and a toy copy of the class, 2026-12-18.*
+
 <a id="value-getter"></a>
 
 ### A value per look behind a static getter
