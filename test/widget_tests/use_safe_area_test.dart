@@ -46,7 +46,8 @@ Future<void> _openOver(WidgetTester tester, void Function(BuildContext context) 
   open(tester.element(find.byKey(_homeKey)));
 }
 
-// Each entry point taking useSafeArea, opened without it and with it.
+// Each entry point taking useSafeArea, opened without it and with it. The deprecated show* ones
+// hand it to the same body as these.
 final _entryPoints = <String, ({_Open byDefault, _Open withSafeArea})>{
   'PlatformScaffold': (
     byDefault: (tester) =>
@@ -54,25 +55,6 @@ final _entryPoints = <String, ({_Open byDefault, _Open withSafeArea})>{
     withSafeArea: (tester) => _pumpPhone(
       tester,
       const PlatformScaffold(appBarData: _pageBar, useSafeArea: true, body: _body),
-    ),
-  ),
-  'showPlatformSheet': (
-    byDefault: (tester) => _openOver(
-      tester,
-      (context) => unawaited(
-        showPlatformSheet<void>(context: context, appBarBuilder: _bar, builder: (_) => _body),
-      ),
-    ),
-    withSafeArea: (tester) => _openOver(
-      tester,
-      (context) => unawaited(
-        showPlatformSheet<void>(
-          context: context,
-          appBarBuilder: _bar,
-          useSafeArea: true,
-          builder: (_) => _body,
-        ),
-      ),
     ),
   ),
   'openPlatformSheet': (
@@ -86,29 +68,6 @@ final _entryPoints = <String, ({_Open byDefault, _Open withSafeArea})>{
       tester,
       (context) => unawaited(
         openPlatformSheet<void>(
-          context: context,
-          appBarBuilder: _bar,
-          useSafeArea: true,
-          builder: (_) => _body,
-        ),
-      ),
-    ),
-  ),
-  'showPlatformFullscreenDialog': (
-    byDefault: (tester) => _openOver(
-      tester,
-      (context) => unawaited(
-        showPlatformFullscreenDialog<void>(
-          context: context,
-          appBarBuilder: _bar,
-          builder: (_) => _body,
-        ),
-      ),
-    ),
-    withSafeArea: (tester) => _openOver(
-      tester,
-      (context) => unawaited(
-        showPlatformFullscreenDialog<void>(
           context: context,
           appBarBuilder: _bar,
           useSafeArea: true,
@@ -239,6 +198,7 @@ void main() {
     final entryPoints = parsedLibSrc
         .expand((unit) => unit.ast.declarations.where(unit.barrelExports))
         .where(_takesSafeArea)
+        .where((declaration) => !declaration.metadata.any((tag) => tag.name.name == 'Deprecated'))
         .map(_nameOf);
 
     check(
