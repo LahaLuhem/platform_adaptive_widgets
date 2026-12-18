@@ -11,7 +11,7 @@ import '/src/dialogs/modal_bottom_sheet/platform_modal_bottom_sheet_data.dart';
 import '/src/interaction/internal/material_destructive_theme.dart';
 import '/src/utils/design_language.dart';
 
-/// Lines the header up with the rows' text.
+/// Lines the header up with where the rows' content starts.
 const _kMaterialChoicesHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 24, 8);
 
 /// Offers a few choices, as an action sheet on Cupertino and a bottom sheet of rows on Material.
@@ -102,58 +102,64 @@ Future<T?> _showMaterialChoices<T extends Object>({
   required RouteSettings? routeSettings,
   required bool? useRootNavigator,
   required bool? requestFocus,
-}) => showMaterialSheetRoute(
-  context: context,
-  builder: (context) {
-    final themeData = Theme.of(context);
+}) {
+  final hasAnyIcon = choices.any((choice) => choice.materialIcon != null);
 
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
-      children: [
-        if (title != null || message != null)
-          Padding(
-            padding: _kMaterialChoicesHeaderPadding,
-            child: Column(
-              crossAxisAlignment: .start,
+  return showMaterialSheetRoute(
+    context: context,
+    builder: (context) {
+      final themeData = Theme.of(context);
+
+      return Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          if (title != null || message != null)
+            Padding(
+              padding: _kMaterialChoicesHeaderPadding,
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  if (title != null) Text(title, style: themeData.textTheme.titleMedium),
+                  if (message != null)
+                    Text(
+                      message,
+                      style: themeData.textTheme.bodyMedium?.copyWith(
+                        color: themeData.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Flexible(
+            child: ListView(
+              controller: scrollController,
+              shrinkWrap: true,
               children: [
-                if (title != null) Text(title, style: themeData.textTheme.titleMedium),
-                if (message != null)
-                  Text(
-                    message,
-                    style: themeData.textTheme.bodyMedium?.copyWith(
-                      color: themeData.colorScheme.onSurfaceVariant,
+                for (final choice in choices)
+                  MaterialDestructiveTheme(
+                    actionKind: choice.actionKind,
+                    isEnabled: true,
+                    child: ListTile(
+                      // An empty Icon keeps an icon's space, so the labels line up.
+                      leading: choice.materialIcon ?? (!hasAnyIcon ? null : const Icon(null)),
+                      title: Text(choice.label),
+                      onTap: () => Navigator.maybeOf(context)?.pop(choice.value),
                     ),
                   ),
               ],
             ),
           ),
-        Flexible(
-          child: ListView(
-            controller: scrollController,
-            shrinkWrap: true,
-            children: [
-              for (final choice in choices)
-                MaterialDestructiveTheme(
-                  actionKind: choice.actionKind,
-                  isEnabled: true,
-                  child: ListTile(
-                    title: Text(choice.label),
-                    onTap: () => Navigator.maybeOf(context)?.pop(choice.value),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  },
-  materialModalBottomSheetData: materialModalBottomSheetData,
-  anchorPoint: anchorPoint,
-  barrierColor: barrierColor,
-  // With no Cancel row, a tap outside is the way out.
-  barrierDismissible: true,
-  routeSettings: routeSettings,
-  useRootNavigator: useRootNavigator,
-  requestFocus: requestFocus,
-);
+        ],
+      );
+    },
+    materialModalBottomSheetData: materialModalBottomSheetData,
+    anchorPoint: anchorPoint,
+    barrierColor: barrierColor,
+    // With no Cancel row, a tap outside is the way out.
+    barrierDismissible: true,
+    routeSettings: routeSettings,
+    useRootNavigator: useRootNavigator,
+    requestFocus: requestFocus,
+  );
+}

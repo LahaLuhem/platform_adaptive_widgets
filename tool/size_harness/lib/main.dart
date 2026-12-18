@@ -170,13 +170,19 @@ class _Surfaces extends StatelessWidget {
         child: const Text('time'),
       ),
 
-      // showPlatformChoices, top-level switch dispatch.
+      // showPlatformChoices, top-level switch dispatch. The const choice would keep the icon on iOS
+      // if the 2 shared a class.
       PlatformButton(
         onPressed: () => showPlatformChoices(
           context: context,
-          choices: const {
-            PlatformChoice(value: 1, label: 'save', actionKind: .normal),
-            PlatformChoice(value: 2, label: 'delete', actionKind: .delete),
+          choices: {
+            PlatformChoice.icon(
+              value: 1,
+              label: 'save',
+              actionKind: .normal,
+              materialIcon: const Icon(Icons.save),
+            ),
+            const PlatformChoice(value: 2, label: 'delete', actionKind: .delete),
           },
         ),
         emphasis: .low,

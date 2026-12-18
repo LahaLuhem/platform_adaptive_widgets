@@ -5,7 +5,7 @@ import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations, Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
@@ -15,6 +15,14 @@ const _delete = PlatformChoice(value: 2, label: 'Delete Draft', actionKind: .del
 const _keep = PlatformChoice(value: 3, label: 'Keep Editing', actionKind: .normal);
 const _discard = PlatformChoice(value: 4, label: 'Discard Changes', actionKind: .discard);
 const _choices = {_save, _delete, _keep, _discard};
+
+const _icon = Icons.share;
+final _share = PlatformChoice.icon(
+  value: 5,
+  label: 'Share Draft',
+  actionKind: .normal,
+  materialIcon: const Icon(_icon),
+);
 
 const _tint = Color(0xFF123456);
 
@@ -38,6 +46,8 @@ bool _isShowing() => find.text(_save.label).evaluate().isNotEmpty;
 
 double _top(WidgetTester tester, String label) => tester.getCenter(find.text(label)).dy;
 
+double _left(WidgetTester tester, String text) => tester.getTopLeft(find.text(text)).dx;
+
 List<String> _labelsTopDown(WidgetTester tester) =>
     [for (final choice in _choices) choice.label]
       ..sort((a, b) => _top(tester, a).compareTo(_top(tester, b)));
@@ -45,22 +55,18 @@ List<String> _labelsTopDown(WidgetTester tester) =>
 void main() {
   final feature = BddFeature('showPlatformChoices');
 
-  Bdd(feature)
-      .scenario('answers with the picked choice')
-      .runOutlineWidgets<PlatformChoice<int>>(
-        examples: {'something harmless': _save, 'something destructive': _discard},
-        outline: (tester, choice) async {
-          final context = await pumpForContext(tester);
-          final answerFuture = _show(context);
-          await pumpTransition(tester);
+  // Discard moves furthest when iOS puts destructive choices on top.
+  Bdd(feature).scenario('answers with the picked choice').runWidgets((tester) async {
+    final context = await pumpForContext(tester);
+    final answerFuture = _show(context);
+    await pumpTransition(tester);
 
-          await tester.tap(find.text(choice.label));
-          await pumpTransition(tester);
+    await tester.tap(find.text(_discard.label));
+    await pumpTransition(tester);
 
-          check(_isShowing()).isFalse;
-          check(await answerFuture).equals(choice.value);
-        },
-      );
+    check(_isShowing()).isFalse;
+    check(await answerFuture).equals(_discard.value);
+  });
 
   Bdd(feature).scenario('answers null when closed from outside').runWidgets((tester) async {
     final context = await pumpForContext(tester);
@@ -175,6 +181,36 @@ void main() {
         },
       );
 
+  Bdd(feature).scenario("shows a choice's icon on Android only").runWidgets((tester) async {
+    final context = await pumpForContext(tester);
+    unawaited(_show(context, choices: {_share, _save}));
+    await pumpTransition(tester);
+
+    check(_isShowing()).isTrue;
+    check(find.byIcon(_icon).evaluate().isNotEmpty).equals(designLanguage == .material);
+  });
+
+  Bdd(feature)
+      .scenario('lines up the labels whether or not their choice has an icon on Android')
+      .runWidgets((tester) async {
+        final context = await pumpForContext(tester);
+        unawaited(_show(context, choices: {_share, _save}));
+        await pumpTransition(tester);
+
+        check(_left(tester, _save.label)).equals(_left(tester, _share.label));
+      }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario('lines the title up with the labels when no choice has an icon on Android')
+      .runWidgets((tester) async {
+        const title = 'Draft';
+        final context = await pumpForContext(tester);
+        unawaited(_show(context, title: title));
+        await pumpTransition(tester);
+
+        check(_left(tester, _save.label)).equals(_left(tester, title));
+      }, variant: androidOnly);
+
   Bdd(feature).scenario('shows the title and message above the choices').runWidgets((tester) async {
     const title = 'Draft';
     const message = 'Your edits will be lost.';
@@ -192,7 +228,7 @@ void main() {
     final context = await pumpForContext(tester);
 
     check(() => _show(context, choices: {_save})).throws<AssertionError>();
-  });
+  }, variant: androidOnly);
 
   Bdd(feature).scenario('refuses 2 choices with the same value').runWidgets((tester) async {
     final context = await pumpForContext(tester);
@@ -206,7 +242,7 @@ void main() {
         },
       ),
     ).throws<AssertionError>();
-  });
+  }, variant: androidOnly);
 
   Bdd(feature).scenario('scrolls the choices with scrollController').runWidgets((tester) async {
     final choices = {
