@@ -12,24 +12,11 @@ typedef _Show = Future<void> Function(
   WidgetBuilder? cupertinoBuilder,
 });
 
-// Every function taking the builder trio shares one guard, so they share one examples table.
+// Every function taking the builder trio shares one guard, so they share one examples table. The
+// deprecated show* ones call it the same way.
 final _entryPoints = <String, _Show>{
-  'showPlatformRawDialog': (context, {builder, materialBuilder, cupertinoBuilder}) =>
-      showPlatformRawDialog<void>(
-        context: context,
-        builder: builder,
-        materialBuilder: materialBuilder,
-        cupertinoBuilder: cupertinoBuilder,
-      ),
   'openPlatformRawDialog': (context, {builder, materialBuilder, cupertinoBuilder}) =>
       openPlatformRawDialog<void>(
-        context: context,
-        builder: builder,
-        materialBuilder: materialBuilder,
-        cupertinoBuilder: cupertinoBuilder,
-      ),
-  'showPlatformRawModalBottomSheet': (context, {builder, materialBuilder, cupertinoBuilder}) =>
-      showPlatformRawModalBottomSheet<void>(
         context: context,
         builder: builder,
         materialBuilder: materialBuilder,
