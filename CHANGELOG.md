@@ -15,6 +15,9 @@
 - \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
 - \[#119\] MenuPickerItem.iconData and PlatformMenuAction.iconData. Use their icon, which takes any widget
 
+### Fixed
+- \[#121\] A delete or discard stays red over an app theme's own colours, and a filled one's label is white on iOS
+
 ## [3.3.0] - 2026-12-12
 ### Added
 - \[#105\] PlatformWidgetBase: for an app widget with a look per platform
