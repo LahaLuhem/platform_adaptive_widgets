@@ -3,12 +3,12 @@ import 'dart:async' show unawaited;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoMenuAnchor, CupertinoMenuItem;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show MenuAnchor, MenuItemButton;
+import 'package:material_ui/material_ui.dart' show MenuAnchor, MenuItemButton, Theme;
 
 import '/src/dialogs/actions_menu/platform_menu_action.dart';
 import '/src/dialogs/internal/platform_destructive_confirm.dart';
 import '/src/foundation/platform_widget_base.dart';
-import '/src/interaction/internal/material_destructive_theme.dart';
+import '/src/interaction/internal/material_destructive_tier.dart';
 
 /// A short list of actions behind a button: a pull-down menu on Cupertino, an M3 menu on Material.
 /// A delete or discard asks first, in an action sheet on Cupertino and a dialog on Material.
@@ -44,6 +44,9 @@ class const PlatformActionsMenu({
     _debugAssertUsage();
     // M3 starts focus on the first item.
     final firstEnabledAction = actions.where((action) => action.isEnabled).firstOrNull;
+    late final destructiveStyle = MaterialDestructiveTier.plain.buttonStyleOf(
+      Theme.of(context).colorScheme,
+    );
 
     return MenuAnchor(
       key: widgetKey,
@@ -51,15 +54,12 @@ class const PlatformActionsMenu({
       consumeOutsideTap: true,
       menuChildren: [
         for (final action in actions)
-          MaterialDestructiveTheme(
-            actionKind: action.actionKind,
-            isEnabled: action.isEnabled,
-            child: MenuItemButton(
-              autofocus: action == firstEnabledAction,
-              leadingIcon: action._drawnIcon,
-              onPressed: !action.isEnabled ? null : () => unawaited(_run(context, action)),
-              child: Text(action.label),
-            ),
+          MenuItemButton(
+            autofocus: action == firstEnabledAction,
+            style: action.actionKind == .normal ? null : destructiveStyle,
+            leadingIcon: action._drawnIcon,
+            onPressed: !action.isEnabled ? null : () => unawaited(_run(context, action)),
+            child: Text(action.label),
           ),
       ],
       builder: (context, controller, _) => builder(context, () => _toggle(controller)),

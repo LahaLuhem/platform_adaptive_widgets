@@ -4,7 +4,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoAlertDialog, CupertinoDialogAction;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, TextButton;
+import 'package:material_ui/material_ui.dart' show AlertDialog, TextButton, Theme;
 
 import '/src/dialogs/dialog/platform_dialog_data.dart';
 import '/src/dialogs/internal/const_values.dart';
@@ -12,7 +12,7 @@ import '/src/dialogs/internal/dialog_routes.dart';
 import '/src/dialogs/platform_action_kind.dart';
 import '/src/dialogs/platform_alert_dialog_data.dart';
 import '/src/foundation/platform_widget_base.dart';
-import '/src/interaction/internal/material_destructive_theme.dart';
+import '/src/interaction/internal/material_destructive_tier.dart';
 import '/src/utils/design_language.dart';
 
 /// M3 pads a dialog 24 on every side, where Flutter leaves only its under-title gap of 16 above an
@@ -129,13 +129,12 @@ class const PlatformDialogAction({
   @override
   @protected
   @visibleForOverriding
-  Widget buildMaterial(BuildContext context) => MaterialDestructiveTheme(
-    actionKind: actionKind ?? .normal,
-    isEnabled: onPressed != null,
-    child: TextButton(
-      onPressed: onPressed == null ? null : () => onPressed!(context),
-      child: child,
-    ),
+  Widget buildMaterial(BuildContext context) => TextButton(
+    onPressed: onPressed == null ? null : () => onPressed!(context),
+    style: actionKind != .delete && actionKind != .discard
+        ? null
+        : MaterialDestructiveTier.plain.buttonStyleOf(Theme.of(context).colorScheme),
+    child: child,
   );
 
   @override
