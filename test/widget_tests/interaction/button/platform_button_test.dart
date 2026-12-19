@@ -26,8 +26,9 @@ const _destructive = PlatformActionKind.delete;
 
 final _emphases = {for (final emphasis in PlatformButtonEmphasis.values) emphasis.name: emphasis};
 
-// The default onError is onPrimary's white, which would hide a label left on onPrimary.
-final _distinctOnErrorTheme = ThemeData(
+// Pins every button colour, which the red has to beat. The default onError is onPrimary's white, which
+// would hide a label left on onPrimary.
+final _pinnedTheme = pinnedColoursTheme(
   colorScheme: ColorScheme.fromSeed(
     seedColor: const Color(0xFF6750A4),
     onError: const Color(0xFFFFE082),
@@ -190,7 +191,7 @@ void main() {
       );
 
   Bdd(feature)
-      .scenario('draws a destructive action as if the accent were red on iOS')
+      .scenario("draws a destructive action as if the accent were red on iOS, whatever the app's")
       .runOutlineWidgets<PlatformButtonEmphasis>(
         examples: _emphases,
         outline: (tester, emphasis) async {
@@ -201,7 +202,11 @@ void main() {
               cupertinoTheme: const CupertinoThemeData(primaryColor: CupertinoColors.systemRed),
             );
             final harmlessInRed = _drawn(tester);
-            await _pump(tester, _Button(emphasis, shape: shape, actionKind: _destructive));
+            await _pump(
+              tester,
+              _Button(emphasis, shape: shape, actionKind: _destructive),
+              cupertinoTheme: pinnedCupertinoTheme,
+            );
 
             check(because: shape.name, _drawn(tester)).equals(harmlessInRed);
           }
@@ -210,7 +215,7 @@ void main() {
       );
 
   Bdd(feature)
-      .scenario('draws a destructive action in the error colours on Android')
+      .scenario("draws a destructive action in the error colours over the app's own on Android")
       .runOutlineWidgets<
         ({
           PlatformButtonEmphasis emphasis,
@@ -237,18 +242,14 @@ void main() {
           'low: in error': (emphasis: .low, fill: (_) => null, content: (scheme) => scheme.error),
         },
         outline: (tester, row) async {
-          final scheme = _distinctOnErrorTheme.colorScheme;
+          final scheme = _pinnedTheme.colorScheme;
           for (final shape in _Shape.values) {
-            await _pump(
-              tester,
-              _Button(row.emphasis, shape: shape),
-              materialTheme: _distinctOnErrorTheme,
-            );
+            await _pump(tester, _Button(row.emphasis, shape: shape), materialTheme: _pinnedTheme);
             final harmless = _drawn(tester);
             await _pump(
               tester,
               _Button(row.emphasis, shape: shape, actionKind: _destructive),
-              materialTheme: _distinctOnErrorTheme,
+              materialTheme: _pinnedTheme,
             );
 
             check(because: shape.name, _drawn(tester)).equals((

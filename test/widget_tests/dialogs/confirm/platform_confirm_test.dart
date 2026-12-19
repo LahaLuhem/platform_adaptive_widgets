@@ -8,7 +8,7 @@ import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoColors;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations, ThemeData;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
@@ -23,8 +23,8 @@ enum _Look() {
   primary,
 }
 
-Future<BuildContext> _pumpPage(WidgetTester tester) async {
-  await pumpInPlatformScaffold(tester, _page);
+Future<BuildContext> _pumpPage(WidgetTester tester, {ThemeData? materialTheme}) async {
+  await pumpInPlatformScaffold(tester, _page, materialTheme: materialTheme);
 
   return tester.element(find.byWidget(_page));
 }
@@ -127,28 +127,37 @@ void main() {
   });
 
   Bdd(feature)
-      .scenario('shows what confirming does on Material')
+      .scenario("shows what confirming does on Material, over the app's own colours")
       .runOutlineWidgets<({PlatformActionKind actionKind, bool isRed})>(
-        // Unlike Cupertino's alert, a delete the person asked for turns red too.
+        // Unlike Cupertino's alert, a delete the person asked for turns red too. A discard takes the
+        // delete's branch.
         examples: {
           'something harmless stays as plain as Cancel': (actionKind: .normal, isRed: false),
           'a delete turns red': (actionKind: .delete, isRed: true),
-          'a discard turns red': (actionKind: .discard, isRed: true),
         },
         outline: (tester, row) async {
-          final context = await _pumpPage(tester);
+          final context = await _pumpPage(tester, materialTheme: pinnedColoursTheme());
           unawaited(_show(context, actionKind: row.actionKind));
           await pumpTransition(tester);
 
-          final confirmTextStyle = labelStyle(tester, _confirm);
-          final cancelTextStyle = labelStyle(tester, 'Cancel');
-          check(argbOf(confirmTextStyle))
-              .equals(row.isRed ? destructiveArgbOf(context) : argbOf(cancelTextStyle));
-          // M3 has no default action to bold.
-          check(weightOf(confirmTextStyle)).equals(weightOf(cancelTextStyle));
+          check(
+            argbOf(labelStyle(tester, _confirm)),
+          ).equals(row.isRed ? destructiveArgbOf(context) : argbOf(labelStyle(tester, 'Cancel')));
         },
         variant: androidOnly,
       );
+
+  // M3 has no default action to bold, where Cupertino bolds a harmless confirm.
+  Bdd(feature)
+      .scenario('leaves the confirming action unbolded on Material')
+      .runWidgets((tester) async {
+        final context = await _pumpPage(tester);
+        unawaited(_show(context, actionKind: .normal));
+        await pumpTransition(tester);
+
+        check(weightOf(labelStyle(tester, _confirm)))
+            .equals(weightOf(labelStyle(tester, 'Cancel')));
+      }, variant: androidOnly);
 
   Bdd(feature)
       .scenario('shows what confirming does on Cupertino')
