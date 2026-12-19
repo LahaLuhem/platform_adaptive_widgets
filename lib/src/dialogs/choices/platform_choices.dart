@@ -8,7 +8,7 @@ import '/src/dialogs/choices/platform_choice.dart';
 import '/src/dialogs/internal/cupertino_choices_sheet.dart';
 import '/src/dialogs/internal/sheet_routes.dart';
 import '/src/dialogs/modal_bottom_sheet/platform_modal_bottom_sheet_data.dart';
-import '/src/interaction/internal/material_destructive_theme.dart';
+import '/src/interaction/internal/material_destructive_tier.dart';
 import '/src/utils/design_language.dart';
 
 /// Lines the header up with where the rows' content starts.
@@ -109,6 +109,7 @@ Future<T?> _showMaterialChoices<T extends Object>({
     context: context,
     builder: (context) {
       final themeData = Theme.of(context);
+      final destructiveColor = MaterialDestructiveTier.plain.foregroundOf(themeData.colorScheme);
 
       return Column(
         mainAxisSize: .min,
@@ -137,15 +138,13 @@ Future<T?> _showMaterialChoices<T extends Object>({
               shrinkWrap: true,
               children: [
                 for (final choice in choices)
-                  MaterialDestructiveTheme(
-                    actionKind: choice.actionKind,
-                    isEnabled: true,
-                    child: ListTile(
-                      // An empty Icon keeps an icon's space, so the labels line up.
-                      leading: choice.materialIcon ?? (!hasAnyIcon ? null : const Icon(null)),
-                      title: Text(choice.label),
-                      onTap: () => Navigator.maybeOf(context)?.pop(choice.value),
-                    ),
+                  ListTile(
+                    // An empty Icon keeps an icon's space, so the labels line up.
+                    leading: choice.materialIcon ?? (!hasAnyIcon ? null : const Icon(null)),
+                    title: Text(choice.label),
+                    iconColor: choice.actionKind == .normal ? null : destructiveColor,
+                    textColor: choice.actionKind == .normal ? null : destructiveColor,
+                    onTap: () => Navigator.maybeOf(context)?.pop(choice.value),
                   ),
               ],
             ),

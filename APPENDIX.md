@@ -119,9 +119,13 @@ all 8 before it ships.
 
 Cupertino follows the HIG, which keeps an alert's Delete plain since the person asked for it. M3 has
 no destructive style and keeps its error roles for error states, so Material follows common practice
-([principle 4](#pairing-principles)): every delete and discard takes the error roles, through
-`MaterialDestructiveTheme`. A per-theme cache measured within noise of a fresh theme per build. A
-red brand's `primary` lands on `error`'s hue, as it does for M3's own error states.
+([principle 4](#pairing-principles)): every delete and discard takes the error roles. A red brand's
+`primary` lands on `error`'s hue, as it does for M3's own error states.
+
+The red goes on each control's own style, which Material reads before an app's component themes, so
+a theme that pins a button's or a row's colours can't take it away. A colour-scheme swap under the
+control lost to any such theme. iOS's accent swap already sits where `CupertinoButton` looks first,
+and puts a filled delete's label back to white, as SwiftUI draws it.
 
 ---
 

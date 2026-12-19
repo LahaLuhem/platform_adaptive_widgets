@@ -6,6 +6,7 @@ export 'destructive_color.dart';
 export 'dialog_insets.dart';
 export 'label_style.dart';
 export 'noop.dart';
+export 'pinned_theme.dart';
 export 'pixels.dart';
 export 'platform_harness.dart';
 export 'platform_scenario.dart';

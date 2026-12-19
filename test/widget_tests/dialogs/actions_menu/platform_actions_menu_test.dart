@@ -5,7 +5,7 @@ import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons, ThemeData;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
@@ -66,7 +66,8 @@ Set<PlatformMenuAction> _actions(List<String> pressedLabels, {bool withIcons = f
   ),
 };
 
-Future<void> _pump(WidgetTester tester, _Page page) => pumpInPlatformScaffold(tester, page);
+Future<void> _pump(WidgetTester tester, _Page page, {ThemeData? materialTheme}) =>
+    pumpInPlatformScaffold(tester, page, materialTheme: materialTheme);
 
 Future<void> _tap(WidgetTester tester, String label) async {
   await tester.tap(find.text(label).last);
@@ -137,9 +138,13 @@ void main() {
       );
 
   Bdd(feature)
-      .scenario("draws a destructive action in its platform's red")
+      .scenario("draws a destructive action in its platform's red, over the app's own colours")
       .runWidgets((tester) async {
-        await _pump(tester, _Page(actions: _actions([], withIcons: true)));
+        await _pump(
+          tester,
+          _Page(actions: _actions([], withIcons: true)),
+          materialTheme: pinnedColoursTheme(),
+        );
         await _tap(tester, _more);
         final redArgb = destructiveArgbOf(tester.element(find.byType(PlatformActionsMenu)));
 
