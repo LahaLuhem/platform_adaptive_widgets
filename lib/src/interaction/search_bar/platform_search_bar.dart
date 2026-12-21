@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' show SearchBar;
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/search_bar/platform_search_bar_data.dart';
+import '/src/utils/internal/deprecation_messages.dart';
 
 /// [SearchBar] on Material, [CupertinoSearchTextField] on Cupertino.
 ///
@@ -48,13 +49,11 @@ class const PlatformSearchBar({
   /// One boolean for both, though Cupertino's own `enabled` is nullable and treats `null` as enabled.
   final bool isEnabled = true,
 
-  /// Forwards to [SearchBar.smartDashesType] on Material and [CupertinoSearchTextField.smartDashesType]
-  /// on Cupertino.
-  final SmartDashesType? smartDashesType,
+  /// Forwards to [CupertinoSearchTextField.smartDashesType].
+  @Deprecated(kOnlyIosReadsSearchBarMessage) final SmartDashesType? smartDashesType,
 
-  /// Forwards to [SearchBar.smartQuotesType] on Material and [CupertinoSearchTextField.smartQuotesType]
-  /// on Cupertino.
-  final SmartQuotesType? smartQuotesType,
+  /// Forwards to [CupertinoSearchTextField.smartQuotesType].
+  @Deprecated(kOnlyIosReadsSearchBarMessage) final SmartQuotesType? smartQuotesType,
 
   /// Material-branch overrides, plus the knobs Cupertino has no answer for.
   final MaterialSearchBarData materialSearchBarData = const MaterialSearchBarData(),
@@ -100,8 +99,6 @@ class const PlatformSearchBar({
     scrollPadding: materialSearchBarData.scrollPadding,
     contextMenuBuilder: materialSearchBarData.contextMenuBuilder,
     readOnly: materialSearchBarData.readOnly,
-    smartDashesType: smartDashesType,
-    smartQuotesType: smartQuotesType,
   );
 
   @override
@@ -130,8 +127,8 @@ class const PlatformSearchBar({
     onSuffixTap: cupertinoSearchBarData.onSuffixTap,
     restorationId: cupertinoSearchBarData.restorationId,
     focusNode: focusNode,
-    smartQuotesType: smartQuotesType,
-    smartDashesType: smartDashesType,
+    smartQuotesType: cupertinoSearchBarData.smartQuotesType ?? smartQuotesType,
+    smartDashesType: cupertinoSearchBarData.smartDashesType ?? smartDashesType,
     enableIMEPersonalizedLearning: cupertinoSearchBarData.enableIMEPersonalizedLearning,
     autofocus: autoFocus,
     onTap: onTap,

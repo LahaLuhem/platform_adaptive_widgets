@@ -2,6 +2,7 @@
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
+/// @docImport 'package:flutter/services.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 ///
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
@@ -103,9 +104,11 @@ final class const MaterialTextFieldData({
   final InputDecoration decoration = kDefaultMaterialTextFieldDecoration,
 
   /// Lets the keyboard learn from what gets typed here.
+  /// Only the Android keyboard reads it ([TextInputConfiguration.enableIMEPersonalizedLearning]).
   final bool enableIMEPersonalizedLearning = true,
 
   /// Forwards to [TextField.enableSuggestions].
+  /// Only the Android keyboard reads it ([TextInputConfiguration.enableSuggestions]).
   final bool enableSuggestions = true,
 
   /// Tells the keyboard which languages to expect.
@@ -149,9 +152,11 @@ final class const CupertinoTextFieldData({
   final CrossAxisAlignment crossAxisAlignment = kDefaultCupertinoTextFieldCrossAxisAlignment,
 
   /// The keyboard's inline predictions, on iOS 17 and later. Left out, iOS keeps them off.
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.enableInlinePrediction]).
   final bool? enableInlinePrediction,
 
   /// Forwards to [CupertinoTextField.keyboardAppearance].
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.keyboardAppearance]).
   final Brightness? keyboardAppearance,
 
   /// Forwards to [CupertinoTextField.padding].
@@ -170,9 +175,11 @@ final class const CupertinoTextFieldData({
   final OverlayVisibilityMode prefixMode = kDefaultCupertinoTextFieldPrefixMode,
 
   /// Forwards to [CupertinoTextField.smartDashesType].
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.smartDashesType]).
   final SmartDashesType? smartDashesType,
 
   /// Forwards to [CupertinoTextField.smartQuotesType].
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.smartQuotesType]).
   final SmartQuotesType? smartQuotesType,
 
   /// Sits after the input. [suffixMode] decides when it's on screen.

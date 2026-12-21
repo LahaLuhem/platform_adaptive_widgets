@@ -13,13 +13,25 @@ const kUseIconGettersMessage =
 @internal
 const kUseIconMessage = 'Use icon, which takes any widget.';
 
-/// The deprecation for a flat text field setting that only iOS reads.
+/// The deprecation for a flat text field setting that only the iOS keyboard reads.
 @internal
-const kOnlyIosReadsMessage = 'Only iOS reads it, so it moved to cupertinoTextFieldData.';
+const kOnlyIosReadsMessage =
+    'Only the iOS keyboard reads it, so it moved to cupertinoTextFieldData.';
 
-/// The deprecation for a flat text field setting that only Android reads.
+/// The deprecation for a flat text field setting that only the Android keyboard reads.
 @internal
-const kOnlyAndroidReadsMessage = 'Only Android reads it, so it moved to materialTextFieldData.';
+const kOnlyAndroidReadsMessage =
+    'Only the Android keyboard reads it, so it moved to materialTextFieldData.';
+
+/// The deprecation for a flat search bar setting that only the iOS keyboard reads.
+@internal
+const kOnlyIosReadsSearchBarMessage =
+    'Only the iOS keyboard reads it, so it moved to cupertinoSearchBarData.';
+
+/// The deprecation for a Cupertino setting that only the Android keyboard reads.
+@internal
+const kAndroidOnlyOnCupertinoMessage =
+    'Only the Android keyboard reads it, and the Cupertino look never runs on Android.';
 
 /// The deprecation for the widgets taking a builder per look.
 @internal

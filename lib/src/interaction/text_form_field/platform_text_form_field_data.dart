@@ -64,9 +64,11 @@ final class const MaterialTextFormFieldData({
   final DragStartBehavior dragStartBehavior = .start,
 
   /// Lets the keyboard learn from what gets typed here.
+  /// Only the Android keyboard reads it ([TextInputConfiguration.enableIMEPersonalizedLearning]).
   final bool enableIMEPersonalizedLearning = true,
 
   /// Forwards to [TextField.enableSuggestions].
+  /// Only the Android keyboard reads it ([TextInputConfiguration.enableSuggestions]).
   final bool enableSuggestions = true,
 
   /// Groups this field's undo history with other editors sharing the same id.
@@ -121,15 +123,18 @@ final class const MaterialTextFormFieldData({
 /// Cupertino-side settings for [PlatformTextFormField], the ones only iOS reads.
 final class const CupertinoTextFormFieldData({
   /// Forwards to [CupertinoTextField.keyboardAppearance].
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.keyboardAppearance]).
   final Brightness? keyboardAppearance,
 
   /// `null` draws it like the typed text.
   final TextStyle? placeholderStyle = kDefaultCupertinoTextFormFieldPlaceholderStyle,
 
   /// Forwards to [CupertinoTextField.smartDashesType].
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.smartDashesType]).
   final SmartDashesType? smartDashesType,
 
   /// Forwards to [CupertinoTextField.smartQuotesType].
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.smartQuotesType]).
   final SmartQuotesType? smartQuotesType,
 }) {
   /// Creates Cupertino-side settings for [PlatformTextFormField].

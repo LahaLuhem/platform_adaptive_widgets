@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show SearchBar;
 
 import '/src/utils/design_language.dart';
+import '/src/utils/internal/deprecation_messages.dart';
 
 /// Leading widget the Cupertino branch falls back to.
 ///
@@ -63,6 +64,7 @@ const kDefaultCupertinoSearchBarSuffixIcon = Icon(CupertinoIcons.xmark_circle_fi
 const kDefaultCupertinoSearchBarSuffixMode = OverlayVisibilityMode.editing;
 
 /// Default value for [CupertinoSearchBarData.enableIMEPersonalizedLearning]. Matches upstream.
+@Deprecated(kAndroidOnlyOnCupertinoMessage)
 const kDefaultCupertinoSearchBarEnableIMEPersonalizedLearning = true;
 
 /// Default value for [CupertinoSearchBarData.autocorrect]. Matches upstream.
@@ -187,8 +189,17 @@ final class const CupertinoSearchBarData({
   final String? restorationId,
 
   /// Lets the keyboard learn from what gets typed here.
+  @Deprecated(kAndroidOnlyOnCupertinoMessage)
   final bool enableIMEPersonalizedLearning =
       kDefaultCupertinoSearchBarEnableIMEPersonalizedLearning,
+
+  /// Forwards to [CupertinoSearchTextField.smartDashesType].
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.smartDashesType]).
+  final SmartDashesType? smartDashesType,
+
+  /// Forwards to [CupertinoSearchTextField.smartQuotesType].
+  /// Only the iOS keyboard reads it ([TextInputConfiguration.smartQuotesType]).
+  final SmartQuotesType? smartQuotesType,
 
   /// Forwards to [CupertinoSearchTextField.autocorrect].
   final bool autocorrect = kDefaultCupertinoSearchBarAutocorrect,

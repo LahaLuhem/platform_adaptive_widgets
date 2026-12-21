@@ -307,15 +307,15 @@ where it lives and whether one look can override it.
     `onEditingComplete`, `onLongPress`.
   - State-gating: `isEnabled`, `enabled`, `readOnly`, `autofocus`.
   - Input data: `value`, `child`, `placeholder`, `text`.
-  - Behavioral tuning: `autocorrect`, `enableSuggestions`, `dragStartBehavior`, `maxLines`,
-    `maxLength`, `keyboardType`, `textInputAction`, `textCapitalization`.
+  - Behavioral tuning: `autocorrect`, `dragStartBehavior`, `maxLines`, `maxLength`,
+    `keyboardType`, `textInputAction`, `textCapitalization`.
 - **Visual, shared across platforms**: a look both underlying widgets have, maybe under another name
   or type ([mappings](#cross-platform-field-mappings)), like `activeThumbColor`, `padding` or
   `cursorColor`. Each look can override it.
 - **Platform-only**: a concept, visual or functional, that only one platform's widget has, like
   Material's `ButtonStyle` or `CupertinoProgressIndicatorData.animating`. With nothing to keep in
-  sync, it goes on that platform's record. So does a setting the other widget takes but ignores,
-  like a text field's `keyboardAppearance`, which only iOS reads
+  sync, it goes on that platform's record. So does a setting both widgets take but only one OS's
+  keyboard reads, like a text field's `keyboardAppearance` on iOS
   ([principle 2](#pairing-principles)). An item passed in a set, like a `PlatformChoice`, has no
   record, since one per item would bloat every row. Its platform-only field sits flat on it, named
   for its platform: `materialIcon`.
