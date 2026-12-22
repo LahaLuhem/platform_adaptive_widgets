@@ -21,30 +21,25 @@ import '/src/layout/scaffold/platform_scaffold.dart';
 import '/src/layout/scaffold/platform_scaffold_data.dart';
 import '/src/utils/design_language.dart';
 
-/// Shows content in a sheet: M3's modal bottom sheet on Material, cupertino_ui's sheet on Cupertino. It's
-/// for extra content and short tasks, like a small form. A long or multistep task wants
-/// [openPlatformFullscreenDialog].
+/// Shows content in a sheet: M3's modal bottom sheet on Material, cupertino_ui's sheet on Cupertino.
+/// For extra content and short tasks, like a small form. Longer ones want [openPlatformFullscreenDialog].
 ///
-/// You hand over the bar and the body, and the package lays them out the way each platform's sheet does,
-/// lifted above the keyboard. Each bar adds its own way out, M3's close X or iOS's Cancel. Leave
-/// [appBarBuilder] out and iOS still gets a bar with Cancel, while Android shows M3's plain sheet, closed
-/// by its scrim, a swipe or Back.
+/// Each bar adds its own way out, M3's close X or iOS's Cancel. Without [appBarBuilder], iOS still gets
+/// a bar with Cancel, and Android M3's plain sheet, closed by its scrim, a swipe or Back. The body stays
+/// above the keyboard.
 ///
-/// Both builders get the sheet's own context, so a Save in the bar closes this sheet whichever navigator
-/// opened it. A body that can outgrow the screen should scroll. One that doesn't scroll wants
-/// [useSafeArea], or iOS draws it under the bar.
+/// Both builders get the sheet's own context, so a Save in the bar closes this sheet, whichever navigator
+/// opened it. A body that can outgrow the screen should scroll. One that doesn't scroll wants [useSafeArea],
+/// or iOS draws it under the bar.
 ///
-/// Name a confirming action by what it does, like Save or Create, as M3 asks of a full-screen dialog. iOS
-/// draws it semibold either way.
+/// Name a confirming action by what it does, like Save or Create, as M3 asks of a full-screen dialog.
 ///
-/// Pass [appBarListenable] and [appBarBuilder] reruns each time it notifies, so the bar can follow state
-/// kept outside the sheet, like a Done that's off until a choice is made. The body isn't rebuilt.
+/// [appBarListenable] reruns [appBarBuilder] but not the body, for state kept outside the sheet, like
+/// a Done that waits for a choice. A Save that waits on input wants a [PlatformRequiredInput] instead,
+/// which follows it by itself.
 ///
-/// A Save that waits on the input wants a [PlatformRequiredInput] on its action instead, which follows the
-/// input by itself and holds the Save the way each platform's guidelines ask.
-///
-/// Pass [unsavedChanges] and closing the sheet asks first, with an action sheet on iOS and a dialog on
-/// Android. A Save that closes it through `Navigator.pop` doesn't ask.
+/// With [unsavedChanges], closing asks first: an action sheet on iOS, a dialog on Android. A Save that
+/// closes it through `Navigator.pop` doesn't ask.
 ///
 /// Returns what the bar's action pops, or null for any other way out. It completes once the sheet's
 /// widgets are gone, so you can dispose what they use right after the `await`.
@@ -177,7 +172,7 @@ Future<T?> _showSheet<T>({
           useSafeArea: useSafeArea,
           body: body!,
         ),
-        // Built once and handed through, so a notification rebuilds the bar but not the body.
+        // Built once, so a notification rebuilds only the bar.
         child: builder(context),
       ),
     ),

@@ -19,22 +19,17 @@ import '/src/layout/scaffold/platform_scaffold_data.dart';
 import '/src/utils/design_language.dart';
 
 /// Shows a full-screen modal dialog: [Dialog.fullscreen] on Material, a full-screen [CupertinoPageRoute]
-/// on Cupertino. It's for long or multistep tasks. Extra content or a short task fits [openPlatformSheet].
+/// on Cupertino. For long or multistep tasks. Extra content or a short task fits [openPlatformSheet].
 ///
-/// You hand over the page's parts, the bar and the body, and the package builds a [PlatformScaffold]
-/// from them. That way the bar gets each platform's close button (M3's X, Cupertino's Cancel) and the
-/// body sits on a page background. On Cupertino the bar is the only way out, since a full-screen page
-/// can't be swiped back.
+/// Each bar adds its own way out, M3's close X or iOS's Cancel. On Cupertino it's the only one, since
+/// a full-screen page can't be swiped back.
 ///
-/// Both builders get the dialog's own context, so an action in the bar, like a Save, closes this dialog
-/// through it, whichever navigator opened it. A body that doesn't scroll wants [useSafeArea], or iOS draws
-/// it under the bar.
+/// Both builders get the dialog's own context, so a Save in the bar closes this dialog, whichever navigator
+/// opened it. A body that doesn't scroll wants [useSafeArea], or iOS draws it under the bar.
 ///
-/// Pass [appBarListenable] and [appBarBuilder] reruns each time it notifies, so the bar can follow state
-/// kept outside the dialog, like a Done that's off until a choice is made. The body isn't rebuilt.
-///
-/// A Save that waits on the input wants a [PlatformRequiredInput] on its action instead, which follows the
-/// input by itself and holds the Save the way each platform's guidelines ask.
+/// [appBarListenable] reruns [appBarBuilder] but not the body, for state kept outside the dialog, like
+/// a Done that waits for a choice. A Save that waits on input wants a [PlatformRequiredInput] instead,
+/// which follows it by itself.
 ///
 /// Returns what the bar's action pops, or null for any other way out. It completes once the dialog's
 /// widgets are gone, so you can dispose what they use right after the `await`.
@@ -110,8 +105,7 @@ Future<T?> _showFullscreenDialog<T>({
   required bool? requestFocus,
   required MaterialFullscreenDialogData materialDialogData,
 }) {
-  // Built by the package rather than the caller, so the close button and page background can't be
-  // forgotten.
+  // Built here, so nobody forgets the close button or the page background.
   Widget page(BuildContext context) => OptionalListenableBuilder(
     listenable: appBarListenable,
     builder: (context, body) => PlatformScaffold(
@@ -120,7 +114,7 @@ Future<T?> _showFullscreenDialog<T>({
       useSafeArea: useSafeArea,
       body: body!,
     ),
-    // Built once and handed through, so a notification rebuilds the bar but not the body.
+    // Built once, so a notification rebuilds only the bar.
     child: builder(context),
   );
 
@@ -156,20 +150,18 @@ Future<T?> _showFullscreenDialog<T>({
   };
 }
 
-/// Shows a modal dialog with no surface wrapped around your content at all. You get the platform's barrier
-/// and transition, and everything inside is yours: a floating image, a hand-painted card, an onboarding
-/// coachmark. Content or a short task fits [openPlatformSheet] instead.
+/// Shows a modal dialog with no surface around your content, like a floating image or an onboarding
+/// coachmark. You get only the platform's barrier and transition. Content or a short task fits [openPlatformSheet].
 ///
-/// **On Cupertino, tapping outside does nothing by default.** That matches the HIG, where an alert closes
-/// from a button rather than a tap outside, and there's no system back button to fall back on. So your
-/// content needs its own way out, like a [PlatformCloseButton], or the dialog is a dead end. `barrierDismissible: true`
-/// opts out.
+/// **On Cupertino, tapping outside does nothing by default,** as with the HIG's alerts, and there's
+/// no system back button. So give your content its own way out, like a [PlatformCloseButton], or pass
+/// `barrierDismissible: true`.
 ///
-/// Either pass [builder] for content shared across both, or pass [materialBuilder] and [cupertinoBuilder]
-/// together. Mixing the 2 trips an assert.
+/// Pass [builder] for both looks, or [materialBuilder] and [cupertinoBuilder] together. Mixing the 2
+/// trips an assert.
 ///
-/// Returns what your content pops, or null for any other way out. It completes once your content is gone,
-/// so you can dispose what it uses right after the `await`.
+/// Returns what your content pops, or null for any other way out. It completes once your content is
+/// gone, so you can dispose what it uses right after the `await`.
 ///
 /// Guidelines: [M3 dialogs](https://m3.material.io/components/dialogs/guidelines),
 /// [HIG modality](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices).

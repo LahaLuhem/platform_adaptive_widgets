@@ -38,9 +38,8 @@ import '/src/utils/internal/less_motion.dart';
 /// [materialAppBarData] and [cupertinoNavigationBarData] tune one side, [backgroundColor] included,
 /// since Cupertino bars are often translucent where Material's are opaque.
 ///
-/// It `implements` [PlatformAppBarData] rather than extending `PlatformWidgetBase`, since a scaffold's
-/// bar slot wants a `PreferredSizeWidget`. So there's no `build`, just the 2 builders [PlatformScaffold]
-/// picks between.
+/// Not a widget itself: [PlatformScaffold] picks one of its 2 builders, since a scaffold's bar slot wants
+/// a `PreferredSizeWidget`.
 ///
 /// Known gap: on Cupertino, a title too long for the bar wraps and gets cut off, where iOS ends it in an
 /// ellipsis ([flutter/flutter#196774](https://github.com/flutter/flutter/issues/196774)). A `Text`
@@ -248,8 +247,7 @@ class const PlatformAppBar({
   }
 }
 
-// Read at the tap as well, so the action's own work never runs before its input is in, on a bar that
-// hasn't rebuilt since either.
+// Read at the tap too, since the input can go missing before the bar rebuilds.
 VoidCallback _onceInputIsIn(PlatformBarAction action, VoidCallback onPressed) {
   final requiredInput = action.requiredInput;
   if (requiredInput == null) return onPressed;
@@ -401,7 +399,7 @@ class const _CupertinoBarButton(
 
         return DisabledSemantics(
           isEnabled: enabledOnPressed != null,
-          // Left at large: its 44pt minimum is native bar items' tap height, probed and verified.
+          // Left at large, whose 44pt minimum is native bar items' tap height.
           child: CupertinoButton(
             // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
             padding: .zero,

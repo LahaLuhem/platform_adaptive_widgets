@@ -49,13 +49,6 @@ double _top(WidgetTester tester, String label) => tester.getCenter(find.text(lab
 
 double _left(WidgetTester tester, String text) => tester.getTopLeft(find.text(text)).dx;
 
-int _iconArgb(WidgetTester tester, IconData icon) => tester
-    .widget<RichText>(find.descendant(of: find.byIcon(icon), matching: find.byType(RichText)))
-    .text
-    .style!
-    .color!
-    .toARGB32();
-
 List<String> _labelsTopDown(WidgetTester tester) =>
     [for (final choice in _choices) choice.label]
       ..sort((a, b) => _top(tester, a).compareTo(_top(tester, b)));
@@ -239,8 +232,8 @@ void main() {
         );
         await pumpTransition(tester);
 
-        check(_iconArgb(tester, _deleteIcon)).equals(destructiveArgbOf(context));
-        check(_iconArgb(tester, _icon)).not(.it()..equals(destructiveArgbOf(context)));
+        check(iconArgb(tester, _deleteIcon)).equals(destructiveArgbOf(context));
+        check(iconArgb(tester, _icon)).not(.it()..equals(destructiveArgbOf(context)));
       }, variant: androidOnly);
 
   Bdd(feature).scenario('shows the title and message above the choices').runWidgets((tester) async {

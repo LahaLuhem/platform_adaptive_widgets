@@ -46,7 +46,7 @@ class const _Page({
   );
 }
 
-// Share, Print and Delete List. Each notes its label when it runs.
+// Each notes its label when it runs.
 Set<PlatformMenuAction> _actions(List<String> pressedLabels, {bool withIcons = false}) => {
   PlatformMenuAction.normal(
     label: _share,
@@ -149,16 +149,7 @@ void main() {
         final redArgb = destructiveArgbOf(tester.element(find.byType(PlatformActionsMenu)));
 
         check(argbOf(labelStyle(tester, _delete))).equals(redArgb);
-        check(
-          tester
-              .widget<RichText>(
-                find.descendant(of: find.byIcon(_deleteIcon), matching: find.byType(RichText)),
-              )
-              .text
-              .style!
-              .color!
-              .toARGB32(),
-        ).equals(redArgb);
+        check(iconArgb(tester, _deleteIcon)).equals(redArgb);
         check(argbOf(labelStyle(tester, _share))).not(.it()..equals(redArgb));
       });
 
@@ -225,7 +216,6 @@ void main() {
               onPressed: noop,
             ),
           },
-          // 2 separate Share actions, which a person couldn't tell apart.
           'with 2 actions sharing a label': {_actions([]).first, _actions([]).first},
         },
         outline: (tester, actions) async {
