@@ -230,6 +230,18 @@ list every getter, and the example's Icons tab draws and searches them.
 [`doc/icons/`](https://github.com/LahaLuhem/platform_adaptive_widgets/tree/master/doc/icons) holds
 the pairing rules and the data behind them.
 
+Some ideas have an icon on one look only, so they have no getter. Write your own the same way, from
+any icon font, and release builds still drop the other look's icon:
+
+```dart
+abstract final class AppIcons {
+  static IconData get delivery => switch (designLanguage) {
+    .material => Icons.local_shipping_outlined,
+    .cupertino => CupertinoIcons.cube_box,
+  };
+}
+```
+
 <details>
 <summary><b>Utilities</b>: generic platform widgets, theme access, value selectors, extensions, and models</summary>
 

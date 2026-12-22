@@ -139,3 +139,13 @@ A catalog release's new icons fail the icons guard, which names them.
 
 - **Meanings:** Google's [icon browser](https://fonts.google.com/icons?icon.set=Material+Icons)
   searches each Material icon's tags, so "hashtag" finds `tag`.
+- **What Apple uses a symbol for:** where the HIG doesn't say, its own apps do. Their code names the
+  symbols, and the strings around one tell its job. In Music, `quote.bubble` sits by the queue
+  button's `list.bullet`, so it's the lyrics button:
+
+  ```bash
+  strings -a /System/Applications/Music.app/Contents/MacOS/Music | grep -Fx -C3 quote.bubble
+  ```
+
+  Safari and other iOS apps are in Xcode's simulator runtimes, under
+  `/Library/Developer/CoreSimulator/Volumes`.

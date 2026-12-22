@@ -48,6 +48,12 @@ const pairs = {
     rtl: .mirrored,
   ),
   'airplane': IconPair(Icons.flight_outlined, CupertinoIcons.airplane, rtl: .mirroredOnCupertino),
+  'album': IconPair(
+    Icons.photo_album_outlined,
+    CupertinoIcons.rectangle_stack,
+    rtl: .fixed,
+    fill: (Icons.photo_album, CupertinoIcons.rectangle_stack_fill),
+  ),
   'approvePerson': IconPair(
     Icons.how_to_reg_outlined,
     CupertinoIcons.person_crop_circle_badge_checkmark,
@@ -198,7 +204,13 @@ const pairs = {
     CupertinoIcons.location_slash,
     rtl: .fixed,
   ),
-  'mapPin': IconPair(Icons.pin_drop_outlined, CupertinoIcons.map_pin, rtl: .fixed),
+  'lyrics': IconPair(
+    Icons.lyrics_outlined,
+    CupertinoIcons.quote_bubble,
+    rtl: .fixed,
+    fill: (Icons.lyrics, CupertinoIcons.quote_bubble_fill),
+  ),
+  'mapPin': IconPair(Icons.pin_drop_outlined, CupertinoIcons.map_pin_ellipse, rtl: .fixed),
   'movie': IconPair(
     Icons.movie_outlined,
     CupertinoIcons.film,
@@ -241,6 +253,11 @@ const pairs = {
     rtl: .mirroredOnCupertino,
   ),
   'quote': IconPair(Icons.format_quote_outlined, CupertinoIcons.text_quote, rtl: .fixed),
+  'removeEvent': IconPair(
+    Icons.event_busy_outlined,
+    CupertinoIcons.calendar_badge_minus,
+    rtl: .mirroredOnCupertino,
+  ),
   'removeFromPlaylist': IconPair(
     Icons.playlist_remove_outlined,
     CupertinoIcons.text_badge_xmark,
@@ -286,12 +303,20 @@ const pairs = {
     CupertinoIcons.textformat_abc_dottedunderline,
     rtl: .fixed,
   ),
+  'sports': IconPair(
+    Icons.sports_outlined,
+    CupertinoIcons.sportscourt,
+    rtl: .fixed,
+    fill: (Icons.sports, CupertinoIcons.sportscourt_fill),
+    note: 'Material draws no outline whistle, so both its getters are solid.',
+  ),
   'subtitles': IconPair(
     Icons.subtitles_outlined,
     CupertinoIcons.captions_bubble,
     rtl: .mirroredOnCupertino,
     fill: (Icons.subtitles, CupertinoIcons.captions_bubble_fill),
   ),
+  'tabs': IconPair(Icons.tab_outlined, CupertinoIcons.square_on_square, rtl: .fixed),
   'textSize': IconPair(Icons.format_size_outlined, CupertinoIcons.textformat_size, rtl: .fixed),
   'timelapse': IconPair(Icons.timelapse_outlined, CupertinoIcons.timelapse, rtl: .fixed),
   'today': IconPair(Icons.today_outlined, CupertinoIcons.calendar_today, rtl: .mirroredOnCupertino),
@@ -468,6 +493,11 @@ const pairs = {
   'arrowUpRight': IconPair(Icons.north_east_outlined, CupertinoIcons.arrow_up_right, rtl: .fixed),
   'article': IconPair(Icons.article_outlined, CupertinoIcons.doc_plaintext, rtl: .mirrored),
   'at': IconPair(Icons.alternate_email_outlined, CupertinoIcons.at, rtl: .fixed),
+  'attachedFile': IconPair(
+    Icons.file_present_outlined,
+    CupertinoIcons.rectangle_paperclip,
+    rtl: .fixed,
+  ),
   'backspace': IconPair(
     Icons.backspace_outlined,
     CupertinoIcons.delete_left,
@@ -648,6 +678,7 @@ const pairs = {
     rtl: .fixed,
     fill: (Icons.download_for_offline, CupertinoIcons.arrow_down_circle_fill),
   ),
+  'draw': IconPair(Icons.draw_outlined, CupertinoIcons.pencil_outline, rtl: .fixed),
   'edit': IconPair(Icons.edit_outlined, CupertinoIcons.pen, rtl: .fixed),
   'editOff': IconPair(Icons.edit_off_outlined, CupertinoIcons.pencil_slash, rtl: .fixed),
   'eject': IconPair(
@@ -837,6 +868,12 @@ const pairs = {
     CupertinoIcons.layers,
     rtl: .fixed,
     fill: (Icons.layers, CupertinoIcons.layers_fill),
+  ),
+  'layersOff': IconPair(
+    Icons.layers_clear_outlined,
+    CupertinoIcons.square_stack_3d_up_slash,
+    rtl: .fixed,
+    fill: (Icons.layers_clear, CupertinoIcons.square_stack_3d_up_slash_fill),
   ),
   'lightbulb': IconPair(
     Icons.lightbulb_outline,
@@ -1083,11 +1120,19 @@ const pairs = {
   'repeat': IconPair(Icons.repeat_outlined, CupertinoIcons.repeat, rtl: .fixed),
   'repeatOne': IconPair(Icons.repeat_one_outlined, CupertinoIcons.repeat_1, rtl: .fixed),
   'replay': IconPair(Icons.replay_outlined, CupertinoIcons.gobackward, rtl: .fixed),
-  'reply': IconPair(Icons.reply_outlined, CupertinoIcons.arrowshape_turn_up_left, rtl: .mirrored),
+  'reply': IconPair(
+    Icons.reply_outlined,
+    CupertinoIcons.arrowshape_turn_up_left,
+    rtl: .mirrored,
+    fill: (Icons.reply, CupertinoIcons.arrowshape_turn_up_left_fill),
+    note: 'Material draws no outline reply arrow, so both its getters are solid.',
+  ),
   'replyAll': IconPair(
     Icons.reply_all_outlined,
     CupertinoIcons.arrowshape_turn_up_left_2,
     rtl: .mirrored,
+    fill: (Icons.reply_all, CupertinoIcons.arrowshape_turn_up_left_2_fill),
+    note: 'Material draws no outline reply arrow, so both its getters are solid.',
   ),
   'report': IconPair(
     Icons.report_outlined,
@@ -1236,7 +1281,8 @@ const pairs = {
     Icons.wb_twilight_outlined,
     CupertinoIcons.sunset,
     rtl: .fixed,
-    note: 'Material draws no outline sunset.',
+    fill: (Icons.wb_twilight, CupertinoIcons.sunset_fill),
+    note: 'Material draws no outline sunset, so both its getters are solid.',
   ),
   'switchCamera': IconPair(
     Icons.cameraswitch_outlined,

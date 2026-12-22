@@ -180,6 +180,12 @@ abstract final class PlatformGlyphs {
     .cupertino => CupertinoIcons.arrow_2_circlepath_circle_fill,
   };
 
+  /// [Icons.swap_calls_outlined] on Material, [CupertinoIcons.arrow_swap] on Cupertino.
+  static IconData get arrowTriangleheadSwap => switch (designLanguage) {
+    .material => Icons.swap_calls_outlined,
+    .cupertino => CupertinoIcons.arrow_swap,
+  };
+
   /// [Icons.arrow_left_outlined] on Material, [CupertinoIcons.arrowtriangle_left] on Cupertino.
   ///
   /// Material draws no outline triangle, so both its getters are solid.
@@ -206,6 +212,12 @@ abstract final class PlatformGlyphs {
   static IconData get arrowtriangleRightFill => switch (designLanguage) {
     .material => const IconData(0xe09e, fontFamily: _materialIconFont),
     .cupertino => CupertinoIcons.arrowtriangle_right_fill,
+  };
+
+  /// [Icons.slideshow_outlined] on Material, [CupertinoIcons.arrowtriangle_right_square] on Cupertino.
+  static IconData get arrowtriangleRightSquare => switch (designLanguage) {
+    .material => Icons.slideshow_outlined,
+    .cupertino => CupertinoIcons.arrowtriangle_right_square,
   };
 
   /// [Icons.arrow_drop_up_outlined] on Material, [CupertinoIcons.arrowtriangle_up] on Cupertino.
@@ -266,6 +278,18 @@ abstract final class PlatformGlyphs {
     .cupertino => CupertinoIcons.arrow_up_circle,
   };
 
+  /// [Icons.outbound_outlined] on Material, [CupertinoIcons.arrow_up_right_circle] on Cupertino.
+  static IconData get arrowUpRightCircle => switch (designLanguage) {
+    .material => Icons.outbound_outlined,
+    .cupertino => CupertinoIcons.arrow_up_right_circle,
+  };
+
+  /// [Icons.outbound] on Material, [CupertinoIcons.arrow_up_right_circle_fill] on Cupertino.
+  static IconData get arrowUpRightCircleFill => switch (designLanguage) {
+    .material => Icons.outbound,
+    .cupertino => CupertinoIcons.arrow_up_right_circle_fill,
+  };
+
   /// [Icons.vertical_align_top_outlined] on Material, [CupertinoIcons.arrow_up_to_line] on Cupertino.
   static IconData get arrowUpToLine => switch (designLanguage) {
     .material => Icons.vertical_align_top_outlined,
@@ -300,6 +324,13 @@ abstract final class PlatformGlyphs {
   static IconData get boltCircleFill => switch (designLanguage) {
     .material => Icons.offline_bolt,
     .cupertino => CupertinoIcons.bolt_circle_fill,
+  };
+
+  /// [Icons.menu_book_outlined] on Material, [CupertinoIcons.book] on Cupertino. Mirrored in right-to-left
+  /// on Material.
+  static IconData get book => switch (designLanguage) {
+    .material => const IconData(0xf1c2, fontFamily: _materialIconFont, matchTextDirection: true),
+    .cupertino => CupertinoIcons.book,
   };
 
   /// [Icons.chat_bubble_outline] on Material, [CupertinoIcons.bubble_left] on Cupertino.
@@ -1010,15 +1041,17 @@ abstract final class PlatformGlyphs {
     .cupertino => CupertinoIcons.sparkles,
   };
 
-  /// [Icons.square_outlined] on Material, [CupertinoIcons.square] on Cupertino.
+  /// [Icons.check_box_outline_blank_outlined] on Material, [CupertinoIcons.square] on Cupertino.
+  ///
+  /// Its filled twin is Material's rounded style, since the default has sharp corners.
   static IconData get square => switch (designLanguage) {
-    .material => Icons.square_outlined,
+    .material => Icons.check_box_outline_blank_outlined,
     .cupertino => CupertinoIcons.square,
   };
 
-  /// [Icons.square] on Material, [CupertinoIcons.square_fill] on Cupertino.
+  /// [Icons.square_rounded] on Material, [CupertinoIcons.square_fill] on Cupertino.
   static IconData get squareFill => switch (designLanguage) {
-    .material => Icons.square,
+    .material => Icons.square_rounded,
     .cupertino => CupertinoIcons.square_fill,
   };
 

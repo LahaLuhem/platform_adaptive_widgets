@@ -58,7 +58,7 @@
 {"catalog":"material","icon":"abc","names":["abc"],"status":"paired","getters":["PlatformGlyphs.textformatCharacters"]}
 {"catalog":"material","icon":"ac_unit","names":["ac_unit"],"status":"paired","getters":["PlatformGlyphs.snowflake"]}
 {"catalog":"material","icon":"access_alarm","names":["access_alarm"],"status":"leftOut","why":"Draws the same as alarm"}
-{"catalog":"material","icon":"access_alarms","names":["access_alarms"],"status":"unpaired"}
+{"catalog":"material","icon":"access_alarms","names":["access_alarms"],"status":"leftOut","why":"Draws the same as alarm"}
 {"catalog":"material","icon":"access_time","names":["access_time"],"status":"leftOut","why":"Draws the same as schedule"}
 {"catalog":"material","icon":"access_time_filled","names":["access_time_filled"],"status":"paired","getters":["PlatformIcons.clockFill"]}
 {"catalog":"material","icon":"accessibility","names":["accessibility"],"status":"unpaired"}
@@ -144,7 +144,7 @@
 {"catalog":"material","icon":"anchor","names":["anchor"],"status":"unpaired"}
 {"catalog":"material","icon":"android","names":["android"],"status":"unpaired"}
 {"catalog":"material","icon":"animation","names":["animation"],"status":"unpaired"}
-{"catalog":"material","icon":"announcement","names":["announcement"],"status":"unpaired"}
+{"catalog":"material","icon":"announcement","names":["announcement"],"status":"leftOut","why":"Draws the same as feedback"}
 {"catalog":"material","icon":"aod","names":["aod"],"status":"unpaired"}
 {"catalog":"material","icon":"apartment","names":["apartment"],"status":"unpaired"}
 {"catalog":"material","icon":"api","names":["api"],"status":"unpaired"}
@@ -202,7 +202,7 @@
 {"catalog":"material","icon":"attractions","names":["attractions"],"status":"unpaired"}
 {"catalog":"material","icon":"attribution","names":["attribution"],"status":"unpaired"}
 {"catalog":"material","icon":"audio_file","names":["audio_file"],"status":"unpaired"}
-{"catalog":"material","icon":"audiotrack","names":["audiotrack"],"status":"unpaired"}
+{"catalog":"material","icon":"audiotrack","names":["audiotrack"],"status":"leftOut","why":"Another drawing of music_note"}
 {"catalog":"material","icon":"auto_awesome","names":["auto_awesome"],"status":"paired","getters":["PlatformGlyphs.sparkles"]}
 {"catalog":"material","icon":"auto_awesome_mosaic","names":["auto_awesome_mosaic"],"status":"unpaired"}
 {"catalog":"material","icon":"auto_awesome_motion","names":["auto_awesome_motion"],"status":"unpaired"}
@@ -297,7 +297,7 @@
 {"catalog":"material","icon":"boy","names":["boy"],"status":"unpaired"}
 {"catalog":"material","icon":"branding_watermark","names":["branding_watermark"],"status":"unpaired"}
 {"catalog":"material","icon":"breakfast_dining","names":["breakfast_dining"],"status":"unpaired"}
-{"catalog":"material","icon":"brightness_1","names":["brightness_1"],"status":"unpaired"}
+{"catalog":"material","icon":"brightness_1","names":["brightness_1"],"status":"leftOut","why":"Draws the same as circle"}
 {"catalog":"material","icon":"brightness_2","names":["brightness_2"],"status":"unpaired"}
 {"catalog":"material","icon":"brightness_3","names":["brightness_3"],"status":"unpaired"}
 {"catalog":"material","icon":"brightness_4","names":["brightness_4"],"status":"unpaired"}
@@ -335,7 +335,7 @@
 {"catalog":"material","icon":"calendar_view_day","names":["calendar_view_day"],"status":"unpaired"}
 {"catalog":"material","icon":"calendar_view_month","names":["calendar_view_month"],"status":"unpaired"}
 {"catalog":"material","icon":"calendar_view_week","names":["calendar_view_week"],"status":"unpaired"}
-{"catalog":"material","icon":"call","names":["call"],"status":"unpaired"}
+{"catalog":"material","icon":"call","names":["call"],"status":"leftOut","why":"Draws the same as phone"}
 {"catalog":"material","icon":"call_end","names":["call_end"],"status":"paired","getters":["PlatformIcons.endCall","PlatformIcons.endCallFill"]}
 {"catalog":"material","icon":"call_made","names":["call_made"],"status":"paired","getters":["PlatformIcons.outgoingCall"]}
 {"catalog":"material","icon":"call_merge","names":["call_merge"],"status":"unpaired"}
@@ -387,11 +387,11 @@
 {"catalog":"material","icon":"chat","names":["chat"],"status":"paired","getters":["PlatformGlyphs.textBubble","PlatformGlyphs.textBubbleFill"]}
 {"catalog":"material","icon":"chat_bubble","names":["chat_bubble","messenger"],"status":"paired","getters":["PlatformIcons.chatFill","PlatformGlyphs.bubbleLeftFill"]}
 {"catalog":"material","icon":"chat_bubble_outline","names":["chat_bubble_outline","messenger_outline"],"status":"paired","getters":["PlatformIcons.chat","PlatformGlyphs.bubbleLeft"]}
-{"catalog":"material","icon":"check","names":["check"],"status":"unpaired"}
+{"catalog":"material","icon":"check","names":["check"],"status":"leftOut","why":"Draws the same as done"}
 {"catalog":"material","icon":"check_box","names":["check_box"],"status":"paired","getters":["PlatformGlyphs.checkmarkSquare","PlatformGlyphs.checkmarkSquareFill"]}
-{"catalog":"material","icon":"check_box_outline_blank","names":["check_box_outline_blank"],"status":"unpaired"}
+{"catalog":"material","icon":"check_box_outline_blank","names":["check_box_outline_blank"],"status":"paired","getters":["PlatformGlyphs.square"]}
 {"catalog":"material","icon":"check_circle","names":["check_circle"],"status":"paired","getters":["PlatformIcons.select","PlatformIcons.selectFill"]}
-{"catalog":"material","icon":"check_circle_outline","names":["check_circle_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"check_circle_outline","names":["check_circle_outline"],"status":"leftOut","why":"Draws the same as check_circle"}
 {"catalog":"material","icon":"checklist","names":["checklist"],"status":"unpaired"}
 {"catalog":"material","icon":"checklist_rtl","names":["checklist_rtl"],"status":"unpaired"}
 {"catalog":"material","icon":"checkroom","names":["checkroom"],"status":"unpaired"}
@@ -418,7 +418,7 @@
 {"catalog":"material","icon":"cloud_done","names":["cloud_done"],"status":"unpaired"}
 {"catalog":"material","icon":"cloud_download","names":["cloud_download"],"status":"paired","getters":["PlatformIcons.cloudDownload","PlatformIcons.cloudDownloadFill"]}
 {"catalog":"material","icon":"cloud_off","names":["cloud_off"],"status":"unpaired"}
-{"catalog":"material","icon":"cloud_queue","names":["cloud_queue"],"status":"unpaired"}
+{"catalog":"material","icon":"cloud_queue","names":["cloud_queue"],"status":"leftOut","why":"Draws the same as cloud"}
 {"catalog":"material","icon":"cloud_sync","names":["cloud_sync"],"status":"unpaired"}
 {"catalog":"material","icon":"cloud_upload","names":["cloud_upload"],"status":"paired","getters":["PlatformIcons.cloudUpload","PlatformIcons.cloudUploadFill"]}
 {"catalog":"material","icon":"cloudy_snowing","names":["cloudy_snowing"],"status":"paired","getters":["PlatformIcons.snow"]}
@@ -454,7 +454,7 @@
 {"catalog":"material","icon":"contact_phone","names":["contact_phone","quick_contacts_dialer"],"status":"unpaired"}
 {"catalog":"material","icon":"contact_support","names":["contact_support"],"status":"unpaired"}
 {"catalog":"material","icon":"contactless","names":["contactless"],"status":"paired","getters":["PlatformIcons.contactless"]}
-{"catalog":"material","icon":"contacts","names":["contacts"],"status":"unpaired"}
+{"catalog":"material","icon":"contacts","names":["contacts"],"status":"leftOut","why":"Apple's match, person_crop_circle, is account's"}
 {"catalog":"material","icon":"content_copy","names":["content_copy","copy"],"status":"paired","getters":["PlatformIcons.copy"]}
 {"catalog":"material","icon":"content_cut","names":["content_cut","cut"],"status":"paired","getters":["PlatformIcons.cut"]}
 {"catalog":"material","icon":"content_paste","names":["content_paste","paste"],"status":"paired","getters":["PlatformIcons.paste"]}
@@ -485,10 +485,10 @@
 {"catalog":"material","icon":"crop_3_2","names":["crop_3_2"],"status":"unpaired"}
 {"catalog":"material","icon":"crop_5_4","names":["crop_5_4"],"status":"unpaired"}
 {"catalog":"material","icon":"crop_7_5","names":["crop_7_5"],"status":"unpaired"}
-{"catalog":"material","icon":"crop_din","names":["crop_din"],"status":"unpaired"}
+{"catalog":"material","icon":"crop_din","names":["crop_din"],"status":"leftOut","why":"Draws the same as check_box_outline_blank"}
 {"catalog":"material","icon":"crop_free","names":["crop_free"],"status":"unpaired"}
 {"catalog":"material","icon":"crop_landscape","names":["crop_landscape"],"status":"unpaired"}
-{"catalog":"material","icon":"crop_original","names":["crop_original"],"status":"unpaired"}
+{"catalog":"material","icon":"crop_original","names":["crop_original"],"status":"leftOut","why":"Draws the same as image"}
 {"catalog":"material","icon":"crop_portrait","names":["crop_portrait"],"status":"unpaired"}
 {"catalog":"material","icon":"crop_rotate","names":["crop_rotate"],"status":"paired","getters":["PlatformIcons.cropRotate"]}
 {"catalog":"material","icon":"crop_square","names":["crop_square"],"status":"unpaired"}
@@ -525,7 +525,7 @@
 {"catalog":"material","icon":"dehaze","names":["dehaze"],"status":"unpaired"}
 {"catalog":"material","icon":"delete","names":["delete"],"status":"paired","getters":["PlatformIcons.delete","PlatformIcons.deleteFill"]}
 {"catalog":"material","icon":"delete_forever","names":["delete_forever"],"status":"paired","getters":["PlatformIcons.deleteForever","PlatformIcons.deleteForeverFill"]}
-{"catalog":"material","icon":"delete_outline","names":["delete_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"delete_outline","names":["delete_outline"],"status":"leftOut","why":"Draws the same as delete"}
 {"catalog":"material","icon":"delete_sweep","names":["delete_sweep"],"status":"unpaired"}
 {"catalog":"material","icon":"delivery_dining","names":["delivery_dining"],"status":"unpaired"}
 {"catalog":"material","icon":"density_large","names":["density_large"],"status":"unpaired"}
@@ -544,7 +544,7 @@
 {"catalog":"material","icon":"developer_board_off","names":["developer_board_off"],"status":"unpaired"}
 {"catalog":"material","icon":"developer_mode","names":["developer_mode"],"status":"unpaired"}
 {"catalog":"material","icon":"device_hub","names":["device_hub"],"status":"unpaired"}
-{"catalog":"material","icon":"device_thermostat","names":["device_thermostat"],"status":"unpaired"}
+{"catalog":"material","icon":"device_thermostat","names":["device_thermostat"],"status":"leftOut","why":"Draws the same as thermostat"}
 {"catalog":"material","icon":"device_unknown","names":["device_unknown"],"status":"unpaired"}
 {"catalog":"material","icon":"devices","names":["devices"],"status":"unpaired"}
 {"catalog":"material","icon":"devices_fold","names":["devices_fold"],"status":"unpaired"}
@@ -561,9 +561,9 @@
 {"catalog":"material","icon":"directions_boat","names":["directions_boat","directions_ferry"],"status":"unpaired"}
 {"catalog":"material","icon":"directions_boat_filled","names":["directions_boat_filled"],"status":"unpaired"}
 {"catalog":"material","icon":"directions_bus","names":["directions_bus"],"status":"paired","getters":["PlatformIcons.bus"]}
-{"catalog":"material","icon":"directions_bus_filled","names":["directions_bus_filled"],"status":"unpaired"}
+{"catalog":"material","icon":"directions_bus_filled","names":["directions_bus_filled"],"status":"leftOut","why":"Another drawing of directions_bus"}
 {"catalog":"material","icon":"directions_car","names":["directions_car"],"status":"paired","getters":["PlatformIcons.car"]}
-{"catalog":"material","icon":"directions_car_filled","names":["directions_car_filled"],"status":"unpaired"}
+{"catalog":"material","icon":"directions_car_filled","names":["directions_car_filled"],"status":"leftOut","why":"Another drawing of directions_car"}
 {"catalog":"material","icon":"directions_off","names":["directions_off"],"status":"unpaired"}
 {"catalog":"material","icon":"directions_railway","names":["directions_railway","directions_train"],"status":"unpaired"}
 {"catalog":"material","icon":"directions_railway_filled","names":["directions_railway_filled"],"status":"unpaired"}
@@ -583,7 +583,7 @@
 {"catalog":"material","icon":"diversity_1","names":["diversity_1"],"status":"unpaired"}
 {"catalog":"material","icon":"diversity_2","names":["diversity_2"],"status":"unpaired"}
 {"catalog":"material","icon":"diversity_3","names":["diversity_3"],"status":"unpaired"}
-{"catalog":"material","icon":"dnd_forwardslash","names":["dnd_forwardslash","do_not_disturb_alt"],"status":"unpaired"}
+{"catalog":"material","icon":"dnd_forwardslash","names":["dnd_forwardslash","do_not_disturb_alt"],"status":"leftOut","why":"Draws the same as block"}
 {"catalog":"material","icon":"dns","names":["dns"],"status":"unpaired"}
 {"catalog":"material","icon":"do_disturb","names":["do_disturb"],"status":"unpaired"}
 {"catalog":"material","icon":"do_disturb_alt","names":["do_disturb_alt"],"status":"unpaired"}
@@ -619,7 +619,7 @@
 {"catalog":"material","icon":"drafts","names":["drafts"],"status":"paired","getters":["PlatformIcons.mailOpen","PlatformIcons.mailOpenFill"]}
 {"catalog":"material","icon":"drag_handle","names":["drag_handle"],"status":"paired","getters":["PlatformIcons.dragHandle","PlatformGlyphs.equal"]}
 {"catalog":"material","icon":"drag_indicator","names":["drag_indicator"],"status":"unpaired"}
-{"catalog":"material","icon":"draw","names":["draw"],"status":"unpaired"}
+{"catalog":"material","icon":"draw","names":["draw"],"status":"paired","getters":["PlatformIcons.draw"]}
 {"catalog":"material","icon":"drive_eta","names":["drive_eta"],"status":"unpaired"}
 {"catalog":"material","icon":"drive_file_move","names":["drive_file_move"],"status":"unpaired"}
 {"catalog":"material","icon":"drive_file_move_outline","names":["drive_file_move_outline"],"status":"unpaired"}
@@ -686,11 +686,11 @@
 {"catalog":"material","icon":"escalator","names":["escalator"],"status":"unpaired"}
 {"catalog":"material","icon":"escalator_warning","names":["escalator_warning"],"status":"unpaired"}
 {"catalog":"material","icon":"euro","names":["euro"],"status":"paired","getters":["PlatformIcons.euro"]}
-{"catalog":"material","icon":"euro_symbol","names":["euro_symbol"],"status":"unpaired"}
+{"catalog":"material","icon":"euro_symbol","names":["euro_symbol"],"status":"leftOut","why":"Draws the same as euro"}
 {"catalog":"material","icon":"ev_station","names":["ev_station"],"status":"unpaired"}
 {"catalog":"material","icon":"event","names":["event"],"status":"unpaired"}
 {"catalog":"material","icon":"event_available","names":["event_available"],"status":"unpaired"}
-{"catalog":"material","icon":"event_busy","names":["event_busy"],"status":"unpaired"}
+{"catalog":"material","icon":"event_busy","names":["event_busy"],"status":"paired","getters":["PlatformIcons.removeEvent"]}
 {"catalog":"material","icon":"event_note","names":["event_note"],"status":"unpaired"}
 {"catalog":"material","icon":"event_repeat","names":["event_repeat"],"status":"unpaired"}
 {"catalog":"material","icon":"event_seat","names":["event_seat"],"status":"unpaired"}
@@ -746,7 +746,7 @@
 {"catalog":"material","icon":"file_download_done","names":["file_download_done"],"status":"unpaired"}
 {"catalog":"material","icon":"file_download_off","names":["file_download_off"],"status":"unpaired"}
 {"catalog":"material","icon":"file_open","names":["file_open"],"status":"unpaired"}
-{"catalog":"material","icon":"file_present","names":["file_present"],"status":"unpaired"}
+{"catalog":"material","icon":"file_present","names":["file_present"],"status":"paired","getters":["PlatformIcons.attachedFile"]}
 {"catalog":"material","icon":"file_upload","names":["file_upload"],"status":"unpaired"}
 {"catalog":"material","icon":"file_upload_off","names":["file_upload_off"],"status":"unpaired"}
 {"catalog":"material","icon":"filter","names":["filter"],"status":"unpaired"}
@@ -819,7 +819,7 @@
 {"catalog":"material","icon":"folder_special","names":["folder_special"],"status":"unpaired"}
 {"catalog":"material","icon":"folder_zip","names":["folder_zip"],"status":"unpaired"}
 {"catalog":"material","icon":"follow_the_signs","names":["follow_the_signs"],"status":"unpaired"}
-{"catalog":"material","icon":"font_download","names":["font_download"],"status":"unpaired"}
+{"catalog":"material","icon":"font_download","names":["font_download"],"status":"leftOut","why":"Its nearest, textformat_alt, is another drawing of textformat"}
 {"catalog":"material","icon":"font_download_off","names":["font_download_off"],"status":"unpaired"}
 {"catalog":"material","icon":"food_bank","names":["food_bank"],"status":"unpaired"}
 {"catalog":"material","icon":"forest","names":["forest"],"status":"unpaired"}
@@ -876,7 +876,7 @@
 {"catalog":"material","icon":"gavel","names":["gavel"],"status":"unpaired"}
 {"catalog":"material","icon":"generating_tokens","names":["generating_tokens"],"status":"unpaired"}
 {"catalog":"material","icon":"gesture","names":["gesture"],"status":"paired","getters":["PlatformGlyphs.scribble"]}
-{"catalog":"material","icon":"get_app","names":["get_app"],"status":"unpaired"}
+{"catalog":"material","icon":"get_app","names":["get_app"],"status":"leftOut","why":"Draws the same as download"}
 {"catalog":"material","icon":"gif","names":["gif"],"status":"unpaired"}
 {"catalog":"material","icon":"gif_box","names":["gif_box"],"status":"unpaired"}
 {"catalog":"material","icon":"girl","names":["girl"],"status":"unpaired"}
@@ -947,7 +947,7 @@
 {"catalog":"material","icon":"high_quality","names":["high_quality"],"status":"unpaired"}
 {"catalog":"material","icon":"highlight","names":["highlight"],"status":"unpaired"}
 {"catalog":"material","icon":"highlight_alt","names":["highlight_alt"],"status":"unpaired"}
-{"catalog":"material","icon":"highlight_off","names":["highlight_off","highlight_remove"],"status":"unpaired"}
+{"catalog":"material","icon":"highlight_off","names":["highlight_off","highlight_remove"],"status":"leftOut","why":"Another drawing of cancel"}
 {"catalog":"material","icon":"hiking","names":["hiking"],"status":"unpaired"}
 {"catalog":"material","icon":"history","names":["history"],"status":"unpaired"}
 {"catalog":"material","icon":"history_edu","names":["history_edu"],"status":"unpaired"}
@@ -991,16 +991,16 @@
 {"catalog":"material","icon":"image_search","names":["image_search"],"status":"unpaired"}
 {"catalog":"material","icon":"imagesearch_roller","names":["imagesearch_roller"],"status":"unpaired"}
 {"catalog":"material","icon":"import_contacts","names":["import_contacts"],"status":"unpaired"}
-{"catalog":"material","icon":"import_export","names":["import_export"],"status":"unpaired"}
+{"catalog":"material","icon":"import_export","names":["import_export"],"status":"leftOut","why":"Draws the same as swap_vert"}
 {"catalog":"material","icon":"important_devices","names":["important_devices"],"status":"unpaired"}
 {"catalog":"material","icon":"inbox","names":["inbox"],"status":"paired","getters":["PlatformIcons.inbox","PlatformIcons.inboxFill"]}
 {"catalog":"material","icon":"incomplete_circle","names":["incomplete_circle"],"status":"unpaired"}
 {"catalog":"material","icon":"indeterminate_check_box","names":["indeterminate_check_box"],"status":"paired","getters":["PlatformGlyphs.minusSquare","PlatformGlyphs.minusSquareFill"]}
 {"catalog":"material","icon":"info","names":["info"],"status":"paired","getters":["PlatformIcons.info","PlatformIcons.infoFill"]}
-{"catalog":"material","icon":"info_outline","names":["info_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"info_outline","names":["info_outline"],"status":"leftOut","why":"Draws the same as info"}
 {"catalog":"material","icon":"input","names":["input"],"status":"unpaired"}
 {"catalog":"material","icon":"insert_chart","names":["insert_chart"],"status":"leftOut","why":"Draws the same as assessment"}
-{"catalog":"material","icon":"insert_chart_outlined_sharp","names":["insert_chart_outlined_sharp"],"status":"unpaired"}
+{"catalog":"material","icon":"insert_chart_outlined_sharp","names":["insert_chart_outlined_sharp"],"status":"leftOut","why":"Draws the same as assessment"}
 {"catalog":"material","icon":"insert_comment","names":["insert_comment"],"status":"unpaired"}
 {"catalog":"material","icon":"insert_drive_file","names":["insert_drive_file"],"status":"paired","getters":["PlatformIcons.document","PlatformIcons.documentFill"]}
 {"catalog":"material","icon":"insert_emoticon","names":["insert_emoticon"],"status":"unpaired"}
@@ -1032,10 +1032,10 @@
 {"catalog":"material","icon":"key_off","names":["key_off"],"status":"unpaired"}
 {"catalog":"material","icon":"keyboard","names":["keyboard"],"status":"paired","getters":["PlatformIcons.keyboard"]}
 {"catalog":"material","icon":"keyboard_alt","names":["keyboard_alt"],"status":"unpaired"}
-{"catalog":"material","icon":"keyboard_arrow_down","names":["keyboard_arrow_down"],"status":"unpaired"}
-{"catalog":"material","icon":"keyboard_arrow_left","names":["keyboard_arrow_left"],"status":"unpaired"}
-{"catalog":"material","icon":"keyboard_arrow_right","names":["keyboard_arrow_right"],"status":"unpaired"}
-{"catalog":"material","icon":"keyboard_arrow_up","names":["keyboard_arrow_up"],"status":"unpaired"}
+{"catalog":"material","icon":"keyboard_arrow_down","names":["keyboard_arrow_down"],"status":"leftOut","why":"Draws the same as expand_more"}
+{"catalog":"material","icon":"keyboard_arrow_left","names":["keyboard_arrow_left"],"status":"leftOut","why":"Draws the same as chevron_left"}
+{"catalog":"material","icon":"keyboard_arrow_right","names":["keyboard_arrow_right"],"status":"leftOut","why":"Draws the same as chevron_right"}
+{"catalog":"material","icon":"keyboard_arrow_up","names":["keyboard_arrow_up"],"status":"leftOut","why":"Draws the same as expand_less"}
 {"catalog":"material","icon":"keyboard_backspace","names":["keyboard_backspace"],"status":"unpaired"}
 {"catalog":"material","icon":"keyboard_capslock","names":["keyboard_capslock"],"status":"paired","getters":["PlatformIcons.capsLock"]}
 {"catalog":"material","icon":"keyboard_command_key","names":["keyboard_command_key"],"status":"paired","getters":["PlatformIcons.command"]}
@@ -1069,7 +1069,7 @@
 {"catalog":"material","icon":"last_page","names":["last_page"],"status":"unpaired"}
 {"catalog":"material","icon":"launch","names":["launch"],"status":"leftOut","why":"Draws the same as open_in_new"}
 {"catalog":"material","icon":"layers","names":["layers"],"status":"paired","getters":["PlatformIcons.layers","PlatformIcons.layersFill"]}
-{"catalog":"material","icon":"layers_clear","names":["layers_clear"],"status":"unpaired"}
+{"catalog":"material","icon":"layers_clear","names":["layers_clear"],"status":"paired","getters":["PlatformIcons.layersOff","PlatformIcons.layersOffFill"]}
 {"catalog":"material","icon":"leaderboard","names":["leaderboard"],"status":"unpaired"}
 {"catalog":"material","icon":"leak_add","names":["leak_add"],"status":"unpaired"}
 {"catalog":"material","icon":"leak_remove","names":["leak_remove"],"status":"unpaired"}
@@ -1099,7 +1099,7 @@
 {"catalog":"material","icon":"live_help","names":["live_help"],"status":"unpaired"}
 {"catalog":"material","icon":"live_tv","names":["live_tv"],"status":"unpaired"}
 {"catalog":"material","icon":"living","names":["living"],"status":"unpaired"}
-{"catalog":"material","icon":"local_activity","names":["local_activity","local_attraction"],"status":"unpaired"}
+{"catalog":"material","icon":"local_activity","names":["local_activity","local_attraction"],"status":"leftOut","why":"Its nearest, tickets, is another drawing of ticket"}
 {"catalog":"material","icon":"local_airport","names":["local_airport"],"status":"unpaired"}
 {"catalog":"material","icon":"local_atm","names":["local_atm"],"status":"unpaired"}
 {"catalog":"material","icon":"local_bar","names":["local_bar"],"status":"unpaired"}
@@ -1118,7 +1118,7 @@
 {"catalog":"material","icon":"local_library","names":["local_library"],"status":"unpaired"}
 {"catalog":"material","icon":"local_mall","names":["local_mall"],"status":"unpaired"}
 {"catalog":"material","icon":"local_movies","names":["local_movies"],"status":"unpaired"}
-{"catalog":"material","icon":"local_offer","names":["local_offer"],"status":"unpaired"}
+{"catalog":"material","icon":"local_offer","names":["local_offer"],"status":"leftOut","why":"Draws the same as sell"}
 {"catalog":"material","icon":"local_parking","names":["local_parking"],"status":"unpaired"}
 {"catalog":"material","icon":"local_pharmacy","names":["local_pharmacy"],"status":"unpaired"}
 {"catalog":"material","icon":"local_phone","names":["local_phone"],"status":"leftOut","why":"Draws the same as phone"}
@@ -1135,7 +1135,7 @@
 {"catalog":"material","icon":"location_history","names":["location_history","person_pin"],"status":"unpaired"}
 {"catalog":"material","icon":"location_off","names":["location_off"],"status":"paired","getters":["PlatformIcons.placeOff"]}
 {"catalog":"material","icon":"location_on","names":["location_on"],"status":"paired","getters":["PlatformIcons.place","PlatformIcons.placeFill"]}
-{"catalog":"material","icon":"location_pin","names":["location_pin"],"status":"unpaired"}
+{"catalog":"material","icon":"location_pin","names":["location_pin"],"status":"leftOut","why":"Draws the same as location_on"}
 {"catalog":"material","icon":"location_searching","names":["location_searching"],"status":"leftOut","why":"Draws the same as gps_not_fixed"}
 {"catalog":"material","icon":"lock","names":["lock"],"status":"paired","getters":["PlatformIcons.lockFill"]}
 {"catalog":"material","icon":"lock_clock","names":["lock_clock"],"status":"unpaired"}
@@ -1161,11 +1161,11 @@
 {"catalog":"material","icon":"lte_plus_mobiledata","names":["lte_plus_mobiledata"],"status":"unpaired"}
 {"catalog":"material","icon":"luggage","names":["luggage"],"status":"unpaired"}
 {"catalog":"material","icon":"lunch_dining","names":["lunch_dining"],"status":"unpaired"}
-{"catalog":"material","icon":"lyrics","names":["lyrics"],"status":"unpaired"}
+{"catalog":"material","icon":"lyrics","names":["lyrics"],"status":"paired","getters":["PlatformIcons.lyrics","PlatformIcons.lyricsFill"]}
 {"catalog":"material","icon":"macro_off","names":["macro_off"],"status":"unpaired"}
 {"catalog":"material","icon":"mail","names":["mail"],"status":"paired","getters":["PlatformIcons.mail","PlatformIcons.mailFill"]}
 {"catalog":"material","icon":"mail_lock","names":["mail_lock"],"status":"unpaired"}
-{"catalog":"material","icon":"mail_outline","names":["mail_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"mail_outline","names":["mail_outline"],"status":"leftOut","why":"Draws the same as mail"}
 {"catalog":"material","icon":"male","names":["male"],"status":"unpaired"}
 {"catalog":"material","icon":"man","names":["man"],"status":"unpaired"}
 {"catalog":"material","icon":"man_2","names":["man_2"],"status":"unpaired"}
@@ -1198,14 +1198,14 @@
 {"catalog":"material","icon":"meeting_room","names":["meeting_room"],"status":"unpaired"}
 {"catalog":"material","icon":"memory","names":["memory"],"status":"unpaired"}
 {"catalog":"material","icon":"menu","names":["menu"],"status":"paired","getters":["PlatformIcons.menu"]}
-{"catalog":"material","icon":"menu_book","names":["menu_book"],"status":"unpaired"}
+{"catalog":"material","icon":"menu_book","names":["menu_book"],"status":"paired","getters":["PlatformGlyphs.book"]}
 {"catalog":"material","icon":"menu_open","names":["menu_open"],"status":"unpaired"}
 {"catalog":"material","icon":"merge","names":["merge"],"status":"paired","getters":["PlatformIcons.merge"]}
 {"catalog":"material","icon":"merge_type","names":["merge_type"],"status":"unpaired"}
 {"catalog":"material","icon":"message","names":["message"],"status":"unpaired"}
 {"catalog":"material","icon":"mic","names":["mic"],"status":"paired","getters":["PlatformIcons.micFill"]}
 {"catalog":"material","icon":"mic_external_off","names":["mic_external_off"],"status":"unpaired"}
-{"catalog":"material","icon":"mic_external_on","names":["mic_external_on"],"status":"unpaired"}
+{"catalog":"material","icon":"mic_external_on","names":["mic_external_on"],"status":"leftOut","why":"A plugged-in mic, where music_mic is a singer's"}
 {"catalog":"material","icon":"mic_none","names":["mic_none"],"status":"paired","getters":["PlatformIcons.mic"]}
 {"catalog":"material","icon":"mic_off","names":["mic_off"],"status":"paired","getters":["PlatformIcons.micOff","PlatformIcons.micOffFill"]}
 {"catalog":"material","icon":"microwave","names":["microwave"],"status":"unpaired"}
@@ -1219,10 +1219,10 @@
 {"catalog":"material","icon":"mobile_off","names":["mobile_off"],"status":"unpaired"}
 {"catalog":"material","icon":"mobile_screen_share","names":["mobile_screen_share"],"status":"unpaired"}
 {"catalog":"material","icon":"mobiledata_off","names":["mobiledata_off"],"status":"unpaired"}
-{"catalog":"material","icon":"mode","names":["mode"],"status":"unpaired"}
+{"catalog":"material","icon":"mode","names":["mode"],"status":"leftOut","why":"Draws the same as edit"}
 {"catalog":"material","icon":"mode_comment","names":["mode_comment"],"status":"paired","getters":["PlatformGlyphs.bubbleRight","PlatformGlyphs.bubbleRightFill"]}
 {"catalog":"material","icon":"mode_edit","names":["mode_edit"],"status":"leftOut","why":"Draws the same as edit"}
-{"catalog":"material","icon":"mode_edit_outline","names":["mode_edit_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"mode_edit_outline","names":["mode_edit_outline"],"status":"leftOut","why":"Draws the same as edit"}
 {"catalog":"material","icon":"mode_fan_off","names":["mode_fan_off"],"status":"unpaired"}
 {"catalog":"material","icon":"mode_night","names":["mode_night"],"status":"unpaired"}
 {"catalog":"material","icon":"mode_of_travel","names":["mode_of_travel"],"status":"unpaired"}
@@ -1303,7 +1303,7 @@
 {"catalog":"material","icon":"no_crash","names":["no_crash"],"status":"unpaired"}
 {"catalog":"material","icon":"no_drinks","names":["no_drinks"],"status":"unpaired"}
 {"catalog":"material","icon":"no_encryption","names":["no_encryption"],"status":"paired","getters":["PlatformGlyphs.lockSlash","PlatformGlyphs.lockSlashFill"]}
-{"catalog":"material","icon":"no_encryption_gmailerrorred","names":["no_encryption_gmailerrorred"],"status":"unpaired"}
+{"catalog":"material","icon":"no_encryption_gmailerrorred","names":["no_encryption_gmailerrorred"],"status":"leftOut","why":"Another drawing of no_encryption"}
 {"catalog":"material","icon":"no_flash","names":["no_flash"],"status":"unpaired"}
 {"catalog":"material","icon":"no_food","names":["no_food"],"status":"unpaired"}
 {"catalog":"material","icon":"no_meals","names":["no_meals"],"status":"unpaired"}
@@ -1331,7 +1331,7 @@
 {"catalog":"material","icon":"notification_important","names":["notification_important"],"status":"unpaired"}
 {"catalog":"material","icon":"notifications","names":["notifications"],"status":"paired","getters":["PlatformIcons.notifications","PlatformIcons.notificationsFill"]}
 {"catalog":"material","icon":"notifications_active","names":["notifications_active","notifications_on"],"status":"unpaired"}
-{"catalog":"material","icon":"notifications_none","names":["notifications_none"],"status":"unpaired"}
+{"catalog":"material","icon":"notifications_none","names":["notifications_none"],"status":"leftOut","why":"Draws the same as notifications"}
 {"catalog":"material","icon":"notifications_off","names":["notifications_off"],"status":"paired","getters":["PlatformIcons.notificationsOff","PlatformIcons.notificationsOffFill"]}
 {"catalog":"material","icon":"notifications_paused","names":["notifications_paused"],"status":"unpaired"}
 {"catalog":"material","icon":"now_wallpaper","names":["now_wallpaper","wallpaper"],"status":"unpaired"}
@@ -1352,23 +1352,23 @@
 {"catalog":"material","icon":"open_with","names":["open_with"],"status":"paired","getters":["PlatformGlyphs.move"]}
 {"catalog":"material","icon":"other_houses","names":["other_houses"],"status":"unpaired"}
 {"catalog":"material","icon":"outbond","names":["outbond"],"status":"unpaired"}
-{"catalog":"material","icon":"outbound","names":["outbound"],"status":"unpaired"}
+{"catalog":"material","icon":"outbound","names":["outbound"],"status":"paired","getters":["PlatformGlyphs.arrowUpRightCircle","PlatformGlyphs.arrowUpRightCircleFill"]}
 {"catalog":"material","icon":"outbox","names":["outbox"],"status":"paired","getters":["PlatformIcons.outbox","PlatformIcons.outboxFill"]}
 {"catalog":"material","icon":"outdoor_grill","names":["outdoor_grill"],"status":"unpaired"}
 {"catalog":"material","icon":"outgoing_mail","names":["outgoing_mail"],"status":"unpaired"}
 {"catalog":"material","icon":"outlet","names":["outlet"],"status":"unpaired"}
-{"catalog":"material","icon":"outlined_flag","names":["outlined_flag"],"status":"unpaired"}
+{"catalog":"material","icon":"outlined_flag","names":["outlined_flag"],"status":"leftOut","why":"Draws the same as flag"}
 {"catalog":"material","icon":"output","names":["output"],"status":"unpaired"}
 {"catalog":"material","icon":"padding","names":["padding"],"status":"unpaired"}
 {"catalog":"material","icon":"pages","names":["pages"],"status":"unpaired"}
 {"catalog":"material","icon":"pageview","names":["pageview"],"status":"unpaired"}
-{"catalog":"material","icon":"paid","names":["paid"],"status":"unpaired"}
+{"catalog":"material","icon":"paid","names":["paid"],"status":"leftOut","why":"Another drawing of monetization_on"}
 {"catalog":"material","icon":"palette","names":["palette"],"status":"unpaired"}
 {"catalog":"material","icon":"pallet","names":["pallet"],"status":"unpaired"}
 {"catalog":"material","icon":"pan_tool","names":["pan_tool"],"status":"unpaired"}
 {"catalog":"material","icon":"pan_tool_alt","names":["pan_tool_alt"],"status":"unpaired"}
 {"catalog":"material","icon":"panorama","names":["panorama"],"status":"unpaired"}
-{"catalog":"material","icon":"panorama_fish_eye","names":["panorama_fish_eye","panorama_fisheye"],"status":"unpaired"}
+{"catalog":"material","icon":"panorama_fish_eye","names":["panorama_fish_eye","panorama_fisheye"],"status":"leftOut","why":"Draws the same as circle"}
 {"catalog":"material","icon":"panorama_horizontal","names":["panorama_horizontal"],"status":"paired","getters":["PlatformIcons.panorama"]}
 {"catalog":"material","icon":"panorama_horizontal_select","names":["panorama_horizontal_select"],"status":"unpaired"}
 {"catalog":"material","icon":"panorama_photosphere","names":["panorama_photosphere"],"status":"unpaired"}
@@ -1385,7 +1385,7 @@
 {"catalog":"material","icon":"pause","names":["pause"],"status":"paired","getters":["PlatformIcons.pause","PlatformIcons.pauseFill"]}
 {"catalog":"material","icon":"pause_circle","names":["pause_circle"],"status":"paired","getters":["PlatformGlyphs.pauseCircle","PlatformGlyphs.pauseCircleFill"]}
 {"catalog":"material","icon":"pause_circle_filled","names":["pause_circle_filled"],"status":"leftOut","why":"Draws the same as pause_circle"}
-{"catalog":"material","icon":"pause_circle_outline","names":["pause_circle_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"pause_circle_outline","names":["pause_circle_outline"],"status":"leftOut","why":"Draws the same as pause_circle"}
 {"catalog":"material","icon":"pause_presentation","names":["pause_presentation"],"status":"paired","getters":["PlatformGlyphs.pauseRectangle"]}
 {"catalog":"material","icon":"payment","names":["payment"],"status":"leftOut","why":"Draws the same as credit_card"}
 {"catalog":"material","icon":"payments","names":["payments"],"status":"unpaired"}
@@ -1396,13 +1396,13 @@
 {"catalog":"material","icon":"pentagon","names":["pentagon"],"status":"unpaired"}
 {"catalog":"material","icon":"people","names":["people"],"status":"paired","getters":["PlatformIcons.people","PlatformIcons.peopleFill"]}
 {"catalog":"material","icon":"people_alt","names":["people_alt"],"status":"unpaired"}
-{"catalog":"material","icon":"people_outline","names":["people_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"people_outline","names":["people_outline"],"status":"leftOut","why":"Another drawing of people"}
 {"catalog":"material","icon":"percent","names":["percent"],"status":"paired","getters":["PlatformIcons.percent"]}
 {"catalog":"material","icon":"perm_camera_mic","names":["perm_camera_mic"],"status":"unpaired"}
 {"catalog":"material","icon":"perm_contact_cal","names":["perm_contact_cal","perm_contact_calendar"],"status":"unpaired"}
 {"catalog":"material","icon":"perm_data_setting","names":["perm_data_setting"],"status":"unpaired"}
 {"catalog":"material","icon":"perm_device_info","names":["perm_device_info","perm_device_information"],"status":"unpaired"}
-{"catalog":"material","icon":"perm_identity","names":["perm_identity"],"status":"unpaired"}
+{"catalog":"material","icon":"perm_identity","names":["perm_identity"],"status":"leftOut","why":"Another drawing of person"}
 {"catalog":"material","icon":"perm_media","names":["perm_media"],"status":"unpaired"}
 {"catalog":"material","icon":"perm_phone_msg","names":["perm_phone_msg"],"status":"unpaired"}
 {"catalog":"material","icon":"perm_scan_wifi","names":["perm_scan_wifi"],"status":"unpaired"}
@@ -1414,14 +1414,14 @@
 {"catalog":"material","icon":"person_add_alt","names":["person_add_alt"],"status":"unpaired"}
 {"catalog":"material","icon":"person_add_alt_1","names":["person_add_alt_1"],"status":"unpaired"}
 {"catalog":"material","icon":"person_add_disabled","names":["person_add_disabled"],"status":"unpaired"}
-{"catalog":"material","icon":"person_off","names":["person_off"],"status":"unpaired"}
-{"catalog":"material","icon":"person_outline","names":["person_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"person_off","names":["person_off"],"status":"leftOut","why":"Apple's match is person.slash, which CupertinoIcons lacks"}
+{"catalog":"material","icon":"person_outline","names":["person_outline"],"status":"leftOut","why":"Another drawing of person"}
 {"catalog":"material","icon":"person_pin_circle","names":["person_pin_circle"],"status":"unpaired"}
 {"catalog":"material","icon":"person_remove","names":["person_remove"],"status":"paired","getters":["PlatformIcons.removePerson","PlatformIcons.removePersonFill"]}
 {"catalog":"material","icon":"person_remove_alt_1","names":["person_remove_alt_1"],"status":"leftOut","why":"Draws the same as person_remove"}
 {"catalog":"material","icon":"person_search","names":["person_search"],"status":"unpaired"}
 {"catalog":"material","icon":"personal_injury","names":["personal_injury"],"status":"unpaired"}
-{"catalog":"material","icon":"personal_video","names":["personal_video"],"status":"unpaired"}
+{"catalog":"material","icon":"personal_video","names":["personal_video"],"status":"leftOut","why":"Draws the same as tv"}
 {"catalog":"material","icon":"pest_control","names":["pest_control"],"status":"unpaired"}
 {"catalog":"material","icon":"pest_control_rodent","names":["pest_control_rodent"],"status":"unpaired"}
 {"catalog":"material","icon":"pets","names":["pets"],"status":"paired","getters":["PlatformIcons.pets"]}
@@ -1445,7 +1445,7 @@
 {"catalog":"material","icon":"phonelink_ring","names":["phonelink_ring"],"status":"unpaired"}
 {"catalog":"material","icon":"phonelink_setup","names":["phonelink_setup"],"status":"unpaired"}
 {"catalog":"material","icon":"photo","names":["photo"],"status":"leftOut","why":"Draws the same as image"}
-{"catalog":"material","icon":"photo_album","names":["photo_album"],"status":"unpaired"}
+{"catalog":"material","icon":"photo_album","names":["photo_album"],"status":"paired","getters":["PlatformIcons.album","PlatformIcons.albumFill"]}
 {"catalog":"material","icon":"photo_camera","names":["photo_camera"],"status":"paired","getters":["PlatformIcons.camera","PlatformIcons.cameraFill"]}
 {"catalog":"material","icon":"photo_camera_back","names":["photo_camera_back"],"status":"unpaired"}
 {"catalog":"material","icon":"photo_camera_front","names":["photo_camera_front"],"status":"unpaired"}
@@ -1473,8 +1473,8 @@
 {"catalog":"material","icon":"plagiarism","names":["plagiarism"],"status":"unpaired"}
 {"catalog":"material","icon":"play_arrow","names":["play_arrow"],"status":"paired","getters":["PlatformIcons.play","PlatformIcons.playFill"]}
 {"catalog":"material","icon":"play_circle","names":["play_circle"],"status":"paired","getters":["PlatformGlyphs.playCircle","PlatformGlyphs.playCircleFill"]}
-{"catalog":"material","icon":"play_circle_fill","names":["play_circle_fill","play_circle_filled"],"status":"unpaired"}
-{"catalog":"material","icon":"play_circle_outline","names":["play_circle_outline"],"status":"unpaired"}
+{"catalog":"material","icon":"play_circle_fill","names":["play_circle_fill","play_circle_filled"],"status":"leftOut","why":"Draws the same as play_circle"}
+{"catalog":"material","icon":"play_circle_outline","names":["play_circle_outline"],"status":"leftOut","why":"Draws the same as play_circle"}
 {"catalog":"material","icon":"play_disabled","names":["play_disabled"],"status":"unpaired"}
 {"catalog":"material","icon":"play_for_work","names":["play_for_work"],"status":"unpaired"}
 {"catalog":"material","icon":"play_lesson","names":["play_lesson"],"status":"unpaired"}
@@ -1539,7 +1539,7 @@
 {"catalog":"material","icon":"radar","names":["radar"],"status":"unpaired"}
 {"catalog":"material","icon":"radio","names":["radio"],"status":"unpaired"}
 {"catalog":"material","icon":"radio_button_checked","names":["radio_button_checked","radio_button_on"],"status":"paired","getters":["PlatformGlyphs.insetFilledCircle"]}
-{"catalog":"material","icon":"radio_button_off","names":["radio_button_off","radio_button_unchecked"],"status":"unpaired"}
+{"catalog":"material","icon":"radio_button_off","names":["radio_button_off","radio_button_unchecked"],"status":"leftOut","why":"Draws the same as circle"}
 {"catalog":"material","icon":"railway_alert","names":["railway_alert"],"status":"unpaired"}
 {"catalog":"material","icon":"ramen_dining","names":["ramen_dining"],"status":"unpaired"}
 {"catalog":"material","icon":"ramp_left","names":["ramp_left"],"status":"unpaired"}
@@ -1583,10 +1583,10 @@
 {"catalog":"material","icon":"replay_30","names":["replay_30"],"status":"paired","getters":["PlatformIcons.skipBackward30"]}
 {"catalog":"material","icon":"replay_5","names":["replay_5"],"status":"unpaired"}
 {"catalog":"material","icon":"replay_circle_filled","names":["replay_circle_filled"],"status":"paired","getters":["PlatformGlyphs.arrowCounterclockwiseCircle","PlatformGlyphs.arrowCounterclockwiseCircleFill"]}
-{"catalog":"material","icon":"reply","names":["reply"],"status":"paired","getters":["PlatformIcons.reply"]}
-{"catalog":"material","icon":"reply_all","names":["reply_all"],"status":"paired","getters":["PlatformIcons.replyAll"]}
+{"catalog":"material","icon":"reply","names":["reply"],"status":"paired","getters":["PlatformIcons.reply","PlatformIcons.replyFill"]}
+{"catalog":"material","icon":"reply_all","names":["reply_all"],"status":"paired","getters":["PlatformIcons.replyAll","PlatformIcons.replyAllFill"]}
 {"catalog":"material","icon":"report","names":["report"],"status":"paired","getters":["PlatformIcons.report","PlatformIcons.reportFill"]}
-{"catalog":"material","icon":"report_gmailerrorred","names":["report_gmailerrorred"],"status":"unpaired"}
+{"catalog":"material","icon":"report_gmailerrorred","names":["report_gmailerrorred"],"status":"leftOut","why":"Draws the same as report"}
 {"catalog":"material","icon":"report_off","names":["report_off"],"status":"unpaired"}
 {"catalog":"material","icon":"report_problem","names":["report_problem"],"status":"leftOut","why":"Draws the same as warning"}
 {"catalog":"material","icon":"request_page","names":["request_page"],"status":"unpaired"}
@@ -1685,7 +1685,7 @@
 {"catalog":"material","icon":"sentiment_dissatisfied","names":["sentiment_dissatisfied"],"status":"unpaired"}
 {"catalog":"material","icon":"sentiment_neutral","names":["sentiment_neutral"],"status":"unpaired"}
 {"catalog":"material","icon":"sentiment_satisfied","names":["sentiment_satisfied"],"status":"paired","getters":["PlatformIcons.smiley"]}
-{"catalog":"material","icon":"sentiment_satisfied_alt","names":["sentiment_satisfied_alt"],"status":"unpaired"}
+{"catalog":"material","icon":"sentiment_satisfied_alt","names":["sentiment_satisfied_alt"],"status":"leftOut","why":"Draws the same as sentiment_satisfied"}
 {"catalog":"material","icon":"sentiment_very_dissatisfied","names":["sentiment_very_dissatisfied"],"status":"unpaired"}
 {"catalog":"material","icon":"sentiment_very_satisfied","names":["sentiment_very_satisfied"],"status":"unpaired"}
 {"catalog":"material","icon":"set_meal","names":["set_meal"],"status":"unpaired"}
@@ -1764,7 +1764,7 @@
 {"catalog":"material","icon":"skip_next","names":["skip_next"],"status":"paired","getters":["PlatformIcons.skipNext","PlatformIcons.skipNextFill"]}
 {"catalog":"material","icon":"skip_previous","names":["skip_previous"],"status":"paired","getters":["PlatformIcons.skipPrevious","PlatformIcons.skipPreviousFill"]}
 {"catalog":"material","icon":"sledding","names":["sledding"],"status":"unpaired"}
-{"catalog":"material","icon":"slideshow","names":["slideshow"],"status":"unpaired"}
+{"catalog":"material","icon":"slideshow","names":["slideshow"],"status":"paired","getters":["PlatformGlyphs.arrowtriangleRightSquare"]}
 {"catalog":"material","icon":"slow_motion_video","names":["slow_motion_video"],"status":"paired","getters":["PlatformIcons.slowMotion"]}
 {"catalog":"material","icon":"smart_button","names":["smart_button"],"status":"unpaired"}
 {"catalog":"material","icon":"smart_display","names":["smart_display"],"status":"paired","getters":["PlatformGlyphs.playRectangle","PlatformGlyphs.playRectangleFill"]}
@@ -1809,7 +1809,7 @@
 {"catalog":"material","icon":"spellcheck","names":["spellcheck"],"status":"paired","getters":["PlatformIcons.spellCheck"]}
 {"catalog":"material","icon":"splitscreen","names":["splitscreen"],"status":"unpaired"}
 {"catalog":"material","icon":"spoke","names":["spoke"],"status":"unpaired"}
-{"catalog":"material","icon":"sports","names":["sports"],"status":"unpaired"}
+{"catalog":"material","icon":"sports","names":["sports"],"status":"paired","getters":["PlatformIcons.sports","PlatformIcons.sportsFill"]}
 {"catalog":"material","icon":"sports_bar","names":["sports_bar"],"status":"unpaired"}
 {"catalog":"material","icon":"sports_baseball","names":["sports_baseball"],"status":"unpaired"}
 {"catalog":"material","icon":"sports_basketball","names":["sports_basketball"],"status":"unpaired"}
@@ -1829,7 +1829,7 @@
 {"catalog":"material","icon":"sports_soccer","names":["sports_soccer"],"status":"unpaired"}
 {"catalog":"material","icon":"sports_tennis","names":["sports_tennis"],"status":"unpaired"}
 {"catalog":"material","icon":"sports_volleyball","names":["sports_volleyball"],"status":"unpaired"}
-{"catalog":"material","icon":"square","names":["square"],"status":"paired","getters":["PlatformGlyphs.square","PlatformGlyphs.squareFill"]}
+{"catalog":"material","icon":"square","names":["square"],"status":"paired","getters":["PlatformGlyphs.squareFill"]}
 {"catalog":"material","icon":"square_foot","names":["square_foot"],"status":"unpaired"}
 {"catalog":"material","icon":"ssid_chart","names":["ssid_chart"],"status":"unpaired"}
 {"catalog":"material","icon":"stacked_bar_chart","names":["stacked_bar_chart"],"status":"unpaired"}
@@ -1883,7 +1883,7 @@
 {"catalog":"material","icon":"support_agent","names":["support_agent"],"status":"unpaired"}
 {"catalog":"material","icon":"surfing","names":["surfing"],"status":"unpaired"}
 {"catalog":"material","icon":"surround_sound","names":["surround_sound"],"status":"unpaired"}
-{"catalog":"material","icon":"swap_calls","names":["swap_calls"],"status":"unpaired"}
+{"catalog":"material","icon":"swap_calls","names":["swap_calls"],"status":"paired","getters":["PlatformGlyphs.arrowTriangleheadSwap"]}
 {"catalog":"material","icon":"swap_horiz","names":["swap_horiz"],"status":"paired","getters":["PlatformGlyphs.arrowLeftArrowRight"]}
 {"catalog":"material","icon":"swap_horizontal_circle","names":["swap_horizontal_circle"],"status":"paired","getters":["PlatformGlyphs.arrowLeftArrowRightCircle","PlatformGlyphs.arrowLeftArrowRightCircleFill"]}
 {"catalog":"material","icon":"swap_vert","names":["swap_vert"],"status":"paired","getters":["PlatformGlyphs.arrowUpArrowDown"]}
@@ -1916,7 +1916,7 @@
 {"catalog":"material","icon":"system_security_update_warning","names":["system_security_update_warning"],"status":"unpaired"}
 {"catalog":"material","icon":"system_update","names":["system_update"],"status":"unpaired"}
 {"catalog":"material","icon":"system_update_alt","names":["system_update_alt","system_update_tv"],"status":"unpaired"}
-{"catalog":"material","icon":"tab","names":["tab"],"status":"unpaired"}
+{"catalog":"material","icon":"tab","names":["tab"],"status":"paired","getters":["PlatformIcons.tabs"]}
 {"catalog":"material","icon":"tab_unselected","names":["tab_unselected"],"status":"unpaired"}
 {"catalog":"material","icon":"table_bar","names":["table_bar"],"status":"unpaired"}
 {"catalog":"material","icon":"table_chart","names":["table_chart"],"status":"paired","getters":["PlatformIcons.table","PlatformIcons.tableFill"]}
@@ -1957,11 +1957,11 @@
 {"catalog":"material","icon":"thermostat","names":["thermostat"],"status":"paired","getters":["PlatformIcons.thermometer"]}
 {"catalog":"material","icon":"thermostat_auto","names":["thermostat_auto"],"status":"unpaired"}
 {"catalog":"material","icon":"thumb_down","names":["thumb_down"],"status":"paired","getters":["PlatformIcons.dislike","PlatformIcons.dislikeFill"]}
-{"catalog":"material","icon":"thumb_down_alt","names":["thumb_down_alt"],"status":"unpaired"}
-{"catalog":"material","icon":"thumb_down_off_alt","names":["thumb_down_off_alt"],"status":"unpaired"}
+{"catalog":"material","icon":"thumb_down_alt","names":["thumb_down_alt"],"status":"leftOut","why":"Another drawing of thumb_down"}
+{"catalog":"material","icon":"thumb_down_off_alt","names":["thumb_down_off_alt"],"status":"leftOut","why":"Another drawing of thumb_down"}
 {"catalog":"material","icon":"thumb_up","names":["thumb_up"],"status":"paired","getters":["PlatformIcons.like","PlatformIcons.likeFill"]}
-{"catalog":"material","icon":"thumb_up_alt","names":["thumb_up_alt"],"status":"unpaired"}
-{"catalog":"material","icon":"thumb_up_off_alt","names":["thumb_up_off_alt"],"status":"unpaired"}
+{"catalog":"material","icon":"thumb_up_alt","names":["thumb_up_alt"],"status":"leftOut","why":"Another drawing of thumb_up"}
+{"catalog":"material","icon":"thumb_up_off_alt","names":["thumb_up_off_alt"],"status":"leftOut","why":"Another drawing of thumb_up"}
 {"catalog":"material","icon":"thumbs_up_down","names":["thumbs_up_down"],"status":"unpaired"}
 {"catalog":"material","icon":"thunderstorm","names":["thunderstorm"],"status":"paired","getters":["PlatformIcons.thunderstorm","PlatformIcons.thunderstormFill"]}
 {"catalog":"material","icon":"tiktok","names":["tiktok"],"status":"unpaired"}
@@ -2079,7 +2079,7 @@
 {"catalog":"material","icon":"view_cozy","names":["view_cozy"],"status":"unpaired"}
 {"catalog":"material","icon":"view_day","names":["view_day"],"status":"unpaired"}
 {"catalog":"material","icon":"view_headline","names":["view_headline"],"status":"unpaired"}
-{"catalog":"material","icon":"view_in_ar","names":["view_in_ar"],"status":"unpaired"}
+{"catalog":"material","icon":"view_in_ar","names":["view_in_ar"],"status":"leftOut","why":"Apple's match is arkit, which CupertinoIcons lacks"}
 {"catalog":"material","icon":"view_kanban","names":["view_kanban"],"status":"unpaired"}
 {"catalog":"material","icon":"view_list","names":["view_list"],"status":"unpaired"}
 {"catalog":"material","icon":"view_module","names":["view_module"],"status":"paired","getters":["PlatformGlyphs.squareGrid3x2","PlatformGlyphs.squareGrid3x2Fill"]}
@@ -2112,7 +2112,7 @@
 {"catalog":"material","icon":"warning_amber","names":["warning_amber"],"status":"paired","getters":["PlatformIcons.warning"]}
 {"catalog":"material","icon":"wash","names":["wash"],"status":"unpaired"}
 {"catalog":"material","icon":"watch","names":["watch"],"status":"unpaired"}
-{"catalog":"material","icon":"watch_later","names":["watch_later"],"status":"unpaired"}
+{"catalog":"material","icon":"watch_later","names":["watch_later"],"status":"leftOut","why":"Draws the same as access_time_filled, and its outline as schedule"}
 {"catalog":"material","icon":"watch_off","names":["watch_off"],"status":"unpaired"}
 {"catalog":"material","icon":"water","names":["water"],"status":"unpaired"}
 {"catalog":"material","icon":"water_damage","names":["water_damage"],"status":"unpaired"}
@@ -2127,7 +2127,7 @@
 {"catalog":"material","icon":"wb_shade","names":["wb_shade"],"status":"unpaired"}
 {"catalog":"material","icon":"wb_sunny","names":["wb_sunny"],"status":"unpaired"}
 {"catalog":"material","icon":"wb_twighlight","names":["wb_twighlight"],"status":"unpaired"}
-{"catalog":"material","icon":"wb_twilight","names":["wb_twilight"],"status":"paired","getters":["PlatformIcons.sunset"]}
+{"catalog":"material","icon":"wb_twilight","names":["wb_twilight"],"status":"paired","getters":["PlatformIcons.sunset","PlatformIcons.sunsetFill"]}
 {"catalog":"material","icon":"wc","names":["wc"],"status":"unpaired"}
 {"catalog":"material","icon":"web","names":["web"],"status":"unpaired"}
 {"catalog":"material","icon":"web_asset","names":["web_asset"],"status":"paired","getters":["PlatformGlyphs.macwindow"]}
@@ -2186,7 +2186,7 @@
 {"catalog":"cupertino","icon":"right_chevron","names":["right_chevron","chevron_right"],"status":"paired","getters":["PlatformGlyphs.chevronForward"]}
 {"catalog":"cupertino","icon":"share","names":["share","square_arrow_up"],"status":"paired","getters":["PlatformIcons.share","PlatformGlyphs.squareAndArrowUp"]}
 {"catalog":"cupertino","icon":"share_solid","names":["share_solid","square_arrow_up_fill"],"status":"paired","getters":["PlatformIcons.shareFill"]}
-{"catalog":"cupertino","icon":"book","names":["book"],"status":"paired","getters":["PlatformIcons.book"]}
+{"catalog":"cupertino","icon":"book","names":["book"],"status":"paired","getters":["PlatformIcons.book","PlatformGlyphs.book"]}
 {"catalog":"cupertino","icon":"book_solid","names":["book_solid","book_fill"],"status":"paired","getters":["PlatformIcons.bookFill"]}
 {"catalog":"cupertino","icon":"bookmark","names":["bookmark"],"status":"paired","getters":["PlatformIcons.bookmark"]}
 {"catalog":"cupertino","icon":"bookmark_solid","names":["bookmark_solid","bookmark_fill"],"status":"paired","getters":["PlatformIcons.bookmarkFill"]}
@@ -2220,7 +2220,7 @@
 {"catalog":"cupertino","icon":"bluetooth","names":["bluetooth"],"status":"paired","getters":["PlatformIcons.bluetooth"]}
 {"catalog":"cupertino","icon":"restart","names":["restart","refresh_bold","arrow_counterclockwise"],"status":"paired","getters":["PlatformIcons.restart"]}
 {"catalog":"cupertino","icon":"reply_all","names":["reply_all","arrowshape_turn_up_left_2"],"status":"paired","getters":["PlatformIcons.replyAll"]}
-{"catalog":"cupertino","icon":"reply_thick_solid","names":["reply_thick_solid","arrowshape_turn_up_left_2_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"reply_thick_solid","names":["reply_thick_solid","arrowshape_turn_up_left_2_fill"],"status":"paired","getters":["PlatformIcons.replyAllFill"]}
 {"catalog":"cupertino","icon":"share_up","names":["share_up"],"status":"leftOut","why":"Draws the same as square_arrow_up"}
 {"catalog":"cupertino","icon":"shuffle","names":["shuffle"],"status":"paired","getters":["PlatformIcons.shuffle"]}
 {"catalog":"cupertino","icon":"shuffle_medium","names":["shuffle_medium"],"status":"leftOut","why":"Draws the same as shuffle"}
@@ -2231,8 +2231,8 @@
 {"catalog":"cupertino","icon":"video_camera_solid","names":["video_camera_solid","videocam_fill"],"status":"paired","getters":["PlatformIcons.videoFill"]}
 {"catalog":"cupertino","icon":"switch_camera","names":["switch_camera","camera_rotate"],"status":"paired","getters":["PlatformIcons.switchCamera"]}
 {"catalog":"cupertino","icon":"switch_camera_solid","names":["switch_camera_solid","camera_rotate_fill"],"status":"paired","getters":["PlatformIcons.switchCameraFill"]}
-{"catalog":"cupertino","icon":"collections","names":["collections","rectangle_stack"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"collections_solid","names":["collections_solid","rectangle_stack_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"collections","names":["collections","rectangle_stack"],"status":"paired","getters":["PlatformIcons.album"]}
+{"catalog":"cupertino","icon":"collections_solid","names":["collections_solid","rectangle_stack_fill"],"status":"paired","getters":["PlatformIcons.albumFill"]}
 {"catalog":"cupertino","icon":"folder","names":["folder"],"status":"paired","getters":["PlatformIcons.folder"]}
 {"catalog":"cupertino","icon":"folder_solid","names":["folder_solid","folder_fill"],"status":"paired","getters":["PlatformIcons.folderFill"]}
 {"catalog":"cupertino","icon":"folder_open","names":["folder_open"],"status":"leftOut","why":"Draws the closed folder"}
@@ -2383,7 +2383,7 @@
 {"catalog":"cupertino","icon":"arrow_right_square_fill","names":["arrow_right_square_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrow_right_to_line","names":["arrow_right_to_line"],"status":"paired","getters":["PlatformGlyphs.arrowForwardToLine"]}
 {"catalog":"cupertino","icon":"arrow_right_to_line_alt","names":["arrow_right_to_line_alt"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"arrow_swap","names":["arrow_swap"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"arrow_swap","names":["arrow_swap"],"status":"paired","getters":["PlatformGlyphs.arrowTriangleheadSwap"]}
 {"catalog":"cupertino","icon":"arrow_turn_down_left","names":["arrow_turn_down_left"],"status":"paired","getters":["PlatformGlyphs.arrowTurnDownLeft"]}
 {"catalog":"cupertino","icon":"arrow_turn_down_right","names":["arrow_turn_down_right"],"status":"paired","getters":["PlatformGlyphs.arrowTurnDownRight"]}
 {"catalog":"cupertino","icon":"arrow_turn_left_down","names":["arrow_turn_left_down"],"status":"unpaired"}
@@ -2414,8 +2414,8 @@
 {"catalog":"cupertino","icon":"arrow_up_left_square","names":["arrow_up_left_square"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrow_up_left_square_fill","names":["arrow_up_left_square_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrow_up_right","names":["arrow_up_right"],"status":"paired","getters":["PlatformIcons.arrowUpRight"]}
-{"catalog":"cupertino","icon":"arrow_up_right_circle","names":["arrow_up_right_circle"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"arrow_up_right_circle_fill","names":["arrow_up_right_circle_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"arrow_up_right_circle","names":["arrow_up_right_circle"],"status":"paired","getters":["PlatformGlyphs.arrowUpRightCircle"]}
+{"catalog":"cupertino","icon":"arrow_up_right_circle_fill","names":["arrow_up_right_circle_fill"],"status":"paired","getters":["PlatformGlyphs.arrowUpRightCircleFill"]}
 {"catalog":"cupertino","icon":"arrow_up_right_diamond","names":["arrow_up_right_diamond"],"status":"paired","getters":["PlatformIcons.directions"]}
 {"catalog":"cupertino","icon":"arrow_up_right_diamond_fill","names":["arrow_up_right_diamond_fill"],"status":"paired","getters":["PlatformIcons.directionsFill"]}
 {"catalog":"cupertino","icon":"arrow_up_right_square","names":["arrow_up_right_square"],"status":"paired","getters":["PlatformIcons.openInNew"]}
@@ -2446,7 +2446,7 @@
 {"catalog":"cupertino","icon":"arrow_uturn_up_square_fill","names":["arrow_uturn_up_square_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrowshape_turn_up_left_circle","names":["arrowshape_turn_up_left_circle"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrowshape_turn_up_left_circle_fill","names":["arrowshape_turn_up_left_circle_fill"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"arrowshape_turn_up_left_fill","names":["arrowshape_turn_up_left_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"arrowshape_turn_up_left_fill","names":["arrowshape_turn_up_left_fill"],"status":"paired","getters":["PlatformIcons.replyFill"]}
 {"catalog":"cupertino","icon":"arrowshape_turn_up_right","names":["arrowshape_turn_up_right"],"status":"paired","getters":["PlatformIcons.forwardMessage"]}
 {"catalog":"cupertino","icon":"arrowshape_turn_up_right_circle","names":["arrowshape_turn_up_right_circle"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrowshape_turn_up_right_circle_fill","names":["arrowshape_turn_up_right_circle_fill"],"status":"unpaired"}
@@ -2464,10 +2464,10 @@
 {"catalog":"cupertino","icon":"arrowtriangle_left_square","names":["arrowtriangle_left_square"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrowtriangle_left_square_fill","names":["arrowtriangle_left_square_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrowtriangle_right","names":["arrowtriangle_right"],"status":"paired","getters":["PlatformGlyphs.arrowtriangleRight"]}
-{"catalog":"cupertino","icon":"arrowtriangle_right_circle","names":["arrowtriangle_right_circle"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"arrowtriangle_right_circle_fill","names":["arrowtriangle_right_circle_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"arrowtriangle_right_circle","names":["arrowtriangle_right_circle"],"status":"leftOut","why":"Draws the same as play_circle"}
+{"catalog":"cupertino","icon":"arrowtriangle_right_circle_fill","names":["arrowtriangle_right_circle_fill"],"status":"leftOut","why":"Draws the same as play_circle_fill"}
 {"catalog":"cupertino","icon":"arrowtriangle_right_fill","names":["arrowtriangle_right_fill"],"status":"paired","getters":["PlatformGlyphs.arrowtriangleRightFill"]}
-{"catalog":"cupertino","icon":"arrowtriangle_right_square","names":["arrowtriangle_right_square"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"arrowtriangle_right_square","names":["arrowtriangle_right_square"],"status":"paired","getters":["PlatformGlyphs.arrowtriangleRightSquare"]}
 {"catalog":"cupertino","icon":"arrowtriangle_right_square_fill","names":["arrowtriangle_right_square_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"arrowtriangle_up","names":["arrowtriangle_up"],"status":"paired","getters":["PlatformGlyphs.arrowtriangleUp"]}
 {"catalog":"cupertino","icon":"arrowtriangle_up_circle","names":["arrowtriangle_up_circle"],"status":"unpaired"}
@@ -2545,7 +2545,7 @@
 {"catalog":"cupertino","icon":"burst","names":["burst"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"burst_fill","names":["burst_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"calendar","names":["calendar"],"status":"paired","getters":["PlatformIcons.calendar"]}
-{"catalog":"cupertino","icon":"calendar_badge_minus","names":["calendar_badge_minus"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"calendar_badge_minus","names":["calendar_badge_minus"],"status":"paired","getters":["PlatformIcons.removeEvent"]}
 {"catalog":"cupertino","icon":"calendar_badge_plus","names":["calendar_badge_plus"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"calendar_circle","names":["calendar_circle"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"calendar_circle_fill","names":["calendar_circle_fill"],"status":"unpaired"}
@@ -2624,7 +2624,7 @@
 {"catalog":"cupertino","icon":"circle_grid_hex_fill","names":["circle_grid_hex_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"circle_lefthalf_fill","names":["circle_lefthalf_fill"],"status":"paired","getters":["PlatformIcons.contrast"]}
 {"catalog":"cupertino","icon":"circle_righthalf_fill","names":["circle_righthalf_fill"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"clear_fill","names":["clear_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"clear_fill","names":["clear_fill"],"status":"leftOut","why":"Draws the same as xmark_square_fill"}
 {"catalog":"cupertino","icon":"cloud","names":["cloud"],"status":"paired","getters":["PlatformIcons.cloud"]}
 {"catalog":"cupertino","icon":"cloud_bolt","names":["cloud_bolt"],"status":"paired","getters":["PlatformIcons.thunderstorm"]}
 {"catalog":"cupertino","icon":"cloud_bolt_fill","names":["cloud_bolt_fill"],"status":"paired","getters":["PlatformIcons.thunderstormFill"]}
@@ -2932,8 +2932,8 @@
 {"catalog":"cupertino","icon":"macwindow","names":["macwindow"],"status":"paired","getters":["PlatformGlyphs.macwindow"]}
 {"catalog":"cupertino","icon":"map","names":["map"],"status":"paired","getters":["PlatformIcons.map"]}
 {"catalog":"cupertino","icon":"map_fill","names":["map_fill"],"status":"paired","getters":["PlatformIcons.mapFill"]}
-{"catalog":"cupertino","icon":"map_pin","names":["map_pin"],"status":"paired","getters":["PlatformIcons.mapPin"]}
-{"catalog":"cupertino","icon":"map_pin_ellipse","names":["map_pin_ellipse"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"map_pin","names":["map_pin"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"map_pin_ellipse","names":["map_pin_ellipse"],"status":"paired","getters":["PlatformIcons.mapPin"]}
 {"catalog":"cupertino","icon":"map_pin_slash","names":["map_pin_slash"],"status":"paired","getters":["PlatformIcons.placeOff"]}
 {"catalog":"cupertino","icon":"memories","names":["memories"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"memories_badge_minus","names":["memories_badge_minus"],"status":"unpaired"}
@@ -2974,10 +2974,10 @@
 {"catalog":"cupertino","icon":"moon_zzz_fill","names":["moon_zzz_fill"],"status":"paired","getters":["PlatformIcons.sleepFill"]}
 {"catalog":"cupertino","icon":"move","names":["move"],"status":"paired","getters":["PlatformGlyphs.move"]}
 {"catalog":"cupertino","icon":"multiply","names":["multiply"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"multiply_circle","names":["multiply_circle"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"multiply_circle_fill","names":["multiply_circle_fill"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"multiply_square","names":["multiply_square"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"multiply_square_fill","names":["multiply_square_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"multiply_circle","names":["multiply_circle"],"status":"leftOut","why":"Draws the same as xmark_circle"}
+{"catalog":"cupertino","icon":"multiply_circle_fill","names":["multiply_circle_fill"],"status":"leftOut","why":"Draws the same as xmark_circle_fill"}
+{"catalog":"cupertino","icon":"multiply_square","names":["multiply_square"],"status":"leftOut","why":"Draws the same as xmark_square"}
+{"catalog":"cupertino","icon":"multiply_square_fill","names":["multiply_square_fill"],"status":"leftOut","why":"Draws the same as xmark_square_fill"}
 {"catalog":"cupertino","icon":"music_albums","names":["music_albums"],"status":"paired","getters":["PlatformIcons.musicLibrary"]}
 {"catalog":"cupertino","icon":"music_albums_fill","names":["music_albums_fill"],"status":"paired","getters":["PlatformIcons.musicLibraryFill"]}
 {"catalog":"cupertino","icon":"music_house","names":["music_house"],"status":"unpaired"}
@@ -3006,7 +3006,7 @@
 {"catalog":"cupertino","icon":"pencil_circle","names":["pencil_circle"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"pencil_circle_fill","names":["pencil_circle_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"pencil_ellipsis_rectangle","names":["pencil_ellipsis_rectangle"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"pencil_outline","names":["pencil_outline"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"pencil_outline","names":["pencil_outline"],"status":"paired","getters":["PlatformIcons.draw"]}
 {"catalog":"cupertino","icon":"pencil_slash","names":["pencil_slash"],"status":"paired","getters":["PlatformIcons.editOff"]}
 {"catalog":"cupertino","icon":"percent","names":["percent"],"status":"paired","getters":["PlatformIcons.percent"]}
 {"catalog":"cupertino","icon":"person_2","names":["person_2"],"status":"paired","getters":["PlatformIcons.people"]}
@@ -3100,8 +3100,8 @@
 {"catalog":"cupertino","icon":"question_diamond_fill","names":["question_diamond_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"question_square","names":["question_square"],"status":"paired","getters":["PlatformGlyphs.questionSquare"]}
 {"catalog":"cupertino","icon":"question_square_fill","names":["question_square_fill"],"status":"paired","getters":["PlatformGlyphs.questionSquareFill"]}
-{"catalog":"cupertino","icon":"quote_bubble","names":["quote_bubble"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"quote_bubble_fill","names":["quote_bubble_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"quote_bubble","names":["quote_bubble"],"status":"paired","getters":["PlatformIcons.lyrics"]}
+{"catalog":"cupertino","icon":"quote_bubble_fill","names":["quote_bubble_fill"],"status":"paired","getters":["PlatformIcons.lyricsFill"]}
 {"catalog":"cupertino","icon":"radiowaves_left","names":["radiowaves_left"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"radiowaves_right","names":["radiowaves_right"],"status":"paired","getters":["PlatformIcons.contactless"]}
 {"catalog":"cupertino","icon":"rays","names":["rays"],"status":"unpaired"}
@@ -3129,7 +3129,7 @@
 {"catalog":"cupertino","icon":"rectangle_grid_3x2_fill","names":["rectangle_grid_3x2_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"rectangle_on_rectangle","names":["rectangle_on_rectangle"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"rectangle_on_rectangle_angled","names":["rectangle_on_rectangle_angled"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"rectangle_paperclip","names":["rectangle_paperclip"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"rectangle_paperclip","names":["rectangle_paperclip"],"status":"paired","getters":["PlatformIcons.attachedFile"]}
 {"catalog":"cupertino","icon":"rectangle_split_3x1","names":["rectangle_split_3x1"],"status":"paired","getters":["PlatformGlyphs.rectangleSplit3x1"]}
 {"catalog":"cupertino","icon":"rectangle_split_3x1_fill","names":["rectangle_split_3x1_fill"],"status":"paired","getters":["PlatformGlyphs.rectangleSplit3x1Fill"]}
 {"catalog":"cupertino","icon":"rectangle_split_3x3","names":["rectangle_split_3x3"],"status":"paired","getters":["PlatformGlyphs.rectangleSplit3x3"]}
@@ -3209,8 +3209,8 @@
 {"catalog":"cupertino","icon":"speaker_zzz_fill_rtl","names":["speaker_zzz_fill_rtl"],"status":"leftOut","why":"speaker_zzz_fill's right-to-left drawing"}
 {"catalog":"cupertino","icon":"speaker_zzz_rtl","names":["speaker_zzz_rtl"],"status":"leftOut","why":"speaker_zzz's right-to-left drawing"}
 {"catalog":"cupertino","icon":"speedometer","names":["speedometer"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"sportscourt","names":["sportscourt"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"sportscourt_fill","names":["sportscourt_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"sportscourt","names":["sportscourt"],"status":"paired","getters":["PlatformIcons.sports"]}
+{"catalog":"cupertino","icon":"sportscourt_fill","names":["sportscourt_fill"],"status":"paired","getters":["PlatformIcons.sportsFill"]}
 {"catalog":"cupertino","icon":"square","names":["square"],"status":"paired","getters":["PlatformGlyphs.square"]}
 {"catalog":"cupertino","icon":"square_arrow_down","names":["square_arrow_down"],"status":"paired","getters":["PlatformIcons.download","PlatformGlyphs.squareAndArrowDown"]}
 {"catalog":"cupertino","icon":"square_arrow_down_fill","names":["square_arrow_down_fill"],"status":"paired","getters":["PlatformIcons.downloadFill"]}
@@ -3242,7 +3242,7 @@
 {"catalog":"cupertino","icon":"square_list","names":["square_list"],"status":"paired","getters":["PlatformIcons.list"]}
 {"catalog":"cupertino","icon":"square_list_fill","names":["square_list_fill"],"status":"paired","getters":["PlatformIcons.listFill"]}
 {"catalog":"cupertino","icon":"square_on_circle","names":["square_on_circle"],"status":"paired","getters":["PlatformIcons.category"]}
-{"catalog":"cupertino","icon":"square_on_square","names":["square_on_square"],"status":"paired","getters":["PlatformGlyphs.squareOnSquare"]}
+{"catalog":"cupertino","icon":"square_on_square","names":["square_on_square"],"status":"paired","getters":["PlatformIcons.tabs","PlatformGlyphs.squareOnSquare"]}
 {"catalog":"cupertino","icon":"square_righthalf_fill","names":["square_righthalf_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"square_split_1x2","names":["square_split_1x2"],"status":"paired","getters":["PlatformGlyphs.squareSplit1x2"]}
 {"catalog":"cupertino","icon":"square_split_1x2_fill","names":["square_split_1x2_fill"],"status":"paired","getters":["PlatformGlyphs.squareSplit1x2Fill"]}
@@ -3256,8 +3256,8 @@
 {"catalog":"cupertino","icon":"square_stack_3d_down_right_fill","names":["square_stack_3d_down_right_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"square_stack_3d_up","names":["square_stack_3d_up"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"square_stack_3d_up_fill","names":["square_stack_3d_up_fill"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"square_stack_3d_up_slash","names":["square_stack_3d_up_slash"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"square_stack_3d_up_slash_fill","names":["square_stack_3d_up_slash_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"square_stack_3d_up_slash","names":["square_stack_3d_up_slash"],"status":"paired","getters":["PlatformIcons.layersOff"]}
+{"catalog":"cupertino","icon":"square_stack_3d_up_slash_fill","names":["square_stack_3d_up_slash_fill"],"status":"paired","getters":["PlatformIcons.layersOffFill"]}
 {"catalog":"cupertino","icon":"square_stack_fill","names":["square_stack_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"squares_below_rectangle","names":["squares_below_rectangle"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"star","names":["star"],"status":"paired","getters":["PlatformIcons.star"]}
@@ -3280,8 +3280,8 @@
 {"catalog":"cupertino","icon":"suit_club_fill","names":["suit_club_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"suit_diamond","names":["suit_diamond"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"suit_diamond_fill","names":["suit_diamond_fill"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"suit_heart","names":["suit_heart"],"status":"unpaired"}
-{"catalog":"cupertino","icon":"suit_heart_fill","names":["suit_heart_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"suit_heart","names":["suit_heart"],"status":"leftOut","why":"Draws the same as heart"}
+{"catalog":"cupertino","icon":"suit_heart_fill","names":["suit_heart_fill"],"status":"leftOut","why":"Draws the same as heart_fill"}
 {"catalog":"cupertino","icon":"suit_spade","names":["suit_spade"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"suit_spade_fill","names":["suit_spade_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"sum","names":["sum"],"status":"paired","getters":["PlatformIcons.sum"]}
@@ -3294,7 +3294,7 @@
 {"catalog":"cupertino","icon":"sunrise","names":["sunrise"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"sunrise_fill","names":["sunrise_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"sunset","names":["sunset"],"status":"paired","getters":["PlatformIcons.sunset"]}
-{"catalog":"cupertino","icon":"sunset_fill","names":["sunset_fill"],"status":"unpaired"}
+{"catalog":"cupertino","icon":"sunset_fill","names":["sunset_fill"],"status":"paired","getters":["PlatformIcons.sunsetFill"]}
 {"catalog":"cupertino","icon":"t_bubble","names":["t_bubble"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"t_bubble_fill","names":["t_bubble_fill"],"status":"unpaired"}
 {"catalog":"cupertino","icon":"table","names":["table"],"status":"paired","getters":["PlatformIcons.table"]}

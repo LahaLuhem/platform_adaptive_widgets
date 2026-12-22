@@ -93,6 +93,18 @@ abstract final class PlatformIcons {
     ),
   };
 
+  /// [Icons.photo_album_outlined] on Material, [CupertinoIcons.rectangle_stack] on Cupertino.
+  static IconData get album => switch (designLanguage) {
+    .material => Icons.photo_album_outlined,
+    .cupertino => CupertinoIcons.rectangle_stack,
+  };
+
+  /// [Icons.photo_album] on Material, [CupertinoIcons.rectangle_stack_fill] on Cupertino.
+  static IconData get albumFill => switch (designLanguage) {
+    .material => Icons.photo_album,
+    .cupertino => CupertinoIcons.rectangle_stack_fill,
+  };
+
   /// [Icons.how_to_reg_outlined] on Material, [CupertinoIcons.person_crop_circle_badge_checkmark] on
   /// Cupertino.
   static IconData get approvePerson => switch (designLanguage) {
@@ -421,10 +433,22 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.location_slash,
   };
 
-  /// [Icons.pin_drop_outlined] on Material, [CupertinoIcons.map_pin] on Cupertino.
+  /// [Icons.lyrics_outlined] on Material, [CupertinoIcons.quote_bubble] on Cupertino.
+  static IconData get lyrics => switch (designLanguage) {
+    .material => Icons.lyrics_outlined,
+    .cupertino => CupertinoIcons.quote_bubble,
+  };
+
+  /// [Icons.lyrics] on Material, [CupertinoIcons.quote_bubble_fill] on Cupertino.
+  static IconData get lyricsFill => switch (designLanguage) {
+    .material => Icons.lyrics,
+    .cupertino => CupertinoIcons.quote_bubble_fill,
+  };
+
+  /// [Icons.pin_drop_outlined] on Material, [CupertinoIcons.map_pin_ellipse] on Cupertino.
   static IconData get mapPin => switch (designLanguage) {
     .material => Icons.pin_drop_outlined,
-    .cupertino => CupertinoIcons.map_pin,
+    .cupertino => CupertinoIcons.map_pin_ellipse,
   };
 
   /// [Icons.movie_outlined] on Material, [CupertinoIcons.film] on Cupertino.
@@ -528,6 +552,18 @@ abstract final class PlatformIcons {
   static IconData get quote => switch (designLanguage) {
     .material => Icons.format_quote_outlined,
     .cupertino => CupertinoIcons.text_quote,
+  };
+
+  /// [Icons.event_busy_outlined] on Material, [CupertinoIcons.calendar_badge_minus] on Cupertino. Mirrored
+  /// in right-to-left on Cupertino.
+  static IconData get removeEvent => switch (designLanguage) {
+    .material => Icons.event_busy_outlined,
+    .cupertino => const IconData(
+      0xf5b1,
+      fontFamily: CupertinoIcons.iconFont,
+      fontPackage: CupertinoIcons.iconFontPackage,
+      matchTextDirection: true,
+    ),
   };
 
   /// [Icons.playlist_remove_outlined] on Material, [CupertinoIcons.text_badge_xmark] on Cupertino. Mirrored
@@ -637,6 +673,20 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.textformat_abc_dottedunderline,
   };
 
+  /// [Icons.sports_outlined] on Material, [CupertinoIcons.sportscourt] on Cupertino.
+  ///
+  /// Material draws no outline whistle, so both its getters are solid.
+  static IconData get sports => switch (designLanguage) {
+    .material => Icons.sports_outlined,
+    .cupertino => CupertinoIcons.sportscourt,
+  };
+
+  /// [Icons.sports] on Material, [CupertinoIcons.sportscourt_fill] on Cupertino.
+  static IconData get sportsFill => switch (designLanguage) {
+    .material => Icons.sports,
+    .cupertino => CupertinoIcons.sportscourt_fill,
+  };
+
   /// [Icons.subtitles_outlined] on Material, [CupertinoIcons.captions_bubble] on Cupertino. Mirrored
   /// in right-to-left on Cupertino.
   static IconData get subtitles => switch (designLanguage) {
@@ -659,6 +709,12 @@ abstract final class PlatformIcons {
       fontPackage: CupertinoIcons.iconFontPackage,
       matchTextDirection: true,
     ),
+  };
+
+  /// [Icons.tab_outlined] on Material, [CupertinoIcons.square_on_square] on Cupertino.
+  static IconData get tabs => switch (designLanguage) {
+    .material => Icons.tab_outlined,
+    .cupertino => CupertinoIcons.square_on_square,
   };
 
   /// [Icons.format_size_outlined] on Material, [CupertinoIcons.textformat_size] on Cupertino.
@@ -1116,6 +1172,12 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.at,
   };
 
+  /// [Icons.file_present_outlined] on Material, [CupertinoIcons.rectangle_paperclip] on Cupertino.
+  static IconData get attachedFile => switch (designLanguage) {
+    .material => Icons.file_present_outlined,
+    .cupertino => CupertinoIcons.rectangle_paperclip,
+  };
+
   /// [Icons.backspace_outlined] on Material, [CupertinoIcons.delete_left] on Cupertino. Mirrored in
   /// right-to-left on both looks.
   static IconData get backspace => switch (designLanguage) {
@@ -1564,6 +1626,12 @@ abstract final class PlatformIcons {
     .cupertino => CupertinoIcons.arrow_down_circle_fill,
   };
 
+  /// [Icons.draw_outlined] on Material, [CupertinoIcons.pencil_outline] on Cupertino.
+  static IconData get draw => switch (designLanguage) {
+    .material => Icons.draw_outlined,
+    .cupertino => CupertinoIcons.pencil_outline,
+  };
+
   /// [Icons.edit_outlined] on Material, [CupertinoIcons.pen] on Cupertino.
   static IconData get edit => switch (designLanguage) {
     .material => Icons.edit_outlined,
@@ -1969,6 +2037,18 @@ abstract final class PlatformIcons {
   static IconData get layersFill => switch (designLanguage) {
     .material => Icons.layers,
     .cupertino => CupertinoIcons.layers_fill,
+  };
+
+  /// [Icons.layers_clear_outlined] on Material, [CupertinoIcons.square_stack_3d_up_slash] on Cupertino.
+  static IconData get layersOff => switch (designLanguage) {
+    .material => Icons.layers_clear_outlined,
+    .cupertino => CupertinoIcons.square_stack_3d_up_slash,
+  };
+
+  /// [Icons.layers_clear] on Material, [CupertinoIcons.square_stack_3d_up_slash_fill] on Cupertino.
+  static IconData get layersOffFill => switch (designLanguage) {
+    .material => Icons.layers_clear,
+    .cupertino => CupertinoIcons.square_stack_3d_up_slash_fill,
   };
 
   /// [Icons.lightbulb_outline] on Material, [CupertinoIcons.lightbulb] on Cupertino.
@@ -2547,6 +2627,8 @@ abstract final class PlatformIcons {
 
   /// [Icons.reply_outlined] on Material, [CupertinoIcons.arrowshape_turn_up_left] on Cupertino. Mirrored
   /// in right-to-left on both looks.
+  ///
+  /// Material draws no outline reply arrow, so both its getters are solid.
   static IconData get reply => switch (designLanguage) {
     .material => Icons.reply_outlined,
     .cupertino => const IconData(
@@ -2557,12 +2639,38 @@ abstract final class PlatformIcons {
     ),
   };
 
+  /// [Icons.reply] on Material, [CupertinoIcons.arrowshape_turn_up_left_fill] on Cupertino. Mirrored
+  /// in right-to-left on both looks.
+  static IconData get replyFill => switch (designLanguage) {
+    .material => Icons.reply,
+    .cupertino => const IconData(
+      0xf555,
+      fontFamily: CupertinoIcons.iconFont,
+      fontPackage: CupertinoIcons.iconFontPackage,
+      matchTextDirection: true,
+    ),
+  };
+
   /// [Icons.reply_all_outlined] on Material, [CupertinoIcons.arrowshape_turn_up_left_2] on Cupertino.
   /// Mirrored in right-to-left on both looks.
+  ///
+  /// Material draws no outline reply arrow, so both its getters are solid.
   static IconData get replyAll => switch (designLanguage) {
     .material => Icons.reply_all_outlined,
     .cupertino => const IconData(
       0xf21d,
+      fontFamily: CupertinoIcons.iconFont,
+      fontPackage: CupertinoIcons.iconFontPackage,
+      matchTextDirection: true,
+    ),
+  };
+
+  /// [Icons.reply_all] on Material, [CupertinoIcons.arrowshape_turn_up_left_2_fill] on Cupertino. Mirrored
+  /// in right-to-left on both looks.
+  static IconData get replyAllFill => switch (designLanguage) {
+    .material => Icons.reply_all,
+    .cupertino => const IconData(
+      0xf21e,
       fontFamily: CupertinoIcons.iconFont,
       fontPackage: CupertinoIcons.iconFontPackage,
       matchTextDirection: true,
@@ -2895,10 +3003,16 @@ abstract final class PlatformIcons {
 
   /// [Icons.wb_twilight_outlined] on Material, [CupertinoIcons.sunset] on Cupertino.
   ///
-  /// Material draws no outline sunset.
+  /// Material draws no outline sunset, so both its getters are solid.
   static IconData get sunset => switch (designLanguage) {
     .material => Icons.wb_twilight_outlined,
     .cupertino => CupertinoIcons.sunset,
+  };
+
+  /// [Icons.wb_twilight] on Material, [CupertinoIcons.sunset_fill] on Cupertino.
+  static IconData get sunsetFill => switch (designLanguage) {
+    .material => Icons.wb_twilight,
+    .cupertino => CupertinoIcons.sunset_fill,
   };
 
   /// [Icons.cameraswitch_outlined] on Material, [CupertinoIcons.camera_rotate] on Cupertino.

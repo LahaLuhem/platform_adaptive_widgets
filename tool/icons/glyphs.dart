@@ -84,6 +84,11 @@ const glyphs = {
     rtl: .fixed,
     fill: (Icons.change_circle, CupertinoIcons.arrow_2_circlepath_circle_fill),
   ),
+  'arrowTriangleheadSwap': IconPair(
+    Icons.swap_calls_outlined,
+    CupertinoIcons.arrow_swap,
+    rtl: .fixed,
+  ),
   'arrowtriangleLeft': IconPair(
     Icons.arrow_left_outlined,
     CupertinoIcons.arrowtriangle_left,
@@ -97,6 +102,11 @@ const glyphs = {
     rtl: .fixed,
     fill: (Icons.arrow_right, CupertinoIcons.arrowtriangle_right_fill),
     note: 'Material draws no outline triangle, so both its getters are solid.',
+  ),
+  'arrowtriangleRightSquare': IconPair(
+    Icons.slideshow_outlined,
+    CupertinoIcons.arrowtriangle_right_square,
+    rtl: .fixed,
   ),
   'arrowtriangleUp': IconPair(
     Icons.arrow_drop_up_outlined,
@@ -132,6 +142,12 @@ const glyphs = {
     CupertinoIcons.arrow_up_circle,
     rtl: .fixed,
   ),
+  'arrowUpRightCircle': IconPair(
+    Icons.outbound_outlined,
+    CupertinoIcons.arrow_up_right_circle,
+    rtl: .fixed,
+    fill: (Icons.outbound, CupertinoIcons.arrow_up_right_circle_fill),
+  ),
   'arrowUpToLine': IconPair(
     Icons.vertical_align_top_outlined,
     CupertinoIcons.arrow_up_to_line,
@@ -154,6 +170,7 @@ const glyphs = {
     rtl: .fixed,
     fill: (Icons.offline_bolt, CupertinoIcons.bolt_circle_fill),
   ),
+  'book': IconPair(Icons.menu_book_outlined, CupertinoIcons.book, rtl: .mirroredOnMaterial),
   'bubbleLeft': IconPair(
     Icons.chat_bubble_outline,
     CupertinoIcons.bubble_left,
@@ -482,10 +499,11 @@ const glyphs = {
   'snowflake': IconPair(Icons.ac_unit_outlined, CupertinoIcons.snow, rtl: .fixed),
   'sparkles': IconPair(Icons.auto_awesome_outlined, CupertinoIcons.sparkles, rtl: .fixed),
   'square': IconPair(
-    Icons.square_outlined,
+    Icons.check_box_outline_blank_outlined,
     CupertinoIcons.square,
     rtl: .fixed,
-    fill: (Icons.square, CupertinoIcons.square_fill),
+    fill: (Icons.square_rounded, CupertinoIcons.square_fill),
+    note: "Its filled twin is Material's rounded style, since the default has sharp corners.",
   ),
   'squareAndArrowDown': IconPair(
     Icons.save_alt_outlined,
