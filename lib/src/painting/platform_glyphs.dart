@@ -473,6 +473,18 @@ abstract final class PlatformGlyphs {
     .cupertino => CupertinoIcons.rectangle_dock,
   };
 
+  /// [Icons.monetization_on_outlined] on Material, [CupertinoIcons.money_dollar_circle] on Cupertino.
+  static IconData get dollarsignCircle => switch (designLanguage) {
+    .material => Icons.monetization_on_outlined,
+    .cupertino => CupertinoIcons.money_dollar_circle,
+  };
+
+  /// [Icons.monetization_on] on Material, [CupertinoIcons.money_dollar_circle_fill] on Cupertino.
+  static IconData get dollarsignCircleFill => switch (designLanguage) {
+    .material => Icons.monetization_on,
+    .cupertino => CupertinoIcons.money_dollar_circle_fill,
+  };
+
   /// [Icons.sensors_outlined] on Material, [CupertinoIcons.dot_radiowaves_left_right] on Cupertino.
   static IconData get dotRadiowavesLeftAndRight => switch (designLanguage) {
     .material => Icons.sensors_outlined,
@@ -525,6 +537,12 @@ abstract final class PlatformGlyphs {
   static IconData get ellipsisVertical => switch (designLanguage) {
     .material => Icons.more_vert_outlined,
     .cupertino => CupertinoIcons.ellipsis_vertical,
+  };
+
+  /// [Icons.drag_handle_outlined] on Material, [CupertinoIcons.equal] on Cupertino.
+  static IconData get equal => switch (designLanguage) {
+    .material => Icons.drag_handle_outlined,
+    .cupertino => CupertinoIcons.equal,
   };
 
   /// [Icons.priority_high_outlined] on Material, [CupertinoIcons.exclamationmark] on Cupertino.
@@ -612,6 +630,18 @@ abstract final class PlatformGlyphs {
     .cupertino => CupertinoIcons.largecircle_fill_circle,
   };
 
+  /// [Icons.list_outlined] on Material, [CupertinoIcons.list_dash] on Cupertino. Mirrored in right-to-left
+  /// on both looks.
+  static IconData get listDash => switch (designLanguage) {
+    .material => Icons.list_outlined,
+    .cupertino => const IconData(
+      0xf6eb,
+      fontFamily: CupertinoIcons.iconFont,
+      fontPackage: CupertinoIcons.iconFontPackage,
+      matchTextDirection: true,
+    ),
+  };
+
   /// [Icons.near_me_outlined] on Material, [CupertinoIcons.location] on Cupertino.
   static IconData get location => switch (designLanguage) {
     .material => Icons.near_me_outlined,
@@ -646,6 +676,12 @@ abstract final class PlatformGlyphs {
   static IconData get locationSlashFill => switch (designLanguage) {
     .material => Icons.near_me_disabled,
     .cupertino => CupertinoIcons.location_slash_fill,
+  };
+
+  /// [Icons.lock_reset_outlined] on Material, [CupertinoIcons.lock_rotation] on Cupertino.
+  static IconData get lockRotation => switch (designLanguage) {
+    .material => Icons.lock_reset_outlined,
+    .cupertino => CupertinoIcons.lock_rotation,
   };
 
   /// [Icons.no_encryption_outlined] on Material, [CupertinoIcons.lock_slash] on Cupertino.
@@ -1016,6 +1052,18 @@ abstract final class PlatformGlyphs {
     .cupertino => CupertinoIcons.square_on_square,
   };
 
+  /// [Icons.view_stream_outlined] on Material, [CupertinoIcons.square_split_1x2] on Cupertino.
+  static IconData get squareSplit1x2 => switch (designLanguage) {
+    .material => Icons.view_stream_outlined,
+    .cupertino => CupertinoIcons.square_split_1x2,
+  };
+
+  /// [Icons.view_stream] on Material, [CupertinoIcons.square_split_1x2_fill] on Cupertino.
+  static IconData get squareSplit1x2Fill => switch (designLanguage) {
+    .material => Icons.view_stream,
+    .cupertino => CupertinoIcons.square_split_1x2_fill,
+  };
+
   /// [Icons.window_outlined] on Material, [CupertinoIcons.square_split_2x2] on Cupertino.
   static IconData get squareSplit2x2 => switch (designLanguage) {
     .material => Icons.window_outlined,
@@ -1080,6 +1128,18 @@ abstract final class PlatformGlyphs {
   static IconData get textformatCharacters => switch (designLanguage) {
     .material => Icons.abc_outlined,
     .cupertino => CupertinoIcons.textformat_abc,
+  };
+
+  /// [Icons.subject_outlined] on Material, [CupertinoIcons.text_justifyleft] on Cupertino. Mirrored
+  /// in right-to-left on both looks.
+  static IconData get textJustifyLeading => switch (designLanguage) {
+    .material => Icons.subject_outlined,
+    .cupertino => const IconData(
+      0xf858,
+      fontFamily: CupertinoIcons.iconFont,
+      fontPackage: CupertinoIcons.iconFontPackage,
+      matchTextDirection: true,
+    ),
   };
 
   /// [Icons.change_history_outlined] on Material, [CupertinoIcons.triangle] on Cupertino.

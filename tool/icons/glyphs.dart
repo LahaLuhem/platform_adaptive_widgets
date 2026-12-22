@@ -240,6 +240,12 @@ const glyphs = {
     CupertinoIcons.rectangle_dock,
     rtl: .fixed,
   ),
+  'dollarsignCircle': IconPair(
+    Icons.monetization_on_outlined,
+    CupertinoIcons.money_dollar_circle,
+    rtl: .fixed,
+    fill: (Icons.monetization_on, CupertinoIcons.money_dollar_circle_fill),
+  ),
   'dotRadiowavesLeftAndRight': IconPair(
     Icons.sensors_outlined,
     CupertinoIcons.dot_radiowaves_left_right,
@@ -263,6 +269,7 @@ const glyphs = {
     CupertinoIcons.ellipsis_vertical,
     rtl: .fixed,
   ),
+  'equal': IconPair(Icons.drag_handle_outlined, CupertinoIcons.equal, rtl: .fixed),
   'exclamationmark': IconPair(
     Icons.priority_high_outlined,
     CupertinoIcons.exclamationmark,
@@ -309,6 +316,7 @@ const glyphs = {
     CupertinoIcons.largecircle_fill_circle,
     rtl: .fixed,
   ),
+  'listDash': IconPair(Icons.list_outlined, CupertinoIcons.list_dash, rtl: .mirrored),
   'location': IconPair(
     Icons.near_me_outlined,
     CupertinoIcons.location,
@@ -327,6 +335,7 @@ const glyphs = {
     rtl: .fixed,
     fill: (Icons.near_me_disabled, CupertinoIcons.location_slash_fill),
   ),
+  'lockRotation': IconPair(Icons.lock_reset_outlined, CupertinoIcons.lock_rotation, rtl: .fixed),
   'lockSlash': IconPair(
     Icons.no_encryption_outlined,
     CupertinoIcons.lock_slash,
@@ -499,6 +508,12 @@ const glyphs = {
     CupertinoIcons.square_on_square,
     rtl: .fixed,
   ),
+  'squareSplit1x2': IconPair(
+    Icons.view_stream_outlined,
+    CupertinoIcons.square_split_1x2,
+    rtl: .fixed,
+    fill: (Icons.view_stream, CupertinoIcons.square_split_1x2_fill),
+  ),
   'squareSplit2x2': IconPair(
     Icons.window_outlined,
     CupertinoIcons.square_split_2x2,
@@ -524,6 +539,11 @@ const glyphs = {
     fill: (Icons.chat, CupertinoIcons.text_bubble_fill),
   ),
   'textformatCharacters': IconPair(Icons.abc_outlined, CupertinoIcons.textformat_abc, rtl: .fixed),
+  'textJustifyLeading': IconPair(
+    Icons.subject_outlined,
+    CupertinoIcons.text_justifyleft,
+    rtl: .mirrored,
+  ),
   'triangle': IconPair(Icons.change_history_outlined, CupertinoIcons.triangle, rtl: .fixed),
   'viewfinder': IconPair(Icons.center_focus_weak_outlined, CupertinoIcons.viewfinder, rtl: .fixed),
   'waveform': IconPair(Icons.graphic_eq_outlined, CupertinoIcons.waveform, rtl: .fixed),

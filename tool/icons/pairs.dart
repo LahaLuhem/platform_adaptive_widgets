@@ -37,6 +37,11 @@ const pairs = {
     rtl: .fixed,
     fill: (Icons.archive, CupertinoIcons.archivebox_fill),
   ),
+  'addedToPlaylist': IconPair(
+    Icons.playlist_add_check_outlined,
+    CupertinoIcons.text_badge_checkmark,
+    rtl: .mirrored,
+  ),
   'addToPlaylist': IconPair(
     Icons.playlist_add_outlined,
     CupertinoIcons.text_badge_plus,
@@ -107,6 +112,12 @@ const pairs = {
     rtl: .fixed,
     note: 'Cupertino draws no outline buildings.',
   ),
+  'deleteFolder': IconPair(
+    Icons.folder_delete_outlined,
+    CupertinoIcons.folder_badge_minus,
+    rtl: .fixed,
+    fill: (Icons.folder_delete, CupertinoIcons.folder_fill_badge_minus),
+  ),
   'download': IconPair(
     Icons.download_outlined,
     CupertinoIcons.square_arrow_down,
@@ -146,6 +157,16 @@ const pairs = {
     fill: (Icons.card_giftcard, CupertinoIcons.gift_fill),
   ),
   'hearing': IconPair(Icons.hearing_outlined, CupertinoIcons.ear, rtl: .fixed),
+  'heartRate': IconPair(
+    Icons.monitor_heart_outlined,
+    CupertinoIcons.waveform_path_ecg,
+    rtl: .fixed,
+  ),
+  'hierarchy': IconPair(
+    Icons.account_tree_outlined,
+    CupertinoIcons.list_bullet_indent,
+    rtl: .mirroredOnCupertino,
+  ),
   'hotspot': IconPair(Icons.wifi_tethering_outlined, CupertinoIcons.personalhotspot, rtl: .fixed),
   'hurricane': IconPair(Icons.cyclone_outlined, CupertinoIcons.hurricane, rtl: .fixed),
   'incomingCall': IconPair(
@@ -159,6 +180,12 @@ const pairs = {
     rtl: .fixed,
     fill: (Icons.dialpad, CupertinoIcons.circle_grid_3x3_fill),
     note: 'Material draws no outline keypad, so both its getters are solid.',
+  ),
+  'lineChart': IconPair(
+    Icons.show_chart_outlined,
+    CupertinoIcons.graph_square,
+    rtl: .mirrored,
+    note: "Cupertino's isn't an SF Symbol, so it mirrors like Apple's line charts.",
   ),
   'location': IconPair(
     Icons.my_location_outlined,
@@ -196,6 +223,13 @@ const pairs = {
     CupertinoIcons.phone_arrow_up_right,
     rtl: .mirroredOnMaterial,
   ),
+  'package': IconPair(
+    Icons.inventory_2_outlined,
+    CupertinoIcons.cube_box,
+    rtl: .fixed,
+    fill: (Icons.inventory_2, CupertinoIcons.cube_box_fill),
+  ),
+  'placeOff': IconPair(Icons.location_off_outlined, CupertinoIcons.map_pin_slash, rtl: .fixed),
   'playLast': IconPair(
     Icons.add_to_queue_outlined,
     CupertinoIcons.text_append,
@@ -207,6 +241,11 @@ const pairs = {
     rtl: .mirroredOnCupertino,
   ),
   'quote': IconPair(Icons.format_quote_outlined, CupertinoIcons.text_quote, rtl: .fixed),
+  'removeFromPlaylist': IconPair(
+    Icons.playlist_remove_outlined,
+    CupertinoIcons.text_badge_xmark,
+    rtl: .mirroredOnCupertino,
+  ),
   'rotateLeft': IconPair(
     Icons.rotate_left_outlined,
     CupertinoIcons.rotate_left,
@@ -226,6 +265,12 @@ const pairs = {
     CupertinoIcons.lock_rotation,
     rtl: .fixed,
   ),
+  'rotationUnlocked': IconPair(
+    Icons.screen_rotation_outlined,
+    CupertinoIcons.lock_rotation_open,
+    rtl: .fixed,
+  ),
+  'security': IconPair(Icons.security_outlined, CupertinoIcons.lock_shield, rtl: .fixed),
   'signOut': IconPair(Icons.logout_outlined, CupertinoIcons.square_arrow_left, rtl: .mirrored),
   'sleep': IconPair(
     Icons.bedtime_outlined,
@@ -234,6 +279,7 @@ const pairs = {
     fill: (Icons.bedtime, CupertinoIcons.moon_zzz_fill),
   ),
   'slowMotion': IconPair(Icons.slow_motion_video_outlined, CupertinoIcons.slowmo, rtl: .fixed),
+  'snooze': IconPair(Icons.snooze_outlined, CupertinoIcons.zzz, rtl: .fixed),
   'sort': IconPair(Icons.sort_outlined, CupertinoIcons.sort_down, rtl: .mirroredOnMaterial),
   'spellCheck': IconPair(
     Icons.spellcheck_outlined,
@@ -396,6 +442,12 @@ const pairs = {
     CupertinoIcons.cart_badge_plus,
     rtl: .mirroredOnCupertino,
   ),
+  'allApps': IconPair(
+    Icons.apps_outlined,
+    CupertinoIcons.square_grid_4x3_fill,
+    rtl: .fixed,
+    note: 'Neither look draws an outline app grid.',
+  ),
   'allInboxes': IconPair(
     Icons.all_inbox_outlined,
     CupertinoIcons.tray_2,
@@ -414,6 +466,7 @@ const pairs = {
   'arrowUp': IconPair(Icons.arrow_upward_outlined, CupertinoIcons.arrow_up, rtl: .fixed),
   'arrowUpLeft': IconPair(Icons.north_west_outlined, CupertinoIcons.arrow_up_left, rtl: .fixed),
   'arrowUpRight': IconPair(Icons.north_east_outlined, CupertinoIcons.arrow_up_right, rtl: .fixed),
+  'article': IconPair(Icons.article_outlined, CupertinoIcons.doc_plaintext, rtl: .mirrored),
   'at': IconPair(Icons.alternate_email_outlined, CupertinoIcons.at, rtl: .fixed),
   'backspace': IconPair(
     Icons.backspace_outlined,
@@ -535,6 +588,8 @@ const pairs = {
     fill: (Icons.explore, CupertinoIcons.compass_fill),
     aliases: {'explore'},
   ),
+  'compost': IconPair(Icons.compost_outlined, CupertinoIcons.leaf_arrow_circlepath, rtl: .fixed),
+  'contactless': IconPair(Icons.contactless_outlined, CupertinoIcons.radiowaves_right, rtl: .fixed),
   'contactPage': IconPair(
     Icons.contact_page_outlined,
     CupertinoIcons.doc_person,
@@ -561,6 +616,12 @@ const pairs = {
   ),
   'crop': IconPair(Icons.crop_outlined, CupertinoIcons.crop, rtl: .fixed),
   'cropRotate': IconPair(Icons.crop_rotate_outlined, CupertinoIcons.crop_rotate, rtl: .fixed),
+  'dashboard': IconPair(
+    Icons.dashboard_outlined,
+    CupertinoIcons.rectangle_3_offgrid,
+    rtl: .fixed,
+    fill: (Icons.dashboard, CupertinoIcons.rectangle_3_offgrid_fill),
+  ),
   'deleteForever': IconPair(
     Icons.delete_forever_outlined,
     CupertinoIcons.bin_xmark,
@@ -581,6 +642,12 @@ const pairs = {
     fill: (Icons.insert_drive_file, CupertinoIcons.doc_fill),
   ),
   'dollar': IconPair(Icons.attach_money_outlined, CupertinoIcons.money_dollar, rtl: .fixed),
+  'downloadForOffline': IconPair(
+    Icons.download_for_offline_outlined,
+    CupertinoIcons.arrow_down_circle,
+    rtl: .fixed,
+    fill: (Icons.download_for_offline, CupertinoIcons.arrow_down_circle_fill),
+  ),
   'edit': IconPair(Icons.edit_outlined, CupertinoIcons.pen, rtl: .fixed),
   'editOff': IconPair(Icons.edit_off_outlined, CupertinoIcons.pencil_slash, rtl: .fixed),
   'eject': IconPair(
@@ -665,11 +732,22 @@ const pairs = {
     rtl: .fixed,
     fill: (Icons.science, CupertinoIcons.lab_flask_solid),
   ),
+  'flip': IconPair(
+    Icons.flip_outlined,
+    CupertinoIcons.square_fill_line_vertical_square,
+    rtl: .fixed,
+  ),
   'floppyDisk': IconPair(
     Icons.save_outlined,
     CupertinoIcons.floppy_disk,
     rtl: .fixed,
     note: 'CupertinoIcons has no outline floppy disk.',
+  ),
+  'flowchart': IconPair(
+    Icons.schema_outlined,
+    CupertinoIcons.flowchart,
+    rtl: .fixed,
+    fill: (Icons.schema, CupertinoIcons.flowchart_fill),
   ),
   'fog': IconPair(Icons.foggy, CupertinoIcons.cloud_fog, rtl: .fixed),
   'gameController': IconPair(
@@ -723,6 +801,18 @@ const pairs = {
     fill: (Icons.home, CupertinoIcons.house_fill),
   ),
   'hourglass': IconPair(Icons.hourglass_empty_outlined, CupertinoIcons.hourglass, rtl: .fixed),
+  'house': IconPair(
+    Icons.house_outlined,
+    CupertinoIcons.house_alt,
+    rtl: .fixed,
+    fill: (Icons.house, CupertinoIcons.house_alt_fill),
+  ),
+  'idBadge': IconPair(
+    Icons.badge_outlined,
+    CupertinoIcons.person_crop_rectangle,
+    rtl: .fixed,
+    fill: (Icons.badge, CupertinoIcons.person_crop_rectangle_fill),
+  ),
   'inbox': IconPair(
     Icons.inbox_outlined,
     CupertinoIcons.tray,
@@ -1141,6 +1231,12 @@ const pairs = {
     CupertinoIcons.sun_max,
     rtl: .fixed,
     fill: (Icons.light_mode, CupertinoIcons.sun_max_fill),
+  ),
+  'sunset': IconPair(
+    Icons.wb_twilight_outlined,
+    CupertinoIcons.sunset,
+    rtl: .fixed,
+    note: 'Material draws no outline sunset.',
   ),
   'switchCamera': IconPair(
     Icons.cameraswitch_outlined,
