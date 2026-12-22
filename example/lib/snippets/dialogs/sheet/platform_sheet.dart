@@ -24,14 +24,13 @@ class const PlatformSheetSnippet({super.key}) extends StatelessWidget {
           label: 'Save',
           // iOS holds it until a name is in. Android keeps it on, and a tap shows the field's error.
           requiredInput: PlatformRequiredInput(
+            listenable: nameController,
             isComplete: () => nameController.text.isNotEmpty,
             onIncomplete: () => formKey.currentState?.validate(),
           ),
           onPressed: () => Navigator.maybeOf(context)?.pop(nameController.text),
         ),
       ),
-      // The bar follows the name as it's typed.
-      appBarListenable: nameController,
       // Closing with a name typed in asks first.
       unsavedChanges: PlatformUnsavedChanges(
         hasChanges: () => nameController.text.isNotEmpty,

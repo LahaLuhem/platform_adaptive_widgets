@@ -89,13 +89,13 @@ final class DialogsDemoViewModel() extends ViewModel {
           label: 'Save',
           // iOS holds it until a name is in. Android keeps it on, and a tap shows the field's error.
           requiredInput: PlatformRequiredInput(
+            listenable: listNameController,
             isComplete: () => listNameController.text.isNotEmpty,
             onIncomplete: () => listNameFormKey.currentState?.validate(),
           ),
           onPressed: () => Navigator.maybeOf(context)?.pop(listNameController.text),
         ),
       ),
-      appBarListenable: listNameController,
       unsavedChanges: PlatformUnsavedChanges(
         hasChanges: () => listNameController.text.isNotEmpty,
         message: 'Discard this list?',
@@ -151,6 +151,7 @@ final class DialogsDemoViewModel() extends ViewModel {
           transitionBuilder: AnimatedSwitcher.defaultTransitionBuilder,
           // iOS holds it until a title is in. Android keeps it on, and a tap shows the field's error.
           requiredInput: PlatformRequiredInput(
+            listenable: titleController,
             isComplete: () => titleController.text.isNotEmpty,
             onIncomplete: () => titleFormKey.currentState?.validate(),
           ),
@@ -161,7 +162,6 @@ final class DialogsDemoViewModel() extends ViewModel {
           },
         ),
       ),
-      appBarListenable: titleController,
       useSafeArea: true,
       builder: (_) => Padding(
         padding: const .all(16),
