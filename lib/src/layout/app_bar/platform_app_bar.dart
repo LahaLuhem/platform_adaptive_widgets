@@ -27,6 +27,7 @@ import 'package:material_ui/material_ui.dart'
         Theme,
         kThemeChangeDuration;
 
+import '/src/dialogs/internal/optional_listenable_builder.dart';
 import '/src/interaction/internal/disabled_semantics.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
 import '/src/layout/app_bar/platform_bar_action.dart';
@@ -346,9 +347,6 @@ class const _MaterialSpinner({required final bool isInTextButton}) extends State
   );
 }
 
-// iOS keeps an action off until its input is in, as the HIG asks.
-bool _isInputIn(PlatformBarAction action) => action.requiredInput?.isComplete() ?? true;
-
 class const _CupertinoBarAction(
   final PlatformBarAction action, {
   final bool isPrimary = false,
@@ -359,7 +357,7 @@ class const _CupertinoBarAction(
     PlainBarAction(:final isEnabled, :final onPressed) => _CupertinoBarButton(
       action,
       isPrimary: isPrimary,
-      onPressed: !isEnabled || !_isInputIn(action) ? null : _onceInputIsIn(action, onPressed),
+      onPressed: !isEnabled ? null : _onceInputIsIn(action, onPressed),
     ),
     final DebouncedBarAction debouncedAction => _DebouncedBarAction(
       debouncedAction,
@@ -367,7 +365,7 @@ class const _CupertinoBarAction(
       buttonBuilder: (onPressed, swap) => _CupertinoBarButton(
         action,
         isPrimary: isPrimary,
-        onPressed: _isInputIn(action) ? onPressed : null,
+        onPressed: onPressed,
         swap: swap,
         // Built only here, so an app with no debounced action ships no spinner.
         spinner: !swap.hasSpinner ? null : const _CupertinoSpinner(),
@@ -392,17 +390,26 @@ class const _CupertinoBarButton(
         // The label names it, in place of anything the icon says about itself.
         : Semantics(label: action.label, excludeSemantics: true, child: icon);
 
-    return DisabledSemantics(
-      isEnabled: onPressed != null,
-      // Left at large: its 44pt minimum is native bar items' tap height, probed and verified.
-      child: CupertinoButton(
-        // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
-        padding: .zero,
-        onPressed: onPressed,
-        child: busySwap == null
-            ? content
-            : _SwapContent(content, spinner: spinner, swap: busySwap, semanticLabel: action.label),
-      ),
+    return OptionalListenableBuilder(
+      listenable: action.requiredInput?.listenable,
+      child: busySwap == null
+          ? content
+          : _SwapContent(content, spinner: spinner, swap: busySwap, semanticLabel: action.label),
+      builder: (_, contentWidget) {
+        // iOS keeps an action off until its input is in, as the HIG asks.
+        final enabledOnPressed = action.requiredInput?.isComplete() ?? true ? onPressed : null;
+
+        return DisabledSemantics(
+          isEnabled: enabledOnPressed != null,
+          // Left at large: its 44pt minimum is native bar items' tap height, probed and verified.
+          child: CupertinoButton(
+            // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
+            padding: .zero,
+            onPressed: enabledOnPressed,
+            child: contentWidget!,
+          ),
+        );
+      },
     );
   }
 }

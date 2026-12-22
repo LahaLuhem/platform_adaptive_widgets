@@ -105,22 +105,24 @@ Future<List<String>> _tapHeldSave(
   bool? isCompleteAtTap,
 }) async {
   final taps = <String>[];
-  var isInputComplete = isComplete;
+  final isCompleteNotifier = ValueNotifier(isComplete);
+  addTearDown(isCompleteNotifier.dispose);
   await _pump(
     tester,
     PlatformAppBar(
       primaryAction: heldAction(
         () => taps.add('pressed'),
         PlatformRequiredInput(
-          isComplete: () => isInputComplete,
+          listenable: isCompleteNotifier,
+          isComplete: () => isCompleteNotifier.value,
           onIncomplete: () => taps.add('incomplete'),
         ),
       ),
     ),
   );
 
-  // Changed without a rebuild, as when the app passes no appBarListenable.
-  isInputComplete = isCompleteAtTap ?? isComplete;
+  // No frame in between, so the tap lands on the bar as it was.
+  isCompleteNotifier.value = isCompleteAtTap ?? isComplete;
   await tester.tap(find.text(_save));
   await tester.pump();
 
@@ -762,6 +764,43 @@ void main() {
         examples: _heldActions,
         outline: (tester, heldAction) async =>
             check(await _tapHeldSave(tester, heldAction, isComplete: true)).deepEquals(['pressed']),
+      );
+
+  Bdd(requiredInput)
+      .scenario('turns on and off with its input on iOS, on a bar the app never rebuilds')
+      .runOutlineWidgets<_HeldAction>(
+        examples: _heldActions,
+        outline: (tester, heldAction) async {
+          final nameController = TextEditingController();
+          addTearDown(nameController.dispose);
+          final taps = <String>[];
+          await _pump(
+            tester,
+            PlatformAppBar(
+              primaryAction: heldAction(
+                () => taps.add('pressed'),
+                PlatformRequiredInput(
+                  listenable: nameController,
+                  isComplete: () => nameController.text.isNotEmpty,
+                  onIncomplete: () => taps.add('incomplete'),
+                ),
+              ),
+            ),
+          );
+
+          nameController.text = 'Groceries';
+          await tester.pump();
+          await tester.tap(find.text(_save));
+          await tester.pump();
+          check(because: 'once a name is in', taps).deepEquals(['pressed']);
+
+          nameController.clear();
+          await tester.pump();
+          await tester.tap(find.text(_save));
+
+          check(because: 'once it is gone again', taps).deepEquals(['pressed']);
+        },
+        variant: iosOnly,
       );
 
   // A bar iOS drew while the input was in can still be tapped after it goes missing again.

@@ -31,10 +31,10 @@ import '/src/utils/design_language.dart';
 /// it under the bar.
 ///
 /// Pass [appBarListenable] and [appBarBuilder] reruns each time it notifies, so the bar can follow state
-/// kept outside the dialog, like a Save held until a form is valid. The body isn't rebuilt.
+/// kept outside the dialog, like a Done that's off until a choice is made. The body isn't rebuilt.
 ///
-/// A Save that waits on the input wants a [PlatformRequiredInput] on its action, which holds it the way
-/// each platform's guidelines ask.
+/// A Save that waits on the input wants a [PlatformRequiredInput] on its action instead, which follows the
+/// input by itself and holds the Save the way each platform's guidelines ask.
 ///
 /// Returns what the bar's action pops, or null for any other way out. It completes once the dialog's
 /// widgets are gone, so you can dispose what they use right after the `await`.

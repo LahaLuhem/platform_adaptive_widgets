@@ -38,10 +38,10 @@ import '/src/utils/design_language.dart';
 /// draws it semibold either way.
 ///
 /// Pass [appBarListenable] and [appBarBuilder] reruns each time it notifies, so the bar can follow state
-/// kept outside the sheet, like a Save held until a form is valid. The body isn't rebuilt.
+/// kept outside the sheet, like a Done that's off until a choice is made. The body isn't rebuilt.
 ///
-/// A Save that waits on the input wants a [PlatformRequiredInput] on its action, which holds it the way
-/// each platform's guidelines ask.
+/// A Save that waits on the input wants a [PlatformRequiredInput] on its action instead, which follows the
+/// input by itself and holds the Save the way each platform's guidelines ask.
 ///
 /// Pass [unsavedChanges] and closing the sheet asks first, with an action sheet on iOS and a dialog on
 /// Android. A Save that closes it through `Navigator.pop` doesn't ask.
