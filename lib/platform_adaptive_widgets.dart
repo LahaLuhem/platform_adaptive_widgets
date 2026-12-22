@@ -28,6 +28,7 @@ export 'src/extensions/time_of_day_extensions.dart';
 export 'src/foundation/platform_widget.dart';
 export 'src/foundation/platform_widget_base.dart'
     show CupertinoBuildContext, MaterialBuildContext, PlatformWidgetBase;
+export 'src/interaction/action_tile/platform_action_tile.dart';
 export 'src/interaction/button/platform_button.dart';
 export 'src/interaction/button/platform_button_data.dart';
 export 'src/interaction/button/platform_button_emphasis.dart';

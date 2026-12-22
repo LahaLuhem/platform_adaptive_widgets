@@ -91,6 +91,11 @@ final _paths = <String, _Path>{
     screen: ({required isEnabled, onUse = noop}) =>
         _InBody(PlatformListTile(title: const Text(_label), onTap: onUse, isEnabled: isEnabled)),
   ),
+  'action row': _Path(
+    owner: 'PlatformActionTile',
+    screen: ({required isEnabled, onUse = noop}) =>
+        _InBody(PlatformActionTile.normal(label: _label, onPressed: onUse, isEnabled: isEnabled)),
+  ),
   'multi-select list': _Path(
     owner: 'PlatformMultiSelectList',
     screen: ({required isEnabled, onUse = noop}) => _InBody(
@@ -103,7 +108,7 @@ final _paths = <String, _Path>{
       ),
     ),
   ),
-  // Picks the row that isn't picked yet, since picking the picked one changes nothing.
+  // Taps the unpicked row, since the picked one changes nothing.
   'single-select list': _Path(
     owner: 'PlatformSingleSelectList',
     screen: ({required isEnabled, onUse = noop}) => _InBody(
@@ -284,7 +289,7 @@ Future<void> _pump(
   required bool isEnabled,
   VoidCallback onUse = noop,
 }) async {
-  // A fresh tree, so nothing carries over from the other state, like an open menu.
+  // A fresh tree, so nothing carries over, like an open menu.
   await tester.pumpWidget(const SizedBox());
   await pumpPlatformWidget(tester, path.screen(isEnabled: isEnabled, onUse: onUse));
   await pumpTransition(tester);
