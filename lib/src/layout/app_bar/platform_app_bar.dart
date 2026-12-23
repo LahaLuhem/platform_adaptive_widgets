@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart'
         CloseButton,
         IconButton,
         IconButtonTheme,
+        LoadingIndicator,
         ModalBottomSheetRoute,
         TextButton,
         TextButtonTheme,
@@ -35,12 +36,12 @@ import '/src/layout/internal/debounced_action.dart';
 /// [materialAppBarData] and [cupertinoNavigationBarData] tune one side, [backgroundColor] included,
 /// since Cupertino bars are often translucent where Material's are opaque.
 ///
-/// Not a widget itself: [PlatformScaffold] picks one of its 2 builders, since a scaffold's bar slot wants
-/// a `PreferredSizeWidget`.
+/// Not a widget itself, since a scaffold's bar slot wants a `PreferredSizeWidget`. [PlatformScaffold]
+/// builds it.
 ///
-/// Known gap: on Cupertino, a title too long for the bar wraps and gets cut off, where iOS ends it in an
-/// ellipsis ([flutter/flutter#196774](https://github.com/flutter/flutter/issues/196774)). A `Text`
-/// with `maxLines: 1` and `TextOverflow.ellipsis` avoids it.
+/// Known gap: on Cupertino, a long title wraps and gets cut off
+/// ([flutter/flutter#196774](https://github.com/flutter/flutter/issues/196774)). A `Text` with
+/// `maxLines: 1` and `TextOverflow.ellipsis` avoids it.
 ///
 /// Guidelines: [M3 app bars](https://m3.material.io/components/app-bars/guidelines),
 /// [HIG toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars).
@@ -261,7 +262,9 @@ class const _MaterialBarAction(final PlatformBarAction action, {super.key})
         onPressed: onPressed,
         swap: swap,
         // Built only here, so an app with no debounced action ships no spinner.
-        spinner: !swap.hasSpinner ? null : _MaterialSpinner(isInTextButton: action.icon == null),
+        spinner: !swap.hasSpinner
+            ? null
+            : _MaterialLoadingIndicator(isInTextButton: action.icon == null),
       ),
     ),
   };
@@ -316,9 +319,10 @@ Color? _iconActionColour(BuildContext context) =>
     IconButtonTheme.of(context).style?.foregroundColor?.resolve(const {}) ??
     IconTheme.of(context).color;
 
-class const _MaterialSpinner({required final bool isInTextButton}) extends StatelessWidget {
+class const _MaterialLoadingIndicator({required final bool isInTextButton})
+    extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => MaterialActionSpinner(
+  Widget build(BuildContext context) => LoadingIndicator(
     color: isInTextButton ? _textActionColour(context) : _iconActionColour(context),
   );
 }

@@ -21,8 +21,8 @@ sealed class const PlatformBottomAction._({
     PlatformRequiredInput? requiredInput,
   }) = PlainBottomAction;
 
-  /// Creates a button whose work takes a moment, like signing up. It ignores taps until the work is done,
-  /// and shows a spinner if it lasts. For short work only, as with [PlatformBarAction.debounced].
+  /// Creates a button whose work takes a moment, like signing up. [PlatformBarAction.debounced] says what it
+  /// does and when to use it.
   const factory debounced({
     required String label,
     required AsyncCallback onPressed,

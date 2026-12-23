@@ -1,41 +1,45 @@
 # Costs
 
-What a widget or a pattern adds to an app's release build, so the next comparison starts from the
-numbers. The table holds for the versions pinned by the commit that wrote its stamp, so a rerun
-replaces it whole. A pattern's date marks the evidence behind its rule, and git has what it ran on.
+What a widget or a pattern adds to an app's release build. The table holds for the versions its
+stamp's commit pins, so a rerun replaces it whole. A pattern's date says when it was measured, and
+git has the versions.
 
 ## How to measure
 
 Build the size harness as it is and with the change, once per platform, then diff the 2 reports
 with the [size report differ](../tool/README.md#size-report-differ).
 
-Each platform's base, what the harness keeps of the other look, is what the
-[size check](../.github/workflows/size-regression.yml) prints on every run. Android's is all
-material_ui's own Cupertino, none of it this package's: mostly the adaptive text selection toolbar
-behind `TextField` and `SearchBar`, the `CupertinoTheme` that `Theme` wraps around its child,
-`Checkbox` and `Radio`'s `.adaptive` arms, and the page transitions `ThemeData` defaults to on iOS
-and macOS. `Theme` adds its `CupertinoTheme` on every platform, and the rest pick their arm from
-`Theme.of(context).platform` at runtime, so none of it folds.
+Each platform's base is what the harness keeps of the other look, and the
+[size check](../.github/workflows/size-regression.yml) prints it on every run. On Android it's all
+material_ui's own Cupertino, none of it this package's. Mostly:
+
+- the text selection toolbar behind `TextField` and `SearchBar`
+- the `CupertinoTheme` that `Theme` wraps around its child
+- the `.adaptive` arms of `Checkbox` and `Radio`
+- the page transitions `ThemeData` defaults to on iOS and macOS
+
+The compiler can't drop any of it. `Theme` adds its `CupertinoTheme` on every platform, and the rest
+only check the platform once the app runs.
 
 ## What each widget keeps of the other look
 
 Bytes of the look a platform doesn't draw that adding the widget to the harness brings in, on top of
 the base.
 
-| Widget                            | Cupertino on Android | Material on iOS | What stays                                                                                                                                                                 |
-|-----------------------------------|----------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `PlatformSlider`                  | 10.1 KB              | 0 B             | Android: cupertino_ui's slider, which material_ui's `Slider` keeps for its `.adaptive` arm                                                                                 |
-| `PlatformTextField`               | 0 B                  | 0 B             | Nothing the search bar doesn't already keep                                                                                                                                |
-| `PlatformSearchBar`               | 217 B                | 0 B             | Android: cupertino_ui's text selection toolbar, which material_ui's adaptive toolbar keeps                                                                                 |
-| `PlatformSingleSelectList`        | 8.9 KB               | 0 B             | cupertino_ui's radio, which material_ui's `Radio` keeps whole. The size check leaves it out                                                                                |
-| `PlatformMultiSelectList`         | 9.3 KB               | 0 B             | cupertino_ui's checkbox, which material_ui's `Checkbox` keeps whole. The size check leaves it out                                                                          |
-| `openPlatformRawModalBottomSheet` | 0 B                  | 0 B             | Nothing. smooth_sheets, the iOS side, drops out of Android. iOS grows 133 KB, 84.6 KB of it smooth_sheets itself                                                           |
-| `PlatformBarAction.debounced`     | 4.1 KB               | 0 B             | Android: cupertino_ui's activity indicator, which material_ui's `CircularProgressIndicator` keeps for its `.adaptive` arm. The app grows 26 KB on Android and 15 KB on iOS |
+| Widget                            | Cupertino on Android | Material on iOS | What stays                                                                                                                     |
+|-----------------------------------|----------------------|-----------------|--------------------------------------------------------------------------------------------------------------------------------|
+| `PlatformSlider`                  | 10.3 KB              | 0 B             | Android: cupertino_ui's slider, which material_ui's `Slider` keeps for its `.adaptive` arm                                     |
+| `PlatformTextField`               | 0 B                  | 0 B             | Nothing the search bar doesn't already keep                                                                                    |
+| `PlatformSearchBar`               | 210 B                | 0 B             | Android: cupertino_ui's text selection toolbar, which material_ui's adaptive toolbar keeps                                     |
+| `PlatformSingleSelectList`        | 8.9 KB               | 0 B             | cupertino_ui's radio, which material_ui's `Radio` keeps whole. The size check leaves it out                                    |
+| `PlatformMultiSelectList`         | 9.0 KB               | 0 B             | cupertino_ui's checkbox, which material_ui's `Checkbox` keeps whole. The size check leaves it out                              |
+| `openPlatformRawModalBottomSheet` | 0 B                  | 0 B             | Nothing. smooth_sheets, the iOS side, drops out of Android. iOS grows 132 KB, 84.8 KB of it smooth_sheets itself               |
+| `PlatformBarAction.debounced`     | 0 B                  | 0 B             | Nothing. The app grows 91 KB on Android, 70 KB of it M3's loading indicator and the shapes it morphs between, and 15 KB on iOS |
 
 The iOS base is material_ui's bundled shaders and icon font, and the `TimeOfDay` the time picker
 takes.
 
-*Measured 2026-11-12, on the versions this line's commit pins.*
+*Measured 2026-12-23, on the versions this line's commit pins.*
 
 ## Patterns
 

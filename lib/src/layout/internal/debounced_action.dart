@@ -1,17 +1,17 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart'
-    show CircularProgressIndicator, Colors, kThemeChangeDuration;
+import 'package:material_ui/material_ui.dart' show kThemeChangeDuration;
 
 import '/src/layout/internal/action_base.dart';
 import '/src/utils/design_language.dart';
 import '/src/utils/internal/less_motion.dart';
 
-/// How long the work runs before its button shows it. M3's line between instant and short waits
-/// ([M3 loading indicator](https://m3.material.io/components/loading-indicator/guidelines)), and the
-/// package's own pick on iOS, where the HIG gives none.
+/// How long the work runs before its button shows it: M3's line for a short wait
+/// ([M3 loading indicator](https://m3.material.io/components/loading-indicator/guidelines)). The HIG gives
+/// none.
 @internal
 const kActionBusyDelay = Duration(milliseconds: 200);
 
@@ -148,8 +148,7 @@ class _DebouncedActionState() extends State<DebouncedAction> with SingleTickerPr
   );
 }
 
-/// A button's [content] and the [spinner] over it, mid-swap. The content keeps sizing the button, and
-/// screen readers keep its name, whatever the transition does.
+/// Swaps a button's [content] for its [spinner]. Hidden, the content still sizes and names the button.
 @internal
 class const ActionSwapContent(
   final Widget content, {
@@ -160,38 +159,33 @@ class const ActionSwapContent(
   required final String? semanticLabel,
   super.key,
 }) extends StatelessWidget {
+  /// M3's smallest loading indicator.
+  static const _smallestSpinner = 24.0;
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: semanticLabel,
-    child: ExcludeSemantics(
-      child: Stack(
-        alignment: .center,
-        clipBehavior: .none,
-        children: [
-          swap.transitionBuilder(content, swap.content),
-          if (spinner case final busySpinner?)
-            Positioned(child: swap.transitionBuilder(busySpinner, swap.spinner)),
-        ],
+  Widget build(BuildContext context) {
+    final spinner = this.spinner;
+    // The icon fits its button, whatever the size, so this does too.
+    final spinnerSize = math.max(_smallestSpinner, IconTheme.of(context).size ?? 0);
+
+    return Semantics(
+      label: semanticLabel,
+      child: ExcludeSemantics(
+        child: Stack(
+          alignment: .center,
+          clipBehavior: .none,
+          children: [
+            swap.transitionBuilder(content, swap.content),
+            if (spinner != null)
+              // Without a fixed size it would stretch the button.
+              Positioned(
+                width: spinnerSize,
+                height: spinnerSize,
+                child: swap.transitionBuilder(spinner, swap.spinner),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
-}
-
-/// The spinner in a Material button.
-@internal
-class const MaterialActionSpinner({
-  /// The content's own, as M3 wants.
-  required final Color? color,
-  super.key,
-}) extends StatelessWidget {
-  // M3's smallest circular indicator, the size of the icon it stands in for.
-  static const _size = 24.0;
-
-  @override
-  Widget build(BuildContext context) => CircularProgressIndicator(
-    color: color,
-    // M3 wants no track.
-    backgroundColor: Colors.transparent,
-    constraints: .tight(const .square(_size)),
-  );
+    );
+  }
 }

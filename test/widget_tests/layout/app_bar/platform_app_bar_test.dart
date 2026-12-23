@@ -6,23 +6,12 @@ import 'dart:async';
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoActivityIndicator,
-        CupertinoButton,
-        CupertinoNavigationBarBackButton,
-        CupertinoSheetRoute;
+    show CupertinoButton, CupertinoNavigationBarBackButton, CupertinoSheetRoute;
 import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        BackButton,
-        CloseButton,
-        IconButton,
-        Icons,
-        ProgressIndicator,
-        TextButton,
-        showModalBottomSheet;
+    show BackButton, CloseButton, IconButton, Icons, TextButton, showModalBottomSheet;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:platform_adaptive_widgets/src/layout/internal/debounced_action.dart'
     show kActionBusyDelay;
@@ -47,8 +36,7 @@ const _shareAction = PlatformBarAction(label: _share, icon: Icon(Icons.share), o
 const _editAction = PlatformBarAction(label: _edit, onPressed: noop);
 const _saveAction = PlatformBarAction(label: _save, onPressed: noop);
 
-// The button each platform's own bar uses for an action: an icon or text button on Material, and on
-// Cupertino the flush button cupertino_ui builds its own Cancel with.
+// What each platform's own bar uses. The Cupertino one is how cupertino_ui builds its Cancel.
 class const _OwnBarButton(final PlatformBarAction action) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -124,26 +112,8 @@ Finder _buttonOf(Finder content) => find
     )
     .first;
 
-// Where the action's content sits, and the button around it.
 ({Rect content, Rect button}) _placed(WidgetTester tester, Finder content) =>
     (content: tester.getRect(content), button: tester.getRect(_buttonOf(content)));
-
-// An action's work, which a scenario ends by hand. The next pump runs pending microtasks first, so the
-// bar sees the end before it draws.
-final class _Work() {
-  final _runs = <Completer<void>>[];
-
-  int get starts => _runs.length;
-
-  Future<void> run() {
-    final runCompleter = Completer<void>();
-    _runs.add(runCompleter);
-
-    return runCompleter.future;
-  }
-
-  void end() => _runs.last.complete();
-}
 
 typedef _Kind = ({String label, Widget? icon, Finder content});
 
@@ -153,12 +123,11 @@ final _Kind _iconKind = (
   icon: const Icon(Icons.qr_code_scanner),
   content: find.byIcon(Icons.qr_code_scanner),
 );
-// Wider than either look's smallest button, so a shrink would show.
 final _Kind _textKind = (label: _publish, icon: null, content: find.text(_publish));
 final _kinds = {'an icon': _iconKind, 'text': _textKind};
 
 PlatformBarAction _debounced(
-  _Work work,
+  SlowWork work,
   _Kind kind, {
   AnimatedSwitcherTransitionBuilder? transition,
 }) => .debounced(
@@ -168,61 +137,12 @@ PlatformBarAction _debounced(
   transitionBuilder: transition,
 );
 
-Future<void> _pumpPublish(
-  WidgetTester tester,
-  _Work work, {
-  AnimatedSwitcherTransitionBuilder? transition,
-}) => _pump(
-  tester,
-  PlatformAppBar(primaryAction: _debounced(work, _textKind, transition: transition)),
-);
-
-// A fade the test can find, to read the animation the bar hands each side of the swap.
-class const _Fade(final Widget child, final Animation<double> animation) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => FadeTransition(opacity: animation, child: child);
-}
-
-Animation<double> _fadeOf(WidgetTester tester, Finder side) {
-  final fade = find.ancestor(of: side, matching: find.byType(_Fade));
-  check(because: 'the bar runs the transition it was given', fade.evaluate()).isNotEmpty;
-
-  return tester.widget<_Fade>(fade.first).animation;
-}
-
-Finder get _spinner => switch (designLanguage) {
-  .material => find.bySubtype<ProgressIndicator>(),
-  .cupertino => find.byType(CupertinoActivityIndicator),
-};
-
-Color? _spinnerColour(WidgetTester tester) => switch (designLanguage) {
-  .material => tester.widget<ProgressIndicator>(_spinner).color,
-  .cupertino => tester.widget<CupertinoActivityIndicator>(_spinner).color,
-};
-
 // An icon's glyph is text too.
 Color _colourOf(WidgetTester tester, Finder content) => tester
     .widget<RichText>(find.descendant(of: content, matching: find.byType(RichText)))
     .text
     .style!
     .color!;
-
-// Hidden content stays in the tree, keeping the action's size, so only its painting tells.
-bool _paintsText(WidgetTester tester, Finder finder) {
-  final recordingCanvas = TestRecordingCanvas();
-  tester.renderObject(finder).paint(TestRecordingPaintingContext(recordingCanvas), .zero);
-
-  return recordingCanvas.invocations.any(
-    (recorded) => recorded.invocation.memberName == #drawParagraph,
-  );
-}
-
-Future<void> _startSlowWork(WidgetTester tester, Finder content) async {
-  await tester.tap(_buttonOf(content));
-  await pumpThrough(tester, kActionBusyDelay);
-
-  check(because: 'the bar shows the work running', _spinner.evaluate()).length.equals(1);
-}
 
 void main() {
   final appBar = BddFeature('PlatformAppBar');
@@ -291,7 +211,7 @@ void main() {
   Bdd(appBar)
       .scenario('takes every tap on a plain action, even while its work runs')
       .runWidgets((tester) async {
-        final work = _Work();
+        final work = SlowWork();
         await _pump(
           tester,
           PlatformAppBar(
@@ -439,17 +359,20 @@ void main() {
   final debouncedAction = BddFeature('PlatformBarAction.debounced');
 
   Bdd(debouncedAction)
-      .scenario("shows the spinner in the action's place once its work outlasts the delay")
+      .scenario('swaps through the transition it is given')
       .runWidgets((tester) async {
-        await _pumpPublish(tester, _Work());
-        final button = _buttonOf(_textKind.content);
-        check(because: 'before the tap', _paintsText(tester, button)).isTrue;
+        await _pump(
+          tester,
+          PlatformAppBar(
+            primaryAction: _debounced(
+              SlowWork(),
+              _textKind,
+              transition: (child, _) => ClipOval(child: child),
+            ),
+          ),
+        );
 
-        await _startSlowWork(tester, _textKind.content);
-
-        check(because: 'it hides its own content', _paintsText(tester, button)).isFalse;
-        check((tester.getCenter(_spinner) - tester.getCenter(_textKind.content)).distance)
-            .isLessThan(0.5);
+        check(find.widgetWithText(ClipOval, _publish).evaluate()).isNotEmpty;
       });
 
   Bdd(debouncedAction)
@@ -457,30 +380,15 @@ void main() {
       .runOutlineWidgets<_Kind>(
         examples: _kinds,
         outline: (tester, kind) async {
-          await _pump(tester, PlatformAppBar(actions: [_debounced(_Work(), kind)]));
+          await _pump(tester, PlatformAppBar(actions: [_debounced(SlowWork(), kind)]));
           final contentColour = _colourOf(tester, kind.content);
 
-          await _startSlowWork(tester, kind.content);
+          await tapUntilBusy(tester, _buttonOf(kind.content));
           await pumpTransition(tester);
 
-          check(_spinnerColour(tester)?.toARGB32()).equals(contentColour.toARGB32());
+          check(actionSpinnerColour(tester)?.toARGB32()).equals(contentColour.toARGB32());
         },
       );
-
-  Bdd(debouncedAction)
-      .scenario('fades its content out in its own colour, not a disabled grey')
-      .runWidgets((tester) async {
-        await _pumpPublish(tester, _Work(), transition: _Fade.new);
-        final contentColour = _colourOf(tester, _textKind.content);
-
-        await _startSlowWork(tester, _textKind.content);
-        final fadeOut = _fadeOf(tester, _textKind.content);
-        while (fadeOut.value > 0.5) {
-          await tester.pump(const Duration(milliseconds: 16));
-        }
-
-        check(_colourOf(tester, _textKind.content).toARGB32()).equals(contentColour.toARGB32());
-      });
 
   // Only Material fades a button's colour between states.
   Bdd(debouncedAction)
@@ -489,12 +397,14 @@ void main() {
         examples: _kinds,
         variant: androidOnly,
         outline: (tester, kind) async {
-          final work = _Work();
+          final work = SlowWork();
           await _pump(tester, PlatformAppBar(actions: [_debounced(work, kind)]));
           final contentColour = _colourOf(tester, kind.content);
-          await _startSlowWork(tester, kind.content);
+          await tapUntilBusy(tester, _buttonOf(kind.content));
+          check(because: 'the work shows', actionSpinner.evaluate()).isNotEmpty;
           await pumpTransition(tester);
 
+          // One pump is enough, since the bar hears of the end before it draws.
           work.end();
           await tester.pump();
 
@@ -506,16 +416,16 @@ void main() {
       .scenario('tells screen readers it is disabled while its work runs, under its own name')
       .runWidgets((tester) async {
         final semantics = tester.ensureSemantics();
-        await _pumpPublish(tester, _Work());
+        await _pump(tester, PlatformAppBar(primaryAction: _debounced(SlowWork(), _textKind)));
         SemanticsData publishSemantics() =>
             buttonsNamed(_publish).evaluate().single.getSemanticsData();
-        // An enabled Cupertino button reports no enabled state at all, so only "disabled" means anything.
+        // An enabled Cupertino button reports no state, so only "disabled" means anything.
         check(
           because: 'before the tap',
           publishSemantics().flagsCollection.isEnabled,
         ).not(.it()..equals(.isFalse));
 
-        await _startSlowWork(tester, _textKind.content);
+        await tapUntilBusy(tester, _buttonOf(_textKind.content));
 
         check(because: 'it keeps its name', buttonsNamed(_publish).evaluate()).length.equals(1);
         check(publishSemantics())
@@ -527,13 +437,13 @@ void main() {
   Bdd(debouncedAction)
       .scenario('keeps the busy look on its own action when one lands before it')
       .runWidgets((tester) async {
-        final scanAction = _debounced(_Work(), _iconKind);
+        final scanAction = _debounced(SlowWork(), _iconKind);
         await _pump(tester, PlatformAppBar(actions: [scanAction]));
-        await _startSlowWork(tester, _iconKind.content);
+        await tapUntilBusy(tester, _buttonOf(_iconKind.content));
 
         await _pump(tester, PlatformAppBar(actions: [_shareAction, scanAction]));
 
-        check(find.descendant(of: _buttonOf(_iconKind.content), matching: _spinner).evaluate())
+        check(find.descendant(of: _buttonOf(_iconKind.content), matching: actionSpinner).evaluate())
             .length
             .equals(1);
       });
