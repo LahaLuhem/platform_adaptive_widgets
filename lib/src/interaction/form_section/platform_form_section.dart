@@ -1,9 +1,10 @@
+/// @docImport 'package:cupertino_ui/cupertino_ui.dart';
+///
 /// @docImport '/src/interaction/action_tile/platform_action_tile.dart';
 /// @docImport '/src/interaction/text_form_field/platform_text_form_field.dart';
 /// @docImport '/src/painting/list_tile/platform_list_tile.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoColors, CupertinoFormSection;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart' show SpringSimulation;
 import 'package:flutter/widgets.dart';
@@ -13,6 +14,7 @@ import 'package:material_ui/material_ui.dart'
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/form_section/platform_form_section_data.dart';
 import '/src/interaction/internal/animated_rows.dart';
+import '/src/interaction/internal/cupertino_section.dart';
 import '/src/interaction/internal/field_decoration.dart';
 import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
@@ -119,16 +121,12 @@ class const PlatformFormSection({
         child: AnimatedRows(
           rows: children,
           motion: const _CupertinoRowMotion(),
-          builder: (rows) => CupertinoFormSection.insetGrouped(
+          builder: (rows) => CupertinoSection(
             key: widgetKey,
             header: header == null ? null : SectionHeader(child: header),
             footer: footer,
-            // cupertino_ui's own default, since the parameter takes no null.
-            backgroundColor:
-                cupertinoFormSectionData.backgroundColor ?? CupertinoColors.systemGroupedBackground,
-            // As cupertino_ui's list section does, so a pressed row keeps the card's round corners.
-            clipBehavior: .hardEdge,
-            children: rows,
+            backgroundColor: cupertinoFormSectionData.backgroundColor,
+            rows: rows,
           ),
         ),
       ),
