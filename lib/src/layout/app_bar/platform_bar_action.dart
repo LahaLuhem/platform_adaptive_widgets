@@ -1,8 +1,7 @@
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/layout/app_bar/platform_app_bar.dart';
 /// @docImport '/src/layout/app_bar/platform_app_bar_data.dart';
-/// @docImport '/src/painting/progress_bar/platform_progress_bar.dart';
-/// @docImport '/src/painting/progress_indicator/platform_progress_indicator.dart';
+/// @docImport '/src/painting/loading_indicator/platform_loading_indicator.dart';
 library;
 
 import 'package:flutter/foundation.dart';
@@ -36,10 +35,8 @@ sealed class const PlatformBarAction._({
   /// What to reach for, by how long the work takes
   /// ([M3 loading indicator](https://m3.material.io/components/loading-indicator/guidelines)):
   ///
-  /// - Up to 5 seconds: this. M3 prefers its loading indicator, but a circle is fine too, through
-  ///   [MaterialAppBarData.actions]
-  ///   ([M3 progress indicators](https://m3.material.io/components/progress-indicators/guidelines)).
-  /// - Longer: [PlatformProgressBar], or [PlatformProgressIndicator] if you can't tell how far along it is.
+  /// - Up to 5 seconds: this. M3 allows a circle too, through [MaterialAppBarData.actions].
+  /// - Longer, or not after a tap: [PlatformLoadingIndicator] says which.
   /// - Opening a screen or a sheet: [PlatformBarAction.new], since this would spin until it closes.
   ///
   /// If the work throws, the action works again and the error goes uncaught. Each one in a bar needs its

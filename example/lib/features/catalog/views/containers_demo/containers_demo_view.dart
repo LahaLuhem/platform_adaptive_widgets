@@ -13,6 +13,13 @@ import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
 import 'containers_demo_view_model.dart';
 
+// Stands in for a photo.
+const _photoDecoration = BoxDecoration(
+  gradient: LinearGradient(
+    colors: [Color(0xFF335429), Color(0xFFC68E6F), Color(0xFF73ADE6), Color(0xFFFFFFFF)],
+  ),
+);
+
 /// The Catalog's Lists & containers section.
 class const ContainersDemoView({required final bool shouldEnable, super.key})
     extends StatelessWidget {
@@ -228,6 +235,42 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                 label: 'interactive',
                 value: viewModel.isScrollbarInteractive,
                 onChanged: (value) => viewModel.onScrollbarInteractiveToggled(value: value),
+              ),
+            ],
+          ),
+        ),
+        DemoCard(
+          title: 'PlatformLoadingIndicator',
+          description: 'For a wait of up to 5 seconds. Shows after 200 ms.',
+          child: PropertyEditor(
+            preview: Container(
+              height: 144,
+              alignment: .center,
+              decoration: viewModel.isSpinnerOverContent ? _photoDecoration : null,
+              child: PlatformLoadingIndicator(
+                semanticsLabel: 'Loading inbox',
+                indicatorSize: viewModel.spinnerSize,
+                color: viewModel.spinnerColor,
+                isOverContent: viewModel.isSpinnerOverContent,
+              ),
+            ),
+            knobs: [
+              EnumKnob<PlatformIndicatorSize>(
+                label: 'indicatorSize',
+                value: viewModel.spinnerSize,
+                values: PlatformIndicatorSize.values.toSet(),
+                onChanged: viewModel.onSpinnerSizeSelected,
+              ),
+              ColorKnob(
+                label: 'color',
+                value: viewModel.spinnerColor,
+                onChanged: viewModel.onSpinnerColorSelected,
+                onCleared: () => viewModel.onSpinnerColorSelected(null),
+              ),
+              BoolKnob(
+                label: 'isOverContent',
+                value: viewModel.isSpinnerOverContent,
+                onChanged: (value) => viewModel.onSpinnerOverContentToggled(value: value),
               ),
             ],
           ),

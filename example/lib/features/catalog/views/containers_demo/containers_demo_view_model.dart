@@ -26,6 +26,10 @@ final class ContainersDemoViewModel() extends ViewModel {
   var _scrollAxis = Axis.vertical;
   var _scrollbarOrientation = ScrollbarOrientation.right;
 
+  var _spinnerSize = PlatformIndicatorSize.medium;
+  Color? _spinnerColor;
+  var _isSpinnerOverContent = false;
+
   Color? _progressColor;
   var _progressValue = 0.3;
   double _progressStrokeWidth = 4;
@@ -74,6 +78,12 @@ final class ContainersDemoViewModel() extends ViewModel {
     .vertical => const {.left, .right},
     .horizontal => const {.top, .bottom},
   };
+
+  PlatformIndicatorSize get spinnerSize => _spinnerSize;
+
+  Color? get spinnerColor => _spinnerColor;
+
+  bool get isSpinnerOverContent => _isSpinnerOverContent;
 
   Color? get progressColor => _progressColor;
 
@@ -166,6 +176,21 @@ final class ContainersDemoViewModel() extends ViewModel {
     _scrollAxis = axis;
     // The old side doesn't exist on the new axis.
     _scrollbarOrientation = scrollbarOrientations.last;
+    notifyListeners();
+  }
+
+  void onSpinnerSizeSelected(PlatformIndicatorSize size) {
+    _spinnerSize = size;
+    notifyListeners();
+  }
+
+  void onSpinnerColorSelected(Color? color) {
+    _spinnerColor = color;
+    notifyListeners();
+  }
+
+  void onSpinnerOverContentToggled({required bool value}) {
+    _isSpinnerOverContent = value;
     notifyListeners();
   }
 
