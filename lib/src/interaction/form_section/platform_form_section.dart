@@ -2,6 +2,7 @@
 ///
 /// @docImport '/src/interaction/action_tile/platform_action_tile.dart';
 /// @docImport '/src/interaction/text_form_field/platform_text_form_field.dart';
+/// @docImport '/src/layout/scaffold/platform_scaffold_data.dart';
 /// @docImport '/src/painting/list_tile/platform_list_tile.dart';
 library;
 
@@ -26,6 +27,10 @@ import '/src/interaction/internal/section_header.dart';
 ///
 /// Rows that come and go fade on Cupertino, and grow and fade on Material, unless the device asks for less
 /// motion. Key one that comes before others of its type, so each keeps its state.
+///
+/// On Cupertino the page shows around the card. For white cards on grey, like iOS Settings, colour the page
+/// with [CupertinoColors.systemGroupedBackground]: one page through [CupertinoScaffoldData.backgroundColor],
+/// or all of them through [CupertinoThemeData.scaffoldBackgroundColor].
 ///
 /// Known Flutter gap: on Cupertino, rows and sections keep iOS 14's spacing, a few points off SwiftUI's
 /// ([flutter/flutter#198327](https://github.com/flutter/flutter/issues/198327)).

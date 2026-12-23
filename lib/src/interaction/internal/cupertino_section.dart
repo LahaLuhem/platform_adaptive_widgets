@@ -14,7 +14,7 @@ import 'package:flutter/widgets.dart';
 /// cupertino_ui's own, private there. The clip alone leaves jagged corners on the web.
 const _kCardRadius = BorderRadius.all(Radius.circular(10));
 
-/// A section on Cupertino: a card of rows, straight on the page.
+/// A section on Cupertino: a card of rows, straight on the page (APPENDIX.md#section-card).
 @internal
 final class const CupertinoSection({
   required final List<Widget> rows,
