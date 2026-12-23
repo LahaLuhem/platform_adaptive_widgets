@@ -6,7 +6,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoActivityIndicator, CupertinoButtonSize;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show ModalBottomSheetRoute;
+import 'package:material_ui/material_ui.dart' show LoadingIndicator, ModalBottomSheetRoute;
 import 'package:smooth_sheets/smooth_sheets.dart' show ModalSheetRoute;
 
 import '/src/foundation/platform_widget_base.dart';
@@ -19,9 +19,8 @@ import '/src/layout/internal/cupertino_held_input.dart';
 import '/src/layout/internal/debounced_action.dart';
 import '/src/utils/design_language.dart';
 
-/// Pins a way on, like Continue, under the content above it, with a 2nd one like Not Now if there is
-/// one. For the body of a sheet or a page. It stays put as the content scrolls, and rises with the
-/// keyboard.
+/// Pins 1 or 2 buttons, like Continue and Not Now, under the content of a sheet or a page. They stay put
+/// as it scrolls, and rise with the keyboard.
 ///
 /// Other actions go elsewhere:
 ///
@@ -205,7 +204,7 @@ class const _Spinner() extends StatelessWidget {
     final labelColour = DefaultTextStyle.of(context).style.color;
 
     return switch (designLanguage) {
-      .material => MaterialActionSpinner(color: labelColour),
+      .material => LoadingIndicator(color: labelColour),
       .cupertino => CupertinoActivityIndicator(color: labelColour),
     };
   }

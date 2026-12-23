@@ -2,13 +2,11 @@ import 'dart:async';
 
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator, CupertinoButton;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ButtonStyleButton, ProgressIndicator;
+import 'package:material_ui/material_ui.dart' show ButtonStyleButton;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
-import 'package:platform_adaptive_widgets/src/layout/internal/debounced_action.dart'
-    show kActionBusyDelay;
 
 import '../../../support/support.dart';
 
@@ -61,16 +59,6 @@ Future<int> _fill(WidgetTester tester, String label) async => rgbaAt(
   (_button(tester, label).centerLeft + const Offset(8, 0)) * tester.view.devicePixelRatio,
 );
 
-Finder get _spinner => switch (designLanguage) {
-  .material => find.bySubtype<ProgressIndicator>(),
-  .cupertino => find.byType(CupertinoActivityIndicator),
-};
-
-Color? _spinnerColour(WidgetTester tester) => switch (designLanguage) {
-  .material => tester.widget<ProgressIndicator>(_spinner).color,
-  .cupertino => tester.widget<CupertinoActivityIndicator>(_spinner).color,
-};
-
 /// A Continue that waits on input, with what each tap on it ran.
 Future<({ValueNotifier<bool> isInNotifier, List<String> taps})> _pumpHeld(
   WidgetTester tester,
@@ -102,18 +90,10 @@ Future<void> _tap(WidgetTester tester) async {
   await tester.pump();
 }
 
-Future<void> _pumpDebounced(WidgetTester tester, {VoidCallback onRun = noop}) => _pumpPage(
+Future<void> _pumpDebounced(WidgetTester tester) => _pumpPage(
   tester,
   PlatformBottomActions(
-    primaryAction: .debounced(
-      label: _continue,
-      // Never ends.
-      onPressed: () {
-        onRun();
-
-        return Completer<void>().future;
-      },
-    ),
+    primaryAction: .debounced(label: _continue, onPressed: SlowWork().run),
     child: const SizedBox(),
   ),
 );
@@ -317,22 +297,29 @@ void main() {
       }, variant: iosOnly);
 
   Bdd(feature)
-      .scenario("shows a spinner in the label's colour while slow work runs, once, without greying")
+      .scenario("shows a spinner in the label's colour while slow work runs")
       .runWidgets((tester) async {
-        var runs = 0;
-        await _pumpDebounced(tester, onRun: () => runs++);
-        final idleFill = await _fill(tester, _continue);
+        await _pumpDebounced(tester);
         final labelColour = labelStyle(tester, _continue).color!;
 
-        await _tap(tester);
-        await pumpThrough(tester, kActionBusyDelay);
-        // Past the time Material's button takes to change colour.
-        await pumpTransition(tester);
-        await _tap(tester);
+        await tapUntilBusy(tester, _buttonOf(_continue));
 
-        check(_spinnerColour(tester)?.toARGB32()).equals(labelColour.toARGB32());
+        check(actionSpinnerColour(tester)?.toARGB32()).equals(labelColour.toARGB32());
+      });
+
+  Bdd(feature)
+      .scenario('keeps its fill while slow work runs, even under a press')
+      .runWidgets((tester) async {
+        await _pumpDebounced(tester);
+        final idleFill = await _fill(tester, _continue);
+
+        await tapUntilBusy(tester, _buttonOf(_continue));
+        final press = await tester.startGesture(tester.getCenter(_buttonOf(_continue)));
+        // Past the time either look's button takes to change its fill.
+        await pumpTransition(tester);
+
         check(await _fill(tester, _continue)).equals(idleFill);
-        check(runs).equals(1);
+        await press.up();
       });
 
   Bdd(feature)
@@ -341,8 +328,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         await _pumpDebounced(tester);
 
-        await _tap(tester);
-        await pumpThrough(tester, kActionBusyDelay);
+        await tapUntilBusy(tester, _buttonOf(_continue));
 
         final busy = buttonsNamed(_continue).evaluate().single.getSemanticsData();
         check(busy)

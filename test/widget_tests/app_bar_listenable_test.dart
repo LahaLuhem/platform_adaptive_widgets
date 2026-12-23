@@ -2,13 +2,9 @@ import 'dart:async';
 
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ProgressIndicator;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
-import 'package:platform_adaptive_widgets/src/layout/internal/debounced_action.dart'
-    show kActionBusyDelay;
 
 import '../support/support.dart';
 
@@ -62,11 +58,6 @@ ValueNotifier<int> _notifier() {
 
   return notifier;
 }
-
-Finder get _spinner => switch (designLanguage) {
-  .material => find.bySubtype<ProgressIndicator>(),
-  .cupertino => find.byType(CupertinoActivityIndicator),
-};
 
 void main() {
   final feature = BddFeature('appBarListenable');
@@ -139,25 +130,21 @@ void main() {
         examples: _openFunctions,
         outline: (tester, open) async {
           final notifier = _notifier();
-          final saveCompleter = Completer<void>();
+          final work = SlowWork();
           await _open(
             tester,
             open,
             notifier,
             (_) => PlatformAppBar(
-              primaryAction: PlatformBarAction.debounced(
-                label: _save,
-                onPressed: () => saveCompleter.future,
-              ),
+              primaryAction: PlatformBarAction.debounced(label: _save, onPressed: work.run),
             ),
           );
-          await tester.tap(find.text(_save));
-          await pumpThrough(tester, kActionBusyDelay);
+          await tapUntilBusy(tester, find.text(_save));
 
           notifier.value++;
           await tester.pump();
 
-          check(_spinner.evaluate()).isNotEmpty;
+          check(actionSpinner.evaluate()).isNotEmpty;
         },
       );
 }

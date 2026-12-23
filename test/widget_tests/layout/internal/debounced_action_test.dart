@@ -15,26 +15,10 @@ import '../../../support/support.dart';
 const _label = 'Publish';
 const _spinnerKey = Key('spinner');
 
+final Finder _button = find.byType(GestureDetector).last;
+final Finder _swap = find.byType(ActionSwapContent);
 final Finder _content = find.text(_label);
 final Finder _spinner = find.byKey(_spinnerKey);
-
-// The work, which a scenario ends by hand.
-final class _Work() {
-  final _runs = <Completer<void>>[];
-
-  int get starts => _runs.length;
-
-  Future<void> run() {
-    final runCompleter = Completer<void>();
-    _runs.add(runCompleter);
-
-    return runCompleter.future;
-  }
-
-  void end() => _runs.last.complete();
-
-  void fail(Object error) => _runs.last.completeError(error);
-}
 
 // A fade the test can find, to read the animation each side of the swap gets.
 class const _Fade(final Widget child, final Animation<double> animation) extends StatelessWidget {
@@ -42,10 +26,10 @@ class const _Fade(final Widget child, final Animation<double> animation) extends
   Widget build(BuildContext context) => FadeTransition(opacity: animation, child: child);
 }
 
-/// Pumps the shared state around a button of no look.
 Future<void> _pump(
   WidgetTester tester,
-  _Work work, {
+  SlowWork work, {
+  double? iconSize,
   AnimatedSwitcherTransitionBuilder? transition,
   PlatformRequiredInput? requiredInput,
 }) => pumpInPlatformScaffold(
@@ -57,22 +41,26 @@ Future<void> _pump(
       transitionBuilder: transition,
       buttonBuilder: (onPressed, swap) => GestureDetector(
         onTap: onPressed,
-        child: ActionSwapContent(
-          const Text(_label),
-          spinner: !swap.hasSpinner ? null : const SizedBox.square(key: _spinnerKey, dimension: 24),
-          swap: swap,
-          semanticLabel: null,
+        // Real buttons size their icon like this.
+        child: IconTheme.merge(
+          data: IconThemeData(size: iconSize),
+          child: ActionSwapContent(
+            const Text(_label),
+            // Way too big on purpose, so only the slot can bring it down.
+            spinner: !swap.hasSpinner
+                ? null
+                : const SizedBox.square(key: _spinnerKey, dimension: 120),
+            swap: swap,
+            semanticLabel: null,
+          ),
         ),
       ),
     ),
   ),
 );
 
-Future<void> _tap(WidgetTester tester) => tester.tap(find.byType(GestureDetector).last);
-
 Future<void> _startSlowWork(WidgetTester tester) async {
-  await _tap(tester);
-  await pumpThrough(tester, kActionBusyDelay);
+  await tapUntilBusy(tester, _button);
 
   check(because: 'the work shows', _spinner.evaluate()).isNotEmpty;
 }
@@ -86,6 +74,16 @@ Future<void> _finish(WidgetTester tester, VoidCallback finish) async {
 
 Animation<double> _fadeOf(WidgetTester tester, Finder side) =>
     tester.widget<_Fade>(find.ancestor(of: side, matching: find.byType(_Fade)).first).animation;
+
+// Hidden content stays in the tree, so only its painting tells.
+bool _paintsText(WidgetTester tester) {
+  final recordingCanvas = TestRecordingCanvas();
+  tester.renderObject(_swap).paint(TestRecordingPaintingContext(recordingCanvas), .zero);
+
+  return recordingCanvas.invocations.any(
+    (recorded) => recorded.invocation.memberName == #drawParagraph,
+  );
+}
 
 // Waits on the swap's own animation, so a scenario holds however long it takes.
 Future<void> _settle(WidgetTester tester) async {
@@ -101,20 +99,20 @@ void main() {
   Bdd(feature)
       .scenario('ignores taps while its work runs, then takes the next one')
       .runWidgets((tester) async {
-        final work = _Work();
+        final work = SlowWork();
         await _pump(tester, work, transition: _Fade.new);
 
-        await _tap(tester);
+        await tester.tap(_button);
         await tester.pump();
-        await _tap(tester);
+        await tester.tap(_button);
         await pumpThrough(tester, kActionBusyDelay);
-        await _tap(tester);
+        await tester.tap(_button);
         check(because: 'while it runs', work.starts).equals(1);
 
         // Lets the fade in finish, so there's one to come back from.
         await _settle(tester);
         await _finish(tester, work.end);
-        await _tap(tester);
+        await tester.tap(_button);
 
         check(because: 'once it is done', work.starts).equals(2);
       }, variant: androidOnly);
@@ -122,10 +120,10 @@ void main() {
   Bdd(feature)
       .scenario('shows nothing for work that ends before the delay')
       .runWidgets((tester) async {
-        final work = _Work();
+        final work = SlowWork();
         await _pump(tester, work);
 
-        await _tap(tester);
+        await tester.tap(_button);
         await tester.pump(kActionBusyDelay - const Duration(milliseconds: 1));
         check(because: 'just before the delay', _spinner.evaluate()).isEmpty;
 
@@ -135,10 +133,48 @@ void main() {
         check(because: 'after it', _spinner.evaluate()).isEmpty;
       }, variant: androidOnly);
 
+  Bdd(feature).scenario("puts the spinner in its content's place").runWidgets((tester) async {
+    await _pump(tester, SlowWork());
+    check(because: 'before the tap', _paintsText(tester)).isTrue;
+
+    await _startSlowWork(tester);
+
+    check(because: 'its content is hidden', _paintsText(tester)).isFalse;
+    check((tester.getCenter(_spinner) - tester.getCenter(_content)).distance).isLessThan(0.5);
+  }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario('keeps its size while busy, so nothing around it moves')
+      .runWidgets((tester) async {
+        await _pump(tester, SlowWork());
+        final idleSize = tester.getSize(_swap);
+
+        await _startSlowWork(tester);
+
+        check(tester.getSize(_swap)).equals(idleSize);
+      }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario("draws the spinner as big as the button's icon, and never under M3's smallest")
+      .runOutlineWidgets<({double icon, double spinner})>(
+        examples: const {
+          "a big button's icon": (icon: 40, spinner: 40),
+          "a small button's icon": (icon: 18, spinner: 24),
+        },
+        outline: (tester, sizes) async {
+          await _pump(tester, SlowWork(), iconSize: sizes.icon);
+
+          await _startSlowWork(tester);
+
+          check(tester.getSize(_spinner)).equals(.square(sizes.spinner));
+        },
+        variant: androidOnly,
+      );
+
   Bdd(feature)
       .scenario('runs the transition it is given between its content and the spinner, both ways')
       .runWidgets((tester) async {
-        final work = _Work();
+        final work = SlowWork();
         await _pump(tester, work, transition: _Fade.new);
         ({AnimationStatus content, AnimationStatus spinner}) directions() =>
             (content: _fadeOf(tester, _content).status, spinner: _fadeOf(tester, _spinner).status);
@@ -158,38 +194,30 @@ void main() {
         ).equals((content: .forward, spinner: .reverse));
       }, variant: androidOnly);
 
+  // An iOS button greys the moment it's off.
   Bdd(feature)
-      .scenario('swaps at once when the device asks for less motion, even after it is built')
-      .runOutlineWidgets<FakeAccessibilityFeatures>(
-        examples: const {
-          "Android's Remove animations": FakeAccessibilityFeatures(disableAnimations: true),
-          "iOS's Reduce Motion": FakeAccessibilityFeatures(reduceMotion: true),
-        },
-        outline: (tester, lessMotion) async {
-          await _pump(tester, _Work(), transition: _Fade.new);
-
-          tester.platformDispatcher.accessibilityFeaturesTestValue = lessMotion;
-          addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-          await _startSlowWork(tester);
-
-          check(_fadeOf(tester, _content).value).equals(0);
-        },
-        variant: androidOnly,
-      );
-
-  Bdd(feature)
-      .scenario('keeps its width while busy, so its neighbours stay put')
+      .scenario("keeps its button on until its content has faded out, so it doesn't fade out grey")
       .runWidgets((tester) async {
-        await _pump(tester, _Work());
-        final idleWidth = tester.getSize(find.byType(ActionSwapContent)).width;
+        await _pump(tester, SlowWork(), transition: _Fade.new);
 
         await _startSlowWork(tester);
 
-        check(tester.getSize(find.byType(ActionSwapContent)).width).equals(idleWidth);
+        check(tester.widget<GestureDetector>(_button).onTap).isNotNull();
+      }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario('swaps at once when the device asks for less motion, even after it is built')
+      .runWidgets((tester) async {
+        await _pump(tester, SlowWork(), transition: _Fade.new);
+
+        askForLessMotion(tester);
+        await _startSlowWork(tester);
+
+        check(_fadeOf(tester, _content).value).equals(0);
       }, variant: androidOnly);
 
   Bdd(feature).scenario('holds its work until its input is in').runWidgets((tester) async {
-    final work = _Work();
+    final work = SlowWork();
     final isInNotifier = ValueNotifier(false);
     addTearDown(isInNotifier.dispose);
     var asks = 0;
@@ -203,33 +231,33 @@ void main() {
       ),
     );
 
-    await _tap(tester);
+    await tester.tap(_button);
     check((asks: asks, starts: work.starts)).equals((asks: 1, starts: 0));
 
     isInNotifier.value = true;
-    await _tap(tester);
+    await tester.tap(_button);
     check((asks: asks, starts: work.starts)).equals((asks: 1, starts: 1));
   }, variant: androidOnly);
 
   Bdd(feature).scenario('takes taps again once its work fails').runWidgets((tester) async {
-    final work = _Work();
+    final work = SlowWork();
     await _pump(tester, work);
     // A zone of its own, where the error can land.
-    await runZonedGuarded(() => _tap(tester), (_, _) => noop());
+    await runZonedGuarded(() => tester.tap(_button), (_, _) => noop());
 
     await _finish(tester, () => work.fail(StateError('offline')));
-    await _tap(tester);
+    await tester.tap(_button);
 
     check(work.starts).equals(2);
   }, variant: androidOnly);
 
   Bdd(feature).scenario("lets its work's error through").runWidgets((tester) async {
-    final work = _Work();
+    final work = SlowWork();
     final errors = <Object>[];
     final error = StateError('offline');
     await _pump(tester, work);
     // As an app's error handler would catch it.
-    await runZonedGuarded(() => _tap(tester), (error, _) => errors.add(error));
+    await runZonedGuarded(() => tester.tap(_button), (error, _) => errors.add(error));
 
     await _finish(tester, () => work.fail(error));
 

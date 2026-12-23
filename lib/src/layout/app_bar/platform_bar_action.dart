@@ -1,5 +1,8 @@
+/// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/layout/app_bar/platform_app_bar.dart';
-/// @docImport '/src/utils/design_language.dart';
+/// @docImport '/src/layout/app_bar/platform_app_bar_data.dart';
+/// @docImport '/src/painting/progress_bar/platform_progress_bar.dart';
+/// @docImport '/src/painting/progress_indicator/platform_progress_indicator.dart';
 library;
 
 import 'package:flutter/foundation.dart';
@@ -27,20 +30,24 @@ sealed class const PlatformBarAction._({
     PlatformRequiredInput? requiredInput,
   }) = PlainBarAction;
 
-  /// Creates an action whose work takes a moment, like a save. Taps are ignored until the work is done.
-  /// If it lasts, the platform's spinner takes the action's place, and screen readers read it as disabled.
+  /// Creates an action whose work takes a moment, like a save. It ignores taps until the work is done, and
+  /// shows a spinner if that takes a while.
   ///
-  /// For short work, not for opening a screen or a sheet, whose future lasts until it closes
-  /// ([M3 loading indicator](https://m3.material.io/components/loading-indicator/guidelines)). If the
-  /// work throws, the action works again and the error goes uncaught. Each debounced action in a bar
-  /// needs its own [label].
+  /// What to reach for, by how long the work takes
+  /// ([M3 loading indicator](https://m3.material.io/components/loading-indicator/guidelines)):
   ///
-  /// The swap is instant. A [transitionBuilder], like [AnimatedSwitcher.defaultTransitionBuilder], animates
-  /// it in each look's own timing, unless the device asks for less motion. Switch on [designLanguage] in
-  /// it for a motion per look.
+  /// - Up to 5 seconds: this. M3 prefers its loading indicator, but a circle is fine too, through
+  ///   [MaterialAppBarData.actions]
+  ///   ([M3 progress indicators](https://m3.material.io/components/progress-indicators/guidelines)).
+  /// - Longer: [PlatformProgressBar], or [PlatformProgressIndicator] if you can't tell how far along it is.
+  /// - Opening a screen or a sheet: [PlatformBarAction.new], since this would spin until it closes.
   ///
-  /// Known gap: Material shows a circular progress indicator until material_ui has M3's loading indicator
-  /// ([flutter/flutter#184941](https://github.com/flutter/flutter/issues/184941)).
+  /// If the work throws, the action works again and the error goes uncaught. Each one in a bar needs its
+  /// own [label].
+  ///
+  /// A [transitionBuilder], like [AnimatedSwitcher.defaultTransitionBuilder], animates the swap, unless the
+  /// device asks for less motion. On Material, [ButtonStyle.iconSize] in your button theme resizes the
+  /// spinner, down to 24.
   const factory debounced({
     required String label,
     required AsyncCallback onPressed,

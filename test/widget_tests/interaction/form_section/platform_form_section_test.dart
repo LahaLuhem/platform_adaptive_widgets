@@ -270,27 +270,19 @@ void main() {
 
   Bdd(feature)
       .scenario('adds and removes rows at once when the device asks for less motion')
-      .runOutlineWidgets<FakeAccessibilityFeatures>(
-        examples: const {
-          "Android's Remove animations": FakeAccessibilityFeatures(disableAnimations: true),
-          "iOS's Reduce Motion": FakeAccessibilityFeatures(reduceMotion: true),
-        },
-        outline: (tester, lessMotion) async {
-          tester.platformDispatcher.accessibilityFeaturesTestValue = lessMotion;
-          addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-          await _pumpRows(tester, const [_shown]);
+      .runWidgets((tester) async {
+        askForLessMotion(tester);
+        await _pumpRows(tester, const [_shown]);
 
-          await _pumpRows(tester, const [_shown, _added]);
-          final firstFrame = _bottomOfRows(tester);
-          await tester.pumpAndSettle();
-          final added = _bottomOfRows(tester);
-          await _pumpRows(tester, const [_shown]);
+        await _pumpRows(tester, const [_shown, _added]);
+        final firstFrame = _bottomOfRows(tester);
+        await tester.pumpAndSettle();
+        final added = _bottomOfRows(tester);
+        await _pumpRows(tester, const [_shown]);
 
-          check(because: 'all its room at once', firstFrame).equals(added);
-          check(because: 'gone at once', find.byKey(_addedKey).evaluate()).isEmpty;
-        },
-        variant: androidOnly,
-      );
+        check(because: 'all its room at once', firstFrame).equals(added);
+        check(because: 'gone at once', find.byKey(_addedKey).evaluate()).isEmpty;
+      }, variant: androidOnly);
 
   Bdd(feature).scenario('carries on when its look switches under it').runWidgets((tester) async {
     // No PlatformApp, which remounts everything on a switch, so the section lives through it, as

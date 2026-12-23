@@ -11,11 +11,9 @@ link to it.
 
 ## `AGENTS.md` and `CLAUDE.md` are symlinks into `.ai/`
 
-- **Decision:** both files live under `.ai/`. A contributor who uses a coding agent adds gitignored
-  root symlinks to them (`AGENTS.md`, `CLAUDE.md`, `example/AGENTS.md`), as the README shows.
-- **Why:** agents look for these files at the root, but 2 more loose Markdown files per level
-  clutter the tree. Under `.ai/` they sit together, and the symlinks keep them findable for whoever
-  wants that.
+- **Decision:** both live under `.ai/`. Whoever uses a coding agent adds gitignored root symlinks,
+  as the README shows.
+- **Why:** agents look for them at the root, where 2 loose files per level clutter the tree.
 
 ---
 
@@ -154,18 +152,19 @@ smooth_sheets, and the size check counts it there.
 
 ## A bar action waits only when asked, and draws its own spinner
 
-- **Only `.debounced` waits.** Waiting on any `onPressed` future would also catch navigation, share
-  and menu actions, which would spin until their screen closes. Even a `void` arrow method returns
-  its push's future, so the plain constructor gets a dartdoc pointer, not an assert.
-- **No caller spinner.** The bar's own meets M3's rules for its kind and colour
-  ([M3 progress indicators](https://m3.material.io/components/progress-indicators/guidelines)), and
-  M3's loading indicator replaces it once material_ui ships one
-  ([flutter/flutter#184941](https://github.com/flutter/flutter/issues/184941)). Anything else goes
-  in the per-platform raw slots. Callers can still animate it, through `.debounced`'s
-  `transitionBuilder`, which only moves the bar's own content.
-- **The pinned buttons share it.** `PlatformBottomAction.debounced` runs on the same code, but takes
-  no `transitionBuilder`, since nothing asked for one. Its button stays enabled underneath while
-  busy, since a disabled one greys its whole fill.
+- **Only `.debounced` waits.** Waiting on every `onPressed` future would catch navigation too, and
+  spin until that screen closes. Even a `void` arrow method returns its push's future, so the plain
+  constructor gets a dartdoc pointer, not an assert.
+- **No caller spinner.** M3
+  [recommends](https://m3.material.io/components/loading-indicator/overview) its loading indicator
+  over a circle, though it
+  [allows both](https://m3.material.io/components/progress-indicators/guidelines) in a button.
+  Anything else goes in the per-platform raw slots.
+- **It matches the button's icon,** 24 at the least. M3's default of 48 is for a page: the one
+  button M3 [shows it in](https://m3.material.io/components/loading-indicator/guidelines) is 96
+  tall, ours are 40. No param, since a button theme's `iconSize` already does it.
+- **The pinned buttons share it,** minus `transitionBuilder`, which nothing asked for. A busy one
+  stays enabled underneath, since a disabled button greys its whole fill.
 
 ---
 
@@ -173,46 +172,41 @@ smooth_sheets, and the size check counts it there.
 
 ## A label outside the field
 
-`labelPosition: .outside` draws what each platform's guideline shows, and where a guideline is
-silent, what its native SDK does ([principles 4 and 5](#pairing-principles)).
+`labelPosition: .outside` follows each platform's guideline, or its native SDK where that's silent
+([principles 4 and 5](#pairing-principles)).
 
-**Material: above the field, as M3's figure.** M3's text lines an
+**Material: above the field.** M3 lines an
 [adjacent label](https://m3.material.io/components/text-fields/guidelines#a2c6b301-66b1-412f-991a-bf9b7ad0a012)
 up with the container's leading edge. Its
 [figure](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flx32132w-15.png?alt=media)
-puts the label about 4dp in, its baseline about 12dp above the box (measured, the figure isn't
-quite to scale), at 12sp in On Surface, dark while the field is focused. So the package draws it
-4dp in, 8dp under a `bodySmall` line box, in a steady On Surface that fades only with a disabled
-field. Compose's `TextFieldLabelPosition.Above` differs on 2 counts: 4dp under the line box, and
-the floating label's state colours, since it reuses that label
+measures about 4dp in, its baseline about 12dp above the box, at 12sp in On Surface. So the package
+draws it 4dp in, 8dp under a `bodySmall` line box, in an On Surface that only fades with a disabled
+field. Compose leaves 4dp under the line box, and gives it the floating label's state colours
 ([type](https://github.com/androidx/androidx/blob/d246ec4ae9bba4cd43744f7abb5483c61cd34f20/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt#L2356-L2376),
 [padding](https://github.com/androidx/androidx/blob/d246ec4ae9bba4cd43744f7abb5483c61cd34f20/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt#L439-L448),
 [values](https://github.com/androidx/androidx/blob/d246ec4ae9bba4cd43744f7abb5483c61cd34f20/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt#L2350-L2365),
 [screenshot](https://android.googlesource.com/platform/frameworks/support-golden/+/0a415c3b5d060cc51ece00616ee8d2db020e093c/compose/material3/material3/outlinedTextField_labelPositionAbove_withIcons_andPlaceholder_andSupporting_emulator.png)).
 The guideline wins. material_ui has no such position.
 
-**iOS: before the field, in its form row's prefix**, as SwiftUI's
+**iOS: before the field, in its form row's prefix,** as SwiftUI's
 [`LabeledContent`](https://developer.apple.com/documentation/swiftui/labeledcontent) puts it:
-centred, in body text, 8pt away, on its own and in a `Form` alike. The
+centred, in body text, 8pt away. The
 [HIG](https://developer.apple.com/design/human-interface-guidelines/text-fields) only says a
-separate label helps, since a placeholder goes once there's text. cupertino_ui's row leaves no
-gap after its prefix
+separate label helps. cupertino_ui's row leaves no gap after its prefix
 ([source](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/form_row.dart#L131-L139)),
-so off a section, where the package draws the bordered field itself, it adds SwiftUI's 8pt. In a
-section the field's own inset leaves 7, upstream's, along with its other iOS 14 form spacing
+so off a section the package adds the 8pt. In a section the field's own inset leaves 7, like the
+rest of upstream's iOS 14 form spacing
 ([flutter/flutter#198327](https://github.com/flutter/flutter/issues/198327)).
 
-**Screen readers hear it once, as the field's name.** M3 makes a field's label its
-[accessibility label](https://m3.material.io/components/text-fields/accessibility#101b7337-c788-41c8-8027-7884da77bc89).
-Nothing in Flutter ties a label outside a field to it, and cupertino_ui's row folds its prefix
-into the field's name only by chance: through a form field's wrapper, or inside a section. So on
-both platforms the visible label is hidden from screen readers, and the field carries it as its
-own semantic label. Merging the 2 instead would fold a trailing button, like a password toggle,
-into the field. Compose gets this for free, its label sitting in the field's merged node
+**Screen readers hear it once, as the field's name,** its
+[accessibility label](https://m3.material.io/components/text-fields/accessibility#101b7337-c788-41c8-8027-7884da77bc89)
+in M3. Nothing in Flutter ties an outside label to its field, and cupertino_ui's row only does by
+chance. So the visible label is hidden from them, and the field carries it as its own semantic
+label. Merging the 2 would pull in a trailing button too, like a password toggle. Compose gets this
+for free
 ([source](https://github.com/androidx/androidx/blob/d246ec4ae9bba4cd43744f7abb5483c61cd34f20/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/text/input/internal/TextFieldDecoratorModifier.kt#L546-L547)).
-SwiftUI reads its label as a stop of its own, and names a text field by its placeholder alone,
-which goes once there's text (read through the app's accessibility runtime, on iOS 18.5 and
-26.2).
+SwiftUI reads its label as a stop of its own, and names the field by its placeholder, which goes
+once there's text (iOS 18.5 and 26.2).
 
 **Left upstream:** material_ui's filled field without a label is 48dp, where M3 and Compose keep
 56
@@ -233,36 +227,32 @@ In a `PlatformFormSection` a select list's rows join the section's: on iOS as Sw
 picker does, on Android as Google's own settings group them
 ([principles 5 and 6](#pairing-principles)).
 
-**iOS: rows in the section's card, the header a row above them.** Inside a section, SwiftUI's
-[inline picker](https://developer.apple.com/documentation/swiftui/inlinepickerstyle) turns its
-label into a row drawn like its options, which VoiceOver reads as a heading. Straight in a `Form`
-the label heads a section of its own instead, in the form's header style. So off a section the
-list is cupertino_ui's form section, as a `PlatformFormSection` is. Without a label, as
-with [`labelsHidden()`](https://developer.apple.com/documentation/swiftui/view/labelshidden()),
-there's no row. Disabled, the options grey out and the label row doesn't, but VoiceOver hears all
-of them dimmed. The [HIG](https://developer.apple.com/design/human-interface-guidelines/pickers)
-says nothing about it.
+**iOS: rows in the section's card, the header a row above them.** SwiftUI's
+[inline picker](https://developer.apple.com/documentation/swiftui/inlinepickerstyle) does that
+inside a section, and VoiceOver reads the header as a heading. Straight in a `Form` the header heads
+a section of its own, so off a section the list is cupertino_ui's form section. No header, no row,
+as with [`labelsHidden()`](https://developer.apple.com/documentation/swiftui/view/labelshidden()).
+Disabled, only the options grey out, but VoiceOver hears the header dimmed too. The
+[HIG](https://developer.apple.com/design/human-interface-guidelines/pickers) is silent on it.
 
 cupertino_ui's section draws dividers only between its own children
 ([source](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/list_section.dart#L461-L466)),
-so a list inside one builds the same section without its card, and cupertino_ui draws its
-dividers just as the section's. The section clips its card, as cupertino_ui's list section does
-and its form section doesn't
-([list](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/list_section.dart#L317),
-[form](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/form_section.dart#L153)),
-since a pressed row paints a plain rectangle
+so a list inside one builds the same section without its card. The section clips its card, since a
+pressed row paints a plain rectangle
 ([source](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/list_tile.dart#L319-L334)).
+cupertino_ui's list section does that too
+([list](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/list_section.dart#L317)),
+its form section doesn't
+([form](https://github.com/flutter/packages/blob/616eb67403d5c3b34847b2b85c79320099c8f6f8/packages/cupertino_ui/lib/src/form_section.dart#L153)).
 
-**Android: the section header's look, at the section's 16dp.** M3 names a radio group by its
-title
+**Android: the section header's look, at the section's 16dp.** M3 names a radio group by its title
 ([accessibility](https://m3.material.io/components/radio-button/accessibility#786b2b90-c001-4eeb-98d7-a320dc31b235))
-but draws none inside another group. Google's own code never nests one. A titled group is a
-section of its own
+but shows none inside another group, and Google never nests one. A titled group is a section of its
+own
 ([Settings](https://android.googlesource.com/platform/frameworks/base/+/008444ab4b0b846a884dcbe6de97d8d5cd4e7451/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/preference/RadioPreferences.kt#51)),
-and a pick-one inside a headed section turns into a dropdown
+and a pick-one inside a headed section is a dropdown
 ([Dark theme](https://android.googlesource.com/platform/packages/apps/Settings/+/b4105a769c098f3a9e80f4f97487cde1118c9ffd/src/com/android/settings/display/darkmode/DarkModeSchedulePreference.kt#111)).
-On Android a section is only its header, so inside one the list's title keeps that look, lined up
-with the section's. Firefox and Nextcloud, the 2 surveyed apps that nest one, do the same
+The 2 surveyed apps that do nest one repeat the section header's look, so the package does too
 ([Firefox](https://github.com/mozilla-firefox/firefox/blob/260512a35473da3c4aff4d6032c1c103667527db/mobile/android/fenix/app/src/main/res/xml/customization_preferences.xml#L50-L75),
 [Nextcloud](https://github.com/nextcloud/android/blob/4a105838fa10a4c6445f6113569bda8d748e5c95/app/src/main/res/layout/file_details_sharing_process_fragment.xml#L19-L146)).
 
@@ -438,35 +428,35 @@ They catch mechanical drift. Which bucket a field belongs in stays a judgement c
 Fields whose name or type differs from the upstream parameter they feed, like `activeThumbColor` ↔
 `thumbColor`, or a `Color?` fed to Cupertino's non-null `Color`.
 
-| Widget                  | Package field                | Material maps to                                                       | Cupertino maps to                                                                                  | Notes                                                                                                                                                                                |
-|-------------------------|------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `PlatformSwitch`        | `activeThumbColor`           | `Switch.activeThumbColor`                                              | `CupertinoSwitch.thumbColor`                                                                       | Cupertino's `thumbColor` represents the active-state thumb color (no inactive equivalent on Cupertino's single-thumb design). The package's `active` prefix disambiguates.           |
-| `PlatformSwitch`        | `mouseCursor`                | `Switch.mouseCursor` (`MouseCursor?`)                                  | `CupertinoSwitch.mouseCursor` (`WidgetStateProperty<MouseCursor>?`)                                | Package unifies as `WidgetStateProperty<MouseCursor>?`. Material branch resolves to a single `MouseCursor` via `.resolve({.selected, .hovered, .focused, .disabled})` at build time. |
-| `PlatformSlider`        | `thumbColor`                 | `Slider.thumbColor` (`Color?`)                                         | `CupertinoSlider.thumbColor` (`Color`, non-null, default `CupertinoColors.white`)                  | `Color?`. Material passes it through, keeping the theme's. Cupertino falls back to `kDefaultCupertinoSliderThumbColor`.                                                              |
-| `PlatformProgressBar`   | `height`                     | `LinearProgressIndicator.minHeight` (`double?`)                        | `CupertinoLinearActivityIndicator.height` (`double`, non-null, default `4.5`)                      | Package exposes `double?`. Material passes through (theme fallback intact when null). Cupertino branch substitutes `kDefaultCupertinoProgressBarHeight` when null.                   |
-| `PlatformListTile`      | `title`                      | `ListTile.title` (`Widget?`)                                           | `CupertinoListTile.title` (`Widget`, required non-null)                                            | Required, as Cupertino needs one.                                                                                                                                                    |
-| `PlatformListTile`      | `leadingWidth`               | `ListTile.minLeadingWidth` (`double?`)                                 | `CupertinoListTile.leadingSize` (`double`, non-null, default `28.0` for base / `30.0` for notched) | `double?`. Material passes it through. Cupertino falls back to `kDefaultCupertinoListTileLeadingSize`, or `kDefaultCupertinoNotchedListTileLeadingSize` when notched.                |
-| `PlatformListTile`      | `color`                      | `ListTile.tileColor` (`Color?`)                                        | `CupertinoListTile.backgroundColor` (`Color?`)                                                     | Same `Color?` nullability on both, differ only by parameter name. Package's `color` chosen for brevity.                                                                              |
-| `PlatformListTile`      | `padding`                    | `ListTile.contentPadding` (`EdgeInsetsGeometry?`)                      | `CupertinoListTile.padding` (`EdgeInsetsGeometry?`)                                                | Same `EdgeInsetsGeometry?` nullability on both, differ only by parameter name.                                                                                                       |
-| `PlatformExpansionTile` | `child`                      | `ExpansionTile.children` (`List<Widget>`, default `<Widget>[]`)        | `CupertinoExpansionTile.child` (`Widget`, required non-null)                                       | One required `child`, as Cupertino needs. Material wraps it as `[child]`.                                                                                                            |
-| `PlatformSearchBar`     | `hintText`                   | `SearchBar.hintText` (`String?`)                                       | `CupertinoSearchTextField.placeholder` (`String?`)                                                 | Same `String?` nullability on both, differ only by parameter name. Package's `hintText` chosen to mirror Material's term and the package's own `PlatformTextField.hintText`.         |
-| `PlatformSearchBar`     | `leading`                    | `SearchBar.leading` (`Widget?`)                                        | `CupertinoSearchTextField.prefixIcon` (`Widget`, non-null, default `Icon(CupertinoIcons.search)`)  | Package exposes `Widget?`. Material passes through. Cupertino branch substitutes `kDefaultCupertinoSearchBarLeading` when null.                                                      |
-| `PlatformSearchBar`     | `autoFocus`                  | `SearchBar.autoFocus` (`bool`, default `false`)                        | `CupertinoSearchTextField.autofocus` (`bool`, default `false`). Note lower-`f`                     | Same `bool` default `false` on both, differ only by `F`/`f` case. Package picks Material's `autoFocus` (camelCase) as the canonical spelling.                                        |
-| `PlatformSearchBar`     | `isEnabled`                  | `SearchBar.enabled` (`bool`, default `true`)                           | `CupertinoSearchTextField.enabled` (`bool?`, `null` means enabled)                                 | Package collapses both to a single non-null `bool` named `isEnabled` per the package convention (see `#callback-nullability`). Cupertino's tri-state is reduced to the same boolean. |
-| `PlatformTextField`     | `hintText`                   | `TextField.decoration.hintText` (`String?` inside `InputDecoration`)   | `CupertinoTextField.placeholder` (`String?`, top-level)                                            | A placeholder in Cupertino's record wins.                                                                                                                                            |
-| `PlatformTextField`     | `prefix`                     | `TextField.decoration.prefixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.prefix` (`Widget?`, top-level, visibility via `prefixMode`)                    | Material's `prefixIcon`, which always shows, not `prefix`, which waits for focus. A prefix in Cupertino's record wins.                                                               |
-| `PlatformTextField`     | `suffix`                     | `TextField.decoration.suffixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.suffix` (`Widget?`, top-level, visibility via `suffixMode`)                    | Symmetric to `prefix`: maps to Material's `suffixIcon`.                                                                                                                              |
-| `PlatformTextField`     | `isEnabled`                  | `TextField.enabled` (`bool?`, `null` means enabled)                    | `CupertinoTextField.enabled` (`bool`, default `true`)                                              | Package collapses both to a single non-null `bool` named `isEnabled` per the package convention. Material's nullable accepts the non-null `bool` straight through.                   |
-| `PlatformTextField`     | `cursorRadius`               | `TextField.cursorRadius` (`Radius?`)                                   | `CupertinoTextField.cursorRadius` (`Radius`, non-null, default `Radius.circular(2)`)               | Package exposes `Radius?`, `null` by default. Material passes it through, which leaves the cursor square. Cupertino reads `const CupertinoTextField().cursorRadius` when null.       |
-| `PlatformTextField`     | `cursorOpacityAnimates`      | `TextField.cursorOpacityAnimates` (`bool?`)                            | `CupertinoTextField.cursorOpacityAnimates` (`bool`, non-null, default `true`)                      | Package exposes `bool?`, `null` by default. Material passes it through, which blinks. Cupertino reads `const CupertinoTextField().cursorOpacityAnimates` when null.                  |
-| `PlatformTextField`     | `label`                      | `TextField.decoration.labelText` (`String?` in `InputDecoration`)      | `CupertinoTextField.placeholder` (`String?`)                                                       | Optional until the next major. Cupertino shows it as the placeholder unless there's a `hintText`, and names the field with it.                                                       |
-| `PlatformTextField`     | `labelPosition`              | `decoration.labelText` inside, a label above the field outside         | the placeholder inside, `CupertinoFormRow.prefix` outside                                          | Outside takes a `label`. An expanding field sits in no row on Cupertino, so it can't put one there. [Why](#outside-label).                                                           |
-| `PlatformTextField`     | `validity`                   | `TextField.decoration.errorText` (`String?`)                           | `CupertinoFormRow.error` (`Widget?`)                                                               | An invalid one's message, while enabled. Once one's passed, Material keeps a line for it. Cupertino keeps the field in its row either way, so an error doesn't rebuild it.           |
-| `PlatformTextFormField` | `label`                      | `TextFormField.decoration.labelText` (`String?` in `InputDecoration`)  | `CupertinoTextFormFieldRow.placeholder` (`String?`)                                                | Required. Cupertino shows it as the placeholder unless there's a `hintText`, and always names the row with it, since the placeholder stops naming a filled field.                    |
-| `PlatformTextFormField` | `labelPosition`              | `decoration.labelText` inside, a label above the field outside         | the placeholder inside, `CupertinoTextFormFieldRow.prefix` outside                                 | [Why](#outside-label).                                                                                                                                                               |
-| `PlatformTextFormField` | `hintText`                   | `TextFormField.decoration.hintText` (`String?` in `InputDecoration`)   | `CupertinoTextFormFieldRow.placeholder` (`String?`)                                                | On Cupertino it takes the label's place as the placeholder.                                                                                                                          |
-| `PlatformTextFormField` | `isEnabled`                  | `TextFormField.enabled` (`bool?`, `null` means enabled)                | `CupertinoTextFormFieldRow.enabled` (`bool?`, `null` means enabled)                                | One non-null `bool`. While it's false, neither look gets the validator, since Flutter's `Form` validates a disabled field anyway.                                                    |
-| `PlatformTextFormField` | `enableInteractiveSelection` | `TextFormField.enableInteractiveSelection` (`bool?`)                   | `CupertinoTextFormFieldRow.enableInteractiveSelection` (`bool`, default `true`)                    | Package exposes `bool?`. Material passes it through, Cupertino substitutes `true` when null.                                                                                         |
+| Widget                  | Package field                | Material maps to                                                       | Cupertino maps to                                                                                  | Notes                                                                                                                                                                      |
+|-------------------------|------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `PlatformSwitch`        | `activeThumbColor`           | `Switch.activeThumbColor`                                              | `CupertinoSwitch.thumbColor`                                                                       | Cupertino's is the active colour too, so the package's name says so.                                                                                                       |
+| `PlatformSwitch`        | `mouseCursor`                | `Switch.mouseCursor` (`MouseCursor?`)                                  | `CupertinoSwitch.mouseCursor` (`WidgetStateProperty<MouseCursor>?`)                                | Takes the `WidgetStateProperty`, and resolves it on Material.                                                                                                              |
+| `PlatformSlider`        | `thumbColor`                 | `Slider.thumbColor` (`Color?`)                                         | `CupertinoSlider.thumbColor` (`Color`, non-null, default `CupertinoColors.white`)                  | `Color?`. Material passes it through, keeping the theme's. Cupertino falls back to `kDefaultCupertinoSliderThumbColor`.                                                    |
+| `PlatformProgressBar`   | `height`                     | `LinearProgressIndicator.minHeight` (`double?`)                        | `CupertinoLinearActivityIndicator.height` (`double`, non-null, default `4.5`)                      | `double?`. Material passes it through. Cupertino falls back to `kDefaultCupertinoProgressBarHeight`.                                                                       |
+| `PlatformListTile`      | `title`                      | `ListTile.title` (`Widget?`)                                           | `CupertinoListTile.title` (`Widget`, required non-null)                                            | Required, as Cupertino needs one.                                                                                                                                          |
+| `PlatformListTile`      | `leadingWidth`               | `ListTile.minLeadingWidth` (`double?`)                                 | `CupertinoListTile.leadingSize` (`double`, non-null, default `28.0` for base / `30.0` for notched) | `double?`. Material passes it through. Cupertino falls back to `kDefaultCupertinoListTileLeadingSize`, or `kDefaultCupertinoNotchedListTileLeadingSize` when notched.      |
+| `PlatformListTile`      | `color`                      | `ListTile.tileColor` (`Color?`)                                        | `CupertinoListTile.backgroundColor` (`Color?`)                                                     | Name only.                                                                                                                                                                 |
+| `PlatformListTile`      | `padding`                    | `ListTile.contentPadding` (`EdgeInsetsGeometry?`)                      | `CupertinoListTile.padding` (`EdgeInsetsGeometry?`)                                                | Name only.                                                                                                                                                                 |
+| `PlatformExpansionTile` | `child`                      | `ExpansionTile.children` (`List<Widget>`, default `<Widget>[]`)        | `CupertinoExpansionTile.child` (`Widget`, required non-null)                                       | One required `child`, as Cupertino needs. Material wraps it as `[child]`.                                                                                                  |
+| `PlatformSearchBar`     | `hintText`                   | `SearchBar.hintText` (`String?`)                                       | `CupertinoSearchTextField.placeholder` (`String?`)                                                 | Name only, the same as `PlatformTextField.hintText`.                                                                                                                       |
+| `PlatformSearchBar`     | `leading`                    | `SearchBar.leading` (`Widget?`)                                        | `CupertinoSearchTextField.prefixIcon` (`Widget`, non-null, default `Icon(CupertinoIcons.search)`)  | `Widget?`. Material passes it through. Cupertino falls back to `kDefaultCupertinoSearchBarLeading`.                                                                        |
+| `PlatformSearchBar`     | `autoFocus`                  | `SearchBar.autoFocus` (`bool`, default `false`)                        | `CupertinoSearchTextField.autofocus` (`bool`, default `false`)                                     | Name only, in Material's casing.                                                                                                                                           |
+| `PlatformSearchBar`     | `isEnabled`                  | `SearchBar.enabled` (`bool`, default `true`)                           | `CupertinoSearchTextField.enabled` (`bool?`, `null` means enabled)                                 | One non-null `bool` ([why](#callback-nullability)).                                                                                                                        |
+| `PlatformTextField`     | `hintText`                   | `TextField.decoration.hintText` (`String?` inside `InputDecoration`)   | `CupertinoTextField.placeholder` (`String?`, top-level)                                            | A placeholder in Cupertino's record wins.                                                                                                                                  |
+| `PlatformTextField`     | `prefix`                     | `TextField.decoration.prefixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.prefix` (`Widget?`, top-level, visibility via `prefixMode`)                    | Material's `prefixIcon`, which always shows, not `prefix`, which waits for focus. A prefix in Cupertino's record wins.                                                     |
+| `PlatformTextField`     | `suffix`                     | `TextField.decoration.suffixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.suffix` (`Widget?`, top-level, visibility via `suffixMode`)                    | Symmetric to `prefix`: maps to Material's `suffixIcon`.                                                                                                                    |
+| `PlatformTextField`     | `isEnabled`                  | `TextField.enabled` (`bool?`, `null` means enabled)                    | `CupertinoTextField.enabled` (`bool`, default `true`)                                              | One non-null `bool` ([why](#callback-nullability)).                                                                                                                        |
+| `PlatformTextField`     | `cursorRadius`               | `TextField.cursorRadius` (`Radius?`)                                   | `CupertinoTextField.cursorRadius` (`Radius`, non-null, default `Radius.circular(2)`)               | `Radius?`. Material passes it through, which leaves it square. Cupertino reads `const CupertinoTextField().cursorRadius`.                                                  |
+| `PlatformTextField`     | `cursorOpacityAnimates`      | `TextField.cursorOpacityAnimates` (`bool?`)                            | `CupertinoTextField.cursorOpacityAnimates` (`bool`, non-null, default `true`)                      | `bool?`. Material passes it through, which blinks. Cupertino reads `const CupertinoTextField().cursorOpacityAnimates`.                                                     |
+| `PlatformTextField`     | `label`                      | `TextField.decoration.labelText` (`String?` in `InputDecoration`)      | `CupertinoTextField.placeholder` (`String?`)                                                       | Optional until the next major. Cupertino shows it as the placeholder unless there's a `hintText`, and names the field with it.                                             |
+| `PlatformTextField`     | `labelPosition`              | `decoration.labelText` inside, a label above the field outside         | the placeholder inside, `CupertinoFormRow.prefix` outside                                          | Outside takes a `label`. An expanding field sits in no row on Cupertino, so it can't put one there. [Why](#outside-label).                                                 |
+| `PlatformTextField`     | `validity`                   | `TextField.decoration.errorText` (`String?`)                           | `CupertinoFormRow.error` (`Widget?`)                                                               | An invalid one's message, while enabled. Once one's passed, Material keeps a line for it. Cupertino keeps the field in its row either way, so an error doesn't rebuild it. |
+| `PlatformTextFormField` | `label`                      | `TextFormField.decoration.labelText` (`String?` in `InputDecoration`)  | `CupertinoTextFormFieldRow.placeholder` (`String?`)                                                | Required. Cupertino shows it as the placeholder unless there's a `hintText`, and always names the row with it, since the placeholder stops naming a filled field.          |
+| `PlatformTextFormField` | `labelPosition`              | `decoration.labelText` inside, a label above the field outside         | the placeholder inside, `CupertinoTextFormFieldRow.prefix` outside                                 | [Why](#outside-label).                                                                                                                                                     |
+| `PlatformTextFormField` | `hintText`                   | `TextFormField.decoration.hintText` (`String?` in `InputDecoration`)   | `CupertinoTextFormFieldRow.placeholder` (`String?`)                                                | On Cupertino it takes the label's place as the placeholder.                                                                                                                |
+| `PlatformTextFormField` | `isEnabled`                  | `TextFormField.enabled` (`bool?`, `null` means enabled)                | `CupertinoTextFormFieldRow.enabled` (`bool?`, `null` means enabled)                                | One non-null `bool`. While it's false, neither look gets the validator, since Flutter's `Form` validates a disabled field anyway.                                          |
+| `PlatformTextFormField` | `enableInteractiveSelection` | `TextFormField.enableInteractiveSelection` (`bool?`)                   | `CupertinoTextFormFieldRow.enableInteractiveSelection` (`bool`, default `true`)                    | `bool?`. Material passes it through. Cupertino falls back to `true`.                                                                                                       |
 
 ### When to add an entry
 
