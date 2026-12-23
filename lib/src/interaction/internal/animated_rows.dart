@@ -25,8 +25,8 @@ abstract interface class RowMotion {
   /// How many animations a row runs on.
   int get tracks;
 
-  /// Draws [row] at [animations], one per track, each 0 gone and 1 in.
-  Widget transition(List<Animation<double>> animations, Widget row);
+  /// Draws [rowWidget] at [animations], one per track, each 0 gone and 1 in.
+  Widget transition(List<Animation<double>> animations, Widget rowWidget);
 
   /// Runs [controllers] to 1 coming in, 0 going out, and completes once they all have.
   Future<void> run(List<AnimationController> controllers, {required bool isComingIn});

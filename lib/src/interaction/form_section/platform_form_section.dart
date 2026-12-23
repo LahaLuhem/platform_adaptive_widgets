@@ -143,8 +143,8 @@ final class const _CupertinoRowMotion() implements RowMotion {
   int get tracks => 1;
 
   @override
-  Widget transition(List<Animation<double>> animations, Widget row) =>
-      FadeTransition(opacity: animations.single, child: row);
+  Widget transition(List<Animation<double>> animations, Widget rowWidget) =>
+      FadeTransition(opacity: animations.single, child: rowWidget);
 
   @override
   Future<void> run(List<AnimationController> controllers, {required bool isComingIn}) {
@@ -177,25 +177,25 @@ final class const _MaterialRowMotion() implements RowMotion {
   int get tracks => _MaterialTrack.values.length;
 
   @override
-  Widget transition(List<Animation<double>> animations, Widget row) {
+  Widget transition(List<Animation<double>> animations, Widget rowWidget) {
     final size = animations[_MaterialTrack.size.index];
 
     return AnimatedBuilder(
       animation: size,
-      builder: (context, child) => ClipRect(
+      child: FadeTransition(
+        opacity: animations[_MaterialTrack.opacity.index],
+        // The section stretches its rows, which Align would undo.
+        child: SizedBox(width: .infinity, child: rowWidget),
+      ),
+      builder: (context, transitionedRowWidget) => ClipRect(
         // Only while part hidden, so a settled row's floated label, past its top, still shows.
         clipBehavior: size.value < 1 ? .hardEdge : .none,
         child: Align(
           // Compose expands from the bottom edge and shrinks towards it.
           alignment: .bottomCenter,
           heightFactor: size.value,
-          child: child,
+          child: transitionedRowWidget,
         ),
-      ),
-      child: FadeTransition(
-        opacity: animations[_MaterialTrack.opacity.index],
-        // The section stretches its rows, which Align would undo.
-        child: SizedBox(width: .infinity, child: row),
       ),
     );
   }

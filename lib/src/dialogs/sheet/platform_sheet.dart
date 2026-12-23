@@ -2,7 +2,8 @@
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport '/src/dialogs/dialog/platform_dialog.dart';
-/// @docImport '/src/layout/app_bar/platform_required_input.dart';
+/// @docImport '/src/layout/bottom_actions/platform_bottom_actions.dart';
+/// @docImport '/src/layout/platform_required_input.dart';
 library;
 
 import 'dart:async';
@@ -32,11 +33,13 @@ import '/src/utils/design_language.dart';
 /// opened it. A body that can outgrow the screen should scroll. One that doesn't scroll wants [useSafeArea],
 /// or iOS draws it under the bar.
 ///
+/// A Continue that stays at the bottom goes in a [PlatformBottomActions] around the body.
+///
 /// Name a confirming action by what it does, like Save or Create, as M3 asks of a full-screen dialog.
 ///
 /// [appBarListenable] reruns [appBarBuilder] but not the body, for state kept outside the sheet, like
-/// a Done that waits for a choice. A Save that waits on input wants a [PlatformRequiredInput] instead,
-/// which follows it by itself.
+/// a Done that waits for a choice. A row in the body that reads it wants its own [ListenableBuilder].
+/// A Save that waits on input wants a [PlatformRequiredInput] instead, which follows it by itself.
 ///
 /// With [unsavedChanges], closing asks first: an action sheet on iOS, a dialog on Android. A Save that
 /// closes it through `Navigator.pop` doesn't ask.

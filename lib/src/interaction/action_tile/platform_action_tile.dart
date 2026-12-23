@@ -1,6 +1,7 @@
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/dialogs/choices/platform_choices.dart';
 /// @docImport '/src/layout/app_bar/platform_app_bar.dart';
+/// @docImport '/src/layout/bottom_actions/platform_bottom_actions.dart';
 /// @docImport '/src/painting/list_tile/platform_list_tile.dart';
 library;
 
@@ -22,6 +23,7 @@ import '/src/interaction/internal/material_action_row.dart';
 /// Other actions go elsewhere:
 ///
 /// - Finishing the screen, like Save: [PlatformAppBar.primaryAction].
+/// - Moving on from it, like Continue: [PlatformBottomActions].
 /// - Choosing what happens next, like Delete Draft or Save Draft: [showPlatformChoices].
 /// - Opening something: [PlatformListTile].
 ///

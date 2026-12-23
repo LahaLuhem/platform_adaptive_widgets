@@ -5,8 +5,8 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '/src/layout/app_bar/platform_required_input.dart';
 import '/src/layout/internal/action_base.dart';
+import '/src/layout/platform_required_input.dart';
 
 /// One action in a bar, like Share or Save, drawn as each platform's own bar button.
 sealed class const PlatformBarAction._({

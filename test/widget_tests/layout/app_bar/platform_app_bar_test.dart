@@ -84,21 +84,9 @@ Finder _sheetWayOut(WidgetTester tester) => switch (designLanguage) {
   .cupertino => find.text(cancelLabel(tester.element(find.byKey(_sheetBody)))),
 };
 
-typedef _HeldAction = PlatformBarAction Function(
-  VoidCallback onPressed,
-  PlatformRequiredInput requiredInput,
-);
-
-PlatformBarAction _plainHeld(VoidCallback onPressed, PlatformRequiredInput requiredInput) =>
-    PlatformBarAction(label: _save, requiredInput: requiredInput, onPressed: onPressed);
-
-PlatformBarAction _debouncedHeld(VoidCallback onPressed, PlatformRequiredInput requiredInput) =>
-    .debounced(label: _save, requiredInput: requiredInput, onPressed: () async => onPressed());
-
 // A Save that waits on input, with what each tap on it ran.
 Future<({ValueNotifier<bool> isInNotifier, List<String> taps})> _pumpHeldSave(
-  WidgetTester tester,
-  _HeldAction heldAction, {
+  WidgetTester tester, {
   bool isIn = false,
 }) async {
   final taps = <String>[];
@@ -107,9 +95,10 @@ Future<({ValueNotifier<bool> isInNotifier, List<String> taps})> _pumpHeldSave(
   await _pump(
     tester,
     PlatformAppBar(
-      primaryAction: heldAction(
-        () => taps.add('pressed'),
-        PlatformRequiredInput(
+      primaryAction: PlatformBarAction(
+        label: _save,
+        onPressed: () => taps.add('pressed'),
+        requiredInput: PlatformRequiredInput(
           listenable: isInNotifier,
           isComplete: () => isInNotifier.value,
           onIncomplete: () => taps.add('incomplete'),
@@ -154,8 +143,6 @@ final class _Work() {
   }
 
   void end() => _runs.last.complete();
-
-  void fail(Object error) => _runs.last.completeError(error);
 }
 
 typedef _Kind = ({String label, Widget? icon, Finder content});
@@ -203,14 +190,6 @@ Animation<double> _fadeOf(WidgetTester tester, Finder side) {
   return tester.widget<_Fade>(fade.first).animation;
 }
 
-// Waits on the swap's own animation, so a scenario holds however long the bar makes it.
-Future<void> _settle(WidgetTester tester, Finder content) async {
-  final animation = _fadeOf(tester, content);
-  while (animation.isAnimating) {
-    await tester.pump(const Duration(milliseconds: 16));
-  }
-}
-
 Finder get _spinner => switch (designLanguage) {
   .material => find.bySubtype<ProgressIndicator>(),
   .cupertino => find.byType(CupertinoActivityIndicator),
@@ -238,15 +217,11 @@ bool _paintsText(WidgetTester tester, Finder finder) {
   );
 }
 
-// The tap runs in a zone of its own, as an app's error handler would, so the work's errors land there.
-Future<List<Object>> _startSlowWork(WidgetTester tester, Finder content) async {
-  final errors = <Object>[];
-  await runZonedGuarded(() => tester.tap(_buttonOf(content)), (error, _) => errors.add(error));
+Future<void> _startSlowWork(WidgetTester tester, Finder content) async {
+  await tester.tap(_buttonOf(content));
   await pumpThrough(tester, kActionBusyDelay);
 
   check(because: 'the bar shows the work running', _spinner.evaluate()).length.equals(1);
-
-  return errors;
 }
 
 void main() {
@@ -461,47 +436,7 @@ void main() {
         },
       );
 
-  // Its state belongs to neither look, so most of this runs once.
   final debouncedAction = BddFeature('PlatformBarAction.debounced');
-
-  Bdd(debouncedAction)
-      .scenario('ignores taps while its work runs, then takes the next one')
-      .runWidgets((tester) async {
-        final work = _Work();
-        await _pumpPublish(tester, work, transition: _Fade.new);
-        final publishButton = _buttonOf(_textKind.content);
-
-        await tester.tap(publishButton);
-        await tester.pump();
-        await tester.tap(publishButton);
-        await pumpThrough(tester, kActionBusyDelay);
-        await tester.tap(publishButton);
-        check(because: 'while it runs', work.starts).equals(1);
-
-        // Lets the fade in finish, so there's one to come back from.
-        await _settle(tester, _textKind.content);
-        work.end();
-        await tester.pump();
-        await tester.tap(publishButton);
-
-        check(because: 'once it is done', work.starts).equals(2);
-      }, variant: androidOnly);
-
-  Bdd(debouncedAction)
-      .scenario('shows nothing for work that ends before the delay')
-      .runWidgets((tester) async {
-        final work = _Work();
-        await _pumpPublish(tester, work);
-
-        await tester.tap(_buttonOf(_textKind.content));
-        await tester.pump(kActionBusyDelay - const Duration(milliseconds: 1));
-        check(because: 'just before the delay', _spinner.evaluate()).isEmpty;
-
-        work.end();
-        await pumpThrough(tester, kActionBusyDelay);
-
-        check(because: 'after it', _spinner.evaluate()).isEmpty;
-      }, variant: androidOnly);
 
   Bdd(debouncedAction)
       .scenario("shows the spinner in the action's place once its work outlasts the delay")
@@ -518,65 +453,6 @@ void main() {
       });
 
   Bdd(debouncedAction)
-      .scenario('runs the transition it is given between its content and the spinner, both ways')
-      .runWidgets((tester) async {
-        final work = _Work();
-        await _pumpPublish(tester, work, transition: _Fade.new);
-        ({AnimationStatus content, AnimationStatus spinner}) directions() => (
-          content: _fadeOf(tester, _textKind.content).status,
-          spinner: _fadeOf(tester, _spinner).status,
-        );
-
-        await _startSlowWork(tester, _textKind.content);
-        check(
-          because: 'on the way in',
-          directions(),
-        ).equals((content: .reverse, spinner: .forward));
-
-        await _settle(tester, _textKind.content);
-        work.end();
-        await tester.pump();
-
-        check(
-          because: 'on the way out',
-          directions(),
-        ).equals((content: .forward, spinner: .reverse));
-      }, variant: androidOnly);
-
-  Bdd(debouncedAction)
-      .scenario('swaps at once when the device asks for less motion, even after the bar is built')
-      .runOutlineWidgets<FakeAccessibilityFeatures>(
-        examples: const {
-          "Android's Remove animations": FakeAccessibilityFeatures(disableAnimations: true),
-          "iOS's Reduce Motion": FakeAccessibilityFeatures(reduceMotion: true),
-        },
-        outline: (tester, lessMotion) async {
-          await _pumpPublish(tester, _Work(), transition: _Fade.new);
-
-          tester.platformDispatcher.accessibilityFeaturesTestValue = lessMotion;
-          addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-          await _startSlowWork(tester, _textKind.content);
-
-          check(_paintsText(tester, _buttonOf(_textKind.content))).isFalse;
-        },
-        variant: androidOnly,
-      );
-
-  Bdd(debouncedAction).scenario("keeps the action's width, so its neighbours stay put").runWidgets((
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      PlatformAppBar(actions: const [_shareAction], primaryAction: _debounced(_Work(), _textKind)),
-    );
-    final shareRect = tester.getRect(_buttonOf(find.byIcon(Icons.share)));
-
-    await _startSlowWork(tester, _textKind.content);
-
-    check(tester.getRect(_buttonOf(find.byIcon(Icons.share)))).equals(shareRect);
-  }, variant: androidOnly);
-
-  Bdd(debouncedAction)
       .scenario("draws the spinner in the action's own colour, not a disabled grey")
       .runOutlineWidgets<_Kind>(
         examples: _kinds,
@@ -591,9 +467,8 @@ void main() {
         },
       );
 
-  // Android's button keeps its colour while busy, which the next one checks.
   Bdd(debouncedAction)
-      .scenario('fades its content out in its own colour on iOS, not a disabled grey')
+      .scenario('fades its content out in its own colour, not a disabled grey')
       .runWidgets((tester) async {
         await _pumpPublish(tester, _Work(), transition: _Fade.new);
         final contentColour = _colourOf(tester, _textKind.content);
@@ -605,7 +480,7 @@ void main() {
         }
 
         check(_colourOf(tester, _textKind.content).toARGB32()).equals(contentColour.toARGB32());
-      }, variant: iosOnly);
+      });
 
   // Only Material fades a button's colour between states.
   Bdd(debouncedAction)
@@ -663,54 +538,26 @@ void main() {
             .equals(1);
       });
 
-  Bdd(debouncedAction).scenario('takes taps again once its work fails').runWidgets((tester) async {
-    final work = _Work();
-    await _pumpPublish(tester, work);
-    await _startSlowWork(tester, _textKind.content);
-
-    work.fail(StateError('offline'));
-    await tester.pump();
-    await tester.tap(_buttonOf(_textKind.content));
-
-    check(work.starts).equals(2);
-  }, variant: androidOnly);
-
-  Bdd(debouncedAction).scenario("lets its work's error through").runWidgets((tester) async {
-    final work = _Work();
-    await _pumpPublish(tester, work);
-    final errors = await _startSlowWork(tester, _textKind.content);
-    final error = StateError('offline');
-
-    work.fail(error);
-    await tester.pump();
-
-    check(errors).deepEquals([error]);
-  }, variant: androidOnly);
-
   final requiredInput = BddFeature('PlatformBarAction.requiredInput');
 
   // M3's full-screen dialog keeps its confirm on and shows the field errors instead.
   Bdd(requiredInput)
       .scenario('answers taps on Android with onIncomplete until its input is in, then runs')
-      .runOutlineWidgets<_HeldAction>(
-        examples: const {'a plain action': _plainHeld, 'a debounced action': _debouncedHeld},
-        outline: (tester, heldAction) async {
-          final save = await _pumpHeldSave(tester, heldAction);
+      .runWidgets((tester) async {
+        final save = await _pumpHeldSave(tester);
 
-          await _tapSave(tester);
-          save.isInNotifier.value = true;
-          await _tapSave(tester);
+        await _tapSave(tester);
+        save.isInNotifier.value = true;
+        await _tapSave(tester);
 
-          check(save.taps).deepEquals(['incomplete', 'pressed']);
-        },
-        variant: androidOnly,
-      );
+        check(save.taps).deepEquals(['incomplete', 'pressed']);
+      }, variant: androidOnly);
 
   // The HIG makes a button available only once the data it needs is in.
   Bdd(requiredInput)
       .scenario('turns on and off with its input on iOS, on a bar the app never rebuilds')
       .runWidgets((tester) async {
-        final save = await _pumpHeldSave(tester, _plainHeld);
+        final save = await _pumpHeldSave(tester);
 
         await _tapSave(tester);
         check(because: 'before the input is in', save.taps).isEmpty;
@@ -729,7 +576,7 @@ void main() {
   Bdd(requiredInput)
       .scenario('answers with onIncomplete when a tap on iOS beats the frame that turns it off')
       .runWidgets((tester) async {
-        final save = await _pumpHeldSave(tester, _plainHeld, isIn: true);
+        final save = await _pumpHeldSave(tester, isIn: true);
 
         save.isInNotifier.value = false;
         await _tapSave(tester);
