@@ -1,6 +1,4 @@
-// Per-platform records for showPlatformDatePicker (no shared private base,
-// shared show-function args are flat on the function signatures, and the
-// Material / Cupertino visual surfaces don't overlap).
+// Both looks' records, named after their function.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
@@ -22,21 +20,16 @@ import 'package:material_ui/material_ui.dart'
         DatePickerMode,
         GregorianCalendarDelegate;
 
-/// Default value for [MaterialDatePickerData.initialEntryMode]. Matches upstream `showDatePicker`'s
-/// default.
+/// Default value for [MaterialDatePickerData.initialEntryMode]. Matches upstream.
 const kDefaultMaterialDatePickerInitialEntryMode = DatePickerEntryMode.calendar;
 
-/// Default value for [MaterialDatePickerData.initialDatePickerMode]. Matches upstream `showDatePicker`'s
-/// default.
+/// Default value for [MaterialDatePickerData.initialDatePickerMode]. Matches upstream.
 const kDefaultMaterialDatePickerInitialDatePickerMode = DatePickerMode.day;
 
-/// Default value for [MaterialDatePickerData.calendarDelegate]. Matches upstream's Gregorian calendar
-/// default.
+/// Default value for [MaterialDatePickerData.calendarDelegate]. Matches upstream.
 const kDefaultMaterialDatePickerCalendarDelegate = GregorianCalendarDelegate();
 
-/// Barrier colour the Cupertino popup falls back to when the show function's `barrierColor` is left
-/// out. Shared by `showPlatformDatePicker` and `showPlatformTimePicker`, and matching iOS's own translucent
-/// black.
+/// The date and time popups' barrier where `barrierColor` is left out, as iOS's own.
 const kDefaultCupertinoDatePickerBarrierColor = CupertinoDynamicColor.withBrightness(
   color: Color(0x33000000),
   darkColor: Color(0x7A000000),
@@ -46,37 +39,28 @@ const kDefaultCupertinoDatePickerBarrierColor = CupertinoDynamicColor.withBright
 @Deprecated('Goes with CupertinoDatePickerData.semanticsDismissible in the next major.')
 const kDefaultCupertinoDatePickerSemanticsDismissible = false;
 
-/// Default value for [CupertinoDatePickerData.changeReportingBehavior]. Matches upstream `CupertinoDatePicker`'s
-/// default.
+/// Default value for [CupertinoDatePickerData.changeReportingBehavior]. Matches upstream.
 const kDefaultCupertinoDatePickerChangeReportingBehavior = ChangeReportingBehavior.onScrollUpdate;
 
-/// Default value for [CupertinoDatePickerData.itemExtent]. Matches upstream `CupertinoDatePicker`'s
-/// default.
+/// Default value for [CupertinoDatePickerData.itemExtent]. Matches upstream.
 const kDefaultCupertinoDatePickerItemExtent = 32.0;
 
-/// Default value for [CupertinoDatePickerData.minimumYear]. Matches upstream `CupertinoDatePicker`'s
-/// default.
+/// Default value for [CupertinoDatePickerData.minimumYear]. Matches upstream.
 const kDefaultCupertinoDatePickerMinimumYear = 1;
 
-/// Default value for [CupertinoDatePickerData.minuteInterval]. Matches upstream `CupertinoDatePicker`'s
-/// default.
+/// Default value for [CupertinoDatePickerData.minuteInterval]. Matches upstream.
 const kDefaultCupertinoDatePickerMinuteInterval = 1;
 
-/// Default value for [CupertinoDatePickerData.showDayOfWeek]. Matches upstream `CupertinoDatePicker`'s
-/// default.
+/// Default value for [CupertinoDatePickerData.showDayOfWeek]. Matches upstream.
 const kDefaultCupertinoDatePickerShowDayOfWeek = false;
 
-/// Default value for [CupertinoDatePickerData.showTimeSeparator]. Matches upstream `CupertinoDatePicker`'s
-/// default.
+/// Default value for [CupertinoDatePickerData.showTimeSeparator]. Matches upstream.
 const kDefaultCupertinoDatePickerShowTimeSeparator = false;
 
-/// Default value for [CupertinoDatePickerData.use24hFormat]. Matches upstream `CupertinoDatePicker`'s
-/// default.
+/// Default value for [CupertinoDatePickerData.use24hFormat]. Matches upstream.
 const kDefaultCupertinoDatePickerUse24hFormat = false;
 
-/// Material-side settings for `showPlatformDatePicker`, passed as `materialDatePickerData`. None of
-/// it reaches Cupertino, whose spinning wheel has no answer for Material's entry modes, error text or
-/// keyboard handling.
+/// Material-side settings for `showPlatformDatePicker`, for its [showDatePicker].
 final class const MaterialDatePickerData({
   /// Which day gets the "today" highlight, separately from which one is selected.
   final DateTime? currentDate,
@@ -87,19 +71,19 @@ final class const MaterialDatePickerData({
   /// Sits along the top of the picker.
   final String? helpText,
 
-  /// Label on the cancel button, passed to [showDatePicker].
+  /// Label on the cancel button.
   final String? cancelText,
 
-  /// Label on the OK button, passed to [showDatePicker].
+  /// Label on the OK button.
   final String? confirmText,
 
-  /// Overrides the ambient locale, passed to [showDatePicker].
+  /// Overrides the ambient locale.
   final Locale? locale,
 
-  /// What screen readers call the barrier, passed to [showDatePicker].
+  /// What screen readers call the barrier.
   final String? barrierLabel,
 
-  /// Overrides the direction [locale] would pick, passed to [showDatePicker].
+  /// Overrides the direction [locale] would pick.
   final TextDirection? textDirection,
 
   /// Day grid or year list.
@@ -111,13 +95,13 @@ final class const MaterialDatePickerData({
   /// Shown when the date parses but falls outside the allowed range.
   final String? errorInvalidText,
 
-  /// Prompt in the empty date field, passed to [showDatePicker].
+  /// Prompt in the empty date field.
   final String? fieldHintText,
 
-  /// Label on the date field, passed to [showDatePicker].
+  /// Label on the date field.
   final String? fieldLabelText,
 
-  /// Keyboard for typing the date, passed to [showDatePicker].
+  /// Keyboard for typing the date.
   final TextInputType? keyboardType,
 
   /// Fires when the user flips between calendar and typed input.
@@ -142,14 +126,12 @@ final class const MaterialDatePickerData({
   this;
 }
 
-/// Cupertino-side settings for the [CupertinoDatePicker] behind both `showPlatformDatePicker` and `showPlatformTimePicker`,
-/// passed as `cupertinoDatePickerData` on either.
+/// Cupertino-side settings for `showPlatformDatePicker` and `showPlatformTimePicker`, which share the
+/// [CupertinoDatePicker].
 ///
-/// One record covers both because Cupertino draws both from the same widget and only changes its `mode`.
-/// So a date-only field like [showDayOfWeek] is still accepted by the time picker, it just does nothing
-/// there, and the same goes the other way.
+/// So a date-only field like [showDayOfWeek] does nothing in the time picker, and the other way round.
 final class const CupertinoDatePickerData({
-  /// Usually a Gaussian blur, for the frosted glass look iOS goes in for.
+  /// Usually a Gaussian blur, for iOS's frosted glass look.
   final ImageFilter? filter,
 
   /// Whether the popup takes focus as it opens. Left out, the navigator decides.
@@ -162,7 +144,10 @@ final class const CupertinoDatePickerData({
   /// Date mode only.
   final SelectableDayPredicate? selectableDayPredicate,
 
-  /// Forwards to [CupertinoDatePicker.backgroundColor].
+  /// Fills the popup. Left out, white, or dark grey in dark mode.
+  ///
+  /// Known Flutter gap: in a `builder` of your own it only colours the wheel, and stops short of its sides
+  /// ([flutter/flutter#199245](https://github.com/flutter/flutter/issues/199245)).
   final Color? backgroundColor,
 
   /// Whether `onDateTimeChanged` fires mid-scroll or only once the wheel settles.
@@ -175,7 +160,7 @@ final class const CupertinoDatePickerData({
   /// Row height on the wheel.
   final double itemExtent = kDefaultCupertinoDatePickerItemExtent,
 
-  /// Left out, the years run on without a ceiling.
+  /// Left out, the years run on.
   final int? maximumYear,
 
   /// Forwards to [CupertinoDatePicker.minimumYear].

@@ -2,7 +2,12 @@
 // ignore_for_file: prefer-match-file-name
 
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoColors, CupertinoDatePicker, CupertinoDatePickerMode, showCupertinoModalPopup;
+    show
+        CupertinoColors,
+        CupertinoDatePicker,
+        CupertinoDatePickerMode,
+        CupertinoDynamicColor,
+        showCupertinoModalPopup;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -34,7 +39,8 @@ Future<DateTime?> showCupertinoPickerPopup({
     maximumDate: lastDateTime,
     selectableDayPredicate: cupertinoDatePickerData.selectableDayPredicate,
     onDateTimeChanged: (dateTime) => selectedDateTime = dateTime,
-    backgroundColor: cupertinoDatePickerData.backgroundColor,
+    // Our own popup paints it, wheel and all.
+    backgroundColor: builder == null ? null : cupertinoDatePickerData.backgroundColor,
     changeReportingBehavior: cupertinoDatePickerData.changeReportingBehavior,
     dateOrder: cupertinoDatePickerData.dateOrder,
     itemExtent: cupertinoDatePickerData.itemExtent,
@@ -59,23 +65,30 @@ Future<DateTime?> showCupertinoPickerPopup({
     semanticsDismissible: barrierDismissible,
     builder: (context) =>
         builder?.call(context, pickerWidget) ??
-        _CupertinoPickerContainer(pickerWidget: pickerWidget),
+        _CupertinoPickerContainer(
+          backgroundColor: cupertinoDatePickerData.backgroundColor,
+          pickerWidget: pickerWidget,
+        ),
   );
 
   return selectedDateTime;
 }
 
-/// The standard 216pt shell around the wheel: background, a little top padding, and room for the system
-/// navigation bar.
-class const _CupertinoPickerContainer({required final CupertinoDatePicker pickerWidget})
-    extends StatelessWidget {
+/// The standard 216pt popup around the wheel.
+class const _CupertinoPickerContainer({
+  required final Color? backgroundColor,
+  required final CupertinoDatePicker pickerWidget,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     height: 216,
     padding: const EdgeInsets.only(top: 6),
-    // Bottom margin aligns the popup above the system navigation bar.
+    // Keeps the wheel above the keyboard, if one's up.
     margin: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    color: CupertinoColors.systemBackground.resolveFrom(context),
+    color: CupertinoDynamicColor.resolve(
+      backgroundColor ?? CupertinoColors.systemBackground,
+      context,
+    ),
     child: SafeArea(top: false, child: pickerWidget),
   );
 }
