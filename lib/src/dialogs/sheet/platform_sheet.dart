@@ -8,10 +8,10 @@ library;
 
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show showCupertinoSheet;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show AppBarTheme, Colors, showModalBottomSheet;
 
+import '/src/dialogs/internal/asking_cupertino_sheet.dart';
 import '/src/dialogs/internal/optional_listenable_builder.dart';
 import '/src/dialogs/internal/platform_destructive_confirm.dart';
 import '/src/dialogs/internal/until_content_gone.dart';
@@ -27,26 +27,24 @@ import '/src/utils/design_language.dart';
 /// For extra content and short tasks, like a small form. Longer ones want [openPlatformFullscreenDialog].
 ///
 /// Each bar adds its own way out, M3's close X or iOS's Cancel. Without [appBarBuilder], iOS still gets
-/// a bar with Cancel, and Android M3's plain sheet, closed by its scrim, a swipe or Back. The body stays
-/// above the keyboard.
+/// a Cancel, and Android M3's plain sheet.
 ///
-/// Both builders get the sheet's own context, so a Save in the bar closes this sheet, whichever navigator
-/// opened it. A body that can outgrow the screen should scroll. One that doesn't scroll wants [useSafeArea],
-/// or iOS draws it under the bar.
+/// Both builders get the sheet's own context, so a Save's `Navigator.pop` closes this sheet. Name a
+/// confirming action by what it does, like Save or Create.
 ///
-/// A Continue that stays at the bottom goes in a [PlatformBottomActions] around the body.
+/// The body stays above the keyboard. One that can outgrow the screen should scroll, and one that doesn't
+/// scroll wants [useSafeArea], or iOS draws it under the bar. A Continue that stays at the bottom goes
+/// in a [PlatformBottomActions] around it.
 ///
-/// Name a confirming action by what it does, like Save or Create, as M3 asks of a full-screen dialog.
+/// [appBarListenable] reruns only [appBarBuilder], for state outside the sheet, like a Done that waits
+/// for a choice. A row in the body wants its own [ListenableBuilder], and a Save that waits on input
+/// a [PlatformRequiredInput].
 ///
-/// [appBarListenable] reruns [appBarBuilder] but not the body, for state kept outside the sheet, like
-/// a Done that waits for a choice. A row in the body that reads it wants its own [ListenableBuilder].
-/// A Save that waits on input wants a [PlatformRequiredInput] instead, which follows it by itself.
+/// With [unsavedChanges], closing asks first: an action sheet on iOS, a dialog on Android. A Save's
+/// `Navigator.pop` doesn't.
 ///
-/// With [unsavedChanges], closing asks first: an action sheet on iOS, a dialog on Android. A Save that
-/// closes it through `Navigator.pop` doesn't ask.
-///
-/// Returns what the bar's action pops, or null for any other way out. It completes once the sheet's
-/// widgets are gone, so you can dispose what they use right after the `await`.
+/// Returns what the bar's action pops, or null for any other way out. It completes once the sheet is
+/// gone, so you can dispose what it used right after the `await`.
 ///
 /// Known Flutter gaps:
 ///
@@ -54,8 +52,6 @@ import '/src/utils/design_language.dart';
 ///   ([flutter/flutter#169832](https://github.com/flutter/flutter/issues/169832)).
 /// - On Material, long content opens up to the full screen, where M3 opens at half and pulls to full
 ///   ([flutter/flutter#195041](https://github.com/flutter/flutter/issues/195041)).
-/// - On iOS, a sheet with [unsavedChanges] can't be swiped closed, since a swipe wouldn't ask
-///   ([flutter/flutter#171878](https://github.com/flutter/flutter/issues/171878)).
 ///
 /// Guidelines: [M3 bottom sheets](https://m3.material.io/components/bottom-sheets/guidelines),
 /// [HIG sheets](https://developer.apple.com/design/human-interface-guidelines/sheets).
@@ -131,7 +127,7 @@ Future<T?> _showSheet<T>({
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
-    // A handle moves a sheet between its heights, and this one has a single height.
+    // A handle moves a sheet between heights, and this has one.
     showDragHandle: false,
     backgroundColor: backgroundColor,
     routeSettings: routeSettings,
@@ -145,7 +141,7 @@ Future<T?> _showSheet<T>({
           children: [
             if (appBarBuilder case final bar?)
               AppBarTheme(
-                // On the sheet's own color and rounded corners, rather than a band of the bar's.
+                // Shows the sheet's own color and rounded corners.
                 data: AppBarTheme.of(context).copyWith(backgroundColor: Colors.transparent),
                 child: OptionalListenableBuilder(
                   listenable: appBarListenable,
@@ -160,13 +156,9 @@ Future<T?> _showSheet<T>({
       ),
     ),
   ),
-  .cupertino => showCupertinoSheet<T>(
+  .cupertino => showAskingCupertinoSheet<T>(
     context: context,
     settings: routeSettings,
-    // Unlike Material's, a swipe here closes without asking the PopScope.
-    enableDrag: unsavedChanges == null,
-    // Not handed the sheet's scroll controller: cupertino_ui's scroll path ignores `enableDrag`, so a
-    // guarded sheet could still close through a list.
     scrollableBuilder: (context, _) => _UnsavedChangesScope(
       unsavedChanges,
       child: OptionalListenableBuilder(
