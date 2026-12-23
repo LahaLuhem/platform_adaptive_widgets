@@ -181,7 +181,7 @@ void main() {
       }, variant: androidOnly);
 
   Bdd(feature)
-      .scenario('stacks them full width on iOS, and sets them side by side at the start on Android')
+      .scenario('stacks them full width on iOS, and sets them side by side at the end on Android')
       .runWidgets((tester) async {
         await _pumpPage(
           tester,
@@ -196,8 +196,8 @@ void main() {
 
         switch (designLanguage) {
           case .material:
-            check(primary.right).isLessThan(secondary.left);
-            check(secondary.right).isLessThan(_phone.width - primary.left);
+            check(secondary.right).isLessThan(primary.left);
+            check(_phone.width - primary.right).isLessThan(secondary.left);
           case .cupertino:
             check(primary.bottom).isLessThan(secondary.top);
             check(primary.left).equals(_phone.width - primary.right);
@@ -208,8 +208,8 @@ void main() {
   Bdd(feature)
       .scenario("stacks them on Android when their labels don't fit side by side")
       .runWidgets((tester) async {
-        const longContinue = 'Continue Without an Account';
-        const longLater = 'Remind Me in a Few Days';
+        const longContinue = 'Continue Anyway';
+        const longLater = 'Not This Time';
         await _pumpPage(
           tester,
           const PlatformBottomActions(
@@ -219,7 +219,35 @@ void main() {
           ),
         );
 
-        check(_button(tester, longContinue).bottom).isLessOrEqual(_button(tester, longLater).top);
+        final primary = _button(tester, longContinue);
+        final secondary = _button(tester, longLater);
+
+        check(primary.bottom).isLessOrEqual(secondary.top);
+        check(primary.right).equals(secondary.right);
+      }, variant: androidOnly);
+
+  // iOS lists the primary first, so it never moves there.
+  Bdd(feature)
+      .scenario('stays busy on Android when the other button goes away')
+      .runWidgets((tester) async {
+        final primaryAction = PlatformBottomAction.debounced(
+          label: _continue,
+          onPressed: SlowWork().run,
+        );
+        Future<void> pump({PlatformBottomAction? secondaryAction}) => _pumpPage(
+          tester,
+          PlatformBottomActions(
+            primaryAction: primaryAction,
+            secondaryAction: secondaryAction,
+            child: const SizedBox(),
+          ),
+        );
+        await pump(secondaryAction: _secondary);
+        await tapUntilBusy(tester, _buttonOf(_continue));
+
+        await pump();
+
+        check(actionSpinner.evaluate()).isNotEmpty;
       }, variant: androidOnly);
 
   Bdd(feature).scenario('fills only the primary with the accent').runWidgets((tester) async {

@@ -1,3 +1,4 @@
+/// @docImport '/src/dialogs/choices/platform_choices.dart';
 /// @docImport '/src/interaction/action_tile/platform_action_tile.dart';
 /// @docImport '/src/layout/app_bar/platform_app_bar.dart';
 library;
@@ -23,20 +24,23 @@ import '/src/utils/design_language.dart';
 /// Pins 1 or 2 buttons, like Continue and Not Now, under the content of a sheet or a page. They stay put
 /// as it scrolls, and rise with the keyboard.
 ///
-/// Other actions go elsewhere:
+/// 2 is M3's limit for a decision. Other actions go elsewhere:
 ///
 /// - Finishing the screen, like Save: [PlatformAppBar.primaryAction]. Don't repeat it here.
 /// - Backing out, like Cancel: nowhere, since a sheet's bar adds its own.
 /// - Acting on the thing shown, like Delete Contact: [PlatformActionTile].
+/// - A tool for it, like Share: [PlatformAppBar.actions].
+/// - Choosing between equals: [showPlatformChoices].
+/// - Reading more, like Learn More: a link in the content.
 ///
-/// Guidelines: [M3 side sheets](https://m3.material.io/components/side-sheets/guidelines),
+/// Guidelines: [M3 dialogs](https://m3.material.io/components/dialogs/guidelines),
 /// [M3 buttons](https://m3.material.io/components/buttons/guidelines),
 /// [HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons#Best-practices).
 ///
 /// Example:
 /// {@example /example/lib/snippets/layout/bottom_actions/platform_bottom_actions.dart#platform_bottom_actions}
 class const PlatformBottomActions({
-  /// The way on, filled on both. It leads: on top on Cupertino, at the start on Material.
+  /// The way on, filled on both. On top on Cupertino, at the end on Material.
   required final PlatformBottomAction primaryAction,
 
   /// What the buttons sit under. It scrolls by itself, so put this around the scroll view, not in it.
@@ -63,11 +67,14 @@ class const PlatformBottomActions({
     this,
     isHugging: ModalRoute.of(context) is ModalBottomSheetRoute,
     margin: _materialMargin,
-    arrange: (buttons) => Align(
-      alignment: AlignmentDirectional.centerStart,
-      heightFactor: 1,
-      // Stacks them when they don't fit side by side.
-      child: OverflowBar(spacing: _spacing, overflowSpacing: _spacing, children: buttons),
+    // As in an M3 dialog: the primary last, or on top when they don't fit side by side.
+    arrange: (buttons) => OverflowBar(
+      alignment: .end,
+      spacing: _spacing,
+      overflowAlignment: .end,
+      overflowDirection: .up,
+      overflowSpacing: _spacing,
+      children: [...buttons.reversed],
     ),
   );
 
@@ -120,7 +127,8 @@ class const _PinnedLayout(
             // Below 0 counts as 0 here.
             minimum: margin - .only(bottom: BodySafeArea.clearedBelow(context)),
             child: arrange([
-              _BottomButton(actions.primaryAction, emphasis: .high),
+              // Keyed, or hiding the other button hands its state over on Material.
+              _BottomButton(actions.primaryAction, emphasis: .high, key: const Key('primary')),
               if (actions.secondaryAction case final secondary?)
                 _BottomButton(secondary, emphasis: .mediumNeutral),
             ]),
@@ -134,6 +142,7 @@ class const _PinnedLayout(
 class const _BottomButton(
   final PlatformBottomAction action, {
   required final PlatformButtonEmphasis emphasis,
+  super.key,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (action) {
