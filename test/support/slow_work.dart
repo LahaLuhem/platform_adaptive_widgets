@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show LoadingIndicator;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart' show designLanguage;
-import 'package:platform_adaptive_widgets/src/layout/internal/debounced_action.dart'
-    show kActionBusyDelay;
+import 'package:platform_adaptive_widgets/src/painting/internal/short_wait_spinner.dart'
+    show kShortWaitDelay;
 
 import 'platform_harness.dart';
 
@@ -40,5 +40,5 @@ Color? actionSpinnerColour(WidgetTester tester) => switch (designLanguage) {
 
 Future<void> tapUntilBusy(WidgetTester tester, Finder button) async {
   await tester.tap(button);
-  await pumpThrough(tester, kActionBusyDelay);
+  await pumpThrough(tester, kShortWaitDelay);
 }

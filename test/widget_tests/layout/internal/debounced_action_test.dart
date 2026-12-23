@@ -9,6 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:platform_adaptive_widgets/src/layout/internal/debounced_action.dart';
+import 'package:platform_adaptive_widgets/src/painting/internal/short_wait_spinner.dart'
+    show kShortWaitDelay;
 
 import '../../../support/support.dart';
 
@@ -105,7 +107,7 @@ void main() {
         await tester.tap(_button);
         await tester.pump();
         await tester.tap(_button);
-        await pumpThrough(tester, kActionBusyDelay);
+        await pumpThrough(tester, kShortWaitDelay);
         await tester.tap(_button);
         check(because: 'while it runs', work.starts).equals(1);
 
@@ -124,11 +126,11 @@ void main() {
         await _pump(tester, work);
 
         await tester.tap(_button);
-        await tester.pump(kActionBusyDelay - const Duration(milliseconds: 1));
+        await tester.pump(kShortWaitDelay - const Duration(milliseconds: 1));
         check(because: 'just before the delay', _spinner.evaluate()).isEmpty;
 
         work.end();
-        await pumpThrough(tester, kActionBusyDelay);
+        await pumpThrough(tester, kShortWaitDelay);
 
         check(because: 'after it', _spinner.evaluate()).isEmpty;
       }, variant: androidOnly);
