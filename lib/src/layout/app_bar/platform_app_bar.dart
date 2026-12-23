@@ -1,3 +1,4 @@
+/// @docImport '/src/layout/bottom_actions/platform_bottom_actions.dart';
 /// @docImport '/src/layout/scaffold/platform_scaffold.dart';
 library;
 
@@ -74,7 +75,7 @@ class const PlatformAppBar({
   final List<PlatformBarAction> actions = const [],
 
   /// The action that finishes the screen, like Done or Save. It goes last, and Cupertino sets its text
-  /// semibold, as iOS does.
+  /// semibold, as iOS does. One that moves on, like Continue, goes in a [PlatformBottomActions].
   final PlatformBarAction? primaryAction,
 
   /// Under the bar, usually tabs.
@@ -369,16 +370,6 @@ class const _CupertinoBarButton(
     return CupertinoHeldInput(
       requiredInput: action.requiredInput,
       onPressed: onPressed,
-      builder: (onPressed, child) => DisabledSemantics(
-        isEnabled: onPressed != null,
-        // Left at large, whose 44pt minimum is native bar items' tap height.
-        child: CupertinoButton(
-          // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
-          padding: .zero,
-          onPressed: onPressed,
-          child: child,
-        ),
-      ),
       child: busySwap == null
           ? content
           : ActionSwapContent(
@@ -387,6 +378,16 @@ class const _CupertinoBarButton(
               swap: busySwap,
               semanticLabel: action.label,
             ),
+      builder: (onPressed, swapContentWidget) => DisabledSemantics(
+        isEnabled: onPressed != null,
+        // Left at large, whose 44pt minimum is native bar items' tap height.
+        child: CupertinoButton(
+          // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
+          padding: .zero,
+          onPressed: onPressed,
+          child: swapContentWidget,
+        ),
+      ),
     );
   }
 }

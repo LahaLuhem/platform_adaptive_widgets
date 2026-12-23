@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
-import '/src/layout/app_bar/platform_required_input.dart';
+import '/src/layout/platform_required_input.dart';
 
 /// An action the package draws as a button, like [PlatformBarAction].
 @internal

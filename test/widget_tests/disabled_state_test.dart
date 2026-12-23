@@ -243,6 +243,15 @@ final _paths = <String, _Path>{
     target: _isButton,
     use: _tapIcon,
   ),
+  'bottom action': _Path(
+    owner: 'PlatformBottomAction',
+    screen: ({required isEnabled, onUse = noop}) => PlatformScaffold(
+      body: PlatformBottomActions(
+        primaryAction: PlatformBottomAction(label: _label, onPressed: onUse, isEnabled: isEnabled),
+        child: const SizedBox(),
+      ),
+    ),
+  ),
   'actions menu item': _Path(
     owner: 'PlatformMenuAction',
     screen: ({required isEnabled, onUse = noop}) => _InBody(

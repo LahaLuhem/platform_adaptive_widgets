@@ -1,5 +1,5 @@
 /// @docImport '/src/interaction/close_button/platform_close_button.dart';
-/// @docImport '/src/layout/app_bar/platform_required_input.dart';
+/// @docImport '/src/layout/platform_required_input.dart';
 /// @docImport '../sheet/platform_sheet.dart';
 library;
 
@@ -28,8 +28,8 @@ import '/src/utils/design_language.dart';
 /// opened it. A body that doesn't scroll wants [useSafeArea], or iOS draws it under the bar.
 ///
 /// [appBarListenable] reruns [appBarBuilder] but not the body, for state kept outside the dialog, like
-/// a Done that waits for a choice. A Save that waits on input wants a [PlatformRequiredInput] instead,
-/// which follows it by itself.
+/// a Done that waits for a choice. A row in the body that reads it wants its own [ListenableBuilder].
+/// A Save that waits on input wants a [PlatformRequiredInput] instead, which follows it by itself.
 ///
 /// Returns what the bar's action pops, or null for any other way out. It completes once the dialog's
 /// widgets are gone, so you can dispose what they use right after the `await`.

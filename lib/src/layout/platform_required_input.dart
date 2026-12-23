@@ -3,10 +3,10 @@ library;
 
 import 'package:flutter/foundation.dart';
 
-/// Input a bar action waits on, like the name a Save needs. iOS keeps the action off until it's in.
-/// Material keeps it on and answers a tap with [onIncomplete].
+/// Input an action waits on, like the name a Save needs. iOS keeps the action off until it's in. Material
+/// keeps it on and answers a tap with [onIncomplete].
 ///
-/// To turn an action off on both, use [PlatformBarAction.isEnabled].
+/// To turn an action off on both, use its `isEnabled`, like [PlatformBarAction.isEnabled].
 ///
 /// Guidelines: [M3 full-screen dialogs](https://m3.material.io/components/dialogs/guidelines),
 /// [HIG entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data#Best-practices).
@@ -21,6 +21,6 @@ final class const PlatformRequiredInput({
   /// the next frame.
   required final VoidCallback onIncomplete,
 }) {
-  /// Creates the input a bar action waits on.
+  /// Creates the input an action waits on.
   this;
 }

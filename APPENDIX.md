@@ -163,6 +163,9 @@ smooth_sheets, and the size check counts it there.
   ([flutter/flutter#184941](https://github.com/flutter/flutter/issues/184941)). Anything else goes
   in the per-platform raw slots. Callers can still animate it, through `.debounced`'s
   `transitionBuilder`, which only moves the bar's own content.
+- **The pinned buttons share it.** `PlatformBottomAction.debounced` runs on the same code, but takes
+  no `transitionBuilder`, since nothing asked for one. Its button stays enabled underneath while
+  busy, since a disabled one greys its whole fill.
 
 ---
 
@@ -369,7 +372,8 @@ upstream callback itself.
 On Cupertino, a `null` callback isn't always enough. Some cupertino_ui widgets never tell VoiceOver
 they're disabled, so `DisabledSemantics` adds that half, which stays right once upstream catches up.
 The disabled look stays each widget's own: where cupertino_ui draws none (the list tile), a
-stand-in would double up once upstream draws one.
+stand-in would double up once upstream draws one. `PlatformActionTile` does grey its label, since it
+picks that colour anyway.
 [`disabled_state_test.dart`](./test/widget_tests/disabled_state_test.dart) checks both halves on
 every disable path, and its canaries go red when upstream closes a gap.
 

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '/src/dialogs/internal/optional_listenable_builder.dart';
-import '/src/layout/app_bar/platform_required_input.dart';
+import '/src/layout/platform_required_input.dart';
 
 /// Nulls [onPressed] until the input is in, as the HIG asks. Material keeps its button on.
 @internal
