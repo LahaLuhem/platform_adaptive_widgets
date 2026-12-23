@@ -1,4 +1,5 @@
 /// @docImport '/src/dialogs/confirm/platform_confirm.dart';
+/// @docImport '/src/interaction/action_tile/platform_action_tile.dart';
 library;
 
 import 'package:flutter/widgets.dart';
@@ -17,6 +18,8 @@ const _kMaterialChoicesHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 24
 /// Offers a few choices, as an action sheet on Cupertino and a bottom sheet of rows on Material.
 ///
 /// Leave Cancel out of [choices], since each sheet has its own way out. For a single choice, use [showPlatformConfirm].
+/// One action on the thing shown, like Delete Contact, is a [PlatformActionTile].
+///
 /// Choices show in the set's order, except that iOS moves destructive ones to the top.
 ///
 /// Returns the picked [PlatformChoice.value], or null for any other way out. It completes while the

@@ -33,6 +33,33 @@ class const DialogsDemoView({required final bool shouldEnable, super.key}) exten
           ),
         ),
         DemoCard(
+          title: 'Actions in a sheet',
+          description:
+              'A delete row under the list it deletes, and a Continue pinned at the bottom, slow on '
+              'purpose to show the spinner.',
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: PlatformButton(
+                  // Stays live, so the delete row can be seen disabled.
+                  onPressed: () => viewModel.onShowGroceryListPressed(shouldEnable: shouldEnable),
+                  emphasis: .medium,
+                  child: const Text('Grocery list'),
+                ),
+              ),
+              Expanded(
+                child: PlatformButton(
+                  onPressed: viewModel.onShowSharingPressed,
+                  isEnabled: shouldEnable,
+                  emphasis: .medium,
+                  child: const Text('Share list'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        DemoCard(
           title: 'Raw dialog',
           description:
               'A centered modal with no card around the content, showDialog on Material, '

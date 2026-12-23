@@ -1,3 +1,4 @@
+/// @docImport '/src/interaction/action_tile/platform_action_tile.dart';
 /// @docImport '/src/interaction/text_form_field/platform_text_form_field.dart';
 /// @docImport '/src/painting/list_tile/platform_list_tile.dart';
 library;
@@ -18,7 +19,8 @@ import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/section_header.dart';
 
 /// Groups a form's rows: an inset-grouped [CupertinoFormSection] on Cupertino, a headed column on
-/// Material. A [PlatformTextFormField] inside draws as a row.
+/// Material. A [PlatformTextFormField] inside draws as a row. A row that does something, like Delete Contact,
+/// is a [PlatformActionTile].
 ///
 /// Rows that come and go fade in place on Cupertino, as in SwiftUI, and on Material grow and fade on
 /// M3's standard springs. None of it when the device asks for less motion. Key a row that comes and

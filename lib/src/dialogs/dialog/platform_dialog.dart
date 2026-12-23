@@ -1,4 +1,5 @@
 /// @docImport '/src/interaction/close_button/platform_close_button.dart';
+/// @docImport '/src/layout/bottom_actions/platform_bottom_actions.dart';
 /// @docImport '/src/layout/platform_required_input.dart';
 /// @docImport '../sheet/platform_sheet.dart';
 library;
@@ -26,6 +27,8 @@ import '/src/utils/design_language.dart';
 ///
 /// Both builders get the dialog's own context, so a Save in the bar closes this dialog, whichever navigator
 /// opened it. A body that doesn't scroll wants [useSafeArea], or iOS draws it under the bar.
+///
+/// A Continue that stays at the bottom goes in a [PlatformBottomActions] around the body.
 ///
 /// [appBarListenable] reruns [appBarBuilder] but not the body, for state kept outside the dialog, like
 /// a Done that waits for a choice. A row in the body that reads it wants its own [ListenableBuilder].

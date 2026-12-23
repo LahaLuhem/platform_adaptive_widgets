@@ -134,6 +134,9 @@ final class ContainersDemoViewModel() extends ViewModel {
     notifyListeners();
   }
 
+  Future<void> onSendTestNotificationPressed() =>
+      showPlatformToast(context: context, message: 'Test notification sent');
+
   void onScrollbarThumbToggled({required bool value}) {
     _shouldShowScrollbarThumb = value;
     notifyListeners();
