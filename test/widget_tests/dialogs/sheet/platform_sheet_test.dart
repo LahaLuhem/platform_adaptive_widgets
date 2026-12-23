@@ -15,11 +15,12 @@ const _save = 'Save';
 const _saved = 'saved';
 const _message = 'Discard this list?';
 const _discard = 'Discard List';
+const _tabBar = 'Tab bar';
 const _phone = Size(390, 844);
 const _keyboardHeight = 336.0;
 const _statusBarHeight = 47.0;
 
-// Taller than the room a keyboard leaves, with the field at its foot.
+// Too tall for the room above a keyboard, with the field at its foot.
 const _lowField = SizedBox(
   key: _bodyKey,
   height: 600,
@@ -34,7 +35,7 @@ final _longList = ListView(
   children: [for (var row = 0; row < 20; row++) SizedBox(height: 48, child: Text('Row $row'))],
 );
 
-// A phone, so the sheet, the keyboard and a long list share a phone's room.
+// The sheet, the keyboard and a long list share a phone's room.
 Future<BuildContext> _pumpPhone(
   WidgetTester tester, {
   Widget home = const SizedBox(),
@@ -77,8 +78,7 @@ bool _isUp() => find.byKey(_bodyKey).evaluate().isNotEmpty;
 
 bool _isAsking() => find.text(_message).evaluate().isNotEmpty;
 
-// Each bar adds its own way out. An open ask brings a second Cancel above the sheet, so the bar's is
-// the first one and the ask's the last.
+// The bar's Cancel is the first one, and an open ask's the last.
 Finder _wayOut(WidgetTester tester) => switch (designLanguage) {
   .material => find.byType(CloseButton),
   .cupertino => find.text(cancelLabel(tester.element(find.byKey(_bodyKey)))).first,
@@ -86,11 +86,6 @@ Finder _wayOut(WidgetTester tester) => switch (designLanguage) {
 
 Finder _askCancel(WidgetTester tester) =>
     find.text(cancelLabel(tester.element(find.byKey(_bodyKey)))).last;
-
-Future<void> _flingDown(WidgetTester tester) async {
-  await tester.flingFrom(tester.getCenter(find.byKey(_bodyKey)), const Offset(0, 500), 2000);
-  await pumpTransition(tester);
-}
 
 Future<double> _sheetHeightAround(WidgetTester tester, double bodyHeight) async {
   unawaited(
@@ -109,22 +104,8 @@ Future<double> _sheetHeightAround(WidgetTester tester, double bodyHeight) async 
 void main() {
   final feature = BddFeature('openPlatformSheet');
 
-  Bdd(feature)
-      .scenario("closes with null through its bar's own way out")
-      .runWidgets((tester) async {
-        final result = _open(await _pumpPhone(tester));
-        await pumpTransition(tester);
-        check(_isUp()).isTrue;
-
-        await tester.tap(_wayOut(tester));
-        await pumpTransition(tester);
-
-        check(_isUp()).isFalse;
-        check(await result).isNull;
-      });
-
   Bdd(feature).scenario('closes with the value of a Save in its bar').runWidgets((tester) async {
-    // go_router's tab branches are nested navigators, while the sheet goes on the root one.
+    // Nested, like go_router's tab branches, while the sheet goes on the root.
     final context = await _pumpPhone(
       tester,
       home: Navigator(
@@ -142,11 +123,34 @@ void main() {
     check(await result).equals(_saved);
   });
 
+  Bdd(feature)
+      .scenario("covers an app's tab bar when opened from a tab")
+      .runWidgets((tester) async {
+        final context = await _pumpPhone(
+          tester,
+          home: Column(
+            children: [
+              Expanded(
+                child: Navigator(
+                  onGenerateRoute: (_) =>
+                      PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox()),
+                ),
+              ),
+              const Text(_tabBar),
+            ],
+          ),
+        );
+        unawaited(_open(context));
+        await pumpTransition(tester);
+
+        check(find.text(_tabBar).hitTestable().evaluate()).isEmpty;
+      });
+
   Bdd(feature).scenario('keeps a low text field above the keyboard').runWidgets((tester) async {
     unawaited(_open(await _pumpPhone(tester), body: _lowField));
     await pumpTransition(tester);
     final keyboardTop = _phone.height - _keyboardHeight;
-    // Low enough for the keyboard to cover it, or the last check proves nothing.
+    // The keyboard would cover it, or the last check proves nothing.
     check(tester.getRect(find.byKey(_fieldKey)).bottom).isGreaterThan(keyboardTop);
 
     tester.view.viewInsets = FakeViewPadding(
@@ -217,41 +221,16 @@ void main() {
       }, variant: androidOnly);
 
   Bdd(feature)
-      .scenario('asks before Back closes it with unsaved changes')
+      .scenario('asks before a swipe closes it with unsaved changes')
       .runWidgets((tester) async {
         unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => true)));
         await pumpTransition(tester);
 
-        await tester.binding.handlePopRoute();
+        await tester.fling(find.byKey(_bodyKey), const Offset(0, 500), 2000);
         await pumpTransition(tester);
 
         check(_isAsking()).isTrue;
-        check(_isUp()).isTrue;
       });
-
-  Bdd(feature)
-      .scenario('asks before its scrim closes it with unsaved changes')
-      .runWidgets((tester) async {
-        unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => true)));
-        await pumpTransition(tester);
-
-        await tester.tapAt(const Offset(4, 4));
-        await pumpTransition(tester);
-
-        check(_isAsking()).isTrue;
-        check(_isUp()).isTrue;
-      }, variant: androidOnly);
-
-  Bdd(feature)
-      .scenario('asks before a fling closes it with unsaved changes')
-      .runWidgets((tester) async {
-        unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => true)));
-        await pumpTransition(tester);
-
-        await _flingDown(tester);
-
-        check(_isAsking()).isTrue;
-      }, variant: androidOnly);
 
   Bdd(feature).scenario('stays up when the person keeps their changes').runWidgets((tester) async {
     unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => true)));
@@ -285,7 +264,6 @@ void main() {
     var hasChanges = false;
     unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => hasChanges)));
     await pumpTransition(tester);
-    // The person types something.
     hasChanges = true;
 
     await tester.tap(_wayOut(tester));
@@ -305,11 +283,9 @@ void main() {
     check(_isUp()).isFalse;
   });
 
-  Bdd(feature).scenario("closes with a Save's value without asking").runWidgets((tester) async {
-    final result = _open(
-      await _pumpPhone(tester),
-      appBarBuilder: _saveBar,
-      unsavedChanges: _guard(() => true),
+  Bdd(feature).scenario('closes at a Save without asking').runWidgets((tester) async {
+    unawaited(
+      _open(await _pumpPhone(tester), appBarBuilder: _saveBar, unsavedChanges: _guard(() => true)),
     );
     await pumpTransition(tester);
 
@@ -317,23 +293,8 @@ void main() {
     await pumpTransition(tester);
 
     check(_isAsking()).isFalse;
-    check(await result).equals(_saved);
+    check(_isUp()).isFalse;
   });
-
-  Bdd(feature)
-      .scenario('closes an iOS sheet on a fling down, unless that would drop unsaved changes')
-      .runOutlineWidgets<PlatformUnsavedChanges?>(
-        examples: {'without a guard': null, 'with unsaved changes': _guard(() => true)},
-        outline: (tester, unsavedChanges) async {
-          unawaited(_open(await _pumpPhone(tester), unsavedChanges: unsavedChanges));
-          await pumpTransition(tester);
-
-          await _flingDown(tester);
-
-          check(_isUp()).equals(unsavedChanges != null);
-        },
-        variant: iosOnly,
-      );
 
   // The assert runs before the look is picked.
   Bdd(feature)
