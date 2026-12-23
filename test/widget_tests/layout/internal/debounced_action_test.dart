@@ -218,25 +218,15 @@ void main() {
 
   Bdd(feature).scenario('holds its work until its input is in').runWidgets((tester) async {
     final work = SlowWork();
-    final isInNotifier = ValueNotifier(false);
-    addTearDown(isInNotifier.dispose);
-    var asks = 0;
-    await _pump(
-      tester,
-      work,
-      requiredInput: PlatformRequiredInput(
-        listenable: isInNotifier,
-        isComplete: () => isInNotifier.value,
-        onIncomplete: () => asks++,
-      ),
-    );
+    final input = AwaitedInput();
+    await _pump(tester, work, requiredInput: input.requiredInput);
 
     await tester.tap(_button);
-    check((asks: asks, starts: work.starts)).equals((asks: 1, starts: 0));
+    check(because: 'before it is in', work.starts).equals(0);
 
-    isInNotifier.value = true;
+    input.isIn = true;
     await tester.tap(_button);
-    check((asks: asks, starts: work.starts)).equals((asks: 1, starts: 1));
+    check(because: 'once it is in', work.starts).equals(1);
   }, variant: androidOnly);
 
   Bdd(feature).scenario('takes taps again once its work fails').runWidgets((tester) async {

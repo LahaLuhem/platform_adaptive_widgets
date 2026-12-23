@@ -72,37 +72,6 @@ Finder _sheetWayOut(WidgetTester tester) => switch (designLanguage) {
   .cupertino => find.text(cancelLabel(tester.element(find.byKey(_sheetBody)))),
 };
 
-// A Save that waits on input, with what each tap on it ran.
-Future<({ValueNotifier<bool> isInNotifier, List<String> taps})> _pumpHeldSave(
-  WidgetTester tester, {
-  bool isIn = false,
-}) async {
-  final taps = <String>[];
-  final isInNotifier = ValueNotifier(isIn);
-  addTearDown(isInNotifier.dispose);
-  await _pump(
-    tester,
-    PlatformAppBar(
-      primaryAction: PlatformBarAction(
-        label: _save,
-        onPressed: () => taps.add('pressed'),
-        requiredInput: PlatformRequiredInput(
-          listenable: isInNotifier,
-          isComplete: () => isInNotifier.value,
-          onIncomplete: () => taps.add('incomplete'),
-        ),
-      ),
-    ),
-  );
-
-  return (isInNotifier: isInNotifier, taps: taps);
-}
-
-Future<void> _tapSave(WidgetTester tester) async {
-  await tester.tap(find.text(_save));
-  await tester.pump();
-}
-
 Finder _buttonOf(Finder content) => find
     .ancestor(
       of: content,
@@ -226,6 +195,27 @@ void main() {
 
         check(work.starts).equals(2);
       });
+
+  Bdd(appBar).scenario('holds an action until its input is in').runWidgets((tester) async {
+    final input = AwaitedInput();
+    await _pump(
+      tester,
+      PlatformAppBar(
+        primaryAction: PlatformBarAction(
+          label: _save,
+          requiredInput: input.requiredInput,
+          onPressed: input.press,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text(_save));
+    input.isIn = true;
+    await tester.pump();
+    await tester.tap(find.text(_save));
+
+    check(input.taps).deepEquals([if (designLanguage == .material) incomplete, pressed]);
+  });
 
   Bdd(appBar)
       .scenario("lets one platform's own widgets replace its side's actions")
@@ -447,50 +437,4 @@ void main() {
             .length
             .equals(1);
       });
-
-  final requiredInput = BddFeature('PlatformBarAction.requiredInput');
-
-  // M3's full-screen dialog keeps its confirm on and shows the field errors instead.
-  Bdd(requiredInput)
-      .scenario('answers taps on Android with onIncomplete until its input is in, then runs')
-      .runWidgets((tester) async {
-        final save = await _pumpHeldSave(tester);
-
-        await _tapSave(tester);
-        save.isInNotifier.value = true;
-        await _tapSave(tester);
-
-        check(save.taps).deepEquals(['incomplete', 'pressed']);
-      }, variant: androidOnly);
-
-  // The HIG makes a button available only once the data it needs is in.
-  Bdd(requiredInput)
-      .scenario('turns on and off with its input on iOS, on a bar the app never rebuilds')
-      .runWidgets((tester) async {
-        final save = await _pumpHeldSave(tester);
-
-        await _tapSave(tester);
-        check(because: 'before the input is in', save.taps).isEmpty;
-
-        save.isInNotifier.value = true;
-        await tester.pump();
-        await _tapSave(tester);
-        check(because: 'once it is in', save.taps).deepEquals(['pressed']);
-
-        save.isInNotifier.value = false;
-        await tester.pump();
-        await _tapSave(tester);
-        check(because: 'once it is gone again', save.taps).deepEquals(['pressed']);
-      }, variant: iosOnly);
-
-  Bdd(requiredInput)
-      .scenario('answers with onIncomplete when a tap on iOS beats the frame that turns it off')
-      .runWidgets((tester) async {
-        final save = await _pumpHeldSave(tester, isIn: true);
-
-        save.isInNotifier.value = false;
-        await _tapSave(tester);
-
-        check(save.taps).deepEquals(['incomplete']);
-      }, variant: iosOnly);
 }

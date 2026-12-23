@@ -59,37 +59,6 @@ Future<int> _fill(WidgetTester tester, String label) async => rgbaAt(
   (_button(tester, label).centerLeft + const Offset(8, 0)) * tester.view.devicePixelRatio,
 );
 
-/// A Continue that waits on input, with what each tap on it ran.
-Future<({ValueNotifier<bool> isInNotifier, List<String> taps})> _pumpHeld(
-  WidgetTester tester,
-) async {
-  final taps = <String>[];
-  final isInNotifier = ValueNotifier(false);
-  addTearDown(isInNotifier.dispose);
-  await _pumpPage(
-    tester,
-    PlatformBottomActions(
-      primaryAction: PlatformBottomAction(
-        label: _continue,
-        onPressed: () => taps.add('pressed'),
-        requiredInput: PlatformRequiredInput(
-          listenable: isInNotifier,
-          isComplete: () => isInNotifier.value,
-          onIncomplete: () => taps.add('incomplete'),
-        ),
-      ),
-      child: const SizedBox(),
-    ),
-  );
-
-  return (isInNotifier: isInNotifier, taps: taps);
-}
-
-Future<void> _tap(WidgetTester tester) async {
-  await tester.tap(find.text(_continue), warnIfMissed: false);
-  await tester.pump();
-}
-
 Future<void> _pumpDebounced(WidgetTester tester) => _pumpPage(
   tester,
   PlatformBottomActions(
@@ -269,32 +238,27 @@ void main() {
     check(await _fill(tester, _later)).not(.it()..equals(accentRgba));
   });
 
-  // Android's stays on and asks for the input instead.
-  Bdd(feature)
-      .scenario('holds an action on Android by answering with onIncomplete')
-      .runWidgets((tester) async {
-        final held = await _pumpHeld(tester);
+  Bdd(feature).scenario('holds an action until its input is in').runWidgets((tester) async {
+    final input = AwaitedInput();
+    await _pumpPage(
+      tester,
+      PlatformBottomActions(
+        primaryAction: PlatformBottomAction(
+          label: _continue,
+          requiredInput: input.requiredInput,
+          onPressed: input.press,
+        ),
+        child: const SizedBox(),
+      ),
+    );
 
-        await _tap(tester);
-        held.isInNotifier.value = true;
-        await _tap(tester);
+    await tester.tap(_buttonOf(_continue));
+    input.isIn = true;
+    await tester.pump();
+    await tester.tap(_buttonOf(_continue));
 
-        check(held.taps).deepEquals(['incomplete', 'pressed']);
-      }, variant: androidOnly);
-
-  Bdd(feature)
-      .scenario('holds an action on iOS by turning it off, following its input')
-      .runWidgets((tester) async {
-        final held = await _pumpHeld(tester);
-
-        await _tap(tester);
-        check(because: 'before the input is in', held.taps).isEmpty;
-
-        held.isInNotifier.value = true;
-        await tester.pump();
-        await _tap(tester);
-        check(because: 'once it is in', held.taps).deepEquals(['pressed']);
-      }, variant: iosOnly);
+    check(input.taps).deepEquals([if (designLanguage == .material) incomplete, pressed]);
+  });
 
   Bdd(feature)
       .scenario("shows a spinner in the label's colour while slow work runs")

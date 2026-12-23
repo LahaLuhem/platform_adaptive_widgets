@@ -1,6 +1,7 @@
 /// One-stop widget-test support. Import this instead of the individual pieces.
 library;
 
+export 'awaited_input.dart';
 export 'cancel_label.dart';
 export 'destructive_color.dart';
 export 'dialog_insets.dart';
