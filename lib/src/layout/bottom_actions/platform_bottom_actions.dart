@@ -15,6 +15,7 @@ import '/src/interaction/button/platform_button_data.dart';
 import '/src/interaction/button/platform_button_emphasis.dart';
 import '/src/layout/bottom_actions/platform_bottom_action.dart';
 import '/src/layout/internal/action_base.dart';
+import '/src/layout/internal/body_safe_area.dart';
 import '/src/layout/internal/debounced_action.dart';
 import '/src/layout/internal/held_input.dart';
 import '/src/utils/design_language.dart';
@@ -39,6 +40,7 @@ class const PlatformBottomActions({
   required final PlatformBottomAction primaryAction,
 
   /// What the buttons sit under. It scrolls by itself, so put this around the scroll view, not in it.
+  /// A [SafeArea] of your own goes in here too, or it lifts the buttons.
   required super.child,
 
   /// The other way on, outlined on Material and grey on Cupertino.
@@ -115,7 +117,8 @@ class const _PinnedLayout(
           ),
           SafeArea(
             top: false,
-            minimum: margin,
+            // Below 0 counts as 0 here.
+            minimum: margin - .only(bottom: BodySafeArea.clearedBelow(context)),
             child: arrange([
               _BottomButton(actions.primaryAction, emphasis: .high),
               if (actions.secondaryAction case final secondary?)
