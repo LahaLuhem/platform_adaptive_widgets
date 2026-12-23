@@ -9,6 +9,7 @@
 - \[#119\] MenuPickerItem.icon and PlatformMenuAction.icon, any widget, drawn on both looks
 - \[#123\] PlatformActionTile: a row that acts on what's shown, like Delete Contact. A delete or discard is red, and can ask first
 - \[#123\] PlatformBottomActions: 1 or 2 buttons that stay at the bottom of a sheet or page, like Continue and Not Now
+- \[#125\] CupertinoFormSectionData.cardColor, the colour of a form section's card on iOS
 
 ### Changed
 - Bumps material\_ui to 1.14.0
@@ -18,12 +19,15 @@
 ### Deprecated
 - \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
 - \[#119\] MenuPickerItem.iconData and PlatformMenuAction.iconData. Use their icon, which takes any widget
+- \[#125\] CupertinoFormSectionData.backgroundColor. The page shows around the card now, so colour that with PlatformScaffold.backgroundColor
 
 ### Fixed
 - \[#121\] A delete or discard stays red over an app theme's own colours, and a filled one's label is white on iOS
 - \[#123\] On Android, the spinner of a busy PlatformBarAction.debounced no longer stretches a button smaller than it
 - \[#124\] An iOS sheet with unsavedChanges can be swiped: it closes until something changes, then asks first
 - \[#124\] On iOS, a swipe asks a PopScope in an openPlatformSheet's body before closing it
+- \[#125\] On iOS, form sections and select lists no longer paint a grey band across the page. On a white one, their card is light grey instead
+- \[#125\] On iOS, CupertinoDatePickerData.backgroundColor fills the whole date and time popup, not only the wheel
 
 ## [3.3.0] - 2026-12-12
 ### Added
