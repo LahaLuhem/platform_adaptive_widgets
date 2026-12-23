@@ -122,6 +122,94 @@ final class DialogsDemoViewModel() extends ViewModel {
     await showPlatformToast(context: context, message: 'Saved: $saved');
   }
 
+  Future<void> onShowGroceryListPressed({required bool shouldEnable}) async {
+    final isDeleted = await openPlatformSheet<bool>(
+      context: context,
+      appBarBuilder: (_) => const PlatformAppBar(title: Text('Groceries')),
+      useSafeArea: true,
+      builder: (context) => Column(
+        mainAxisSize: .min,
+        children: [
+          const PlatformFormSection(
+            header: Text('To buy'),
+            children: [
+              PlatformListTile(title: Text('Bread')),
+              PlatformListTile(title: Text('Milk')),
+              PlatformListTile(title: Text('Eggs')),
+            ],
+          ),
+          PlatformFormSection(
+            children: [
+              PlatformActionTile.delete(
+                label: 'Delete List',
+                confirmMessage: 'This deletes the list and its reminders.',
+                icon: Icon(PlatformIcons.delete),
+                isEnabled: shouldEnable,
+                onPressed: () => Navigator.maybeOf(context)?.pop(true),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (isDeleted == null || !context.mounted) return;
+    await onDeleteListPressed();
+  }
+
+  Future<void> onShowSharingPressed() async {
+    final emailController = TextEditingController();
+    final emailFormKey = GlobalKey<FormState>();
+    final email = await openPlatformSheet<String>(
+      context: context,
+      appBarBuilder: (_) => const PlatformAppBar(title: Text('Share list')),
+      builder: (context) => PlatformBottomActions(
+        primaryAction: .debounced(
+          label: 'Continue',
+          requiredInput: PlatformRequiredInput(
+            listenable: emailController,
+            isComplete: () => emailController.text.isNotEmpty,
+            onIncomplete: () => emailFormKey.currentState?.validate(),
+          ),
+          onPressed: () async {
+            // A fake slow lookup, so the spinner shows.
+            await Future<void>.delayed(const Duration(seconds: 2));
+            if (context.mounted) Navigator.maybeOf(context)?.pop(emailController.text);
+          },
+        ),
+        secondaryAction: PlatformBottomAction(
+          label: 'Not Now',
+          onPressed: () => Navigator.maybeOf(context)?.pop(),
+        ),
+        // Not the sheet's `useSafeArea`, which would lift the buttons too.
+        child: SafeArea(
+          child: Padding(
+            padding: const .all(16),
+            child: Form(
+              key: emailFormKey,
+              // Clears the error as soon as there's an email.
+              autovalidateMode: .onUserInteractionIfError,
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  PlatformTextFormField(
+                    controller: emailController,
+                    label: 'Email',
+                    keyboardType: .emailAddress,
+                    autofocus: true,
+                    validator: (email) => (email ?? '').isEmpty ? 'Enter an email' : null,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    emailController.dispose();
+    if (email == null || !context.mounted) return;
+    await showPlatformToast(context: context, message: 'Next step for $email');
+  }
+
   Future<void> onShowRawDialogPressed() => openPlatformRawDialog(
     context: context,
     barrierDismissible: _shouldDismissDialogOnBarrierTap,

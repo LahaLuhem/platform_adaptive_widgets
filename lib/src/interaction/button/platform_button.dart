@@ -2,7 +2,10 @@
 // assigned in the initializer list instead.
 // ignore_for_file: prefer_initializing_formals
 
+/// @docImport '/src/interaction/action_tile/platform_action_tile.dart';
+/// @docImport '/src/interaction/form_section/platform_form_section.dart';
 /// @docImport '/src/layout/app_bar/platform_bar_action.dart';
+/// @docImport '/src/layout/bottom_actions/platform_bottom_actions.dart';
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
@@ -19,7 +22,8 @@ import '/src/interaction/button/platform_button_emphasis.dart';
 import '/src/interaction/internal/disabled_semantics.dart';
 import '/src/interaction/internal/material_destructive_tier.dart';
 
-/// One of Material's buttons or one of Cupertino's, at the rank [emphasis] asks for.
+/// One of Material's buttons or one of Cupertino's, at the rank [emphasis] asks for. In a [PlatformFormSection],
+/// use a [PlatformActionTile]. To keep one at the bottom, use [PlatformBottomActions].
 ///
 /// 3 shapes to build one. [PlatformButton.new] takes a free-form `child`. [PlatformButton.icon] takes
 /// an icon and a label, which Material renders through each button's icon factory and Cupertino,

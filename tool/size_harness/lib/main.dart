@@ -65,7 +65,15 @@ class _Surfaces extends StatelessWidget {
         },
       ),
 
-      // openPlatformSheet, top-level switch dispatch. The guard reaches the confirm's switch too.
+      PlatformActionTile.delete(
+        label: 'delete',
+        confirmMessage: 'sure?',
+        icon: Icon(PlatformIcons.delete),
+        onPressed: () {},
+      ),
+
+      // openPlatformSheet, top-level switch dispatch. The guard reaches the confirm's switch too, and the
+      // debounced button the spinner's.
       PlatformButton(
         onPressed: () => openPlatformSheet<void>(
           context: context,
@@ -78,7 +86,11 @@ class _Surfaces extends StatelessWidget {
             message: 'discard?',
             discardLabel: 'discard',
           ),
-          builder: (_) => const Text('sheet'),
+          builder: (_) => PlatformBottomActions(
+            primaryAction: .debounced(label: 'continue', onPressed: () async {}),
+            secondaryAction: PlatformBottomAction(label: 'not now', onPressed: () {}),
+            child: const Text('sheet'),
+          ),
         ),
         emphasis: .low,
         child: const Text('sheet'),

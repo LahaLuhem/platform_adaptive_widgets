@@ -103,6 +103,11 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                 ),
                 if (viewModel.shouldSilenceNotifications)
                   const PlatformListTile(title: Text('Until'), trailing: Text('7:00')),
+                PlatformActionTile.normal(
+                  label: 'Send Test Notification',
+                  isEnabled: shouldEnable,
+                  onPressed: viewModel.onSendTestNotificationPressed,
+                ),
               ],
             ),
             knobs: [

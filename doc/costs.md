@@ -7,7 +7,8 @@ git has the versions.
 ## How to measure
 
 Build the size harness as it is and with the change, once per platform, then diff the 2 reports
-with the [size report differ](../tool/README.md#size-report-differ).
+with the [size report differ](../tool/README.md#size-report-differ). For a widget the harness
+already has, the first build goes without it, and without anything it shares code with.
 
 Each platform's base is what the harness keeps of the other look, and the
 [size check](../.github/workflows/size-regression.yml) prints it on every run. On Android it's all
@@ -35,6 +36,8 @@ the base.
 | `PlatformMultiSelectList`         | 9.0 KB               | 0 B             | cupertino_ui's checkbox, which material_ui's `Checkbox` keeps whole. The size check leaves it out                              |
 | `openPlatformRawModalBottomSheet` | 0 B                  | 0 B             | Nothing. smooth_sheets, the iOS side, drops out of Android. iOS grows 132 KB, 84.8 KB of it smooth_sheets itself               |
 | `PlatformBarAction.debounced`     | 0 B                  | 0 B             | Nothing. The app grows 91 KB on Android, 70 KB of it M3's loading indicator and the shapes it morphs between, and 15 KB on iOS |
+| `PlatformActionTile`              | 0 B                  | 0 B             | Nothing                                                                                                                        |
+| `PlatformBottomActions`           | 0 B                  | 0 B             | Nothing. A `.debounced` button costs what a bar's does, and an app with both pays for it once                                  |
 
 The iOS base is material_ui's bundled shaders and icon font, and the `TimeOfDay` the time picker
 takes.

@@ -1,3 +1,6 @@
+/// @docImport '/src/interaction/action_tile/platform_action_tile.dart';
+library;
+
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListTile;
@@ -8,7 +11,8 @@ import 'package:material_ui/material_ui.dart' show ListTile;
 import '/src/foundation/platform_widget_base.dart';
 import '/src/painting/list_tile/platform_list_tile_data.dart';
 
-/// [ListTile] on Material, [CupertinoListTile] on Cupertino.
+/// [ListTile] on Material, [CupertinoListTile] on Cupertino. A row that does something, like Delete Contact,
+/// is a [PlatformActionTile].
 ///
 /// Per-platform tuning lives in [materialListTileData] / [cupertinoListTileData], and Cupertino's notched
 /// variant is [CupertinoListTileData.isNotched]. See `APPENDIX.md#field-classification`, and `APPENDIX.md#cross-platform-field-mappings`

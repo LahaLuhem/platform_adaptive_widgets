@@ -114,7 +114,6 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
               key: viewModel.accountFormKey,
               child: Column(
                 crossAxisAlignment: .stretch,
-                spacing: 16,
                 children: [
                   PlatformFormSection(
                     header: const Text('Account'),
@@ -138,11 +137,14 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                       ),
                     ],
                   ),
-                  // Stays live, so a check shows a disabled field keeps no error.
-                  PlatformButton(
-                    onPressed: viewModel.onCheckAccountPressed,
-                    emphasis: .medium,
-                    child: const Text('Check'),
+                  PlatformFormSection(
+                    children: [
+                      // Stays live, so a check shows a disabled field keeps no error.
+                      PlatformActionTile.normal(
+                        label: 'Check Account',
+                        onPressed: viewModel.onCheckAccountPressed,
+                      ),
+                    ],
                   ),
                 ],
               ),
