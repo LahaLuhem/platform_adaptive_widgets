@@ -6,7 +6,12 @@ import 'dart:math' show max, min;
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoColors, CupertinoFormSection, CupertinoTheme, CupertinoThemeData;
+    show
+        CupertinoColors,
+        CupertinoDynamicColor,
+        CupertinoFormSection,
+        CupertinoTheme,
+        CupertinoThemeData;
 import 'package:flutter/foundation.dart' show Uint8List, listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +44,7 @@ final _sections = {
   ),
 };
 
-/// Places that each settle the card's colour their own way.
+/// Each settles the card's colour its own way.
 final _pumpsByPlace = <String, WidgetTesterCallback>{
   "a dark page near iOS's card": (tester) =>
       _pumpOnDarkPage(tester, _formSection, scaffoldBackgroundColor: const Color(0xFF1E1E1E)),
@@ -92,10 +97,9 @@ Future<void> _pumpOnDarkPage(
   ),
 );
 
-/// The colours drawn on the bare page, right beside the card, and in it.
 Future<({Color page, Color besideCard, Color card})> _drawnColours(WidgetTester tester) async {
   final pixels = await pixelsOf(tester, find.byType(PlatformApp));
-  // cupertino_ui rounds the card with this.
+  // The card's rounding.
   final cardRect = tester.getRect(find.byType(ClipRSuperellipse));
   final devicePixelRatio = tester.view.devicePixelRatio;
 
@@ -107,18 +111,17 @@ Future<({Color page, Color besideCard, Color card})> _drawnColours(WidgetTester 
   );
 }
 
-/// The colour of the pixel at [point], in physical pixels.
+/// [point] is in physical pixels.
 Color _colourAt(({Uint8List rgba, int width}) pixels, Offset point) =>
     Color(rgbaAt(pixels, point) >>> 8 | 0xFF000000);
 
-/// The whole screen's pixels, with [section] on the default dark page.
 Future<Uint8List> _rgbaOnDarkPage(WidgetTester tester, Widget section) async {
   await _pumpOnDarkPage(tester, section);
 
   return (await pixelsOf(tester, find.byType(PlatformApp))).rgba;
 }
 
-/// WCAG's contrast ratio, 1 for 2 colours of one shade.
+/// WCAG's contrast ratio, 1 at its lowest.
 double _contrastBetween(Color colour, Color otherColour) {
   final (luminance, otherLuminance) = (colour.computeLuminance(), otherColour.computeLuminance());
 
@@ -129,7 +132,7 @@ void main() {
   final feature = BddFeature('Section on Cupertino');
 
   Bdd(feature)
-      .scenario("shows what's behind it around its card, even what no theme or scaffold knows of")
+      .scenario('shows the page around its card, even what no theme or scaffold knows of')
       .runOutlineWidgets(
         examples: _sections,
         outline: (tester, section) async {
@@ -146,7 +149,7 @@ void main() {
       );
 
   Bdd(feature)
-      .scenario("draws a card at least half as clear as iOS's own is on its grey page")
+      .scenario("draws a card at least half as clear as iOS's own")
       .runOutlineWidgets(
         examples: _pumpsByPlace,
         outline: (tester, pump) async {
@@ -168,12 +171,31 @@ void main() {
   Bdd(feature)
       .scenario("draws cupertino_ui's own card on the default dark page, corners and all")
       .runWidgets((tester) async {
-        // Its grey is black there, as the page is, which leaves only the card to compare.
+        // Its grey is black there, like the page, so only the card can differ.
         final upstreamRgba = await _rgbaOnDarkPage(
           tester,
           CupertinoFormSection.insetGrouped(clipBehavior: .hardEdge, children: _rows),
         );
 
         check(listEquals(await _rgbaOnDarkPage(tester, _formSection), upstreamRgba)).isTrue;
+      }, variant: iosOnly);
+
+  Bdd(feature)
+      .scenario('draws its card in cardColor, dark shade included')
+      .runWidgets((tester) async {
+        const cardColor = CupertinoDynamicColor.withBrightness(
+          color: Color(0xFFE8F0FF),
+          darkColor: Color(0xFF102040),
+        );
+
+        await _pumpOnDarkPage(
+          tester,
+          const PlatformFormSection(
+            cupertinoFormSectionData: CupertinoFormSectionData(cardColor: cardColor),
+            children: _rows,
+          ),
+        );
+
+        check((await _drawnColours(tester)).card).equals(cardColor.darkColor);
       }, variant: iosOnly);
 }

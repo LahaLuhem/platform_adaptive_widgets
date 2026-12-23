@@ -2,6 +2,7 @@
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
+///
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
 library;
 
@@ -27,7 +28,11 @@ final class const MaterialFormSectionData({
 
 /// Cupertino-side settings for [PlatformFormSection].
 final class const CupertinoFormSectionData({
-  /// Forwards to [CupertinoFormSection.backgroundColor], around the card. Left out, the page shows there.
+  /// Left out, iOS's own, in a shade that shows on the page.
+  final Color? cardColor,
+
+  /// Forwards to [CupertinoFormSection.backgroundColor].
+  @Deprecated('The page shows there now, so colour that with PlatformScaffold.backgroundColor.')
   final Color? backgroundColor,
 }) {
   /// Creates Cupertino-side settings for [PlatformFormSection].

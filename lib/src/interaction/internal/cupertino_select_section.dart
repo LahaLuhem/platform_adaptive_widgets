@@ -29,13 +29,12 @@ final class const CupertinoSelectSection({
     return Semantics(
       container: true,
       child: !FormSectionScope.contains(context)
-          // A form section, header and all, as SwiftUI's picker heads a section of its own.
           ? CupertinoSection(
               header: header == null ? null : SectionHeader(child: Text(header)),
               rows: rows,
             )
           : CupertinoListSection.insetGrouped(
-              // No card of its own, so cupertino_ui draws its dividers just as the section's.
+              // No card of its own, only cupertino_ui's dividers.
               margin: .zero,
               decoration: const BoxDecoration(),
               backgroundColor: const Color(0x00000000),
@@ -45,7 +44,7 @@ final class const CupertinoSelectSection({
               children: [
                 if (header != null)
                   Semantics(
-                    // Drawn as is but read dimmed with the options, as SwiftUI's label row.
+                    // Read as dimmed but not drawn so, like SwiftUI's label row.
                     enabled: isEnabled ? null : false,
                     child: CupertinoListTile(
                       title: SectionHeader(isInSection: true, child: Text(header)),
