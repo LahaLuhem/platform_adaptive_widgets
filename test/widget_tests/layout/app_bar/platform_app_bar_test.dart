@@ -13,8 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show BackButton, CloseButton, IconButton, Icons, TextButton, showModalBottomSheet;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
-import 'package:platform_adaptive_widgets/src/layout/internal/debounced_action.dart'
-    show kActionBusyDelay;
+import 'package:platform_adaptive_widgets/src/painting/internal/short_wait_spinner.dart'
+    show kShortWaitDelay;
 
 import '../../../support/support.dart';
 
@@ -190,7 +190,7 @@ void main() {
         final saveButton = _buttonOf(find.text(_save));
 
         await tester.tap(saveButton);
-        await pumpThrough(tester, kActionBusyDelay);
+        await pumpThrough(tester, kShortWaitDelay);
         await tester.tap(saveButton);
 
         check(work.starts).equals(2);

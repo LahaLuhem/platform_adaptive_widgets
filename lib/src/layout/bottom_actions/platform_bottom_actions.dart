@@ -3,11 +3,10 @@
 /// @docImport '/src/layout/app_bar/platform_app_bar.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoActivityIndicator, CupertinoButtonSize;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButtonSize;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show LoadingIndicator, ModalBottomSheetRoute;
+import 'package:material_ui/material_ui.dart' show ModalBottomSheetRoute;
 import 'package:smooth_sheets/smooth_sheets.dart' show ModalSheetRoute;
 
 import '/src/foundation/platform_widget_base.dart';
@@ -19,7 +18,7 @@ import '/src/layout/internal/action_base.dart';
 import '/src/layout/internal/body_safe_area.dart';
 import '/src/layout/internal/debounced_action.dart';
 import '/src/layout/internal/held_input.dart';
-import '/src/utils/design_language.dart';
+import '/src/painting/internal/short_wait_spinner.dart';
 
 /// Pins 1 or 2 buttons, like Continue and Not Now, under the content of a sheet or a page. They stay put
 /// as it scrolls, and rise with the keyboard.
@@ -164,7 +163,13 @@ class const _BottomButton(
         child: ActionSwapContent(
           Text(action.label),
           // Built only here, so an app with no debounced action ships no spinner.
-          spinner: !swap.hasSpinner ? null : const _Spinner(),
+          spinner: !swap.hasSpinner
+              ? null
+              // The button sets its label's colour below this context.
+              : Builder(
+                  builder: (context) =>
+                      ShortWaitSpinner(color: DefaultTextStyle.of(context).style.color),
+                ),
           swap: swap,
           semanticLabel: action.label,
         ),
@@ -204,16 +209,4 @@ class const _HeldButton(
       ),
     ),
   );
-}
-
-class const _Spinner() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final labelColour = DefaultTextStyle.of(context).style.color;
-
-    return switch (designLanguage) {
-      .material => LoadingIndicator(color: labelColour),
-      .cupertino => CupertinoActivityIndicator(color: labelColour),
-    };
-  }
 }

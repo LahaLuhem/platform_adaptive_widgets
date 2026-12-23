@@ -6,14 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show kThemeChangeDuration;
 
 import '/src/layout/internal/action_base.dart';
+import '/src/painting/internal/short_wait_spinner.dart';
 import '/src/utils/design_language.dart';
 import '/src/utils/internal/less_motion.dart';
-
-/// How long the work runs before its button shows it: M3's line for a short wait
-/// ([M3 loading indicator](https://m3.material.io/components/loading-indicator/guidelines)). The HIG gives
-/// none.
-@internal
-const kActionBusyDelay = Duration(milliseconds: 200);
 
 /// How far a button is between its content and its spinner.
 @internal
@@ -102,7 +97,7 @@ class _DebouncedActionState() extends State<DebouncedAction> with SingleTickerPr
   // Left uncaught, so a failure lands where an unawaited future's would.
   Future<void> _run() async {
     _isRunning = true;
-    _busyTimer = Timer(kActionBusyDelay, () => _swapTo(isBusy: true));
+    _busyTimer = Timer(kShortWaitDelay, () => _swapTo(isBusy: true));
     try {
       await widget.work();
     } finally {

@@ -4,7 +4,6 @@ library;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
-        CupertinoActivityIndicator,
         CupertinoButton,
         CupertinoLocalizations,
         CupertinoNavigationBar,
@@ -18,7 +17,6 @@ import 'package:material_ui/material_ui.dart'
         CloseButton,
         IconButton,
         IconButtonTheme,
-        LoadingIndicator,
         ModalBottomSheetRoute,
         TextButton,
         TextButtonTheme,
@@ -30,6 +28,7 @@ import '/src/layout/app_bar/platform_bar_action.dart';
 import '/src/layout/internal/action_base.dart';
 import '/src/layout/internal/debounced_action.dart';
 import '/src/layout/internal/held_input.dart';
+import '/src/painting/internal/short_wait_spinner.dart';
 
 /// `AppBar` on Material, `CupertinoNavigationBar` on Cupertino.
 ///
@@ -264,7 +263,11 @@ class const _MaterialBarAction(final PlatformBarAction action, {super.key})
         // Built only here, so an app with no debounced action ships no spinner.
         spinner: !swap.hasSpinner
             ? null
-            : _MaterialLoadingIndicator(isInTextButton: action.icon == null),
+            : ShortWaitSpinner(
+                color: action.icon == null
+                    ? _textActionColour(context)
+                    : _iconActionColour(context),
+              ),
       ),
     ),
   };
@@ -319,14 +322,6 @@ Color? _iconActionColour(BuildContext context) =>
     IconButtonTheme.of(context).style?.foregroundColor?.resolve(const {}) ??
     IconTheme.of(context).color;
 
-class const _MaterialLoadingIndicator({required final bool isInTextButton})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => LoadingIndicator(
-    color: isInTextButton ? _textActionColour(context) : _iconActionColour(context),
-  );
-}
-
 class const _CupertinoBarAction(
   final PlatformBarAction action, {
   final bool isPrimary = false,
@@ -349,7 +344,10 @@ class const _CupertinoBarAction(
         onPressed: onPressed,
         swap: swap,
         // Built only here, so an app with no debounced action ships no spinner.
-        spinner: !swap.hasSpinner ? null : const _CupertinoSpinner(),
+        spinner: !swap.hasSpinner
+            ? null
+            // A plain CupertinoButton's colour, not the grey of a busy, disabled one.
+            : ShortWaitSpinner(color: CupertinoTheme.of(context).primaryColor),
       ),
     ),
   };
@@ -394,13 +392,6 @@ class const _CupertinoBarButton(
       ),
     );
   }
-}
-
-class const _CupertinoSpinner() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) =>
-      // A plain CupertinoButton's colour, not the grey of a busy, disabled one.
-      CupertinoActivityIndicator(color: CupertinoTheme.of(context).primaryColor);
 }
 
 // Keeps a running action's state with it as the actions before it change. Plain ones stay unkeyed,
