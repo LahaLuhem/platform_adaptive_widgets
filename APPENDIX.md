@@ -264,6 +264,25 @@ The probes and the survey, with their pass rules, are with the research linked f
 
 ---
 
+<a id="section-card"></a>
+
+## An iOS section paints only its card
+
+- **Decision:** the page shows around the card, whatever its colour.
+- **Why:** in SwiftUI the `Form` colours the page, and a `Section` only groups rows. cupertino_ui
+  has no `Form`, so its sections paint iOS's grey themselves. On any other page that's a band,
+  ending where the section does.
+- **Why not the theme's page colour:** the scaffold already paints it. A section that did too would
+  bring the band back on a page with its own colour or artwork, and hide its white card on a white
+  page.
+- **The card's shade:** iOS stacks page, card and card-on-card in 3 shades. The card takes the 2nd,
+  or the 3rd when the page is closest to the 2nd. An exact match isn't enough: on `#FAFAFA` a white
+  card barely shows.
+- **Rejected:** a `Form`-like container in the body. The bar takes its colour from the scaffold, so
+  it would stay white over a grey form.
+
+---
+
 <a id="motion-on-flutter"></a>
 
 ## Motion runs on Flutter's own animation API

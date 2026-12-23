@@ -28,7 +28,8 @@ final class const MaterialFormSectionData({
 
 /// Cupertino-side settings for [PlatformFormSection].
 final class const CupertinoFormSectionData({
-  /// Left out, iOS's own, in a shade that shows on the page.
+  /// Left out, iOS's own, in a shade that shows on the page. Set it on a box you paint yourself, which
+  /// the section can't see.
   final Color? cardColor,
 
   /// Forwards to [CupertinoFormSection.backgroundColor].
