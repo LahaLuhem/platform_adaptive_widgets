@@ -22,6 +22,8 @@
 ### Fixed
 - \[#121\] A delete or discard stays red over an app theme's own colours, and a filled one's label is white on iOS
 - \[#123\] On Android, the spinner of a busy PlatformBarAction.debounced no longer stretches a button smaller than it
+- \[#124\] An iOS sheet with unsavedChanges can be swiped: it closes until something changes, then asks first
+- \[#124\] On iOS, a swipe asks a PopScope in an openPlatformSheet's body before closing it
 
 ## [3.3.0] - 2026-12-12
 ### Added
