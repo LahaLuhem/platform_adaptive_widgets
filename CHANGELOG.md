@@ -7,9 +7,13 @@
 - \[#114\] PlatformRequiredInput, for PlatformBarAction.requiredInput: iOS holds the action until its input is in, Android keeps it on and asks for the input on a tap
 - \[#119\] PlatformChoice.icon: a choice whose row leads with an icon on Material. iOS draws none, as its action sheets don't
 - \[#119\] MenuPickerItem.icon and PlatformMenuAction.icon, any widget, drawn on both looks
+- \[#123\] PlatformActionTile: a row that acts on what's shown, like Delete Contact. A delete or discard is red, and can ask first
+- \[#123\] PlatformBottomActions: 1 or 2 buttons that stay at the bottom of a sheet or page, like Continue and Not Now
 
 ### Changed
+- Bumps material\_ui to 1.14.0
 - \[#111\] On Android, PlatformFormSection's rows move on M3's standard springs: they fade ahead of growing or shrinking, and settle sooner
+- \[#123\] On Android, a busy PlatformBarAction.debounced shows M3's loading indicator, not a circle
 
 ### Deprecated
 - \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
@@ -17,6 +21,7 @@
 
 ### Fixed
 - \[#121\] A delete or discard stays red over an app theme's own colours, and a filled one's label is white on iOS
+- \[#123\] On Android, the spinner of a busy PlatformBarAction.debounced no longer stretches a button smaller than it
 
 ## [3.3.0] - 2026-12-12
 ### Added
