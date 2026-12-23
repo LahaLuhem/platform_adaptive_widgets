@@ -2,26 +2,25 @@
 library;
 
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show ListTile, Theme;
+import 'package:material_ui/material_ui.dart' show Theme;
 
 import '/src/dialogs/choices/platform_choice.dart';
 import '/src/dialogs/internal/cupertino_choices_sheet.dart';
 import '/src/dialogs/internal/sheet_routes.dart';
 import '/src/dialogs/modal_bottom_sheet/platform_modal_bottom_sheet_data.dart';
-import '/src/interaction/internal/material_destructive_tier.dart';
+import '/src/interaction/internal/material_action_row.dart';
 import '/src/utils/design_language.dart';
 
-/// Lines the header up with where the rows' content starts.
+/// Lines the header up with the rows' content.
 const _kMaterialChoicesHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 24, 8);
 
 /// Offers a few choices, as an action sheet on Cupertino and a bottom sheet of rows on Material.
 ///
-/// Leave Cancel out of [choices], the package handles backing out. For a single choice, use
-/// [showPlatformConfirm]. Keep it short. Choices show in the set's order, except that iOS moves
-/// destructive ones to the top.
+/// Leave Cancel out of [choices], since each sheet has its own way out. For a single choice, use [showPlatformConfirm].
+/// Choices show in the set's order, except that iOS moves destructive ones to the top.
 ///
-/// Returns the picked one's [PlatformChoice.value], or null for any other way out. It completes as soon
-/// as it closes, while the sheet is still on its way out.
+/// Returns the picked [PlatformChoice.value], or null for any other way out. It completes while the
+/// sheet is still closing.
 ///
 /// Known Flutter gaps:
 ///
@@ -109,7 +108,6 @@ Future<T?> _showMaterialChoices<T extends Object>({
     context: context,
     builder: (context) {
       final themeData = Theme.of(context);
-      final destructiveColor = MaterialDestructiveTier.plain.foregroundOf(themeData.colorScheme);
 
       return Column(
         mainAxisSize: .min,
@@ -138,12 +136,11 @@ Future<T?> _showMaterialChoices<T extends Object>({
               shrinkWrap: true,
               children: [
                 for (final choice in choices)
-                  ListTile(
+                  MaterialActionRow(
                     // An empty Icon keeps an icon's space, so the labels line up.
                     leading: choice.materialIcon ?? (!hasAnyIcon ? null : const Icon(null)),
-                    title: Text(choice.label),
-                    iconColor: choice.actionKind == .normal ? null : destructiveColor,
-                    textColor: choice.actionKind == .normal ? null : destructiveColor,
+                    label: choice.label,
+                    actionKind: choice.actionKind,
                     onTap: () => Navigator.maybeOf(context)?.pop(choice.value),
                   ),
               ],

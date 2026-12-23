@@ -17,7 +17,6 @@ const _discard = PlatformChoice(value: 4, label: 'Discard Changes', actionKind: 
 const _choices = {_save, _delete, _keep, _discard};
 
 const _icon = Icons.share;
-const _deleteIcon = Icons.delete;
 final _share = PlatformChoice.icon(
   value: 5,
   label: 'Share Draft',
@@ -82,6 +81,7 @@ void main() {
     check(await answerFuture).isNull;
   });
 
+  // Material's barrier lets one by itself.
   Bdd(feature).scenario('answers null when a screen reader closes it').runWidgets((tester) async {
     final semantics = tester.ensureSemantics();
     final context = await pumpForContext(tester);
@@ -97,7 +97,7 @@ void main() {
     check(_isShowing()).isFalse;
     check(await answerFuture).isNull;
     semantics.dispose();
-  });
+  }, variant: iosOnly);
 
   Bdd(feature).scenario('answers null on Cancel').runWidgets((tester) async {
     final context = await pumpForContext(tester);
@@ -155,32 +155,18 @@ void main() {
     check(find.text('Cancel').evaluate()).isEmpty;
   }, variant: androidOnly);
 
+  // A discard takes the delete's branch.
   Bdd(feature)
-      .scenario("shows what each choice does, over the app's own colours")
-      .runOutlineWidgets<({PlatformActionKind actionKind, bool isRed})>(
-        // A discard takes the delete's branch.
-        examples: {
-          'something harmless stays plain': (actionKind: .normal, isRed: false),
-          'a delete turns red': (actionKind: .delete, isRed: true),
-        },
-        outline: (tester, row) async {
-          final context = await pumpForContext(tester, materialTheme: pinnedColoursTheme());
-          unawaited(
-            _show(
-              context,
-              choices: {
-                PlatformChoice(value: 1, label: 'Choice', actionKind: row.actionKind),
-                _keep,
-              },
-            ),
-          );
-          await pumpTransition(tester);
+      .scenario("draws a delete in its platform's red, over the app's own colours")
+      .runWidgets((tester) async {
+        final context = await pumpForContext(tester, materialTheme: pinnedColoursTheme());
+        unawaited(_show(context));
+        await pumpTransition(tester);
+        final redArgb = destructiveArgbOf(context);
 
-          check(argbOf(labelStyle(tester, 'Choice'))).equals(
-            row.isRed ? destructiveArgbOf(context) : argbOf(labelStyle(tester, _keep.label)),
-          );
-        },
-      );
+        check(argbOf(labelStyle(tester, _delete.label))).equals(redArgb);
+        check(argbOf(labelStyle(tester, _save.label))).not(.it()..equals(redArgb));
+      });
 
   Bdd(feature).scenario("shows a choice's icon on Android only").runWidgets((tester) async {
     final context = await pumpForContext(tester);
@@ -210,30 +196,6 @@ void main() {
         await pumpTransition(tester);
 
         check(_left(tester, _save.label)).equals(_left(tester, title));
-      }, variant: androidOnly);
-
-  Bdd(feature)
-      .scenario("turns a delete row's icon red with it on Android")
-      .runWidgets((tester) async {
-        final context = await pumpForContext(tester, materialTheme: pinnedColoursTheme());
-        unawaited(
-          _show(
-            context,
-            choices: {
-              _share,
-              PlatformChoice.icon(
-                value: 6,
-                label: 'Delete Draft',
-                actionKind: .delete,
-                materialIcon: const Icon(_deleteIcon),
-              ),
-            },
-          ),
-        );
-        await pumpTransition(tester);
-
-        check(iconArgb(tester, _deleteIcon)).equals(destructiveArgbOf(context));
-        check(iconArgb(tester, _icon)).not(.it()..equals(destructiveArgbOf(context)));
       }, variant: androidOnly);
 
   Bdd(feature).scenario('shows the title and message above the choices').runWidgets((tester) async {

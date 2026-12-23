@@ -19,8 +19,9 @@ bool _isShowing() => find.text(_message).evaluate().isNotEmpty;
 void main() {
   final feature = BddFeature('showPlatformDestructiveConfirm');
 
+  // Android's is showPlatformConfirm's alert, tested there. Closing it from outside answers as Cancel does.
   Bdd(feature)
-      .scenario('answers whether the person confirmed')
+      .scenario('answers whether the person confirmed on iOS')
       .runOutlineWidgets<({String button, bool answer})>(
         examples: {
           'when confirmed': (button: _confirm, answer: true),
@@ -34,23 +35,12 @@ void main() {
           await tester.tap(find.text(row.button));
           await pumpTransition(tester);
 
+          // First, or an alert that stays up hangs the test.
           check(_isShowing()).isFalse;
           check(await answerFuture).equals(row.answer);
         },
+        variant: iosOnly,
       );
-
-  Bdd(feature).scenario('answers no when closed from outside').runWidgets((tester) async {
-    final context = await pumpForContext(tester);
-    final answerFuture = _show(context);
-    await pumpTransition(tester);
-    check(_isShowing()).isTrue;
-
-    await tester.tapAt(const Offset(4, 4));
-    await pumpTransition(tester);
-
-    check(_isShowing()).isFalse;
-    check(await answerFuture).isFalse;
-  });
 
   Bdd(feature).scenario('marks the confirming button as destructive').runWidgets((tester) async {
     final context = await pumpForContext(tester);

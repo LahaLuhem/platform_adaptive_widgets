@@ -272,13 +272,16 @@ final _segment = _Path(
 // Each has its own row under 'until upstream' below.
 const _noLookOnIos = {'row', 'multi-select list', 'single-select list', 'search bar'};
 
-// iOS draws every shape through one button.
-final _buttonIconShapes = {
+// iOS draws these through the same button as their plain twin.
+final _twinsOnIos = {
   for (final emphasis in PlatformButtonEmphasis.values) ...{
     'button, ${emphasis.name}, icon and label',
     'button, ${emphasis.name}, icon only',
   },
+  'bar action, icon',
 };
+
+final _iosPaths = _where((name) => !_twinsOnIos.contains(name));
 
 Map<String, _Path> _where(bool Function(String name) keep) =>
     Map.fromEntries(_paths.entries.where((path) => keep(path.key)));
@@ -358,7 +361,7 @@ void main() {
       .scenario('looks disabled')
       .runOutlineWidgets<_Path>(
         examples: {
-          ..._where((name) => !_noLookOnIos.contains(name) && !_buttonIconShapes.contains(name)),
+          ..._where((name) => !_noLookOnIos.contains(name) && !_twinsOnIos.contains(name)),
           'segment': _segment,
         },
         outline: _looksDisabled,
@@ -368,13 +371,13 @@ void main() {
   // Material says it by itself. 'looks disabled' covers the wiring.
   Bdd(disabledState)
       .scenario('tells screen readers it is disabled')
-      .runOutlineWidgets<_Path>(examples: _paths, outline: _saysDisabled, variant: iosOnly);
+      .runOutlineWidgets<_Path>(examples: _iosPaths, outline: _saysDisabled, variant: iosOnly);
 
   // Used enabled first, so a tap that misses can't pass.
   Bdd(disabledState)
       .scenario('ignores a tap while disabled')
       .runOutlineWidgets<_Path>(
-        examples: {..._paths, 'segment': _segment},
+        examples: {..._iosPaths, 'segment': _segment},
         outline: (tester, path) async {
           check(because: 'enabled', await _usesOf(tester, path, isEnabled: true)).isGreaterThan(0);
           check(because: 'disabled', await _usesOf(tester, path, isEnabled: false)).equals(0);
