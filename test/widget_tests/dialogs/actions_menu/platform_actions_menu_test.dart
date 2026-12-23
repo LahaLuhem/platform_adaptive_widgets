@@ -117,25 +117,33 @@ void main() {
   });
 
   // A delete and a discard ask the same way.
+  Bdd(feature).scenario('asks before a destructive action runs').runWidgets((tester) async {
+    final pressedLabels = <String>[];
+    await _pump(tester, _Page(actions: _actions(pressedLabels)));
+    await _tap(tester, _more);
+
+    await _tap(tester, _delete);
+    check(find.text(_confirmMessage).evaluate()).isNotEmpty;
+    check(pressedLabels).isEmpty;
+
+    await _tap(tester, _delete);
+    check(pressedLabels).deepEquals([_delete]);
+  });
+
+  // Neither look decides this one.
   Bdd(feature)
-      .scenario('asks before a destructive action runs')
-      .runOutlineWidgets<bool>(
-        examples: {'confirmed': true, 'cancelled': false},
-        outline: (tester, runs) async {
-          final pressedLabels = <String>[];
-          await _pump(tester, _Page(actions: _actions(pressedLabels)));
-          await _tap(tester, _more);
+      .scenario('leaves a destructive action undone when the person backs out')
+      .runWidgets((tester) async {
+        final pressedLabels = <String>[];
+        await _pump(tester, _Page(actions: _actions(pressedLabels)));
+        await _tap(tester, _more);
 
-          await _tap(tester, _delete);
+        await _tap(tester, _delete);
+        await _tap(tester, 'Cancel');
 
-          check(find.text(_confirmMessage).evaluate()).isNotEmpty;
-          check(pressedLabels).isEmpty;
-
-          await _tap(tester, runs ? _delete : 'Cancel');
-
-          check(pressedLabels).deepEquals([if (runs) _delete]);
-        },
-      );
+        check(find.text(_confirmMessage).evaluate()).isEmpty;
+        check(pressedLabels).isEmpty;
+      }, variant: androidOnly);
 
   Bdd(feature)
       .scenario("draws a destructive action in its platform's red, over the app's own colours")

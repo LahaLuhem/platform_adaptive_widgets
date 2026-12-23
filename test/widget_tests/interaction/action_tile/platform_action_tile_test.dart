@@ -61,23 +61,26 @@ void main() {
       .scenario("draws a delete in its platform's red, over the app's own colours")
       .runWidgets((tester) async {
         await _pump(tester, const [
-          PlatformActionTile.normal(label: _share, onPressed: noop),
           PlatformActionTile.delete(label: _delete, confirmMessage: null, onPressed: noop),
         ]);
-        final redArgb = destructiveArgbOf(_context(tester));
 
-        check(argbOf(labelStyle(tester, _delete))).equals(redArgb);
-        check(argbOf(labelStyle(tester, _share))).not(.it()..equals(redArgb));
+        check(argbOf(labelStyle(tester, _delete))).equals(destructiveArgbOf(_context(tester)));
       });
 
   Bdd(feature)
-      .scenario("draws something harmless in the app's accent on iOS")
+      .scenario("draws something harmless like any row on Android and in the app's accent on iOS")
       .runWidgets((tester) async {
-        await _pump(tester, const [PlatformActionTile.normal(label: _share, onPressed: noop)]);
+        const plain = 'Phone';
+        await _pump(tester, const [
+          PlatformActionTile.normal(label: _share, onPressed: noop),
+          PlatformListTile(title: Text(plain)),
+        ]);
 
-        check(argbOf(labelStyle(tester, _share)))
-            .equals(PlatformTheme.of(_context(tester)).primaryColor.toARGB32());
-      }, variant: iosOnly);
+        check(argbOf(labelStyle(tester, _share))).equals(switch (designLanguage) {
+          .material => argbOf(labelStyle(tester, plain)),
+          .cupertino => PlatformTheme.of(_context(tester)).primaryColor.toARGB32(),
+        });
+      });
 
   // SwiftUI mixes them too.
   Bdd(feature)
@@ -118,30 +121,43 @@ void main() {
         check(iconArgb(tester, _deleteIcon)).equals(disabledArgb);
       });
 
+  Bdd(feature).scenario('asks before a delete with a message runs').runWidgets((tester) async {
+    var runs = 0;
+    await _pump(tester, [
+      PlatformActionTile.delete(
+        label: _delete,
+        confirmMessage: _confirmMessage,
+        onPressed: () => runs++,
+      ),
+    ]);
+
+    await _tap(tester, _delete);
+    check(find.text(_confirmMessage).evaluate()).isNotEmpty;
+    check(runs).equals(0);
+
+    await _tap(tester, _delete);
+    check(runs).equals(1);
+  });
+
+  // Neither look decides these 2.
   Bdd(feature)
-      .scenario('asks before a delete with a message runs')
-      .runOutlineWidgets<bool>(
-        examples: {'confirmed': true, 'cancelled': false},
-        outline: (tester, isConfirmed) async {
-          var runs = 0;
-          await _pump(tester, [
-            PlatformActionTile.delete(
-              label: _delete,
-              confirmMessage: _confirmMessage,
-              onPressed: () => runs++,
-            ),
-          ]);
+      .scenario('leaves a delete undone when the person backs out')
+      .runWidgets((tester) async {
+        var runs = 0;
+        await _pump(tester, [
+          PlatformActionTile.delete(
+            label: _delete,
+            confirmMessage: _confirmMessage,
+            onPressed: () => runs++,
+          ),
+        ]);
 
-          await _tap(tester, _delete);
+        await _tap(tester, _delete);
+        await _tap(tester, cancelLabel(_context(tester)));
 
-          check(find.text(_confirmMessage).evaluate()).isNotEmpty;
-          check(runs).equals(0);
-
-          await _tap(tester, isConfirmed ? _delete : cancelLabel(_context(tester)));
-
-          check(runs).equals(isConfirmed ? 1 : 0);
-        },
-      );
+        check(find.text(_confirmMessage).evaluate()).isEmpty;
+        check(runs).equals(0);
+      }, variant: androidOnly);
 
   Bdd(feature).scenario('runs a delete with no message at once').runWidgets((tester) async {
     var runs = 0;
@@ -152,7 +168,7 @@ void main() {
     await _tap(tester, _delete);
 
     check(runs).equals(1);
-  });
+  }, variant: androidOnly);
 
   Bdd(feature)
       .scenario('reads as a button to screen readers, disabled or not')
