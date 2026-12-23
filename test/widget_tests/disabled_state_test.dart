@@ -412,7 +412,7 @@ void main() {
         )
         .where(
           (declaration) =>
-              instanceFieldNames(declaration)
+              inheritedFieldNames(declaration)
                   .intersection(const {'isEnabled', 'disabledChildren'})
                   .isNotEmpty,
         )

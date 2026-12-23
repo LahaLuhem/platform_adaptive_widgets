@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ProgressIndicator;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
-import 'package:platform_adaptive_widgets/src/layout/app_bar/platform_bar_action.dart'
-    show kBarActionBusyDelay;
+import 'package:platform_adaptive_widgets/src/layout/internal/debounced_action.dart'
+    show kActionBusyDelay;
 
 import '../support/support.dart';
 
@@ -152,7 +152,7 @@ void main() {
             ),
           );
           await tester.tap(find.text(_save));
-          await pumpThrough(tester, kBarActionBusyDelay);
+          await pumpThrough(tester, kActionBusyDelay);
 
           notifier.value++;
           await tester.pump();

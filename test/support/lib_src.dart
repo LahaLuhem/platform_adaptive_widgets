@@ -166,6 +166,19 @@ Set<String> instanceFieldNames(ClassDeclaration node) => {
         .map((parameter) => parameter.name!.lexeme),
 };
 
+/// [instanceFieldNames], with the ones [node] inherits from the package's own classes.
+Set<String> inheritedFieldNames(ClassDeclaration node) => {
+  ...instanceFieldNames(node),
+  if (_classesByName[node.extendsClause?.superclass.name.lexeme] case final parent?)
+    ...inheritedFieldNames(parent),
+};
+
+final Map<String, ClassDeclaration> _classesByName = {
+  for (final unit in parsedLibSrc)
+    for (final declaration in unit.ast.declarations.whereType<ClassDeclaration>())
+      declaration.namePart.typeName.lexeme: declaration,
+};
+
 LibSrcUnit _libSrcUnit(String path, CompilationUnit ast) {
   final fromRoot = _fromRoot(path);
 
