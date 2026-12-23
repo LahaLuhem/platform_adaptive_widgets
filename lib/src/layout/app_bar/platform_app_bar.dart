@@ -28,8 +28,8 @@ import '/src/interaction/internal/disabled_semantics.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
 import '/src/layout/app_bar/platform_bar_action.dart';
 import '/src/layout/internal/action_base.dart';
-import '/src/layout/internal/cupertino_held_input.dart';
 import '/src/layout/internal/debounced_action.dart';
+import '/src/layout/internal/held_input.dart';
 
 /// `AppBar` on Material, `CupertinoNavigationBar` on Cupertino.
 ///
@@ -371,7 +371,7 @@ class const _CupertinoBarButton(
         // The label names it, in place of anything the icon says about itself.
         : Semantics(label: action.label, excludeSemantics: true, child: icon);
 
-    return CupertinoHeldInput(
+    return HeldInput(
       requiredInput: action.requiredInput,
       onPressed: onPressed,
       child: busySwap == null

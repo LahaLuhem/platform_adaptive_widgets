@@ -15,8 +15,8 @@ import '/src/interaction/button/platform_button_data.dart';
 import '/src/interaction/button/platform_button_emphasis.dart';
 import '/src/layout/bottom_actions/platform_bottom_action.dart';
 import '/src/layout/internal/action_base.dart';
-import '/src/layout/internal/cupertino_held_input.dart';
 import '/src/layout/internal/debounced_action.dart';
+import '/src/layout/internal/held_input.dart';
 import '/src/utils/design_language.dart';
 
 /// Pins 1 or 2 buttons, like Continue and Not Now, under the content of a sheet or a page. They stay put
@@ -169,12 +169,8 @@ class const _HeldButton(
   final bool isBusy = false,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => CupertinoHeldInput(
-    // Material keeps its button on and answers a tap instead, so it has nothing to hold.
-    requiredInput: switch (designLanguage) {
-      .material => null,
-      .cupertino => action.requiredInput,
-    },
+  Widget build(BuildContext context) => HeldInput(
+    requiredInput: action.requiredInput,
     onPressed: onPressed,
     child: child,
     builder: (onPressed, childWidget) => Semantics(
