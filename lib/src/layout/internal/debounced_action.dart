@@ -48,7 +48,7 @@ const _SwapStyle _cupertinoSwapStyle = (
 class const DebouncedAction({
   required final ActionBase action,
 
-  /// The action's own `onPressed`, whose future says when it's done.
+  /// The action's own `onPressed`.
   required final AsyncCallback work,
 
   /// Animates the swap. Null swaps at once.
@@ -61,7 +61,7 @@ class const DebouncedAction({
 }
 
 class _DebouncedActionState() extends State<DebouncedAction> with SingleTickerProviderStateMixin {
-  // 0 shows the content, 1 the spinner. Without a transition it jumps between the 2.
+  // 0 shows the content, 1 the spinner.
   late final _swapAnimationController = AnimationController(vsync: this);
   late final _contentSwapAnimation = ReverseAnimation(_swapAnimationController);
   // Equal records don't notify, so the button rebuilds as a swap starts and settles, not every frame.

@@ -1,8 +1,6 @@
 // Named after the library it tests, reached through the widgets that draw it.
 // ignore_for_file: prefer-match-file-name
 
-import 'dart:math' show max, min;
-
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
@@ -104,28 +102,17 @@ Future<({Color page, Color besideCard, Color card})> _drawnColours(WidgetTester 
   final devicePixelRatio = tester.view.devicePixelRatio;
 
   return (
-    page: _colourAt(pixels, tester.getCenter(find.byKey(_barePageKey)) * devicePixelRatio),
-    besideCard: _colourAt(pixels, cardRect.centerLeft.translate(-4, 0) * devicePixelRatio),
+    page: colourAt(pixels, tester.getCenter(find.byKey(_barePageKey)) * devicePixelRatio),
+    besideCard: colourAt(pixels, cardRect.centerLeft.translate(-4, 0) * devicePixelRatio),
     // Above the first row's text.
-    card: _colourAt(pixels, cardRect.topCenter.translate(0, 6) * devicePixelRatio),
+    card: colourAt(pixels, cardRect.topCenter.translate(0, 6) * devicePixelRatio),
   );
 }
-
-/// [point] is in physical pixels.
-Color _colourAt(({Uint8List rgba, int width}) pixels, Offset point) =>
-    Color(rgbaAt(pixels, point) >>> 8 | 0xFF000000);
 
 Future<Uint8List> _rgbaOnDarkPage(WidgetTester tester, Widget section) async {
   await _pumpOnDarkPage(tester, section);
 
   return (await pixelsOf(tester, find.byType(PlatformApp))).rgba;
-}
-
-/// WCAG's contrast ratio, 1 at its lowest.
-double _contrastBetween(Color colour, Color otherColour) {
-  final (luminance, otherLuminance) = (colour.computeLuminance(), otherColour.computeLuminance());
-
-  return (max(luminance, otherLuminance) + 0.05) / (min(luminance, otherLuminance) + 0.05);
 }
 
 void main() {
@@ -156,13 +143,13 @@ void main() {
           await pump(tester);
 
           final context = tester.element(find.byKey(_barePageKey));
-          final iosContrast = _contrastBetween(
+          final iosContrast = contrastBetween(
             CupertinoColors.systemGroupedBackground.resolveFrom(context),
             CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context),
           );
           final drawnColours = await _drawnColours(tester);
 
-          check(_contrastBetween(drawnColours.besideCard, drawnColours.card))
+          check(contrastBetween(drawnColours.besideCard, drawnColours.card))
               .isGreaterThan((iosContrast - 1) / 2 + 1);
         },
         variant: iosOnly,

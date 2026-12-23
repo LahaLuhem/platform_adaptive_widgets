@@ -213,6 +213,7 @@ Each widget renders the native counterpart listed. The `*Data` column is what tu
 | Widget                      | Material                    | Cupertino                                         | Data Classes                                                      |
 |-----------------------------|-----------------------------|---------------------------------------------------|-------------------------------------------------------------------|
 | `PlatformListTile`          | `ListTile`                  | `CupertinoListTile` / `CupertinoListTile.notched` | `MaterialListTileData`, `CupertinoListTileData`                   |
+| `PlatformLoadingIndicator`  | `LoadingIndicator`          | `CupertinoActivityIndicator`                      | N/A (flat params, no data classes)                                |
 | `PlatformProgressBar`       | `LinearProgressIndicator`   | `CupertinoLinearActivityIndicator`                | `MaterialProgressBarData`, `CupertinoProgressBarData`             |
 | `PlatformProgressIndicator` | `CircularProgressIndicator` | `CupertinoActivityIndicator`                      | `MaterialProgressIndicatorData`, `CupertinoProgressIndicatorData` |
 

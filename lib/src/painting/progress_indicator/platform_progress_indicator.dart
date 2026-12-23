@@ -1,3 +1,4 @@
+/// @docImport '/src/painting/loading_indicator/platform_loading_indicator.dart';
 /// @docImport '/src/painting/progress_bar/platform_progress_bar.dart';
 library;
 
@@ -11,9 +12,9 @@ import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 import '/src/foundation/platform_widget_base.dart';
 import '/src/painting/progress_indicator/platform_progress_indicator_data.dart';
 
-/// A spinner for work with no known end: [CircularProgressIndicator] on Material,
-/// [CupertinoActivityIndicator] on Cupertino. For work where you know how far along it is, use
-/// [PlatformProgressBar].
+/// A spinner for longer work with no known end: [CircularProgressIndicator] on Material,
+/// [CupertinoActivityIndicator] on Cupertino. For up to 5 seconds, use [PlatformLoadingIndicator], and where
+/// you know how far along it is, [PlatformProgressBar].
 ///
 /// Guidelines: [M3 progress indicators](https://m3.material.io/components/progress-indicators/guidelines),
 /// [HIG progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators#Best-practices).
@@ -65,7 +66,7 @@ class const PlatformProgressIndicator({
   @protected
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) => Semantics(
-    // cupertino_ui's spinner has no semantics of its own, so this matches what Material's sets.
+    // Material's spinner sets these itself, cupertino_ui's doesn't.
     label: semanticsLabel,
     role: SemanticsRole.loadingSpinner,
     child: CupertinoActivityIndicator(

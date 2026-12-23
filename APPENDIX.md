@@ -175,6 +175,30 @@ smooth_sheets, and the size check counts it there.
 
 ---
 
+<a id="short-wait"></a>
+
+## A short wait has a spinner of its own
+
+- **M3 picks by the wait,** with the line at 5 seconds, and only the app knows what to expect. The
+  HIG only asks whether the end is known, so iOS draws the same spinner for both.
+- **It waits out the first 200 ms,** which M3 wants empty. One that replaces a spinner on screen
+  doesn't, or a load in 2 stages would blink. It's a `Timer`, since an animation is over at once
+  with animations off.
+- **The app picks 1 of 3 sizes.** M3 has a range, SwiftUI has 3, and neither goes by the window.
+  `.medium` sends Material `null`, so a `LoadingIndicatorTheme` still changes it.
+- **It keeps its size in a parent that forces one,** like a grid tile. Material's own spinner and
+  the iOS backing would both fill it.
+- **The label is required, and can be null** ([principle 9](#pairing-principles)). Flutter's spinner
+  role does nothing on a phone, so a screen reader skips one without a label. Next to text that says
+  it already, a label gets read twice.
+- **Over content it brings a backing.** M3 asks for its container. iOS has none, so it gets a
+  [standard material](https://developer.apple.com/design/human-interface-guidelines/materials#Standard-materials)
+  and a label colour, as the HIG wants. The spinner's own grey is under 3:1 there.
+- **Busy buttons draw it bare.** They wait by themselves, and a 2nd wait would leave them blank from
+  200 to 400 ms.
+
+---
+
 <a id="outside-label"></a>
 
 ## A label outside the field
