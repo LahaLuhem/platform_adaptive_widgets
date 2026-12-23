@@ -40,14 +40,7 @@ final _lists = {
 }) {
   final style = (tester.renderObject<RenderParagraph>(find.text(text)).text as TextSpan).style!;
   final header = tester.getRect(find.text(text));
-  final card = tester.getRect(
-    find.descendant(
-      of: owner,
-      matching: find.byWidgetPredicate(
-        (widget) => widget is DecoratedBox && widget.decoration is ShapeDecoration,
-      ),
-    ),
-  );
+  final card = tester.getRect(find.descendant(of: owner, matching: find.byType(ClipRSuperellipse)));
 
   return (
     size: style.fontSize,

@@ -70,9 +70,7 @@ Future<void> _pumpInSection(WidgetTester tester, Widget list) =>
     pumpInPlatformScaffold(tester, ListView(children: [_InSection(list)]));
 
 /// The rounded cards cupertino_ui's sections draw.
-Finder _cards() => find.byWidgetPredicate(
-  (widget) => widget is DecoratedBox && widget.decoration is ShapeDecoration,
-);
+Finder _cards() => find.byType(ClipRSuperellipse);
 
 /// The hairlines between a card's rows.
 List<Rect> _dividers(WidgetTester tester) => find
