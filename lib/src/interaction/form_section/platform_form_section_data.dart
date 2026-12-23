@@ -27,8 +27,7 @@ final class const MaterialFormSectionData({
 
 /// Cupertino-side settings for [PlatformFormSection].
 final class const CupertinoFormSectionData({
-  /// Forwards to [CupertinoFormSection.backgroundColor], around the card. Left out, cupertino_ui's
-  /// grouped grey.
+  /// Forwards to [CupertinoFormSection.backgroundColor], around the card. Left out, the page shows there.
   final Color? backgroundColor,
 }) {
   /// Creates Cupertino-side settings for [PlatformFormSection].
