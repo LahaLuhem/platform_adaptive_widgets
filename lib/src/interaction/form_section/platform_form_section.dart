@@ -24,9 +24,8 @@ import '/src/interaction/internal/section_header.dart';
 /// Material. A [PlatformTextFormField] inside draws as a row. A row that does something, like Delete Contact,
 /// is a [PlatformActionTile].
 ///
-/// Rows that come and go fade in place on Cupertino, as in SwiftUI, and on Material grow and fade on
-/// M3's standard springs. None of it when the device asks for less motion. Key a row that comes and
-/// goes before others of its type, so each keeps its state.
+/// Rows that come and go fade on Cupertino, and grow and fade on Material, unless the device asks for less
+/// motion. Key one that comes before others of its type, so each keeps its state.
 ///
 /// Known Flutter gap: on Cupertino, rows and sections keep iOS 14's spacing, a few points off SwiftUI's
 /// ([flutter/flutter#198327](https://github.com/flutter/flutter/issues/198327)).
@@ -41,8 +40,7 @@ import '/src/interaction/internal/section_header.dart';
 /// Example:
 /// {@example /example/lib/snippets/interaction/form_section/platform_form_section.dart#platform_form_section}
 class const PlatformFormSection({
-  /// Rows that pad themselves, like a [PlatformListTile]. Forwards to [CupertinoFormSection.children]
-  /// on Cupertino.
+  /// Rows that pad themselves, like a [PlatformListTile].
   required final List<Widget> children,
 
   /// Names the group. Screen readers hear it as a heading.
@@ -68,7 +66,7 @@ class const PlatformFormSection({
   Widget buildMaterial(BuildContext context) {
     final header = this.header;
     final section = FormSectionScope(
-      // A node each for the header, footer and rows, or the header gets read with whatever's beside it.
+      // Or the header gets read with whatever's beside it.
       child: Semantics(
         explicitChildNodes: true,
         child: AnimatedRows(
@@ -125,6 +123,7 @@ class const PlatformFormSection({
             key: widgetKey,
             header: header == null ? null : SectionHeader(child: header),
             footer: footer,
+            cardColor: cupertinoFormSectionData.cardColor,
             backgroundColor: cupertinoFormSectionData.backgroundColor,
             rows: rows,
           ),
@@ -136,7 +135,7 @@ class const PlatformFormSection({
 
 /// SwiftUI's `Form` on iOS 18.5: a row fades in and out in place, at full height.
 final class const _CupertinoRowMotion() implements RowMotion {
-  // As measured. The probe saw slow ends but couldn't pin the curve, so easeInOut is ours.
+  // As measured. The curve is our guess, since only its slow ends showed.
   static const _duration = Duration(milliseconds: 250);
 
   @override
@@ -167,8 +166,7 @@ enum _MaterialTrack {
   final SpringDescription spring;
 }
 
-/// Compose's `AnimatedVisibility` in a column, on M3's springs: a row fades in as it grows from under
-/// the one above, and back out.
+/// Compose's `AnimatedVisibility` in a column: a row fades in as it grows from under the one above.
 final class const _MaterialRowMotion() implements RowMotion {
   // Compose stops within Spring.DefaultDisplacementThreshold, whatever the speed.
   static const _tolerance = Tolerance(distance: 0.01, velocity: .infinity);

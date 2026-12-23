@@ -69,7 +69,6 @@ class const _InSection(final Widget list) extends StatelessWidget {
 Future<void> _pumpInSection(WidgetTester tester, Widget list) =>
     pumpInPlatformScaffold(tester, ListView(children: [_InSection(list)]));
 
-/// The rounded cards cupertino_ui's sections draw.
 Finder _cards() => find.byType(ClipRSuperellipse);
 
 /// The hairlines between a card's rows.
@@ -223,7 +222,7 @@ void main() {
           final ratio = tester.view.devicePixelRatio;
           await gesture.up();
 
-          // The card's very corner lies outside its rounded shape, as the margin beside it does.
+          // The card's very corner is outside its rounding, like the margin beside it.
           check(rgbaAt(pixels, card.bottomLeft.translate(0.5, -0.5) * ratio))
               .equals(rgbaAt(pixels, card.bottomLeft.translate(-4, -0.5) * ratio));
         },
