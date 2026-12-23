@@ -13,43 +13,42 @@ class const IconsView({super.key}) extends StatelessWidget {
     viewModel: IconsViewModel(),
     viewBuilder: (context, viewModel) => PlatformScaffold(
       appBarData: const PlatformAppBar(title: Text('Icons')),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const .all(16),
-              child: PlatformSearchBar(
-                onChanged: viewModel.onQueryChanged,
-                hintText: 'Getter, alias or catalog name',
-              ),
+      useSafeArea: true,
+      body: Column(
+        children: [
+          Padding(
+            padding: const .all(16),
+            child: PlatformSearchBar(
+              onChanged: viewModel.onQueryChanged,
+              hintText: 'Getter, alias or catalog name',
             ),
-            Expanded(
-              child: ValueListenableBuilder(
-                valueListenable: viewModel.queryListenable,
-                builder: (_, query, _) => ListSmith<IconEntry>.sync(
-                  items: viewModel.entries,
-                  searchBy: viewModel.matches,
-                  searchDebounce: const Duration(milliseconds: 300),
-                  query: query,
-                  grouping: _grouping,
-                  itemBuilder: (_, entry, _) => PlatformListTile(
-                    title: Text(entry.getter),
-                    subtitle: _LookColumns(
-                      material: _LookCell(
-                        isDrawnHere: isMaterial,
-                        child: _IconName(icon: entry.materialIcon, name: entry.materialName),
-                      ),
-                      cupertino: _LookCell(
-                        isDrawnHere: isCupertino,
-                        child: _IconName(icon: entry.cupertinoIcon, name: entry.cupertinoName),
-                      ),
+          ),
+          Expanded(
+            child: ValueListenableBuilder(
+              valueListenable: viewModel.queryListenable,
+              builder: (_, query, _) => ListSmith<IconEntry>.sync(
+                items: viewModel.entries,
+                searchBy: viewModel.matches,
+                searchDebounce: const Duration(milliseconds: 300),
+                query: query,
+                grouping: _grouping,
+                itemBuilder: (_, entry, _) => PlatformListTile(
+                  title: Text(entry.getter),
+                  subtitle: _LookColumns(
+                    material: _LookCell(
+                      isDrawnHere: isMaterial,
+                      child: _IconName(icon: entry.materialIcon, name: entry.materialName),
+                    ),
+                    cupertino: _LookCell(
+                      isDrawnHere: isCupertino,
+                      child: _IconName(icon: entry.cupertinoIcon, name: entry.cupertinoName),
                     ),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

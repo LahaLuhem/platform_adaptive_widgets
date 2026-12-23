@@ -162,6 +162,7 @@ final class DialogsDemoViewModel() extends ViewModel {
     final email = await openPlatformSheet<String>(
       context: context,
       appBarBuilder: (_) => const PlatformAppBar(title: Text('Share list')),
+      useSafeArea: true,
       builder: (context) => PlatformBottomActions(
         primaryAction: .debounced(
           label: 'Continue',
@@ -180,26 +181,23 @@ final class DialogsDemoViewModel() extends ViewModel {
           label: 'Not Now',
           onPressed: () => Navigator.maybeOf(context)?.pop(),
         ),
-        // Not the sheet's `useSafeArea`, which would lift the buttons too.
-        child: SafeArea(
-          child: Padding(
-            padding: const .all(16),
-            child: Form(
-              key: emailFormKey,
-              // Clears the error as soon as there's an email.
-              autovalidateMode: .onUserInteractionIfError,
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  PlatformTextFormField(
-                    controller: emailController,
-                    label: 'Email',
-                    keyboardType: .emailAddress,
-                    autofocus: true,
-                    validator: (email) => (email ?? '').isEmpty ? 'Enter an email' : null,
-                  ),
-                ],
-              ),
+        child: Padding(
+          padding: const .all(16),
+          child: Form(
+            key: emailFormKey,
+            // Clears the error as soon as there's an email.
+            autovalidateMode: .onUserInteractionIfError,
+            child: Column(
+              mainAxisSize: .min,
+              children: [
+                PlatformTextFormField(
+                  controller: emailController,
+                  label: 'Email',
+                  keyboardType: .emailAddress,
+                  autofocus: true,
+                  validator: (email) => (email ?? '').isEmpty ? 'Enter an email' : null,
+                ),
+              ],
             ),
           ),
         ),

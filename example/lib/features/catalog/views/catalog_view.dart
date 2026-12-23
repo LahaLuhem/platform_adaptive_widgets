@@ -45,38 +45,37 @@ class const CatalogView({super.key}) extends StatelessWidget {
               ),
             ],
           ),
+          useSafeArea: true,
           body: body!,
         ),
-        child: SafeArea(
-          child: ListView(
-            children: [
-              for (final category in WidgetCategory.values)
-                PlatformExpansionTile(
-                  controller: viewModel.controllerFor(category),
-                  cupertinoExpansionTileData: const CupertinoExpansionTileData(
-                    transitionMode: .scroll,
-                  ),
-                  title: Row(
-                    children: [
-                      category.icon,
-                      // 12: icon-to-label gap, between the 8 and 16 grid steps.
-                      const Gap(12),
-                      Text(category.label),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: const .only(left: 16, top: 16, bottom: 16),
-                    child: switch (category) {
-                      .buttons => ButtonsDemoView(shouldEnable: shouldEnable),
-                      .selection => SelectionDemoView(shouldEnable: shouldEnable),
-                      .text => TextDemoView(shouldEnable: shouldEnable),
-                      .containers => ContainersDemoView(shouldEnable: shouldEnable),
-                      .dialogs => DialogsDemoView(shouldEnable: shouldEnable),
-                    },
-                  ),
+        child: ListView(
+          children: [
+            for (final category in WidgetCategory.values)
+              PlatformExpansionTile(
+                controller: viewModel.controllerFor(category),
+                cupertinoExpansionTileData: const CupertinoExpansionTileData(
+                  transitionMode: .scroll,
                 ),
-            ],
-          ),
+                title: Row(
+                  children: [
+                    category.icon,
+                    // 12: icon-to-label gap, between the 8 and 16 grid steps.
+                    const Gap(12),
+                    Text(category.label),
+                  ],
+                ),
+                child: Padding(
+                  padding: const .only(left: 16, top: 16, bottom: 16),
+                  child: switch (category) {
+                    .buttons => ButtonsDemoView(shouldEnable: shouldEnable),
+                    .selection => SelectionDemoView(shouldEnable: shouldEnable),
+                    .text => TextDemoView(shouldEnable: shouldEnable),
+                    .containers => ContainersDemoView(shouldEnable: shouldEnable),
+                    .dialogs => DialogsDemoView(shouldEnable: shouldEnable),
+                  },
+                ),
+              ),
+          ],
         ),
       ),
     ),

@@ -20,28 +20,27 @@ class const ErrorView({
 
     return PlatformScaffold(
       appBarData: const PlatformAppBar(title: Text('Not found')),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const .all(24),
-            child: Column(
-              mainAxisSize: .min,
-              spacing: 16,
-              children: [
-                Icon(PlatformIcons.error, size: 56, color: PlatformTheme.of(context).primaryColor),
-                const Text(
-                  "That route doesn't exist",
-                  textAlign: .center,
-                  style: TextStyle(fontSize: 20, fontWeight: .bold),
-                ),
-                if (routingError != null) Text(routingError.message, textAlign: .center),
-                PlatformButton(
-                  onPressed: () => context.goNamed(RootTab.catalog.name),
-                  emphasis: .high,
-                  child: const Text('Back to Catalog'),
-                ),
-              ],
-            ),
+      useSafeArea: true,
+      body: Center(
+        child: Padding(
+          padding: const .all(24),
+          child: Column(
+            mainAxisSize: .min,
+            spacing: 16,
+            children: [
+              Icon(PlatformIcons.error, size: 56, color: PlatformTheme.of(context).primaryColor),
+              const Text(
+                "That route doesn't exist",
+                textAlign: .center,
+                style: TextStyle(fontSize: 20, fontWeight: .bold),
+              ),
+              if (routingError != null) Text(routingError.message, textAlign: .center),
+              PlatformButton(
+                onPressed: () => context.goNamed(RootTab.catalog.name),
+                emphasis: .high,
+                child: const Text('Back to Catalog'),
+              ),
+            ],
           ),
         ),
       ),

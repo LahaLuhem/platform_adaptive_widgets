@@ -16,24 +16,23 @@ class const PushedDemoPage({
       title: const Text('Pushed page'),
       cupertinoNavigationBarData: CupertinoNavigationBarData(large: large),
     ),
-    body: SafeArea(
-      child: ListView(
-        padding: const .all(16),
-        children: [
-          Text(
-            large
-                ? 'This nav bar sets large: true. On Cupertino the title is large and '
-                      'collapses as you scroll. On Material the same PlatformAppBar '
-                      'is a standard bar.'
-                : 'Pushed with pushPlatformRoute, a CupertinoPageRoute on Cupertino '
-                      '(swipe from the left edge to go back), a MaterialPageRoute '
-                      'on Material.',
-          ),
-          const Gap(16),
-          for (var line = 1; line <= 20; line++)
-            Padding(padding: const .symmetric(vertical: 8), child: Text('Scrollable line $line')),
-        ],
-      ),
+    useSafeArea: true,
+    body: ListView(
+      padding: const .all(16),
+      children: [
+        Text(
+          large
+              ? 'This nav bar sets large: true. On Cupertino the title is large and '
+                    'collapses as you scroll. On Material the same PlatformAppBar '
+                    'is a standard bar.'
+              : 'Pushed with pushPlatformRoute, a CupertinoPageRoute on Cupertino '
+                    '(swipe from the left edge to go back), a MaterialPageRoute '
+                    'on Material.',
+        ),
+        const Gap(16),
+        for (var line = 1; line <= 20; line++)
+          Padding(padding: const .symmetric(vertical: 8), child: Text('Scrollable line $line')),
+      ],
     ),
   );
 }

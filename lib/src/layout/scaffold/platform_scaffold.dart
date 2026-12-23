@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart' show Scaffold;
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
+import '/src/layout/internal/body_safe_area.dart';
 import '/src/layout/scaffold/platform_scaffold_data.dart';
 
 /// `Scaffold` on Material, `CupertinoPageScaffold` on Cupertino.
@@ -52,7 +53,7 @@ class const PlatformScaffold({
   Widget buildMaterial(BuildContext context) {
     // Shared values resolved once, both bottomSheetScrimBuilder branches below pass the identical set.
     final appBar = materialScaffoldData.appBar ?? appBarData?.materialBuilder(context);
-    final resolvedBody = useSafeArea ? SafeArea(child: body) : body;
+    final resolvedBody = BodySafeArea(isOn: useSafeArea, child: body);
     final resolvedBackgroundColor = materialScaffoldData.backgroundColor ?? backgroundColor;
     final persistentFooterAlignment = materialScaffoldData.persistentFooterAlignment;
     final primary = materialScaffoldData.primary;
@@ -135,6 +136,6 @@ class const PlatformScaffold({
     navigationBar: cupertinoScaffoldData.navigationBar ?? appBarData?.cupertinoBuilder(context),
     backgroundColor: cupertinoScaffoldData.backgroundColor ?? backgroundColor,
     resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-    child: useSafeArea ? SafeArea(child: body) : body,
+    child: BodySafeArea(isOn: useSafeArea, child: body),
   );
 }

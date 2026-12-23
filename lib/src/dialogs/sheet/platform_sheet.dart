@@ -18,6 +18,7 @@ import '/src/dialogs/internal/until_content_gone.dart';
 import '/src/dialogs/sheet/platform_unsaved_changes.dart';
 import '/src/layout/app_bar/platform_app_bar.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
+import '/src/layout/internal/body_safe_area.dart';
 import '/src/layout/scaffold/platform_scaffold.dart';
 import '/src/layout/scaffold/platform_scaffold_data.dart';
 import '/src/utils/design_language.dart';
@@ -151,7 +152,9 @@ Future<T?> _showSheet<T>({
                   builder: (context, _) => bar(context).materialBuilder(context),
                 ),
               ),
-            Flexible(child: useSafeArea ? SafeArea(child: builder(context)) : builder(context)),
+            Flexible(
+              child: BodySafeArea(isOn: useSafeArea, child: builder(context)),
+            ),
           ],
         ),
       ),
