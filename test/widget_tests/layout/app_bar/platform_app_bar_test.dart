@@ -24,8 +24,8 @@ import 'package:material_ui/material_ui.dart'
         TextButton,
         showModalBottomSheet;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
-import 'package:platform_adaptive_widgets/src/layout/app_bar/platform_bar_action.dart'
-    show kBarActionBusyDelay;
+import 'package:platform_adaptive_widgets/src/layout/internal/debounced_action.dart'
+    show kActionBusyDelay;
 
 import '../../../support/support.dart';
 
@@ -242,7 +242,7 @@ bool _paintsText(WidgetTester tester, Finder finder) {
 Future<List<Object>> _startSlowWork(WidgetTester tester, Finder content) async {
   final errors = <Object>[];
   await runZonedGuarded(() => tester.tap(_buttonOf(content)), (error, _) => errors.add(error));
-  await pumpThrough(tester, kBarActionBusyDelay);
+  await pumpThrough(tester, kActionBusyDelay);
 
   check(because: 'the bar shows the work running', _spinner.evaluate()).length.equals(1);
 
@@ -326,7 +326,7 @@ void main() {
         final saveButton = _buttonOf(find.text(_save));
 
         await tester.tap(saveButton);
-        await pumpThrough(tester, kBarActionBusyDelay);
+        await pumpThrough(tester, kActionBusyDelay);
         await tester.tap(saveButton);
 
         check(work.starts).equals(2);
@@ -474,7 +474,7 @@ void main() {
         await tester.tap(publishButton);
         await tester.pump();
         await tester.tap(publishButton);
-        await pumpThrough(tester, kBarActionBusyDelay);
+        await pumpThrough(tester, kActionBusyDelay);
         await tester.tap(publishButton);
         check(because: 'while it runs', work.starts).equals(1);
 
@@ -494,11 +494,11 @@ void main() {
         await _pumpPublish(tester, work);
 
         await tester.tap(_buttonOf(_textKind.content));
-        await tester.pump(kBarActionBusyDelay - const Duration(milliseconds: 1));
+        await tester.pump(kActionBusyDelay - const Duration(milliseconds: 1));
         check(because: 'just before the delay', _spinner.evaluate()).isEmpty;
 
         work.end();
-        await pumpThrough(tester, kBarActionBusyDelay);
+        await pumpThrough(tester, kActionBusyDelay);
 
         check(because: 'after it', _spinner.evaluate()).isEmpty;
       }, variant: androidOnly);

@@ -1,8 +1,6 @@
 /// @docImport '/src/layout/scaffold/platform_scaffold.dart';
 library;
 
-import 'dart:async';
-
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
         CupertinoActivityIndicator,
@@ -16,22 +14,20 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
     show
         AppBar,
-        CircularProgressIndicator,
         CloseButton,
-        Colors,
         IconButton,
         IconButtonTheme,
         ModalBottomSheetRoute,
         TextButton,
         TextButtonTheme,
-        Theme,
-        kThemeChangeDuration;
+        Theme;
 
-import '/src/dialogs/internal/optional_listenable_builder.dart';
 import '/src/interaction/internal/disabled_semantics.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
 import '/src/layout/app_bar/platform_bar_action.dart';
-import '/src/utils/internal/less_motion.dart';
+import '/src/layout/internal/action_base.dart';
+import '/src/layout/internal/cupertino_held_input.dart';
+import '/src/layout/internal/debounced_action.dart';
 
 /// `AppBar` on Material, `CupertinoNavigationBar` on Cupertino.
 ///
@@ -247,31 +243,18 @@ class const PlatformAppBar({
   }
 }
 
-// Read at the tap too, since the input can go missing before the bar rebuilds.
-VoidCallback _onceInputIsIn(PlatformBarAction action, VoidCallback onPressed) {
-  final requiredInput = action.requiredInput;
-  if (requiredInput == null) return onPressed;
-
-  return () {
-    if (requiredInput.isComplete()) {
-      onPressed();
-    } else {
-      requiredInput.onIncomplete();
-    }
-  };
-}
-
 class const _MaterialBarAction(final PlatformBarAction action, {super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (action) {
-    PlainBarAction(:final isEnabled, :final onPressed) => _MaterialBarButton(
+    PlainBarAction(:final onPressed) => _MaterialBarButton(
       action,
-      onPressed: !isEnabled ? null : _onceInputIsIn(action, onPressed),
+      onPressed: tapFor(action, onPressed),
     ),
-    final DebouncedBarAction debouncedAction => _DebouncedBarAction(
-      debouncedAction,
-      swapStyle: _materialSwapStyle,
+    DebouncedBarAction(:final onPressed, :final transitionBuilder) => DebouncedAction(
+      action: action,
+      work: onPressed,
+      transitionBuilder: transitionBuilder,
       buttonBuilder: (onPressed, swap) => _MaterialBarButton(
         action,
         onPressed: onPressed,
@@ -287,7 +270,7 @@ class const _MaterialBarAction(final PlatformBarAction action, {super.key})
 class const _MaterialBarButton(
   final PlatformBarAction action, {
   required final VoidCallback? onPressed,
-  final _Swap? swap,
+  final ActionSwap? swap,
   final Widget? spinner,
 }) extends StatelessWidget {
   @override
@@ -299,7 +282,7 @@ class const _MaterialBarButton(
     final content = icon ?? Text(action.label);
     final shownContent = busySwap == null
         ? content
-        : _SwapContent(
+        : ActionSwapContent(
             content,
             spinner: spinner,
             swap: busySwap,
@@ -333,15 +316,9 @@ Color? _iconActionColour(BuildContext context) =>
     IconTheme.of(context).color;
 
 class const _MaterialSpinner({required final bool isInTextButton}) extends StatelessWidget {
-  // M3's smallest circular indicator, the size of the icon it stands in for.
-  static const _size = 24.0;
-
   @override
-  Widget build(BuildContext context) => CircularProgressIndicator(
-    // M3 wants the content's own colour, with no track.
+  Widget build(BuildContext context) => MaterialActionSpinner(
     color: isInTextButton ? _textActionColour(context) : _iconActionColour(context),
-    backgroundColor: Colors.transparent,
-    constraints: .tight(const .square(_size)),
   );
 }
 
@@ -352,14 +329,15 @@ class const _CupertinoBarAction(
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (action) {
-    PlainBarAction(:final isEnabled, :final onPressed) => _CupertinoBarButton(
+    PlainBarAction(:final onPressed) => _CupertinoBarButton(
       action,
       isPrimary: isPrimary,
-      onPressed: !isEnabled ? null : _onceInputIsIn(action, onPressed),
+      onPressed: tapFor(action, onPressed),
     ),
-    final DebouncedBarAction debouncedAction => _DebouncedBarAction(
-      debouncedAction,
-      swapStyle: _cupertinoSwapStyle,
+    DebouncedBarAction(:final onPressed, :final transitionBuilder) => DebouncedAction(
+      action: action,
+      work: onPressed,
+      transitionBuilder: transitionBuilder,
       buttonBuilder: (onPressed, swap) => _CupertinoBarButton(
         action,
         isPrimary: isPrimary,
@@ -376,7 +354,7 @@ class const _CupertinoBarButton(
   final PlatformBarAction action, {
   required final VoidCallback? onPressed,
   final bool isPrimary = false,
-  final _Swap? swap,
+  final ActionSwap? swap,
   final Widget? spinner,
 }) extends StatelessWidget {
   @override
@@ -388,26 +366,27 @@ class const _CupertinoBarButton(
         // The label names it, in place of anything the icon says about itself.
         : Semantics(label: action.label, excludeSemantics: true, child: icon);
 
-    return OptionalListenableBuilder(
-      listenable: action.requiredInput?.listenable,
+    return CupertinoHeldInput(
+      requiredInput: action.requiredInput,
+      onPressed: onPressed,
+      builder: (onPressed, child) => DisabledSemantics(
+        isEnabled: onPressed != null,
+        // Left at large, whose 44pt minimum is native bar items' tap height.
+        child: CupertinoButton(
+          // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
+          padding: .zero,
+          onPressed: onPressed,
+          child: child,
+        ),
+      ),
       child: busySwap == null
           ? content
-          : _SwapContent(content, spinner: spinner, swap: busySwap, semanticLabel: action.label),
-      builder: (_, contentWidget) {
-        // iOS keeps an action off until its input is in, as the HIG asks.
-        final enabledOnPressed = action.requiredInput?.isComplete() ?? true ? onPressed : null;
-
-        return DisabledSemantics(
-          isEnabled: enabledOnPressed != null,
-          // Left at large, whose 44pt minimum is native bar items' tap height.
-          child: CupertinoButton(
-            // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
-            padding: .zero,
-            onPressed: enabledOnPressed,
-            child: contentWidget!,
-          ),
-        );
-      },
+          : ActionSwapContent(
+              content,
+              spinner: spinner,
+              swap: busySwap,
+              semanticLabel: action.label,
+            ),
     );
   }
 }
@@ -417,154 +396,6 @@ class const _CupertinoSpinner() extends StatelessWidget {
   Widget build(BuildContext context) =>
       // A plain CupertinoButton's colour, not the grey of a busy, disabled one.
       CupertinoActivityIndicator(color: CupertinoTheme.of(context).primaryColor);
-}
-
-typedef _Swap = ({
-  AnimatedSwitcherTransitionBuilder transitionBuilder,
-  Animation<double> content,
-  Animation<double> spinner,
-  bool hasSpinner,
-  bool isBusy,
-});
-
-typedef _SwapStyle = ({
-  Duration duration,
-  Curve curve,
-  Duration reverseDuration,
-  Curve reverseCurve,
-});
-
-// Material's own buttons change state over this.
-const _SwapStyle _materialSwapStyle = (
-  duration: kThemeChangeDuration,
-  curve: Curves.fastOutSlowIn,
-  reverseDuration: kThemeChangeDuration,
-  reverseCurve: Curves.fastOutSlowIn,
-);
-
-// CupertinoButton's press and release fades, which it keeps private.
-const _SwapStyle _cupertinoSwapStyle = (
-  duration: Duration(milliseconds: 120),
-  curve: Curves.easeInOutCubicEmphasized,
-  reverseDuration: Duration(milliseconds: 180),
-  reverseCurve: Curves.easeOutCubic,
-);
-
-// The content keeps sizing the action, and screen readers keep its label, whatever the transition does.
-class const _SwapContent(
-  final Widget content, {
-  required final Widget? spinner,
-  required final _Swap swap,
-  required final String? semanticLabel,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: semanticLabel,
-    child: ExcludeSemantics(
-      child: Stack(
-        alignment: .center,
-        clipBehavior: .none,
-        children: [
-          swap.transitionBuilder(content, swap.content),
-          if (spinner case final busySpinner?)
-            Positioned(child: swap.transitionBuilder(busySpinner, swap.spinner)),
-        ],
-      ),
-    ),
-  );
-}
-
-class const _DebouncedBarAction(
-  final DebouncedBarAction action, {
-  required final _SwapStyle swapStyle,
-  required final Widget Function(VoidCallback? onPressed, _Swap swap) buttonBuilder,
-}) extends StatefulWidget {
-  @override
-  State<_DebouncedBarAction> createState() => _DebouncedBarActionState();
-}
-
-class _DebouncedBarActionState()
-    extends State<_DebouncedBarAction>
-    with SingleTickerProviderStateMixin {
-  // 0 shows the content, 1 the spinner. Without a transition it jumps between the 2.
-  late final _swapAnimationController = AnimationController(vsync: this);
-  late final _contentSwapAnimation = ReverseAnimation(_swapAnimationController);
-  // Equal records don't notify, so the button rebuilds as a swap starts and settles, not every frame.
-  final _swapStageNotifier = ValueNotifier((isBusy: false, hasSpinner: false));
-  // Set from the first tap, before anything shows, so a quick 2nd tap is dropped too.
-  var _isRunning = false;
-  Timer? _busyTimer;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _swapAnimationController.addStatusListener(
-      // Busy once the spinner has taken over, so the content fades out in its own colour.
-      (status) =>
-          _swapStageNotifier.value = (isBusy: status.isCompleted, hasSpinner: !status.isDismissed),
-    );
-  }
-
-  @override
-  void dispose() {
-    _busyTimer?.cancel();
-    _swapAnimationController.dispose();
-    _swapStageNotifier.dispose();
-
-    super.dispose();
-  }
-
-  void _onPressed() {
-    if (!_isRunning) unawaited(_run());
-  }
-
-  // Left uncaught, so a failure lands where an unawaited future's would.
-  Future<void> _run() async {
-    _isRunning = true;
-    _busyTimer = Timer(kBarActionBusyDelay, () => _swapTo(isBusy: true));
-    try {
-      await widget.action.onPressed();
-    } finally {
-      _busyTimer?.cancel();
-      _isRunning = false;
-      // The work may have closed the screen, and the swap with it.
-      if (mounted) _swapTo(isBusy: false);
-    }
-  }
-
-  void _swapTo({required bool isBusy}) {
-    final style = widget.swapStyle;
-    if (widget.action.transitionBuilder == null || asksForLessMotion) {
-      _swapAnimationController.value = isBusy ? 1 : 0;
-    } else {
-      unawaited(
-        isBusy
-            ? _swapAnimationController.animateTo(1, duration: style.duration, curve: style.curve)
-            : _swapAnimationController.animateBack(
-                0,
-                duration: style.reverseDuration,
-                curve: style.reverseCurve,
-              ),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _swapStageNotifier,
-    builder: (_, stage, _) => widget.buttonBuilder(
-      !widget.action.isEnabled || stage.isBusy ? null : _onceInputIsIn(widget.action, _onPressed),
-      (
-        transitionBuilder:
-            widget.action.transitionBuilder ?? AnimatedSwitcher.defaultTransitionBuilder,
-        content: _contentSwapAnimation,
-        spinner: _swapAnimationController,
-        hasSpinner: stage.hasSpinner,
-        isBusy: stage.isBusy,
-      ),
-    ),
-  );
 }
 
 // Keeps a running action's state with it as the actions before it change. Plain ones stay unkeyed,
