@@ -1,13 +1,17 @@
+/// @docImport '/src/dialogs/menu_picker/platform_menu_picker.dart';
+/// @docImport '/src/interaction/button/platform_button.dart';
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
 library;
 
-import 'dart:ui' show BoxHeightStyle, BoxWidthStyle;
+import 'dart:ui';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoFormRow, CupertinoTextField;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoColors, CupertinoFormRow, CupertinoTextField;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show InputDecoration, TextField;
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_outside_label.dart';
@@ -87,7 +91,9 @@ class const PlatformTextField({
   /// {@macro flutter.widgets.undoHistory.controller}
   final UndoHistoryController? undoController,
 
-  /// Material's nullable `enabled`, as one boolean.
+  /// Material's nullable `enabled`, as one boolean. `false` also disables each [PlatformButton] and
+  /// [PlatformMenuPicker] in the field, but no other button. On iOS the typed text keeps its colour, as
+  /// in SwiftUI.
   final bool isEnabled = true,
 
   /// Still selectable and focusable, just not editable, unlike [isEnabled].
@@ -227,7 +233,7 @@ class const PlatformTextField({
   /// On Material, forwards to [TextField.onTapOutside].
   final TapRegionCallback? onTapOutside,
 
-  /// Cupertino passes a [PointerDownEvent] despite the name, so the build hands over a [PointerUpEvent].
+  /// {@macro flutter.widgets.editableText.onTapUpOutside}
   final TapRegionUpCallback? onTapUpOutside,
 
   // ---- Scrolling / layout ---------------------------------------------------
@@ -501,9 +507,15 @@ class const PlatformTextField({
 
     return EnabledScope(
       isEnabled: isEnabled,
-      // cupertino_ui names the field by its placeholder alone, which drops out once there's text
-      // (https://github.com/flutter/flutter/issues/198330).
-      child: label == null ? placedTextField : Semantics(label: label, child: placedTextField),
+      // material_ui's field greys its icons by itself, cupertino_ui's doesn't.
+      child: IconTheme.merge(
+        data: IconThemeData(
+          color: isEnabled ? null : CupertinoColors.tertiaryLabel.resolveFrom(context),
+        ),
+        // cupertino_ui names the field by its placeholder alone, which drops out once there's text
+        // (https://github.com/flutter/flutter/issues/198330).
+        child: label == null ? placedTextField : Semantics(label: label, child: placedTextField),
+      ),
     );
   }
 
@@ -518,8 +530,7 @@ class const PlatformTextField({
   }
 }
 
-/// Cupertino's `onTapUpOutside` passes a tap-down event, so this copies it into the [PointerUpEvent] the
-/// callback promises.
+/// Cupertino's `onTapUpOutside` passes a tap-down event, despite its name.
 extension _PointerEventConversionExtension on PointerDownEvent {
   PointerUpEvent toPointerUpEvent() => PointerUpEvent(
     pointer: pointer,

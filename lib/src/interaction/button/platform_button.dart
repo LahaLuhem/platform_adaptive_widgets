@@ -26,10 +26,8 @@ import '/src/interaction/internal/material_destructive_tier.dart';
 /// One of Material's buttons or one of Cupertino's, at the rank [emphasis] asks for. In a [PlatformFormSection],
 /// use a [PlatformActionTile]. To keep one at the bottom, use [PlatformBottomActions].
 ///
-/// 3 shapes to build one. [PlatformButton.new] takes a free-form `child`. [PlatformButton.icon] takes
-/// an icon and a label, which Material renders through each button's icon factory and Cupertino,
-/// having none, renders as a [Row] spaced by [kDefaultButtonIconLabelGap]. [PlatformButton.iconOnly]
-/// takes just an icon, and a label for screen readers and Material's tooltip.
+/// [PlatformButton.new] takes any `child`, [PlatformButton.icon] an icon and a label, and
+/// [PlatformButton.iconOnly] only an icon.
 ///
 /// Per-platform tuning lives in [materialButtonData] / [cupertinoButtonData]. See `APPENDIX.md#field-classification`.
 ///
@@ -45,16 +43,13 @@ import '/src/interaction/internal/material_destructive_tier.dart';
 /// Icon only:
 /// {@example /example/lib/snippets/interaction/button/platform_button.dart#platform_button_icon_only}
 class PlatformButton extends PlatformWidgetKeyedBase {
-  /// Stays required and non-null even for a disabled button. That's [isEnabled]'s job, not a null callback's.
-  /// See `APPENDIX.md#callback-nullability`.
+  /// Required even when disabled, which is [isEnabled]'s job. See `APPENDIX.md#callback-nullability`.
   final VoidCallback onPressed;
 
-  /// Optional long-press callback. An icon-only button has none, since Material's tooltip takes the
-  /// long press.
+  /// An icon-only button has none, since Material's tooltip takes the long press.
   final VoidCallback? onLongPress;
 
-  /// The way to disable a button, passing both branches a `null` callback for their standard disabled
-  /// look.
+  /// `false` shows the button disabled, as a disabled text field around it does.
   final bool isEnabled;
 
   /// Focus node for the button.
@@ -63,8 +58,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
   /// Whether the button grabs focus when mounted.
   final bool autofocus;
 
-  /// Fires on focus gained and lost. An icon-only button has none, since Material's icon button takes
-  /// no such callback.
+  /// Fires on focus gained and lost. An icon-only button has none, since Material's takes none.
   final ValueChanged<bool>? onFocusChange;
 
   /// How much attention the button asks for, the same on both platforms.
@@ -109,9 +103,8 @@ class PlatformButton extends PlatformWidgetKeyedBase {
        _label = null,
        _iconOnlyLabel = null;
 
-  /// Creates a button holding an icon before a label, which Material renders through its button's
-  /// icon factory and Cupertino, having none, renders as a [Row]. In a right-to-left language the
-  /// icon sits right of the label, as both platforms draw it.
+  /// Creates a button with an icon before its label, so on its right in a right-to-left language.
+  /// Cupertino sets them [kDefaultButtonIconLabelGap] apart.
   const new icon({
     required this.onPressed,
     required this.emphasis,
@@ -188,8 +181,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
         autofocus: autofocus,
         clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
         statesController: materialButtonData.statesController,
-        // No bang, since this one's `required super.child` is still nullable upstream. Same for
-        // tonal and outlined. Only TextButton narrows it to non-null.
+        // No bang: upstream, only TextButton's child is non-null.
         child: _child,
       ),
       (.high, .iconAndLabel) => FilledButton.icon(
@@ -442,7 +434,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
       child: switch (actionKind) {
         .normal => button,
         // A red accent turns exactly the parts that would wear the accent red, at every rank. A filled
-        // one's label goes back to upstream's white, as SwiftUI draws it, whatever the app contrasts.
+        // one's label goes back to upstream's white, as SwiftUI draws it.
         .delete || .discard => CupertinoTheme(
           data: CupertinoTheme.of(context).copyWith(
             primaryColor: CupertinoColors.systemRed,
@@ -454,7 +446,6 @@ class PlatformButton extends PlatformWidgetKeyedBase {
     );
   }
 
-  // A disabled field takes its buttons with it.
   bool _canPress(BuildContext context) => isEnabled && EnabledScope.of(context);
 }
 

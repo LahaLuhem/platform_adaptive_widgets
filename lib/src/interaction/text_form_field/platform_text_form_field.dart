@@ -1,4 +1,5 @@
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
+/// @docImport '/src/interaction/text_field/platform_text_field.dart';
 library;
 
 import 'dart:ui' show BoxHeightStyle, BoxWidthStyle;
@@ -75,7 +76,7 @@ class const PlatformTextFormField({
   /// On Material, forwards to [TextField.focusNode].
   final FocusNode? focusNode,
 
-  /// Upstream's nullable `enabled`, as one boolean.
+  /// Upstream's nullable `enabled`, as one boolean. Disables the same as [PlatformTextField.isEnabled].
   final bool isEnabled = true,
 
   /// Still selectable and focusable, just not editable, unlike [isEnabled].

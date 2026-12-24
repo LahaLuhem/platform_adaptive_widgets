@@ -110,8 +110,8 @@ all 9 before it ships.
 8. **Upstream's gaps get filed, not patched.** When an SDK package or a dependency gets something
    wrong or leaves it out, file it and link it from the dartdoc's known gaps. A patch here hides the
    bug from whoever can fix it, and it's one more thing to delete later. Leaning on a maintained
-   package that already does the job isn't a patch. Nor is a generated value that switches back to
-   upstream's once upstream gets it right, like an icon getter's mirroring.
+   package that already does the job isn't a patch. Nor is anything that stays right once upstream
+   is fixed, like an icon getter's mirroring or a plain text field's empty decoration.
 9. **Required when a guideline or upstream requires it, optional otherwise.** Complying should be
    easy, not boilerplate. M3 and Apple both want a label on a spinner, so skipping it takes a
    `null`, which says the page already names what's loading.
@@ -244,8 +244,7 @@ once there's text (iOS 18.5 and 26.2).
 and TalkBack drops a filled field's label wherever it sits
 ([flutter/flutter#185266](https://github.com/flutter/flutter/issues/185266)).
 
-The probes behind these numbers, with their pass rules, are with the research linked from
-[#109](https://github.com/LahaLuhem/platform_adaptive_widgets/issues/109).
+[#109](https://github.com/LahaLuhem/platform_adaptive_widgets/issues/109) links the probes.
 
 ---
 
@@ -289,8 +288,8 @@ The 2 surveyed apps that do nest one repeat the section header's look, so the pa
 **Screen readers:** inside a section the title is a heading a level under the section's, and
 names the list's node, so the radio group carries its title as M3 asks.
 
-The probes and the survey, with their pass rules, are with the research linked from
-[#109](https://github.com/LahaLuhem/platform_adaptive_widgets/issues/109).
+[#109](https://github.com/LahaLuhem/platform_adaptive_widgets/issues/109) links the probes and the
+survey.
 
 ---
 
@@ -406,7 +405,9 @@ Build-method resolution:
 - **Callbacks that only observe** (`onFocusChange`, `onHover`) are nullable.
 
 **Never** disable by nulling a callback. `isEnabled` is the only switch, and the package nulls the
-upstream callback itself.
+upstream callback itself. That departs from Flutter's `onChanged: null` convention on purpose: "no
+callback" never reads as "disabled". For a display-only look, use another widget, like `Text` over a
+`PlatformButton` with a no-op.
 
 On Cupertino, a `null` callback isn't always enough. Some cupertino_ui widgets never tell VoiceOver
 they're disabled, so `DisabledSemantics` adds that half, which stays right once upstream catches up.
@@ -416,9 +417,10 @@ picks that colour anyway.
 [`disabled_state_test.dart`](./test/widget_tests/disabled_state_test.dart) checks both halves on
 every disable path, and its canaries go red when upstream closes a gap.
 
-That departs from Flutter's `onChanged: null` convention on purpose: "no callback" never reads as
-"disabled". For a display-only look, use another widget, like `Text` over a `PlatformButton` with a
-no-op.
+Upstream's disabled text field blocks taps but not the keyboard, which still presses a button in it.
+`EnabledScope` turns the package's own buttons off, as SwiftUI's `disabled` does. On iOS the field's
+icons go grey, as on iOS 18, while iOS 26 keeps them tinted. Its text keeps its colour, as in
+SwiftUI: that grey is the placeholder's, so a filled field would look empty.
 
 ### Carve-outs
 
@@ -522,7 +524,6 @@ When the 2 underlying parameters diverge:
   ([left-out fields](#left-out-fields)). `MouseCursor?` and `WidgetStateProperty<MouseCursor>?` make
   the latter, resolved on Material.
 - A third name only when both are bad.
-- Same name and type on both, no row.
 
 ### Why centralise
 
