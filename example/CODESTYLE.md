@@ -22,9 +22,7 @@ renames don't break callers.
 
 <!-- TOC end -->
 
-> **Note on rule vs. current state.** Some conventions below are aspirational, the demo code under
-> `lib/features/` does not yet follow them in every place. The rules are still the contract. New
-> code should comply, and refactors are welcome.
+> The demo code doesn't follow every rule below yet. New code does.
 
 <a id="mvvm-architecture"></a>
 
@@ -35,8 +33,7 @@ The example uses [pmvvm](https://pub.dev/packages/pmvvm),
 feature is a pair: `lib/features/<feature>/<feature>_view.dart` +
 `lib/features/<feature>/<feature>_view_model.dart`.
 
-Features without observable state (e.g. `settings/`) may ship a view-only file. When in doubt, add
-the VM, the cost is small and the symmetry pays off when the feature grows.
+A feature without observable state, like `about/`, can be a view alone. When in doubt, add the VM.
 
 ---
 
@@ -47,9 +44,8 @@ the VM, the cost is small and the symmetry pays off when the feature grows.
 All observable VM state is exposed as `ValueListenable<T>`, backed by a private `ValueNotifier<T>`.
 Views subscribe via `ValueListenableBuilder`.
 
-- **No `notifyListeners()`.** Every state-mutating method writes `_xNotifier.value = …` on the
-  relevant notifier. `MVVM.builder`'s outer `viewBuilder` becomes a static frame. Pmvvm earns its
-  keep as DI + lifecycle, not as a rebuild trigger.
+- **No `notifyListeners()`.** A method that changes state writes `_xNotifier.value = …`. Pmvvm is
+  there for DI and lifecycle, not to trigger rebuilds.
 - **Naming: `_xNotifier` for the private field, `xListenable` for the public getter.**
 
   ```dart
@@ -58,38 +54,27 @@ Views subscribe via `ValueListenableBuilder`.
   ValueListenable<bool> get gatedValueListenable => _gatedValueNotifier;
   ```
 
-  The suffixes make it unambiguous which side reads vs. writes, and prevent the bare-noun field from
-  colliding with the getter name. The view binds the getter. It cannot mutate.
+  The suffixes show which side reads and which writes, and keep the 2 names apart.
 - **Omit the obvious `<T>` on `ValueNotifier(…)`.** When the initial value pins the type, drop the
   explicit type argument (`ValueNotifier(false)`, `ValueNotifier(AxisDirection.left)`). Keep it only
   when the initial value is `null` and inference cannot recover the type
   (`ValueNotifier<Date?>(null)`, `ValueNotifier<TimeOfDay?>(null)`).
 - **Group co-updated fields into one notifier with a record type.** Fields that are always written
-  together share one `ValueNotifier<({…})?>`. One write per logical update, one tick per rebuild.
-  Splitting them costs extra notifier ceremony and extra ticks for zero gain when they always move
-  in lockstep. Promote the record to a top-level `typedef` so the public listenable's type does not
-  fail the `library_private_types_in_public_api` lint.
+  together share one `ValueNotifier<({…})?>`, so one update is one rebuild. Give the record a
+  top-level `typedef`, or the getter fails the `library_private_types_in_public_api` lint.
 - **Dispose every notifier in `dispose()`** before `super.dispose()`. The
   [`showcase_view_model.dart`](./lib/features/showcase/views/showcase_view_model.dart) models the
   pattern.
-- **VM-internal state stays plain.** Fields no widget observes (controllers held by the VM,
-  subscriptions, thresholds) are plain Dart fields, no notifier ceremony. Widget controllers the
-  view binds to *are* notifier-shaped already (`TextEditingController`, `ScrollController`,
-  `ExpansibleController`), they're passed straight through. See
+- **VM-internal state stays plain.** Fields no widget observes (subscriptions, thresholds) are plain
+  Dart fields. Widget controllers (`TextEditingController`, `ScrollController`,
+  `ExpansibleController`) are listenable already, so they're passed straight through. See
   [*Separation of concerns*](#separation-of-concerns) for what belongs on the VM vs. the view.
 
-> **Exception, property-editor / playground view-models.** A view-model whose job is to drive one
-> rebuildable preview from many independent "knobs" (the catalog playgrounds under
-> `catalog/widgets/property_editor/`) may instead expose its editable props as
-> **flat private fields + a getter**, mutated by `on<Event>` methods that call `notifyListeners()`.
-> `MVVM.builder` wraps the `viewBuilder` in a `Consumer`, so a notify rebuilds that demo's small,
-> scoped subtree, which is what pmvvm is built for. The ValueNotifier-first rule was the initial
-> reference point, not a ban. This trades surgical rebuilds for far less ceremony (no
-> `ValueNotifier` / `Listenable.merge` / `ValueListenableBuilder`, no notifier disposal) exactly
-> where a whole-subtree rebuild is free. Keep the getter + private-field split (never a public
-> mutable field) so the view still can't mutate state without a notifying `on<Event>` method, and
-> keep the knobs themselves dumb controlled widgets (`value` + `onChanged`). Ordinary feature
-> view-models stay ValueNotifier-first.
+> **Exception: playground view-models.** One that drives a single preview from many knobs (the
+> catalog's `property_editor/`) may use **private fields with getters**, changed by `on<Event>`
+> methods that call `notifyListeners()`. That rebuilds only the demo's own small subtree, for far
+> less code. Never a public mutable field, and the knobs stay plain controlled widgets (`value` +
+> `onChanged`).
 
 ---
 
@@ -102,14 +87,10 @@ Views subscribe via `ValueListenableBuilder`.
 ### Boolean fields, modal verbs
 
 For boolean values and their derivatives (notifiers, listenables, getters), prefix the identifier
-with a **modal verb**: `should`, `can`, `may`, `would`, `must`: to make the read-site speak plain
-English. The bare-noun form (`acceptAny`, `includeBogusTarget`) reads as a noun and forces the
-reader to mentally add the verb.
+with a **modal verb** (`should`, `can`, `may`, `would`, `must`), so it reads as plain English.
 
-- ★ Default to `should` for user preferences and UI toggle state, declarative, expresses the intent
-  the user is encoding.
-- Reach for `can` when the bool gates a capability rather than a preference, `may` when it gates
-  permission, `would` for hypothetical intent in unrun branches.
+- ★ Default to `should`, for user preferences and UI toggles.
+- `can` for a capability, `may` for a permission, `would` for what an unrun branch would do.
 
 | Bad                  | Good                                                                 |
 |----------------------|----------------------------------------------------------------------|
@@ -117,16 +98,11 @@ reader to mentally add the verb.
 | `includeBogusTarget` | `shouldIncludeBogusTarget`                                           |
 | `isRunning`          | (removed, view-local, [Async-action buttons](#async-action-buttons)) |
 
-**`is` prefix is allowed for true state-of-being predicates** that are not user toggles,
-`AppArgs.isUsingGoRouter` (the navigation mode the host chose) reads as a fact, not a preference, so
-`is` stays. The `should` form is for what the user *wants*. The `is` form is for what the world
-*is*.
+**`is` is fine for a fact that's no user toggle,** like `AppArgs.isUsingGoRouter`. `should` is what
+the user *wants*, `is` is what the world *is*.
 
-This applies to the field, its notifier, and its listenable getter together, they refer to the same
-concept, so the modal-prefix stays consistent across the trio. Callback method names (e.g.
-`onAcceptAnyToggled`) describe the **event** and continue to match the UI label, so they keep the
-bare-noun form even when they mutate a `shouldXxx` field, the event and the state describe different
-things.
+The field, its notifier and its getter all take the prefix. A callback like `onAcceptAnyToggled`
+doesn't, since it names the event and matches the UI label.
 
 <a id="callback-methods-view-event-suffix"></a>
 
@@ -146,9 +122,7 @@ produced the event.
 | `TextField.onChanged`                   | `Changed`              | `onSearchChanged`                             |
 | `TextField.onSubmitted`                 | `Submitted`            | `onTextSubmitted`                             |
 
-Avoid VM-leaking names like `setX`, `runX`, `commitX`, `forceX`: those describe what the VM does
-internally. The VM is still free to do whatever it likes inside the method body (mutate notifiers,
-rebuild a connection, show a snackbar), only the method *name* must reflect the view event.
+Avoid names like `setX`, `runX`, `commitX` or `forceX`, which say what the VM does inside.
 
 **Named-arg style**: keep the parameter name on the call site when the type is bare-`bool` (and
 elsewhere where `avoid_positional_boolean_parameters` would fire on the VM signature):
@@ -199,14 +173,12 @@ Apply this ordering to every `ViewModel` subclass. It lets a reader scan depende
   reporting.
 - **Widget-state holding domain input belongs on the VM.** `TextEditingController`,
   `ScrollController`, `FocusNode`, `ExpansibleController`: these carry user input the VM operates on
-  (validates a URL, scrolls to an offset on save, expands / collapses on demand). The VM owns
-  construction and disposal. The view binds directly (`controller: viewModel.searchController`).
-  They ARE the state, not implementation that should be hidden.
+  (validates a URL, scrolls to an offset on save, expands / collapses on demand). The VM creates and
+  disposes them. The view binds directly (`controller: viewModel.searchController`).
 - **Widget-state describing pure UI presentation belongs on the view.** "This button is mid-async,
   show a spinner" is purely visual, no VM logic and no other widget consume it. Use `tap_debouncer`
   (via a shared async-button widget, see [*Async-action buttons*](#async-action-buttons)) so the
-  view tracks its own in-flight gate. Do NOT add an `isRunning` field on the VM for this, that's a
-  regression of the past pattern.
+  view tracks its own in-flight gate. Don't add an `isRunning` field to the VM for it.
 
 ---
 
@@ -303,10 +275,8 @@ as a bug in the widget under edit.
 Every async button in the example should wrap `tap_debouncer` (with `cooldown: Duration.zero`) in a
 shared widget under `lib/features/core/widgets/async_icon_action_button.dart`. The wrapper:
 
-- Removes the need for an `isRunning` field on the VM.
-- Locks the button while the async work is in flight and re-arms immediately on completion (no
-  post-completion cooldown).
-- Standardises the busy state (spinner + busy label) across every feature.
+- Locks the button while the work runs, and frees it the moment it's done.
+- Shows the same busy state (spinner + busy label) in every feature.
 
 ```dart
 AsyncIconActionButton(
@@ -317,13 +287,8 @@ AsyncIconActionButton(
 )
 ```
 
-**Status today:** the wrapper widget does not yet exist in this project, async callbacks like those
-in
-[`buttons_demo_view_model.dart`](./lib/features/catalog/views/buttons_demo/buttons_demo_view_model.dart)
-return raw `Future<void>` and the view binds them directly to `PlatformButton.onPressed`. When
-introducing the first feature that genuinely needs busy-state UI (a network call, a long-running
-platform action), create the wrapper under `lib/features/core/widgets/` and migrate existing async
-buttons over.
+It doesn't exist yet. The first feature that needs a busy state, like a network call, adds it and
+moves the existing async buttons over.
 
 Add a flexible (builder-based) variant only when a real non-icon caller appears.
 
