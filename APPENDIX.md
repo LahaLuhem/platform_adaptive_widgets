@@ -83,7 +83,7 @@ link to it.
 ## Pairing principles
 
 How a `PlatformXxx` or `showPlatformXxx` pairing gets designed or fixed. Check a proposal against
-all 8 before it ships.
+all 9 before it ships.
 
 1. **Native beats custom.** Some sides were home-made because a platform had nothing at the time.
    Once a native answer exists, it replaces the home-made one.
@@ -93,13 +93,17 @@ all 8 before it ships.
 3. **Shared data stays shared.** Reach for a per-platform record only when the idea really differs
    between the 2, not because the widgets underneath spell it differently.
 4. **The package owns compliance.** Callers hand over the data, and the package picks what the
-   guidelines want for it, or what common practice does where they're silent. Where a guideline is
-   vague ("medium-to-long"), the package picks a number and says it's its own, like the menu
-   picker's 250.
-5. **The guidelines are the authority, first-party apps are evidence.** A pattern the HIG or M3
-   allows stays valid even when Apple's or Google's own apps happen to skip it.
-6. **SwiftUI is the native reference, not UIKit.** When the 2 behave differently, match SwiftUI.
-   It's the modern one, and UIKit is there for older apps. Native probes still try both.
+   guidelines want for it.
+5. **The guidelines decide, the rest only fills their gaps.** M3 and the HIG come first, specs,
+   accessibility pages and figures included. Where they leave room, the next source that answers:
+   1. The platform's own SDK, Compose or SwiftUI, where most of Apple's spec lives anyway.
+   2. System apps, then other first-party ones.
+   3. Popular public apps.
+   4. The package's own pick, said as such, like the menu picker's 250 for "medium-to-long".
+
+   An SDK or app that skips something is no argument against a guideline.
+6. **SwiftUI is the native reference, not UIKit,** which is there for older apps. Native probes
+   still try both.
 7. **Each platform's own behaviour, not parity.** Match what the platform does natively, even where
    the other one does it differently. cupertino_ui and material_ui are young and can get it wrong or
    leave it out, so they count as evidence, not the authority.
@@ -108,6 +112,9 @@ all 8 before it ships.
    bug from whoever can fix it, and it's one more thing to delete later. Leaning on a maintained
    package that already does the job isn't a patch. Nor is a generated value that switches back to
    upstream's once upstream gets it right, like an icon getter's mirroring.
+9. **Required when a guideline or upstream requires it, optional otherwise.** Complying should be
+   easy, not boilerplate. M3 and Apple both want a label on a spinner, so skipping it takes a
+   `null`, which says the page already names what's loading.
 
 ---
 
@@ -117,7 +124,7 @@ all 8 before it ships.
 
 Cupertino follows the HIG, which keeps an alert's Delete plain since the person asked for it. M3 has
 no destructive style and keeps its error roles for error states, so Material follows common practice
-([principle 4](#pairing-principles)): every delete and discard takes the error roles. A red brand's
+([principle 5](#pairing-principles)): every delete and discard takes the error roles. A red brand's
 `primary` lands on `error`'s hue, as it does for M3's own error states.
 
 The red goes on each control's own style, which Material reads before an app's component themes, so
@@ -173,7 +180,7 @@ smooth_sheets, and the size check counts it there.
 ## A label outside the field
 
 `labelPosition: .outside` follows each platform's guideline, or its native SDK where that's silent
-([principles 4 and 5](#pairing-principles)).
+([principle 5](#pairing-principles)).
 
 **Material: above the field.** M3 lines an
 [adjacent label](https://m3.material.io/components/text-fields/guidelines#a2c6b301-66b1-412f-991a-bf9b7ad0a012)
@@ -208,8 +215,7 @@ for free
 SwiftUI reads its label as a stop of its own, and names the field by its placeholder, which goes
 once there's text (iOS 18.5 and 26.2).
 
-**Left upstream:** material_ui's filled field without a label is 48dp, where M3 and Compose keep
-56
+**Left upstream:** material_ui's filled field without a label is 48dp, not M3's 56
 ([flutter/flutter#198334](https://github.com/flutter/flutter/issues/198334)),
 and TalkBack drops a filled field's label wherever it sits
 ([flutter/flutter#185266](https://github.com/flutter/flutter/issues/185266)).
@@ -431,10 +437,9 @@ each widget with a `_PlatformXxxData` base:
    drops the override.
 3. **Every record field is read** somewhere in `lib/src/`, for every record. An unread one drops
    what the caller set. Deprecated fields are skipped.
-4. **Finds a base**, so a future analyzer-AST change or a file move can't quietly
-   reduce 1 and 2 to a vacuous pass.
-5. **Finds fields on every base**, since a new way of declaring them hides them all: the move to
-   primary constructors did, and 1 and 2 passed on nothing until this one.
+4. **Finds a base**, so an analyzer change or a file move can't leave 1 and 2 passing on nothing.
+5. **Finds fields on every base**, since a new way of declaring them can hide them all, as primary
+   constructors did.
 
 They catch mechanical drift. Which bucket a field belongs in stays a judgement call.
 
@@ -511,9 +516,8 @@ upstream one. Where the 2 platforms' defaults disagree (`cursorRadius`), the fie
 
 Where upstream's default is a private function, like a text field's menu builder, the field defaults
 to a hand-over that calls the plain widget's own, `const TextField().contextMenuBuilder!(…)`, so
-`null` still turns the menu off. It switches on `designLanguage`, so the other look's builder drops
-out
-([AOT pruning](#aot-pruning-rules)).
+`null` still turns the menu off. It switches on `designLanguage`, so the other look's builder
+[drops out](#aot-pruning-rules).
 
 A record defaults to its `const` empty one, never `null`, so a left-out record and a left-out field
 send the same thing.

@@ -10,9 +10,8 @@ A Flutter package providing **platform-adaptive widgets**: a spiritual continuat
 widget automatically renders **Cupertino** on iOS and macOS and **Material** everywhere else, so app
 code never needs explicit `Platform.isAndroid` / `Platform.isIOS` branching.
 
-The public API is stable: `PlatformXxx` widgets + per-platform `MaterialXxxData` /
-`CupertinoXxxData` tuning records + cross-platform `PlatformXxxData` unified params. See README for
-the full widget catalogue. APPENDIX for design rationale.
+The public API is stable: `PlatformXxx` widgets, tuned per platform through `MaterialXxxData` /
+`CupertinoXxxData` records. The README has the full widget catalogue, APPENDIX the reasons.
 
 ## Stack
 
@@ -21,12 +20,10 @@ the full widget catalogue. APPENDIX for design rationale.
   share: an SDK bump raises `flutter:` to that version and `sdk:` to the Dart it ships, in every
   pubspec. Whatever toolchain manager serves `.fvmrc` (FVM, asdf, plain `flutter`) is a local
   implementation detail.
-- **`dart analyze --fatal-infos --fatal-warnings .`**, as CI runs it, for pedantic static analysis.
-  The lint posture is deliberately strict. See
+- **`dart analyze --fatal-infos --fatal-warnings .`**, as CI runs it. `analysis_options.yaml`
+  includes
   [dartender's shared lints](https://github.com/LahaLuhem/dartender/blob/main/lints/lib/analysis_options.yaml),
-  which `analysis_options.yaml` includes, for `strict-casts`, `strict-inference`,
-  `strict-raw-types`, plus the `errors:`-promoted rules. Pedantic mode is intentional, not
-  negotiable.
+  which are strict on purpose. That's not negotiable.
 - **`flutter_test`** for widget / unit tests.
 - **CLI linting via the [linterpol](https://github.com/LahaLuhem/linterpol) Docker image.** GitHub
   workflows (`actionlint`), Markdown (`rumdl`) and YAML (`ryl`) are linted by running the public,
@@ -109,8 +106,7 @@ guard checks. Tests and snippets mirror these paths (see
    - **Cupertino-only visual**: pass via `cupertinoXxxData: CupertinoXxxData(…)`.
 
    Per-platform records carry **only** visual fields, never callbacks, controllers, value, or
-   state-gating. The legacy v1.x shape (public `PlatformXxxData` taking functional fields) is being
-   migrated out widget-by-widget as part of the v2 restructure. See
+   state-gating. See
    [`APPENDIX.md#field-classification`](../APPENDIX.md#field-classification)
    for the full rule and
    [`APPENDIX.md#cross-platform-field-mappings`](../APPENDIX.md#cross-platform-field-mappings)
@@ -119,10 +115,8 @@ guard checks. Tests and snippets mirror these paths (see
    A new shared-visual field must be added in **both** places, flat on the widget *and* on the
    `_PlatformXxxData` base, and merged with `??` in both `buildMaterial` and `buildCupertino`. The
    [data ↔ widget parity guard](../test/guards/data_widget_parity.dart) fails the PR if either edge
-   drifts (these 2 edges are the ones the Dart compiler does not catch, unlike `super.x` forwarding
-   base → records). See
-   [`APPENDIX.md#field-classification`](../APPENDIX.md#field-classification)
-   (*Enforcement*).
+   drifts, since the compiler doesn't catch those 2
+   ([what it checks](../APPENDIX.md#parity-guard)).
 
    A field left out sends upstream's own default, so its type, default and `null` mirror the
    parameter it feeds. A record parameter defaults to its `const` empty record, never `null`. The
@@ -205,9 +199,7 @@ up. [dartender's Releasing](https://github.com/LahaLuhem/dartender#releasing) ha
 
 ## Style
 
-Full guide: [`../CODESTYLE.md`](../CODESTYLE.md). The lint posture is deliberately strict (see the
-shared lints), the explicit `errors:` block promotes a long list of lints to errors. Top-level rules
-to keep in working memory:
+Full guide: [`../CODESTYLE.md`](../CODESTYLE.md). Keep these in mind throughout:
 
 - Type-annotate every public symbol. `final` by default for fields and locals.
 - Nullability is explicit (no `as T` on `T?`).
@@ -216,57 +208,41 @@ to keep in working memory:
 - Public symbols carry `///` dartdoc explaining *why*, not *what*. Aim for 1 or 2 lines. A field
   takes upstream's doc, a `{@macro}` or a link, per
   [CODESTYLE](../CODESTYLE.md#every-field-gets-a-doc-from-upstream-first).
-- Prose of any kind follows [Prose & voice](../CODESTYLE.md#prose), which opens with
-  <https://noslopgrenade.com/>. Read that page before writing any.
 - Prefer static dot shorthands (`.android`, `.iOS`, `.all(16)`, `.symmetric(...)`, `.start`,
   `.min`), the codebase relies on them heavily.
 
-For everything else, naming, idioms, class structure, DCM rules, markdown conventions, go to
-[`../CODESTYLE.md`](../CODESTYLE.md).
-
 ## Guidelines for any AI agent
 
-- **Always ask before making technical choices.** When the task admits more than one reasonable
-  approach (which platform-specific widget to wrap on the Cupertino side, whether to add a new
-  `*Data` field vs reuse an existing one, whether to expose a helper as a top-level function or a
-  class member, whether to introduce a dependency, etc.), stop and ask. Present the options with
-  trade-offs, say which you'd pick and why, then wait. Don't silently pick one and build. This
-  applies even when a choice feels small, small choices compound.
-- **Mark recommendations with `★`.** Prefix your preferred option in every set with `★`, in tables,
-  bullet lists, headings, inline, so the user can scan and reply by echoing or overriding (e.g. "★
-  for 1-4, change 5 to B"). Exactly one star per option set in most cases. Occasionally a combined
-  choice warrants more.
-- **Refactor first when the change needs it.** Before building a feature, check whether the current
-  structure fits it. If you catch yourself adding a special case, threading a flag through layers,
-  duplicating a block, or working around an abstraction, do the enabling refactor *first* as its own
-  behaviour-preserving step (separate commit, verified green), then build the new behaviour on the
-  clean shape. Long-term maintainability of the package outranks shipping the immediate change
-  faster. 2 repo-specific teeth: a preparatory refactor that touches the public surface (a
-  re-export, a `PlatformXxx` constructor, a `*Data` field) is itself a semver event, so classify it
-  (patch / minor / major) and surface that before doing it, like any public-API change. And because
-  the package is published and breakage is slow to walk back, baking a feature onto a mismatched
-  structure is expensive here, which lowers the bar for restructuring first. The in-flight v2
-  `*Data` restructure (migrating the legacy public `PlatformXxxData` shape out widget-by-widget
-  before new per-platform-record features land) is the worked example. Keep the refactor minimal and
-  tied to a change you can actually see coming, not speculative architecture.
-- **Document new public widgets in the README's widget catalogue.** Any new `PlatformXxx` widget,
-  `showPlatformXxx` function, or public `*Data` class must be added to the appropriate table in
-  `README.md` in the same change. Rationale + design trade-offs still belong in `APPENDIX.md`. The
-  README is the user-facing entry point and must reflect what the package actually offers.
-- **Read <https://noslopgrenade.com/> before writing any prose.** Dartdoc, comments, commit
-  messages, PR bodies. Fetch the page, don't cite it from memory: it is the intent behind
-  [Prose & voice](../CODESTYLE.md#prose), and skipping it is how the wall of text gets written.
-- **Read the shared lints before writing code.** The `errors:` block promotes many lints to errors.
-  The lint posture is far stricter than the Dart default, code that fails lint won't pass review.
+- **Always ask before making technical choices.** When there's more than one reasonable way (which
+  Cupertino widget to wrap, a new `*Data` field or an existing one, a function or a class member, a
+  new dependency), stop. Show the options with their trade-offs, say which you'd pick and why, then
+  wait. Small choices count too, they add up.
+- **Mark recommendations with `★`.** One per set of options, or more for a combined pick, so the
+  user can answer "★ for 1-4, change 5 to B".
+- **Refactor first when the change needs it.** A special case, a flag threaded through layers or a
+  duplicated block means the structure doesn't fit. Fix that first, in a commit of its own that
+  changes no behaviour, then build on it. The package is published, so a feature on the wrong shape
+  is slow to walk back. If the refactor touches the public API, say what it does to semver before
+  you start. Keep it small, and only for a change you can see coming.
+- **M3 and the HIG first.** Read a widget's guideline pages, the accessibility one included, before
+  proposing how it looks or what it requires. Compose, SwiftUI and other apps only fill the gaps, in
+  [this order](../APPENDIX.md#pairing-principles). A label M3 asks for once went optional because
+  Compose allows it.
+- **Document new public widgets in the README's widget catalogue.** A new `PlatformXxx` widget,
+  `showPlatformXxx` function or public `*Data` class gets its table row in the same change. The
+  reasons go in `APPENDIX.md`.
+- **Read <https://noslopgrenade.com/> before writing any prose:** dartdoc, comments, commit
+  messages, PR bodies. Fetch the page, don't go from memory.
+  [Prose & voice](../CODESTYLE.md#prose) builds on it.
+- **Read the shared lints before writing code.** They're far stricter than Dart's defaults, and code
+  that fails them won't pass review.
 - **Surface semver implications loudly.** If a change touches anything re-exported from
   `lib/platform_adaptive_widgets.dart`, call out whether it's patch / minor / major before the diff
   lands.
-- **Test changes in `example/` when feasible.** The demo app under `example/` is the living usage
-  reference, running it (`cd example && flutter run`) and watching the feature work on both an
-  Android emulator and an iOS simulator is the most reliable verification path for any widget
-  change. The 2 entry points (`lib/main.dart` and `lib/main_go_router.dart`) exercise different
-  navigation strategies. Touch both when a change could affect either (see
-  [`APPENDIX.md#two-entry-point-example`](../APPENDIX.md#two-entry-point-example)).
+- **Test changes in `example/` when feasible.** Running it (`cd example && flutter run`) on an
+  Android emulator and an iOS simulator is the most reliable check for a widget change. Run both
+  entry points when it could affect navigation
+  ([why](../APPENDIX.md#two-entry-point-example)).
 - **Check [`doc/costs.md`](../doc/costs.md) before measuring what a pattern costs, and record what
   you measure there.** It says how to measure, and its numbers save measuring the same thing twice.
 - **Pair icons in `tool/icons/pairs.dart`, glyphs in `glyphs.dart`, by

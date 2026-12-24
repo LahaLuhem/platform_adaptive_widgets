@@ -1,9 +1,5 @@
-// Size-harness app for the AOT-pruning regression guard. CI builds it for Android and iOS, and the size
-// check (tool/check_size_regression.dart) holds each build to a budget for the look it doesn't draw, and
-// to none of its icons.
-//
-// Goal: exercise every public dispatching entry point on the package so a future refactor that re-introduces
-// deferred-dispatch (closures-as-args passed into a sub-helper) fails the size check where it broke.
+// CI builds this for Android and iOS, and tool/check_size_regression.dart fails a build that keeps too much of
+// the other look, or any of its icons. So everything public that picks a look belongs here.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:minted_chronology/minted_chronology.dart' show DateConstants;
@@ -23,7 +19,7 @@ class _Surfaces extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     children: [
-      // PlatformWidgetBase virtual dispatch.
+      // The widgets pick their look in PlatformWidgetBase.
       PlatformButton(onPressed: () {}, emphasis: .medium, child: const Text('platform button')),
       PlatformButton.iconOnly(
         onPressed: () {},
@@ -72,8 +68,8 @@ class _Surfaces extends StatelessWidget {
         onPressed: () {},
       ),
 
-      // openPlatformSheet, top-level switch dispatch. The guard reaches the confirm's switch too, and the
-      // debounced button the spinner's.
+      // From here on, each picks its look in a switch of its own. This one's guard reaches the confirm's
+      // too, and its debounced button the spinner's.
       PlatformButton(
         onPressed: () => openPlatformSheet<void>(
           context: context,
@@ -96,7 +92,6 @@ class _Surfaces extends StatelessWidget {
         child: const Text('sheet'),
       ),
 
-      // openPlatformRawDialog, top-level switch dispatch, with a builder per platform.
       PlatformButton(
         onPressed: () => openPlatformRawDialog<void>(
           context: context,
@@ -109,7 +104,7 @@ class _Surfaces extends StatelessWidget {
         child: const Text('raw dialog'),
       ),
 
-      // openPlatformRawModalBottomSheet, top-level switch dispatch, smooth_sheets on Cupertino.
+      // smooth_sheets on Cupertino.
       PlatformButton(
         onPressed: () => openPlatformRawModalBottomSheet<void>(
           context: context,
@@ -119,7 +114,7 @@ class _Surfaces extends StatelessWidget {
         child: const Text('raw sheet'),
       ),
 
-      // openPlatformFullscreenDialog, top-level switch dispatch. Its bar builds both kinds of action.
+      // Its bar builds both kinds of action.
       PlatformButton(
         onPressed: () => openPlatformFullscreenDialog<void>(
           context: context,
@@ -136,7 +131,7 @@ class _Surfaces extends StatelessWidget {
         child: const Text('fullscreen dialog'),
       ),
 
-      // showPlatformConfirm, through the alert's top-level switch dispatch.
+      // Through the alert's switch.
       PlatformButton(
         onPressed: () => showPlatformConfirm(
           context: context,
@@ -149,7 +144,6 @@ class _Surfaces extends StatelessWidget {
         child: const Text('confirm'),
       ),
 
-      // showPlatformToast, single inline switch.
       PlatformButton(
         onPressed: () => showPlatformToast(
           context: context,
@@ -160,7 +154,6 @@ class _Surfaces extends StatelessWidget {
         child: const Text('toast'),
       ),
 
-      // showPlatformDatePicker, top-level switch dispatch.
       PlatformButton(
         onPressed: () => showPlatformDatePicker(
           context: context,
@@ -172,7 +165,6 @@ class _Surfaces extends StatelessWidget {
         child: const Text('date'),
       ),
 
-      // showPlatformTimePicker, top-level switch dispatch.
       PlatformButton(
         onPressed: () => showPlatformTimePicker(
           context: context,
@@ -182,8 +174,7 @@ class _Surfaces extends StatelessWidget {
         child: const Text('time'),
       ),
 
-      // showPlatformChoices, top-level switch dispatch. The const choice would keep the icon on iOS
-      // if the 2 shared a class.
+      // The const choice would keep the icon on iOS if the 2 shared a class.
       PlatformButton(
         onPressed: () => showPlatformChoices(
           context: context,
@@ -201,7 +192,7 @@ class _Surfaces extends StatelessWidget {
         child: const Text('choices'),
       ),
 
-      // designLanguage, switched on in app code.
+      // As an app does it.
       switch (designLanguage) {
         .material => const Text('material'),
         .cupertino => const Text('cupertino'),

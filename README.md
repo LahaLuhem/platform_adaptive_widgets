@@ -359,8 +359,9 @@ compile-time constant, so the other look's branches are dead code the compiler d
   builds for Android and iOS with `--analyze-size`, and fails if either keeps more of the other look
   than its budget, or any of its icons.
 
-The mechanism and byte counts are in [`APPENDIX.md`](./APPENDIX.md#aot-pruning-rules). Branching on
-the look yourself?
+How it works is in [`APPENDIX.md`](./APPENDIX.md#aot-pruning-rules), the byte counts in
+[`doc/costs.md`](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md).
+Branching on the look yourself?
 [`doc/design_language.md`](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/design_language.md)
 shows the shapes that stay pruned.
 
