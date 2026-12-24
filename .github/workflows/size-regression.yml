@@ -50,5 +50,6 @@ jobs:
       - env:
           RESULTS: size-regression=${{ needs.size-regression.result }}
         run: echo "$RESULTS"
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      # Not a list of bad results: a job that never gets a runner ends as `abandoned`.
+      - if: needs.size-regression.result != 'success'
         run: exit 1

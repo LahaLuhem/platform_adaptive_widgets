@@ -87,7 +87,7 @@ class const ShortWaitSpinner({
     final cupertinoActivityIndicator = CupertinoActivityIndicator(
       key: widgetKey,
       // The HIG's colour on a material, where the spinner's own grey is too faint.
-      color: color ?? (isOverContent ? CupertinoColors.label.resolveFrom(context) : null),
+      color: color ?? (!isOverContent ? null : CupertinoColors.label.resolveFrom(context)),
       radius: radius,
     );
 

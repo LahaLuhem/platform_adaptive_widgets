@@ -35,14 +35,16 @@ the base.
 | `PlatformSingleSelectList`        | 8.9 KB               | 0 B             | cupertino_ui's radio, which material_ui's `Radio` keeps whole. The size check leaves it out                                    |
 | `PlatformMultiSelectList`         | 9.0 KB               | 0 B             | cupertino_ui's checkbox, which material_ui's `Checkbox` keeps whole. The size check leaves it out                              |
 | `openPlatformRawModalBottomSheet` | 0 B                  | 0 B             | Nothing. smooth_sheets, the iOS side, drops out of Android. iOS grows 132 KB, 84.8 KB of it smooth_sheets itself               |
-| `PlatformBarAction.debounced`     | 0 B                  | 0 B             | Nothing. The app grows 91 KB on Android, 70 KB of it M3's loading indicator and the shapes it morphs between, and 15 KB on iOS |
+| `PlatformBarAction.debounced`     | 0 B                  | 0 B             | Nothing. The app grows 92 KB on Android, 70 KB of it M3's loading indicator and the shapes it morphs between, and 16 KB on iOS |
+| `PlatformLoadingIndicator`        | 0 B                  | 0 B             | Nothing. The app grows 90 KB on Android and 9 KB on iOS, or 6 KB and 1 KB in an app that already has a `.debounced` action     |
 | `PlatformActionTile`              | 0 B                  | 0 B             | Nothing                                                                                                                        |
 | `PlatformBottomActions`           | 0 B                  | 0 B             | Nothing. A `.debounced` button costs what a bar's does, and an app with both pays for it once                                  |
 
 The iOS base is material_ui's bundled shaders and icon font, and the `TimeOfDay` the time picker
 takes.
 
-*Measured 2026-12-23, on the versions this line's commit pins.*
+*Measured 2026-12-23, the loading indicator and `.debounced` a day later, on the versions this
+line's commit pins.*
 
 ## Patterns
 
