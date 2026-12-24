@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_outside_label.dart';
+import '/src/interaction/internal/enabled_scope.dart';
 import '/src/interaction/internal/field_decoration.dart';
 import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_outside_label.dart';
@@ -367,14 +368,17 @@ class const PlatformTextField({
       onTapAlwaysCalled: materialTextFieldData.onTapAlwaysCalled,
       statesController: materialTextFieldData.statesController,
     );
-    final labelled = outsideLabel == null
+    final labelledTextField = outsideLabel == null
         ? materialTextField
         : MaterialOutsideLabel(label: outsideLabel, isEnabled: isEnabled, field: materialTextField);
 
-    // Rows pad themselves in a section, as Android's own list rows do.
-    return !FormSectionScope.contains(context)
-        ? labelled
-        : Padding(padding: kFormSectionInset, child: labelled);
+    return EnabledScope(
+      isEnabled: isEnabled,
+      // Rows pad themselves in a section, as Android's own list rows do.
+      child: !FormSectionScope.contains(context)
+          ? labelledTextField
+          : Padding(padding: kFormSectionInset, child: labelledTextField),
+    );
   }
 
   @override
@@ -467,7 +471,7 @@ class const PlatformTextField({
       suffixMode: cupertinoTextFieldData.suffixMode,
     );
 
-    final Widget placed;
+    final Widget placedTextField;
     if (expands) {
       assert(
         validity == null,
@@ -478,10 +482,10 @@ class const PlatformTextField({
         "An expanding field can't take a label outside it on iOS: cupertino_ui's form row stops it "
         'expanding.',
       );
-      placed = cupertinoTextField;
+      placedTextField = cupertinoTextField;
     } else {
       // The row keeps the field in one place whether or not an error shows, so typing isn't lost.
-      final row = CupertinoFormRow(
+      final cupertinoFormRow = CupertinoFormRow(
         padding: isInSection ? null : .zero,
         prefix: outsideLabel == null
             ? null
@@ -490,12 +494,17 @@ class const PlatformTextField({
         child: cupertinoTextField,
       );
       // Off a section the row would stretch to fill bounded space.
-      placed = isInSection ? row : Column(mainAxisSize: .min, children: [row]);
+      placedTextField = isInSection
+          ? cupertinoFormRow
+          : Column(mainAxisSize: .min, children: [cupertinoFormRow]);
     }
 
-    // cupertino_ui names the field by its placeholder alone, which drops out once there's text
-    // (https://github.com/flutter/flutter/issues/198330).
-    return label == null ? placed : Semantics(label: label, child: placed);
+    return EnabledScope(
+      isEnabled: isEnabled,
+      // cupertino_ui names the field by its placeholder alone, which drops out once there's text
+      // (https://github.com/flutter/flutter/issues/198330).
+      child: label == null ? placedTextField : Semantics(label: label, child: placedTextField),
+    );
   }
 
   /// [label] while it sits outside the field.
