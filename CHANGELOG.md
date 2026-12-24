@@ -2,24 +2,26 @@
 ### Added
 - \[#113\] PlatformIcons: icons for what they mean
 - \[#113\] PlatformGlyphs: icons for their shape
-- \[#114\] openPlatformSheet, openPlatformFullscreenDialog, openPlatformRawDialog and openPlatformRawModalBottomSheet: their future completes once the content is gone, so what it used can be disposed right after the await
+- \[#114\] openPlatformSheet, openPlatformFullscreenDialog, openPlatformRawDialog and openPlatformRawModalBottomSheet: their future completes once the content is gone, so you can dispose what it used right after
 - \[#114\] appBarListenable on openPlatformSheet and openPlatformFullscreenDialog, for a bar that follows state kept outside them
-- \[#114\] PlatformRequiredInput, for PlatformBarAction.requiredInput: iOS holds the action until its input is in, Android keeps it on and asks for the input on a tap
-- \[#119\] PlatformChoice.icon: a choice whose row leads with an icon on Material. iOS draws none, as its action sheets don't
+- \[#114\] PlatformRequiredInput, for PlatformBarAction.requiredInput: iOS holds the action until its input is in, Android asks for it on a tap
+- \[#119\] PlatformChoice.icon: a choice with an icon on Material. iOS action sheets have none
 - \[#119\] MenuPickerItem.icon and PlatformMenuAction.icon, any widget, drawn on both looks
 - \[#123\] PlatformActionTile: a row that acts on what's shown, like Delete Contact. A delete or discard is red, and can ask first
 - \[#123\] PlatformBottomActions: 1 or 2 buttons that stay at the bottom of a sheet or page, like Continue and Not Now
 - \[#125\] CupertinoFormSectionData.cardColor, the colour of a form section's card on iOS
+- \[#126\] PlatformLoadingIndicator: a spinner for waits of up to 5 seconds, which a quick load doesn't flash
 
 ### Changed
 - Bumps material\_ui to 1.14.0
-- \[#111\] On Android, PlatformFormSection's rows move on M3's standard springs: they fade ahead of growing or shrinking, and settle sooner
+- \[#111\] On Android, PlatformFormSection's rows move on M3's standard springs, and settle sooner
 - \[#123\] On Android, a busy PlatformBarAction.debounced shows M3's loading indicator, not a circle
 
 ### Deprecated
 - \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
 - \[#119\] MenuPickerItem.iconData and PlatformMenuAction.iconData. Use their icon, which takes any widget
-- \[#125\] CupertinoFormSectionData.backgroundColor. The page shows around the card now, so colour that with PlatformScaffold.backgroundColor
+- \[#125\] CupertinoFormSectionData.backgroundColor. Colour the page with PlatformScaffold.backgroundColor, since it shows there now
+- \[#126\] Leaving out PlatformTextField.label, or semanticsLabel on PlatformProgressIndicator and PlatformProgressBar. Pass null to those 2 if the page already says what's loading
 
 ### Fixed
 - \[#121\] A delete or discard stays red over an app theme's own colours, and a filled one's label is white on iOS
