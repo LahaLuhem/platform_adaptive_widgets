@@ -3,7 +3,8 @@
 
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton, CupertinoTextField;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoButton, CupertinoIcons, CupertinoTextField, CupertinoTheme, CupertinoThemeData;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,9 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import '../../support/support.dart';
 
 const _buttonLabel = 'Show';
+const _prefixIconData = CupertinoIcons.lock;
+const _buttonIconData = CupertinoIcons.eye;
+const _appIconColour = Color(0xFFFF8800);
 const _platformButton = PlatformButton(emphasis: .low, onPressed: noop, child: Text(_buttonLabel));
 
 /// What sits in a field and can be disabled by itself too.
@@ -43,6 +47,33 @@ Future<void> _pumpFieldWith(WidgetTester tester, Widget suffixWidget, {required 
         ],
       ),
     );
+
+Future<void> _pumpFieldWithIcons(
+  WidgetTester tester, {
+  required bool isEnabled,
+  Brightness brightness = .light,
+}) => pumpPlatformWidget(
+  tester,
+  CupertinoTheme(
+    data: CupertinoThemeData(brightness: brightness),
+    child: PlatformScaffold(
+      body: IconTheme(
+        data: const IconThemeData(color: _appIconColour),
+        child: PlatformTextField(
+          label: 'Password',
+          isEnabled: isEnabled,
+          prefix: const Icon(_prefixIconData),
+          suffix: const PlatformButton.iconOnly(
+            emphasis: .low,
+            label: _buttonLabel,
+            onPressed: noop,
+            icon: Icon(_buttonIconData),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
 
 /// Tabs once past [fieldWidget], then presses whatever has the focus.
 Future<void> _checkTabSkips(WidgetTester tester, Widget fieldWidget) async {
@@ -159,7 +190,29 @@ void main() {
         },
       );
 
-  // Material says it by itself, off the same null callbacks that draw it.
+  // material_ui's decoration does it on Android.
+  Bdd(feature)
+      .scenario('greys its icons like its buttons')
+      .runOutlineWidgets(
+        examples: {for (final brightness in Brightness.values) brightness.name: brightness},
+        outline: (tester, brightness) async {
+          await _pumpFieldWithIcons(tester, isEnabled: false, brightness: brightness);
+
+          check(iconArgb(tester, _prefixIconData)).equals(iconArgb(tester, _buttonIconData));
+        },
+        variant: iosOnly,
+      );
+
+  Bdd(feature)
+      .scenario("gives its icons the app's colour back once enabled")
+      .runWidgets((tester) async {
+        await _pumpFieldWithIcons(tester, isEnabled: false);
+        await _pumpFieldWithIcons(tester, isEnabled: true);
+
+        check(iconArgb(tester, _prefixIconData)).equals(_appIconColour.toARGB32());
+      }, variant: iosOnly);
+
+  // Material's say it by themselves.
   Bdd(feature).scenario('tells screen readers its buttons are disabled').runWidgets((tester) async {
     final semanticsHandle = tester.ensureSemantics();
     await _pumpFieldWith(tester, _platformButton, isEnabled: false);

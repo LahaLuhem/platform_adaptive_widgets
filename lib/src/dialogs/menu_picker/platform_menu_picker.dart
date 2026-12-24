@@ -64,7 +64,7 @@ class const PlatformMenuPicker<T extends Object>({
   /// `null`, or a value missing from [items], shows nothing picked.
   final T? currentValue,
 
-  /// `false` shows the picker disabled, as an empty [items] does.
+  /// `false` shows the picker disabled, as an empty [items] or a disabled text field around it does.
   final bool isEnabled = true,
 
   /// Sits before the label, or becomes the whole thing under an `.iconButton` variant.
