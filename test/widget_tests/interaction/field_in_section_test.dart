@@ -29,6 +29,7 @@ void main() {
           },
           'plain text field on its own': (
             field: const PlatformTextField(
+              label: 'Email',
               cupertinoTextFieldData: CupertinoTextFieldData(style: .plain),
             ),
             isInSection: false,

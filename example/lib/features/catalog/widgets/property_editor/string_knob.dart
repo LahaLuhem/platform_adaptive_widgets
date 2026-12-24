@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-/// A [PlatformTextField] knob. Seeds from [value] once then owns the controller, so later changes to
-/// [value] don't reach it. Nothing else edits this string.
+/// A [PlatformTextField] knob. It reads [value] once, so later changes don't reach it.
 class const StringKnob({
   required final String label,
   required final String value,
@@ -29,12 +28,10 @@ class _StringKnobState() extends State<StringKnob> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: .stretch,
-    spacing: 4,
-    children: [
-      Text(widget.label),
-      PlatformTextField(controller: _controller, onChanged: widget.onChanged),
-    ],
+  Widget build(BuildContext context) => PlatformTextField(
+    controller: _controller,
+    label: widget.label,
+    labelPosition: .outside,
+    onChanged: widget.onChanged,
   );
 }

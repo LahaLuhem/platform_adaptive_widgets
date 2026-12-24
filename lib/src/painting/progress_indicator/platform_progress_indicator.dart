@@ -28,8 +28,11 @@ class const PlatformProgressIndicator({
   final Color? color,
 
   /// What's loading, like "Loading inbox"
-  /// ([M3 accessibility](https://m3.material.io/components/progress-indicators/accessibility)).
-  final String? semanticsLabel,
+  /// ([M3 accessibility](https://m3.material.io/components/progress-indicators/accessibility)). Null only when
+  /// the page already says it, as a screen reader then skips the spinner. Required from the next major.
+  // The analyzer's check misses primary constructors.
+  // ignore: invalid_deprecated_optional_annotation
+  @Deprecated.optional() final String? semanticsLabel,
 
   /// Material-branch overrides, plus the knobs Cupertino has no answer for.
   final MaterialProgressIndicatorData materialProgressIndicatorData =

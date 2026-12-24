@@ -29,7 +29,7 @@ class _Surfaces extends StatelessWidget {
       ),
       // A glyph, and below, `undo`, whose Cupertino arm is a copy rather than the catalog's icon.
       Icon(PlatformGlyphs.chevronForward),
-      const PlatformProgressBar(value: 0.3),
+      const PlatformProgressBar(value: 0.3, semanticsLabel: 'progress bar'),
       PlatformMenuPicker<int>(
         items: Iterable<int>.generate(kCupertinoMenuPickerLargeItemCountThreshold + 1).toSet(),
         onSelected: (_) {},
@@ -49,7 +49,7 @@ class _Surfaces extends StatelessWidget {
         header: 'multi select',
       ),
       // Menu hand-overs: functions in a default that build upstream widgets, one in a Material record.
-      const PlatformTextField(),
+      const PlatformTextField(label: 'text field'),
       PlatformSearchBar(onChanged: (_) {}),
       // The delete reaches the confirm's own top-level switch.
       PlatformActionsMenu(

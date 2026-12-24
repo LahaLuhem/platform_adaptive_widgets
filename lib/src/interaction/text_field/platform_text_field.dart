@@ -58,7 +58,9 @@ class const PlatformTextField({
 
   /// Names the field. In it, Material floats it and Cupertino shows it as the placeholder unless there's
   /// a [hintText]. Screen readers read it wherever [labelPosition] puts it. Required from the next major.
-  final String? label,
+  // The analyzer's check misses primary constructors.
+  // ignore: invalid_deprecated_optional_annotation
+  @Deprecated.optional() final String? label,
 
   /// Where [label] sits: in the field, or outside it with only [hintText] inside. Outside takes a
   /// [label], and Cupertino can't put one outside a field that [expands], which sits in no form row.

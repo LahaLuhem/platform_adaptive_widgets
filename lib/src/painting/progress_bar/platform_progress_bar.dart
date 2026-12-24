@@ -37,8 +37,11 @@ class const PlatformProgressBar({
   final double? height,
 
   /// What's loading, like "Loading inbox"
-  /// ([M3 accessibility](https://m3.material.io/components/progress-indicators/accessibility)).
-  final String? semanticsLabel,
+  /// ([M3 accessibility](https://m3.material.io/components/progress-indicators/accessibility)). Null only when
+  /// the page already says it. Required from the next major.
+  // The analyzer's check misses primary constructors.
+  // ignore: invalid_deprecated_optional_annotation
+  @Deprecated.optional() final String? semanticsLabel,
 
   /// Read out instead of the percent, like "3 of 10 files".
   final String? semanticsValue,
@@ -76,8 +79,8 @@ class const PlatformProgressBar({
   @protected
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) => Semantics(
-    // cupertino_ui's bar has no semantics of its own. Flutter wants the role's 0 to 100 range, but
-    // Cupertino doesn't read it out, so the percent goes into the value too.
+    // cupertino_ui's bar sets none of these. The role needs its range, but iOS doesn't read that out,
+    // so the percent goes in the value too.
     label: semanticsLabel,
     value: semanticsValue ?? '${(value * 100).round()}%',
     minValue: '0',

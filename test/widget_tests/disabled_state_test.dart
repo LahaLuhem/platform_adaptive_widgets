@@ -170,7 +170,7 @@ final _paths = <String, _Path>{
   'text field': _Path(
     owner: 'PlatformTextField',
     screen: ({required isEnabled, onUse = noop}) =>
-        _InBody(PlatformTextField(hintText: _label, onTap: onUse, isEnabled: isEnabled)),
+        _InBody(PlatformTextField(label: _label, onTap: onUse, isEnabled: isEnabled)),
     target: (data) => data.flagsCollection.isTextField,
   ),
   'text form field': _Path(
