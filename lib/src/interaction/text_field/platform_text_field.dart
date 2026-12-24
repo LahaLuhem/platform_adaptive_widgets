@@ -452,9 +452,8 @@ class const PlatformTextField({
       spellCheckConfiguration: spellCheckConfiguration,
       magnifierConfiguration: magnifierConfiguration,
       // In a section its row draws the field.
-      decoration: isInSection || cupertinoTextFieldData.style != .bordered
-          ? null
-          : kDefaultCupertinoTextFieldDecoration,
+      decoration:
+          (isInSection ? CupertinoTextFieldStyle.plain : cupertinoTextFieldData.style).decoration,
       clearButtonMode: cupertinoTextFieldData.clearButtonMode,
       clearButtonSemanticLabel: cupertinoTextFieldData.clearButtonSemanticLabel,
       crossAxisAlignment: cupertinoTextFieldData.crossAxisAlignment,

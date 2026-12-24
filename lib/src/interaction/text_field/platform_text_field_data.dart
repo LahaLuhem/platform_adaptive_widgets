@@ -11,6 +11,7 @@ library;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoColors, CupertinoDynamicColor, OverlayVisibilityMode;
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show InputCounterWidgetBuilder, InputDecoration;
 
@@ -43,16 +44,16 @@ const kDefaultCupertinoTextFieldDecoration = BoxDecoration(
   borderRadius: BorderRadius.all(Radius.circular(5)),
 );
 
-/// Default value for [CupertinoTextFieldData.clearButtonMode]. Matches upstream `CupertinoTextField.clearButtonMode`.
+/// Default value for [CupertinoTextFieldData.clearButtonMode]. Matches upstream.
 const kDefaultCupertinoTextFieldClearButtonMode = OverlayVisibilityMode.never;
 
-/// Default value for [CupertinoTextFieldData.crossAxisAlignment]. Matches upstream `CupertinoTextField.crossAxisAlignment`.
+/// Default value for [CupertinoTextFieldData.crossAxisAlignment]. Matches upstream.
 const kDefaultCupertinoTextFieldCrossAxisAlignment = CrossAxisAlignment.center;
 
-/// Default value for [CupertinoTextFieldData.padding]. Matches upstream `CupertinoTextField.padding`.
+/// Default value for [CupertinoTextFieldData.padding]. Matches upstream.
 const kDefaultCupertinoTextFieldPadding = EdgeInsets.all(7);
 
-/// Default value for [CupertinoTextFieldData.placeholderStyle]. Matches upstream `CupertinoTextField.placeholderStyle`.
+/// Default value for [CupertinoTextFieldData.placeholderStyle]. Matches upstream.
 const kDefaultCupertinoTextFieldPlaceholderStyle = TextStyle(
   fontWeight: FontWeight.w400,
   color: CupertinoColors.placeholderText,
@@ -66,12 +67,19 @@ const kDefaultCupertinoTextFieldSuffixMode = OverlayVisibilityMode.always;
 
 /// A Cupertino text field's look outside a [PlatformFormSection], from SwiftUI's own text field styles.
 /// Inside one, the section's row wins.
-enum CupertinoTextFieldStyle() {
+enum CupertinoTextFieldStyle({
+  /// Forwards to [CupertinoTextField.decoration].
+  @internal required final BoxDecoration decoration,
+}) {
   /// A rounded border, SwiftUI's `bordered`.
-  bordered,
+  bordered(decoration: kDefaultCupertinoTextFieldDecoration),
 
   /// No border, SwiftUI's `plain`.
-  plain,
+  plain(
+    // Not null, which cupertino_ui paints grey while the field is disabled
+    // (https://github.com/flutter/flutter/issues/199342).
+    decoration: BoxDecoration(),
+  ),
 }
 
 /// Material-side settings for [PlatformTextField]. Its look comes from the app's

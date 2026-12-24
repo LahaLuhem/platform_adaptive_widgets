@@ -364,8 +364,8 @@ class const PlatformTextFormField({
       contextMenuBuilder: contextMenuBuilder,
       spellCheckConfiguration: spellCheckConfiguration,
       placeholder: isLabelOutside ? hintText : hintText ?? label,
-      // Outside a section, SwiftUI's plain bordered field.
-      decoration: isInSection ? null : kDefaultCupertinoTextFieldDecoration,
+      decoration: (isInSection ? CupertinoTextFieldStyle.plain : CupertinoTextFieldStyle.bordered)
+          .decoration,
       padding: isInSection ? null : .zero,
       keyboardAppearance: cupertinoTextFormFieldData.keyboardAppearance,
       placeholderStyle: cupertinoTextFormFieldData.placeholderStyle,
