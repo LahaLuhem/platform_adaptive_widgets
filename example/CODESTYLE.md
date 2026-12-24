@@ -207,7 +207,7 @@ children, padding wrappers, or string tricks.
 Column(
   crossAxisAlignment: .start,
   spacing: 8,
-  children: [Text(...), PlatformProgressIndicator(), _Detail(...)],
+  children: [Text(...), PlatformProgressIndicator(...), _Detail(...)],
 )
 
 // Over:
@@ -216,7 +216,7 @@ Column(
   children: [
     Text(...),
     const Gap(8),
-    PlatformProgressIndicator(),
+    PlatformProgressIndicator(...),
     const Gap(8),
     _Detail(...),
   ],

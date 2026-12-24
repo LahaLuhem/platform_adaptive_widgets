@@ -23,7 +23,7 @@ class _PlatformTextFieldSnippetState() extends State<PlatformTextFieldSnippet> {
       // #region platform_text_field
       PlatformTextField(
         controller: _controller,
-        hintText: 'Search',
+        label: 'Search',
         prefix: Icon(PlatformIcons.search),
         onSubmitted: _runSearch,
       );

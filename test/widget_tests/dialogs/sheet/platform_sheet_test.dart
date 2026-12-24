@@ -26,7 +26,7 @@ const _lowField = SizedBox(
   height: 600,
   child: Align(
     alignment: .bottomCenter,
-    child: PlatformTextField(key: _fieldKey),
+    child: PlatformTextField(key: _fieldKey, label: 'Name'),
   ),
 );
 

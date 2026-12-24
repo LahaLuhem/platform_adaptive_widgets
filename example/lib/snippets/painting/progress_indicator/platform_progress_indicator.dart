@@ -9,6 +9,6 @@ class const PlatformProgressIndicatorSnippet({super.key}) extends StatelessWidge
   @override
   Widget build(BuildContext context) =>
       // #region platform_progress_indicator
-      const PlatformProgressIndicator(color: Colors.blue);
+      const PlatformProgressIndicator(color: Colors.blue, semanticsLabel: 'Syncing inbox');
   // #endregion
 }

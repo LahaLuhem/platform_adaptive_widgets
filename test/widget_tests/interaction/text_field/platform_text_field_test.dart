@@ -8,6 +8,7 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
 
+const _label = 'Email';
 const _message = 'Already taken';
 const _box = BoxDecoration(border: Border.fromBorderSide(BorderSide()));
 
@@ -51,12 +52,13 @@ void main() {
   Bdd(feature)
       .scenario('draws the same with or without a deprecated decoration')
       .runWidgets((tester) async {
-        await pumpInPlatformScaffold(tester, const PlatformTextField());
+        await pumpInPlatformScaffold(tester, const PlatformTextField(label: _label));
         final plain = _drawnBox(tester);
 
         await pumpInPlatformScaffold(
           tester,
           const PlatformTextField(
+            label: _label,
             materialTextFieldData: MaterialTextFieldData(decoration: InputDecoration(filled: true)),
             cupertinoTextFieldData: CupertinoTextFieldData(decoration: _box),
           ),
@@ -68,7 +70,10 @@ void main() {
   Bdd(feature)
       .scenario("shows an invalid validity's message under the field")
       .runWidgets((tester) async {
-        await pumpInPlatformScaffold(tester, const PlatformTextField(validity: .invalid(_message)));
+        await pumpInPlatformScaffold(
+          tester,
+          const PlatformTextField(label: _label, validity: .invalid(_message)),
+        );
 
         check(tester.getRect(find.text(_message)).top)
             .isGreaterOrEqual(tester.getRect(find.byType(EditableText)).bottom);
@@ -77,7 +82,7 @@ void main() {
   Bdd(feature).scenario('shows no error while disabled').runWidgets((tester) async {
     await pumpInPlatformScaffold(
       tester,
-      const PlatformTextField(validity: .invalid(_message), isEnabled: false),
+      const PlatformTextField(label: _label, validity: .invalid(_message), isEnabled: false),
     );
     await pumpTransition(tester);
 
@@ -85,10 +90,13 @@ void main() {
   });
 
   Bdd(feature).scenario("keeps what's typed when a validity arrives").runWidgets((tester) async {
-    await pumpInPlatformScaffold(tester, const PlatformTextField());
+    await pumpInPlatformScaffold(tester, const PlatformTextField(label: _label));
     await tester.enterText(find.byType(EditableText), 'ada');
 
-    await pumpInPlatformScaffold(tester, const PlatformTextField(validity: .invalid(_message)));
+    await pumpInPlatformScaffold(
+      tester,
+      const PlatformTextField(label: _label, validity: .invalid(_message)),
+    );
 
     check(tester.widget<EditableText>(find.byType(EditableText)).controller.text).equals('ada');
   }, variant: iosOnly);
@@ -100,36 +108,40 @@ void main() {
           ..._recordAndFlat(
             'smart dashes',
             record: const PlatformTextField(
+              label: _label,
               cupertinoTextFieldData: CupertinoTextFieldData(smartDashesType: .disabled),
             ),
-            flat: const PlatformTextField(smartDashesType: .disabled),
+            flat: const PlatformTextField(label: _label, smartDashesType: .disabled),
             read: (built) => built.smartDashesType,
             expected: SmartDashesType.disabled,
           ),
           ..._recordAndFlat(
             'smart quotes',
             record: const PlatformTextField(
+              label: _label,
               cupertinoTextFieldData: CupertinoTextFieldData(smartQuotesType: .disabled),
             ),
-            flat: const PlatformTextField(smartQuotesType: .disabled),
+            flat: const PlatformTextField(label: _label, smartQuotesType: .disabled),
             read: (built) => built.smartQuotesType,
             expected: SmartQuotesType.disabled,
           ),
           ..._recordAndFlat(
             'keyboard appearance',
             record: const PlatformTextField(
+              label: _label,
               cupertinoTextFieldData: CupertinoTextFieldData(keyboardAppearance: .dark),
             ),
-            flat: const PlatformTextField(keyboardAppearance: .dark),
+            flat: const PlatformTextField(label: _label, keyboardAppearance: .dark),
             read: (built) => built.keyboardAppearance,
             expected: Brightness.dark,
           ),
           ..._recordAndFlat(
             'inline prediction',
             record: const PlatformTextField(
+              label: _label,
               cupertinoTextFieldData: CupertinoTextFieldData(enableInlinePrediction: true),
             ),
-            flat: const PlatformTextField(enableInlinePrediction: true),
+            flat: const PlatformTextField(label: _label, enableInlinePrediction: true),
             read: (built) => built.enableInlinePrediction,
             expected: true,
           ),
@@ -145,18 +157,20 @@ void main() {
           ..._recordAndFlat(
             'suggestions',
             record: const PlatformTextField(
+              label: _label,
               materialTextFieldData: MaterialTextFieldData(enableSuggestions: false),
             ),
-            flat: const PlatformTextField(enableSuggestions: false),
+            flat: const PlatformTextField(label: _label, enableSuggestions: false),
             read: (built) => built.enableSuggestions,
             expected: false,
           ),
           ..._recordAndFlat(
             'personalised learning',
             record: const PlatformTextField(
+              label: _label,
               materialTextFieldData: MaterialTextFieldData(enableIMEPersonalizedLearning: false),
             ),
-            flat: const PlatformTextField(enableIMEPersonalizedLearning: false),
+            flat: const PlatformTextField(label: _label, enableIMEPersonalizedLearning: false),
             read: (built) => built.enableIMEPersonalizedLearning,
             expected: false,
           ),

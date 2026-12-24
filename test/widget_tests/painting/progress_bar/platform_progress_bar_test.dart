@@ -31,16 +31,16 @@ void main() {
   final feature = BddFeature('PlatformProgressBar');
 
   Bdd(feature).scenario('shows how far along known progress is').runWidgets((tester) async {
-    await _pump(tester, const PlatformProgressBar(value: 0.3));
+    await _pump(tester, const PlatformProgressBar(value: 0.3, semanticsLabel: _label));
     final atThird = (await pixelsOf(tester, find.byKey(_barKey))).rgba;
-    await _pump(tester, const PlatformProgressBar(value: 0.6));
+    await _pump(tester, const PlatformProgressBar(value: 0.6, semanticsLabel: _label));
     final atTwoThirds = (await pixelsOf(tester, find.byKey(_barKey))).rgba;
 
     check(listEquals(atThird, atTwoThirds)).isFalse;
   });
 
   Bdd(feature).scenario('draws the bar as thick as asked').runWidgets((tester) async {
-    await _pump(tester, const PlatformProgressBar(value: 0.3, height: 9));
+    await _pump(tester, const PlatformProgressBar(value: 0.3, height: 9, semanticsLabel: _label));
 
     check(tester.getSize(find.byKey(_barKey)).height).equals(9);
   });
@@ -50,9 +50,9 @@ void main() {
       .scenario('tells screen readers how far along known progress is')
       .runWidgets((tester) async {
         final semantics = tester.ensureSemantics();
-        await _pump(tester, const PlatformProgressBar(value: 0.3));
+        await _pump(tester, const PlatformProgressBar(value: 0.3, semanticsLabel: _label));
         final atThird = _spokenValue();
-        await _pump(tester, const PlatformProgressBar(value: 0.6));
+        await _pump(tester, const PlatformProgressBar(value: 0.6, semanticsLabel: _label));
         final atTwoThirds = _spokenValue();
         semantics.dispose();
 
@@ -74,7 +74,9 @@ void main() {
       .runOutlineWidgets<double>(
         examples: {'above 1': 1.2, 'below 0': -0.1},
         outline: (tester, value) async {
-          check(() => PlatformProgressBar(value: value)).throws<AssertionError>();
+          check(() => PlatformProgressBar(value: value, semanticsLabel: _label))
+              .throws<AssertionError>();
         },
+        variant: androidOnly,
       );
 }

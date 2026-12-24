@@ -208,6 +208,8 @@ void main() {
   Bdd(feature)
       .scenario("asserts a label outside a PlatformTextField that's given none")
       .runWidgets((tester) async {
+        // Leaving it out is what's tested.
+        // ignore: deprecated_optional
         check(() => PlatformTextField(labelPosition: .outside)).throws<AssertionError>();
       }, variant: androidOnly);
 
