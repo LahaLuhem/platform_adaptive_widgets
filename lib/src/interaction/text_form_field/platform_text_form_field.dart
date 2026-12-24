@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_outside_label.dart';
+import '/src/interaction/internal/enabled_scope.dart';
 import '/src/interaction/internal/error_state_builder.dart';
 import '/src/interaction/internal/field_decoration.dart';
 import '/src/interaction/internal/form_section_scope.dart';
@@ -297,14 +298,17 @@ class const PlatformTextFormField({
         undoController: materialTextFormFieldData.undoController,
       ),
     );
-    final labelled = !isLabelOutside
+    final labelledTextFormField = !isLabelOutside
         ? materialTextFormField
         : MaterialOutsideLabel(label: label, isEnabled: isEnabled, field: materialTextFormField);
 
-    // Rows pad themselves in a section, as Android's own list rows do.
-    return !FormSectionScope.contains(context)
-        ? labelled
-        : Padding(padding: kFormSectionInset, child: labelled);
+    return EnabledScope(
+      isEnabled: isEnabled,
+      // Rows pad themselves in a section, as Android's own list rows do.
+      child: !FormSectionScope.contains(context)
+          ? labelledTextFormField
+          : Padding(padding: kFormSectionInset, child: labelledTextFormField),
+    );
   }
 
   @override
@@ -314,7 +318,7 @@ class const PlatformTextFormField({
     final isInSection = FormSectionScope.contains(context);
     final isLabelOutside = labelPosition == .outside;
 
-    final row = CupertinoTextFormFieldRow(
+    final cupertinoTextFormFieldRow = CupertinoTextFormFieldRow(
       key: widgetKey,
       prefix: isLabelOutside ? CupertinoOutsideLabel(label: label, isInSection: isInSection) : null,
       controller: controller,
@@ -378,7 +382,9 @@ class const PlatformTextFormField({
       // (https://github.com/flutter/flutter/issues/198330).
       label: label,
       // Off a section the row would stretch to fill bounded space.
-      child: isInSection ? row : Column(mainAxisSize: .min, children: [row]),
+      child: isInSection
+          ? cupertinoTextFormFieldRow
+          : Column(mainAxisSize: .min, children: [cupertinoTextFormFieldRow]),
     );
   }
 }

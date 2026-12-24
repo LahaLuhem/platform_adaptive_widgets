@@ -22,6 +22,7 @@ import '/src/dialogs/menu_picker/platform_menu_picker_data.dart';
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_checkmark_row.dart';
 import '/src/interaction/internal/disabled_semantics.dart';
+import '/src/interaction/internal/enabled_scope.dart';
 
 /// Cupertino shows a menu up to this many items, and a wheel past it. The number is ours, not Apple's.
 /// A wheel shows about 5 rows
@@ -105,7 +106,7 @@ class const PlatformMenuPicker<T extends Object>({
       key: widgetKey,
       menuPickerItems: pickerSnapshot.menuPickerItems,
       selectedIndex: pickerSnapshot.selectedIndex,
-      isEnabled: _canOpen,
+      isEnabled: _canOpen(context),
       leadingIcon: leadingIcon,
       labelText: labelText,
       onPicked: pickerSnapshot.onPicked,
@@ -119,7 +120,7 @@ class const PlatformMenuPicker<T extends Object>({
   Widget buildCupertino(BuildContext context) => _CupertinoMenuPicker(
     key: widgetKey,
     pickerSnapshot: _pickerSnapshot(),
-    isEnabled: _canOpen,
+    isEnabled: _canOpen(context),
     useIconButton: cupertinoMenuPickerData.useIconButtonVariant,
     leadingIcon: leadingIcon,
     labelText: labelText,
@@ -142,7 +143,7 @@ class const PlatformMenuPicker<T extends Object>({
   void _onPicked(int rowIndex) => onSelected?.call(items.elementAt(rowIndex));
 
   // An empty set shows as disabled on both, instead of opening on nothing.
-  bool get _canOpen => isEnabled && items.isNotEmpty;
+  bool _canOpen(BuildContext context) => isEnabled && items.isNotEmpty && EnabledScope.of(context);
 }
 
 /// Owns the field's text, since [DropdownMenu] keeps an old label when the value goes null, leaves the
