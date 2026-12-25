@@ -361,8 +361,10 @@ Future<List<SemanticsData>> _disabledTargets(WidgetTester tester, _Path path) as
   return targets;
 }
 
-SemanticsNode _targetNodeOf(_Path path) =>
-    find.semantics.byPredicate((node) => path.target(node.getSemanticsData())).evaluate().single;
+SemanticsNode _targetNodeOf(_Path path) => find.semantics
+    .byPredicate((node) => !node.isMergedIntoParent && path.target(node.getSemanticsData()))
+    .evaluate()
+    .single;
 
 /// Turns [path] on or off in the same tree, unlike [_pump].
 Future<SemanticsNode> _turn(WidgetTester tester, _Path path, {required bool isEnabled}) async {
