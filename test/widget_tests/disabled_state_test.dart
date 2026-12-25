@@ -299,7 +299,7 @@ final _longMenuPicker = _Path(
 const _noLookOnIos = {'row', 'multi-select list', 'single-select list', 'search bar'};
 
 // A disabled slider has nothing to read until https://github.com/flutter/packages/pull/13615 is out.
-const _losesPlaceOnIos = {'row', 'slider'};
+const _losesPlaceOnIos = {'slider'};
 
 // iOS draws these through the same button as their plain twin.
 final _twinsOnIos = {
