@@ -285,4 +285,23 @@ void main() {
           semantics.dispose();
         },
       );
+
+  // Material reads the 2 apart.
+  Bdd(feature)
+      .scenario("reads an app's own hint along with the button it's on")
+      .runWidgets((tester) async {
+        const hint = 'Saves the draft';
+        final semantics = tester.ensureSemantics();
+        await pumpInPlatformScaffold(tester, Semantics(hint: hint, child: const _Button(.high)));
+
+        final buttonSemanticsData = buttonsNamed(_label).evaluate().single.getSemanticsData();
+        semantics.dispose();
+
+        check(
+          because:
+              'If upstream says "enabled" itself now (https://github.com/flutter/flutter/issues/195514), '
+              'drop DisabledSemantics around the button.',
+          buttonSemanticsData.hint,
+        ).equals(hint);
+      }, variant: iosOnly);
 }

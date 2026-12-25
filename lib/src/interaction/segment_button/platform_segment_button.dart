@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show ButtonSegment, SegmentedButton;
 
 import '/src/foundation/platform_widget_base.dart';
-import '/src/interaction/internal/disabled_semantics.dart';
 import '/src/interaction/segment_button/platform_segment_button_data.dart';
 
 const _kTooFewChoicesMessage =
@@ -19,10 +18,10 @@ const _kSelectedMissingMessage = 'Pass one of the choices as selectedChoice, or 
 ///
 /// Per-platform tuning lives in [materialSegmentButtonData] / [cupertinoSegmentButtonData]. See `APPENDIX.md#field-classification`.
 ///
-/// One selection at a time, deliberately. Material can do multi-select, Cupertino can't, and shipping
-/// that would mean the same widget behaving differently on the 2 platforms, which is the opposite of
-/// what this package is for. Hence [onSelectionChanged] taking a single `T?`, with Material's `Set<T>`
-/// collapsed on the way through. For multi-select everywhere, use [PlatformMultiSelectList].
+/// Picks 1 at a time, since Cupertino can't do more. For several, use [PlatformMultiSelectList].
+///
+/// Guidelines: [M3 segmented buttons](https://m3.material.io/components/segmented-buttons/guidelines),
+/// [HIG segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls#Best-practices).
 ///
 /// Example:
 /// {@example /example/lib/snippets/interaction/segment_button/platform_segment_button.dart#platform_segment_button}
@@ -92,8 +91,10 @@ class const PlatformSegmentButton<T extends Object>({
       key: widgetKey,
       children: {
         for (final choice in choices)
-          choice: DisabledSemantics(
-            isEnabled: !disabledChildren.contains(choice),
+          choice: Semantics(
+            // Not "enabled" too, which would split every segment once upstream says it
+            // (https://github.com/flutter/flutter/issues/195515).
+            enabled: !disabledChildren.contains(choice) ? null : false,
             child: segmentBuilder(choice),
           ),
       },

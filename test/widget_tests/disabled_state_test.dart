@@ -9,7 +9,7 @@ import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListTile, CupertinoSlider;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart' show SemanticsData;
+import 'package:flutter/semantics.dart' show SemanticsData, SemanticsNode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
@@ -278,8 +278,28 @@ final _segment = _Path(
   ),
 );
 
+// Kept out of _paths, since only its node differs from the short one's.
+final _longMenuPicker = _Path(
+  owner: 'PlatformMenuPicker',
+  screen: ({required isEnabled, onUse = noop}) => _InBody(
+    PlatformMenuPicker<String>(
+      // 1 too many for a menu.
+      items: {
+        _label,
+        for (var i = 0; i < kCupertinoMenuPickerSmallItemCountThreshold; i++) 'Item $i',
+      },
+      currentValue: _label,
+      onSelected: (_) => onUse(),
+      isEnabled: isEnabled,
+    ),
+  ),
+);
+
 // Each has its own row under 'until upstream' below.
 const _noLookOnIos = {'row', 'multi-select list', 'single-select list', 'search bar'};
+
+// A disabled slider has nothing to read until https://github.com/flutter/packages/pull/13615 is out.
+const _losesPlaceOnIos = {'row', 'slider'};
 
 // iOS draws these through the same button as their plain twin.
 final _twinsOnIos = {
@@ -339,6 +359,17 @@ Future<List<SemanticsData>> _disabledTargets(WidgetTester tester, _Path path) as
   semantics.dispose();
 
   return targets;
+}
+
+SemanticsNode _targetNodeOf(_Path path) =>
+    find.semantics.byPredicate((node) => path.target(node.getSemanticsData())).evaluate().single;
+
+/// Turns [path] on or off in the same tree, unlike [_pump].
+Future<SemanticsNode> _turn(WidgetTester tester, _Path path, {required bool isEnabled}) async {
+  await pumpPlatformWidget(tester, path.screen(isEnabled: isEnabled));
+  await pumpTransition(tester);
+
+  return _targetNodeOf(path);
 }
 
 Future<void> _looksDisabled(WidgetTester tester, _Path path) async =>
@@ -414,6 +445,34 @@ void main() {
         check(tester.state(find.byType(CupertinoSlider))).identicalTo(enabled);
       }, variant: iosOnly);
 
+  // VoiceOver jumps to the top of the page once its node is gone.
+  Bdd(disabledState)
+      .scenario('keeps a screen reader on a widget that turns off and back on')
+      .runOutlineWidgets<_Path>(
+        examples: {
+          ..._where((name) => !_twinsOnIos.contains(name) && !_losesPlaceOnIos.contains(name)),
+          'menu picker, too long for a menu': _longMenuPicker,
+        },
+        outline: (tester, path) async {
+          final semantics = tester.ensureSemantics();
+          await _pump(tester, path, isEnabled: true);
+          final enabledSemanticsNode = _targetNodeOf(path);
+
+          final disabledSemanticsNode = await _turn(tester, path, isEnabled: false);
+          final disabledSemanticsData = disabledSemanticsNode.getSemanticsData();
+          final reenabledSemanticsNode = await _turn(tester, path, isEnabled: true);
+          semantics.dispose();
+
+          check(
+            because: 'it did turn off',
+            disabledSemanticsData.flagsCollection.isEnabled,
+          ).equals(.isFalse);
+          check(because: 'turned off', disabledSemanticsNode).identicalTo(enabledSemanticsNode);
+          check(because: 'back on', reenabledSemanticsNode).identicalTo(enabledSemanticsNode);
+        },
+        variant: iosOnly,
+      );
+
   test('covers every public class with a field that disables something', () {
     final owners = parsedLibSrc
         .expand(
@@ -475,7 +534,7 @@ void main() {
         check(
           because:
               'Upstream drops it now (https://github.com/flutter/flutter/issues/195515). Move the '
-              'segment into "tells screen readers it is disabled".',
+              'segment into "tells screen readers it is disabled", and drop our Semantics in it.',
           segment.hasAction(.tap),
         ).isTrue;
       }, variant: iosOnly);
@@ -487,8 +546,8 @@ void main() {
 
         check(
           because:
-              'Upstream keeps it now (https://github.com/flutter/packages/pull/12710). Drop this '
-              'check.',
+              'Upstream keeps it now (https://github.com/flutter/packages/pull/13615). Drop this check, '
+              'the slider in `_losesPlaceOnIos` and the DisabledSemantics around it.',
           slider.value,
         ).isEmpty;
       }, variant: iosOnly);

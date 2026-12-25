@@ -409,11 +409,10 @@ void main() {
         await _pump(tester, PlatformAppBar(primaryAction: _debounced(SlowWork(), _textKind)));
         SemanticsData publishSemantics() =>
             buttonsNamed(_publish).evaluate().single.getSemanticsData();
-        // An enabled Cupertino button reports no state, so only "disabled" means anything.
         check(
           because: 'before the tap',
           publishSemantics().flagsCollection.isEnabled,
-        ).not(.it()..equals(.isFalse));
+        ).equals(.isTrue);
 
         await tapUntilBusy(tester, _buttonOf(_textKind.content));
 
@@ -423,6 +422,27 @@ void main() {
           ..has('tap', (data) => data.hasAction(.tap)).isFalse;
         semantics.dispose();
       });
+
+  Bdd(debouncedAction)
+      .scenario('keeps a screen reader on it while its work runs, and after')
+      .runWidgets((tester) async {
+        final semantics = tester.ensureSemantics();
+        final work = SlowWork();
+        await _pump(tester, PlatformAppBar(primaryAction: _debounced(work, _textKind)));
+        final idleSemanticsNode = buttonsNamed(_publish).evaluate().single;
+
+        await tapUntilBusy(tester, _buttonOf(_textKind.content));
+        final busySemanticsNode = buttonsNamed(_publish).evaluate().single;
+        check(because: 'the work shows', actionSpinner.evaluate()).isNotEmpty;
+        work.end();
+        await pumpTransition(tester);
+        final doneSemanticsNode = buttonsNamed(_publish).evaluate().single;
+        check(because: 'the work is over', actionSpinner.evaluate()).isEmpty;
+        semantics.dispose();
+
+        check(because: 'while it runs', busySemanticsNode).identicalTo(idleSemanticsNode);
+        check(because: 'after', doneSemanticsNode).identicalTo(idleSemanticsNode);
+      }, variant: iosOnly);
 
   Bdd(debouncedAction)
       .scenario('keeps the busy look on its own action when one lands before it')

@@ -1,26 +1,25 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Tells screen readers [child] is disabled, which cupertino_ui's
+/// Says whether [child] is enabled, which cupertino_ui's
 /// [button](https://github.com/flutter/flutter/issues/195514),
-/// [segments](https://github.com/flutter/flutter/issues/195515) and
-/// [slider](https://github.com/flutter/flutter/issues/196279) leave out, and drops the tap a disabled button
-/// still offers.
+/// [slider](https://github.com/flutter/flutter/issues/196279) and
+/// [row](https://github.com/flutter/flutter/issues/195327) leave out, and drops a disabled button's dead tap.
 ///
-/// Keep it in the tree while enabled too, so disabling doesn't rebuild [child] and lose its state.
+/// Wrap an enabled [child] too, or disabling it loses its state.
 @internal
 final class const DisabledSemantics({
   required final bool isEnabled,
   required final Widget child,
   super.key,
 }) extends StatelessWidget {
-  /// Wraps [child] in its disabled state for screen readers.
+  /// Wraps [child] for screen readers.
   this;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    // Null while enabled, so an enabled widget reads exactly as cupertino_ui builds it.
-    enabled: isEnabled ? null : false,
+    // Null would hand its node to another widget, and VoiceOver loses its place.
+    enabled: isEnabled,
     child: IgnorePointer(ignoring: !isEnabled, child: child),
   );
 }
