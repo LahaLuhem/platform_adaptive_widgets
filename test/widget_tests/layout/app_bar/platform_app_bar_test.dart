@@ -446,15 +446,58 @@ void main() {
 
   Bdd(debouncedAction)
       .scenario('keeps the busy look on its own action when one lands before it')
+      .runOutlineWidgets<bool>(
+        examples: {'in the actions': false, 'as the primary action': true},
+        outline: (tester, isPrimary) async {
+          final scanAction = _debounced(SlowWork(), _iconKind);
+          Future<void> pumpScanAfter(List<PlatformBarAction> actionsBefore) => _pump(
+            tester,
+            PlatformAppBar(
+              actions: [...actionsBefore, if (!isPrimary) scanAction],
+              primaryAction: !isPrimary ? null : scanAction,
+            ),
+          );
+          await pumpScanAfter(const []);
+          await tapUntilBusy(tester, _buttonOf(_iconKind.content));
+
+          await pumpScanAfter(const [_shareAction]);
+
+          check(
+            find.descendant(of: _buttonOf(_iconKind.content), matching: actionSpinner).evaluate(),
+          ).length.equals(1);
+        },
+      );
+
+  Bdd(debouncedAction)
+      .scenario('takes its spinner with it when the bar swaps its actions')
       .runWidgets((tester) async {
-        final scanAction = _debounced(SlowWork(), _iconKind);
-        await _pump(tester, PlatformAppBar(actions: [scanAction]));
+        await _pump(tester, PlatformAppBar(actions: [_debounced(SlowWork(), _iconKind)]));
         await tapUntilBusy(tester, _buttonOf(_iconKind.content));
+        check(because: 'the work shows', actionSpinner.evaluate()).isNotEmpty;
 
-        await _pump(tester, PlatformAppBar(actions: [_shareAction, scanAction]));
+        await _pump(tester, PlatformAppBar(actions: [_debounced(SlowWork(), _textKind)]));
 
-        check(find.descendant(of: _buttonOf(_iconKind.content), matching: actionSpinner).evaluate())
-            .length
-            .equals(1);
+        check(because: 'the other never ran', actionSpinner.evaluate()).isEmpty;
+      });
+
+  Bdd(debouncedAction)
+      .scenario('stays busy as the primary action when its label changes while its work runs')
+      .runWidgets((tester) async {
+        const busyLabel = 'Saving…';
+        final work = SlowWork();
+        Future<void> pumpActionLabelled(String label) => _pump(
+          tester,
+          PlatformAppBar(
+            primaryAction: .debounced(label: label, onPressed: work.run),
+          ),
+        );
+        await pumpActionLabelled(_save);
+        await tapUntilBusy(tester, _buttonOf(find.text(_save)));
+
+        await pumpActionLabelled(busyLabel);
+        check(because: 'the work still shows', actionSpinner.evaluate()).isNotEmpty;
+        await tester.tap(_buttonOf(find.text(busyLabel)), warnIfMissed: false);
+
+        check(because: 'a 2nd tap runs nothing', work.starts).equals(1);
       });
 }

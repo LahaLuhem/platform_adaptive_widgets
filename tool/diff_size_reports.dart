@@ -41,7 +41,8 @@ Map<String, int> _leafBytes(File report, String filter) {
   final leafBytes = <String, int>{};
   void walk(_Node node, String path) {
     if (node.children.isEmpty) {
-      if (node.bytes case final bytes? when path.toLowerCase().contains(filter)) {
+      final bytes = node.bytes;
+      if (bytes != null && path.toLowerCase().contains(filter)) {
         leafBytes.update(path, (sum) => sum + bytes, ifAbsent: () => bytes);
       }
 

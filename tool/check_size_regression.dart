@@ -227,9 +227,15 @@ List<_Symbol> _symbolsMentioning(String lookName, Set<String> packages, _Node no
       ];
 
 /// Every leaf under [node], at [path].
-List<_Symbol> _leaves(_Node node, String path) => node.children.isEmpty
-    ? [if (node.bytes case final bytes?) _Symbol(path, bytes)]
-    : [for (final child in node.children) ..._leaves(child, '$path/${child.name}')];
+List<_Symbol> _leaves(_Node node, String path) {
+  if (node.children.isNotEmpty) {
+    return [for (final child in node.children) ..._leaves(child, '$path/${child.name}')];
+  }
+
+  final bytes = node.bytes;
+
+  return [if (bytes != null) _Symbol(path, bytes)];
+}
 
 class _Symbol(final String path, final int bytes);
 

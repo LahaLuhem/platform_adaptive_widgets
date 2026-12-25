@@ -39,8 +39,8 @@ sealed class const PlatformBarAction._({
   /// - Longer, or not after a tap: [PlatformLoadingIndicator] says which.
   /// - Opening a screen or a sheet: [PlatformBarAction.new], since this would spin until it closes.
   ///
-  /// If the work throws, the action works again and the error goes uncaught. Each one in a bar needs its
-  /// own [label].
+  /// If the work throws, the action works again and the error goes uncaught. Each one in [PlatformAppBar.actions]
+  /// needs its own [label], which can't change while it runs. [PlatformAppBar.primaryAction]'s can.
   ///
   /// A [transitionBuilder], like [AnimatedSwitcher.defaultTransitionBuilder], animates the swap, unless the
   /// device asks for less motion. On Material, [ButtonStyle.iconSize] in your button theme resizes the

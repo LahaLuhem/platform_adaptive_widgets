@@ -30,6 +30,9 @@ import '/src/layout/internal/debounced_action.dart';
 import '/src/layout/internal/held_input.dart';
 import '/src/painting/internal/short_wait_spinner.dart';
 
+// Fixed, unlike _keyOf's, since its label can change while it runs.
+const _primaryActionKey = ValueKey(#primaryAction);
+
 /// `AppBar` on Material, `CupertinoNavigationBar` on Cupertino.
 ///
 /// [materialAppBarData] and [cupertinoNavigationBarData] tune one side, [backgroundColor] included,
@@ -85,55 +88,60 @@ class const PlatformAppBar({
   this;
 
   @override
-  PreferredSizeWidget materialBuilder(BuildContext context) => AppBar(
-    key: widgetKey,
-    leading:
-        materialAppBarData.leading ??
-        // AppBar swaps its back arrow for a close button only in a full-screen dialog.
-        (automaticallyImplyLeading && ModalRoute.of(context) is ModalBottomSheetRoute
-            ? const CloseButton()
-            : null),
-    title: title,
-    backgroundColor: materialAppBarData.backgroundColor ?? backgroundColor,
-    automaticallyImplyLeading: automaticallyImplyLeading,
-    bottom: bottom,
-    actions:
-        materialAppBarData.actions ??
-        [
-          for (final action in actions) _MaterialBarAction(action, key: _keyOf(action)),
-          if (primaryAction case final primary?) _MaterialBarAction(primary, key: _keyOf(primary)),
-        ],
-    automaticallyImplyActions: materialAppBarData.automaticallyImplyActions,
-    flexibleSpace: materialAppBarData.flexibleSpace,
-    elevation: materialAppBarData.elevation,
-    scrolledUnderElevation: materialAppBarData.scrolledUnderElevation,
-    notificationPredicate: materialAppBarData.notificationPredicate,
-    shadowColor: materialAppBarData.shadowColor,
-    surfaceTintColor: materialAppBarData.surfaceTintColor,
-    shape: materialAppBarData.shape,
-    foregroundColor: materialAppBarData.foregroundColor,
-    iconTheme: materialAppBarData.iconTheme,
-    actionsIconTheme: materialAppBarData.actionsIconTheme,
-    primary: materialAppBarData.primary,
-    centerTitle: materialAppBarData.centerTitle,
-    excludeHeaderSemantics: materialAppBarData.excludeHeaderSemantics,
-    titleSpacing: materialAppBarData.titleSpacing,
-    toolbarOpacity: materialAppBarData.toolbarOpacity,
-    bottomOpacity: materialAppBarData.bottomOpacity,
-    toolbarHeight: materialAppBarData.toolbarHeight,
-    leadingWidth: materialAppBarData.leadingWidth,
-    toolbarTextStyle: materialAppBarData.toolbarTextStyle,
-    titleTextStyle: materialAppBarData.titleTextStyle,
-    systemOverlayStyle: materialAppBarData.systemOverlayStyle,
-    forceMaterialTransparency: materialAppBarData.forceMaterialTransparency,
-    useDefaultSemanticsOrder: materialAppBarData.useDefaultSemanticsOrder,
-    clipBehavior: materialAppBarData.clipBehavior,
-    actionsPadding: materialAppBarData.actionsPadding,
-    animateColor: materialAppBarData.animateColor,
-  );
+  PreferredSizeWidget materialBuilder(BuildContext context) {
+    final primaryAction = this.primaryAction;
+
+    return AppBar(
+      key: widgetKey,
+      leading:
+          materialAppBarData.leading ??
+          // AppBar swaps its back arrow for a close button only in a full-screen dialog.
+          (automaticallyImplyLeading && ModalRoute.of(context) is ModalBottomSheetRoute
+              ? const CloseButton()
+              : null),
+      title: title,
+      backgroundColor: materialAppBarData.backgroundColor ?? backgroundColor,
+      automaticallyImplyLeading: automaticallyImplyLeading,
+      bottom: bottom,
+      actions:
+          materialAppBarData.actions ??
+          [
+            for (final action in actions) _MaterialBarAction(action, key: _keyOf(action)),
+            if (primaryAction != null) _MaterialBarAction(primaryAction, key: _primaryActionKey),
+          ],
+      automaticallyImplyActions: materialAppBarData.automaticallyImplyActions,
+      flexibleSpace: materialAppBarData.flexibleSpace,
+      elevation: materialAppBarData.elevation,
+      scrolledUnderElevation: materialAppBarData.scrolledUnderElevation,
+      notificationPredicate: materialAppBarData.notificationPredicate,
+      shadowColor: materialAppBarData.shadowColor,
+      surfaceTintColor: materialAppBarData.surfaceTintColor,
+      shape: materialAppBarData.shape,
+      foregroundColor: materialAppBarData.foregroundColor,
+      iconTheme: materialAppBarData.iconTheme,
+      actionsIconTheme: materialAppBarData.actionsIconTheme,
+      primary: materialAppBarData.primary,
+      centerTitle: materialAppBarData.centerTitle,
+      excludeHeaderSemantics: materialAppBarData.excludeHeaderSemantics,
+      titleSpacing: materialAppBarData.titleSpacing,
+      toolbarOpacity: materialAppBarData.toolbarOpacity,
+      bottomOpacity: materialAppBarData.bottomOpacity,
+      toolbarHeight: materialAppBarData.toolbarHeight,
+      leadingWidth: materialAppBarData.leadingWidth,
+      toolbarTextStyle: materialAppBarData.toolbarTextStyle,
+      titleTextStyle: materialAppBarData.titleTextStyle,
+      systemOverlayStyle: materialAppBarData.systemOverlayStyle,
+      forceMaterialTransparency: materialAppBarData.forceMaterialTransparency,
+      useDefaultSemanticsOrder: materialAppBarData.useDefaultSemanticsOrder,
+      clipBehavior: materialAppBarData.clipBehavior,
+      actionsPadding: materialAppBarData.actionsPadding,
+      animateColor: materialAppBarData.animateColor,
+    );
+  }
 
   @override
   ObstructingPreferredSizeWidget cupertinoBuilder(BuildContext context) {
+    final primaryAction = this.primaryAction;
     final resolvedBackgroundColor = cupertinoNavigationBarData.backgroundColor ?? backgroundColor;
     final automaticallyImplyMiddle = cupertinoNavigationBarData.automaticallyImplyMiddle;
     final automaticBackgroundVisibility = cupertinoNavigationBarData.automaticBackgroundVisibility;
@@ -161,8 +169,8 @@ class const PlatformAppBar({
                 spacing: 8,
                 children: [
                   for (final action in actions) _CupertinoBarAction(action, key: _keyOf(action)),
-                  if (primaryAction case final primary?)
-                    _CupertinoBarAction(primary, isPrimary: true, key: _keyOf(primary)),
+                  if (primaryAction != null)
+                    _CupertinoBarAction(primaryAction, isPrimary: true, key: _primaryActionKey),
                 ],
               ));
 
@@ -394,7 +402,7 @@ class const _CupertinoBarButton(
   }
 }
 
-// Keeps a running action's state with it as the actions before it change. Plain ones stay unkeyed,
-// so 2 can share a label.
+// Keeps a running action's state with it as the actions before it change. By place, an action that replaced
+// a busy one would get its spinner. Plain ones stay unkeyed, so 2 can share a label.
 Key? _keyOf(PlatformBarAction action) =>
     action is! DebouncedBarAction ? null : ValueKey(action.label);
