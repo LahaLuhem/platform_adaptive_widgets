@@ -27,4 +27,39 @@ void main() {
 
         check(toggles).equals(1);
       }, variant: iosOnly);
+
+  // Material's ListTile does both of these by itself.
+  Bdd(feature)
+      .scenario('reads a live button in a disabled row on its own')
+      .runWidgets((tester) async {
+        const buttonLabel = 'Forget';
+        final semantics = tester.ensureSemantics();
+        await pumpInPlatformScaffold(
+          tester,
+          const PlatformListTile(
+            title: Text('Wi-Fi'),
+            isEnabled: false,
+            trailing: PlatformButton(onPressed: noop, emphasis: .low, child: Text(buttonLabel)),
+          ),
+        );
+
+        check(buttonsNamed(buttonLabel).evaluate()).length.equals(1);
+        semantics.dispose();
+      }, variant: iosOnly);
+
+  Bdd(feature).scenario('reads a row with nothing to tap in one go').runWidgets((tester) async {
+    const title = 'Network';
+    const subtitle = 'Home';
+    final semantics = tester.ensureSemantics();
+    await pumpInPlatformScaffold(
+      tester,
+      const PlatformListTile(title: Text(title), subtitle: Text(subtitle)),
+    );
+
+    final titleSemanticsNode = tester.getSemantics(find.text(title));
+    final subtitleSemanticsNode = tester.getSemantics(find.text(subtitle));
+    semantics.dispose();
+
+    check(subtitleSemanticsNode).identicalTo(titleSemanticsNode);
+  }, variant: iosOnly);
 }

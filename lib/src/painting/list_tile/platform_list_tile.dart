@@ -18,6 +18,9 @@ import '/src/painting/list_tile/platform_list_tile_data.dart';
 /// variant is [CupertinoListTileData.isNotched]. See `APPENDIX.md#field-classification`, and `APPENDIX.md#cross-platform-field-mappings`
 /// for the fields named differently underneath.
 ///
+/// Guidelines: [M3 lists](https://m3.material.io/components/lists/guidelines),
+/// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
+///
 /// Example:
 /// {@example /example/lib/snippets/painting/list_tile/platform_list_tile.dart#platform_list_tile}
 class const PlatformListTile({
@@ -33,15 +36,16 @@ class const PlatformListTile({
   /// After the title.
   final Widget? trailing,
 
-  /// Optional, since a tile can be there to look at. The `FutureOr<void>` return matches [CupertinoListTile.onTap]
-  /// and still fits Material's stricter signature, which just drops the value. See `APPENDIX.md#callback-nullability`.
+  /// Optional, since a tile can be there to look at. Cupertino awaits a returned future, Material drops it.
+  /// See `APPENDIX.md#callback-nullability`.
   // Needed for CupertinoListTile compatibility.
   // ignore: avoid_futureor_void
   final FutureOr<void> Function()? onTap,
 
-  /// The way to disable a tile, leaving [onTap] non-null and a control inside it, like a switch, usable.
-  /// Material greys it out. Cupertino can't yet ([flutter/flutter#195327](https://github.com/flutter/flutter/issues/195327)),
-  /// but VoiceOver reads it as dimmed.
+  /// Disables the tile, not a control inside it. Material greys it out. Cupertino can't yet
+  /// ([flutter/flutter#195327](https://github.com/flutter/flutter/issues/195327)), but VoiceOver reads it as dimmed.
+  ///
+  /// In a [MergeSemantics] with its switch, disable both, or it isn't read as disabled.
   final bool isEnabled = true,
 
   /// [ListTile.minLeadingWidth] on Material, [CupertinoListTile.leadingSize] on Cupertino, where it
@@ -119,9 +123,9 @@ class const PlatformListTile({
     final resolvedPadding = cupertinoListTileData.padding ?? padding;
 
     return Semantics(
-      // Not DisabledSemantics, whose IgnorePointer would stop a switch in the row, which Material keeps
-      // working. Goes once CupertinoListTile takes `enabled` (https://github.com/flutter/flutter/issues/195327).
-      enabled: isEnabled ? null : false,
+      // Not DisabledSemantics, which would block a switch in the row. Goes once CupertinoListTile takes
+      // `enabled` (https://github.com/flutter/flutter/issues/195327).
+      enabled: isEnabled,
       child: isNotched
           ? CupertinoListTile.notched(
               key: widgetKey,
