@@ -410,10 +410,11 @@ callback" never reads as "disabled". For a display-only look, use another widget
 `PlatformButton` with a no-op.
 
 On Cupertino, a `null` callback isn't always enough. Some cupertino_ui widgets never tell VoiceOver
-they're disabled, so `DisabledSemantics` adds that half, which stays right once upstream catches up.
-The disabled look stays each widget's own: where cupertino_ui draws none (the list tile), a
-stand-in would double up once upstream draws one. `PlatformActionTile` does grey its label, since it
-picks that colour anyway.
+they're disabled, so `DisabledSemantics` says it until they do. It says "enabled" too: going quiet
+hands its node to another widget, and iOS sends VoiceOver to the top of the page.
+
+The disabled look stays each widget's own. Where cupertino_ui draws none (the list tile), a stand-in
+would double up once it does. `PlatformActionTile` greys its label, a colour it picks anyway.
 [`disabled_state_test.dart`](./test/widget_tests/disabled_state_test.dart) checks both halves on
 every disable path, and its canaries go red when upstream closes a gap.
 
