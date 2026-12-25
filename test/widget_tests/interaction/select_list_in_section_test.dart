@@ -201,6 +201,42 @@ void main() {
         variant: iosOnly,
       );
 
+  // Both lists share the section that draws it. Material never dims a header.
+  Bdd(feature)
+      .scenario('keeps a screen reader on the header as the list turns off and back on, on iOS')
+      .runWidgets((tester) async {
+        final semantics = tester.ensureSemantics();
+        Future<SemanticsNode> headerNodeOnceTurned({required bool isEnabled}) async {
+          await _pumpInSection(tester, _Single(isEnabled: isEnabled));
+
+          return tester.getSemantics(find.text(_header));
+        }
+
+        final enabledSemanticsNode = await headerNodeOnceTurned(isEnabled: true);
+        final disabledSemanticsNode = await headerNodeOnceTurned(isEnabled: false);
+        final reenabledSemanticsNode = await headerNodeOnceTurned(isEnabled: true);
+        semantics.dispose();
+
+        check(because: 'turned off', disabledSemanticsNode).identicalTo(enabledSemanticsNode);
+        check(because: 'back on', reenabledSemanticsNode).identicalTo(enabledSemanticsNode);
+      }, variant: iosOnly);
+
+  Bdd(feature)
+      .scenario('gives screen readers nothing nameless without a header on iOS')
+      .runWidgets((tester) async {
+        final semantics = tester.ensureSemantics();
+        await _pumpInSection(tester, const _Single(header: null));
+
+        final labels = tester.semantics
+            .simulatedAccessibilityTraversal()
+            .map((node) => node.label)
+            .toList(growable: false);
+        semantics.dispose();
+
+        check(because: 'it reads the options', labels).contains(_Speed.express.name);
+        check(labels).not(.it()..contains(''));
+      }, variant: iosOnly);
+
   Bdd(feature)
       .scenario("keeps a pressed row at the card's edge inside its round corner on iOS")
       .runOutlineWidgets(
