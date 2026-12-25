@@ -139,13 +139,13 @@ Future<T?> _showSheet<T>({
         child: Column(
           mainAxisSize: .min,
           children: [
-            if (appBarBuilder case final bar?)
+            if (appBarBuilder != null)
               AppBarTheme(
                 // Shows the sheet's own color and rounded corners.
                 data: AppBarTheme.of(context).copyWith(backgroundColor: Colors.transparent),
                 child: OptionalListenableBuilder(
                   listenable: appBarListenable,
-                  builder: (context, _) => bar(context).materialBuilder(context),
+                  builder: (context, _) => appBarBuilder(context).materialBuilder(context),
                 ),
               ),
             Flexible(

@@ -167,11 +167,14 @@ Set<String> instanceFieldNames(ClassDeclaration node) => {
 };
 
 /// [instanceFieldNames], with the ones [node] inherits from the package's own classes.
-Set<String> inheritedFieldNames(ClassDeclaration node) => {
-  ...instanceFieldNames(node),
-  if (_classesByName[node.extendsClause?.superclass.name.lexeme] case final parent?)
-    ...inheritedFieldNames(parent),
-};
+Set<String> inheritedFieldNames(ClassDeclaration node) {
+  final parentClass = _classesByName[node.extendsClause?.superclass.name.lexeme];
+
+  return {
+    ...instanceFieldNames(node),
+    if (parentClass != null) ...inheritedFieldNames(parentClass),
+  };
+}
 
 final Map<String, ClassDeclaration> _classesByName = {
   for (final unit in parsedLibSrc)

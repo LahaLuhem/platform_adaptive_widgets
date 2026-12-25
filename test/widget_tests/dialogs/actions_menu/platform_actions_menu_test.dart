@@ -26,24 +26,32 @@ class const _Page({
   final VoidCallback? onUnderPressed,
 }) extends StatelessWidget {
   @override
-  // A Stack, not a Column, so a refused menu's error box has room to lay out.
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Align(
-        alignment: .topCenter,
-        child: PlatformActionsMenu(
-          builder: (_, onPressed) =>
-              PlatformButton(onPressed: onPressed, emphasis: .medium, child: const Text(_more)),
-          actions: actions,
-        ),
-      ),
-      if (onUnderPressed case final onPressed?)
+  Widget build(BuildContext context) {
+    final onUnderPressed = this.onUnderPressed;
+
+    // Not a Column, so a refused menu's error box has room to lay out.
+    return Stack(
+      children: [
         Align(
-          alignment: .bottomCenter,
-          child: PlatformButton(onPressed: onPressed, emphasis: .medium, child: const Text(_under)),
+          alignment: .topCenter,
+          child: PlatformActionsMenu(
+            builder: (_, onPressed) =>
+                PlatformButton(onPressed: onPressed, emphasis: .medium, child: const Text(_more)),
+            actions: actions,
+          ),
         ),
-    ],
-  );
+        if (onUnderPressed != null)
+          Align(
+            alignment: .bottomCenter,
+            child: PlatformButton(
+              onPressed: onUnderPressed,
+              emphasis: .medium,
+              child: const Text(_under),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 // Each notes its label when it runs.

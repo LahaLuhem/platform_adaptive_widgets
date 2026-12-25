@@ -100,41 +100,45 @@ class const _PinnedLayout(
   required final Widget Function(List<Widget> buttons) arrange,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      assert(
-        constraints.hasBoundedHeight,
-        'Put PlatformBottomActions around the scroll view, not in it, or its buttons scroll away.',
-      );
+  Widget build(BuildContext context) {
+    final secondaryAction = actions.secondaryAction;
 
-      return Column(
-        mainAxisSize: isHugging ? .min : .max,
-        crossAxisAlignment: .stretch,
-        children: [
-          Flexible(
-            fit: isHugging ? .loose : .tight,
-            // The buttons clear the bottom bar, so a list above them needn't.
-            child: MediaQuery.removePadding(
-              context: context,
-              removeBottom: true,
-              child: actions.child,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        assert(
+          constraints.hasBoundedHeight,
+          'Put PlatformBottomActions around the scroll view, not in it, or its buttons scroll away.',
+        );
+
+        return Column(
+          mainAxisSize: isHugging ? .min : .max,
+          crossAxisAlignment: .stretch,
+          children: [
+            Flexible(
+              fit: isHugging ? .loose : .tight,
+              // The buttons clear the bottom bar, so a list above them needn't.
+              child: MediaQuery.removePadding(
+                context: context,
+                removeBottom: true,
+                child: actions.child,
+              ),
             ),
-          ),
-          SafeArea(
-            top: false,
-            // Below 0 counts as 0 here.
-            minimum: margin - .only(bottom: BodySafeArea.clearedBelow(context)),
-            child: arrange([
-              // Keyed, or hiding the other button hands its state over on Material.
-              _BottomButton(actions.primaryAction, emphasis: .high, key: const Key('primary')),
-              if (actions.secondaryAction case final secondary?)
-                _BottomButton(secondary, emphasis: .mediumNeutral),
-            ]),
-          ),
-        ],
-      );
-    },
-  );
+            SafeArea(
+              top: false,
+              // Below 0 counts as 0 here.
+              minimum: margin - .only(bottom: BodySafeArea.clearedBelow(context)),
+              child: arrange([
+                // Keyed, or hiding the other button hands its state over on Material.
+                _BottomButton(actions.primaryAction, emphasis: .high, key: const Key('primary')),
+                if (secondaryAction != null)
+                  _BottomButton(secondaryAction, emphasis: .mediumNeutral),
+              ]),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class const _BottomButton(
