@@ -8,7 +8,9 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart' show d
 FinderBase<SemanticsNode> buttonsNamed(String name) => find.semantics.byPredicate((node) {
   final data = node.getSemanticsData();
 
-  return data.flagsCollection.isButton && (data.label == name || data.tooltip == name);
+  return !node.isMergedIntoParent &&
+      data.flagsCollection.isButton &&
+      (data.label == name || data.tooltip == name);
 });
 
 /// What reaches the platform: a node merged into its parent is read as part of it.

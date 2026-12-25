@@ -3,7 +3,6 @@
 /// @docImport '/src/layout/app_bar/platform_app_bar.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButtonSize;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show ModalBottomSheetRoute;
@@ -190,21 +189,24 @@ class const _HeldButton(
     requiredInput: action.requiredInput,
     onPressed: onPressed,
     child: child,
-    builder: (onPressed, childWidget) => Semantics(
-      button: isBusy ? true : null,
-      enabled: isBusy ? false : null,
-      label: isBusy ? action.label : null,
-      excludeSemantics: isBusy,
-      child: IgnorePointer(
-        ignoring: isBusy,
-        child: PlatformButton(
-          emphasis: emphasis,
-          // On while busy, since a disabled button would turn grey.
-          isEnabled: isBusy || onPressed != null,
-          onPressed: () => onPressed?.call(),
-          // As SwiftUI's own full-width buttons.
-          cupertinoButtonData: const CupertinoButtonData(sizeStyle: CupertinoButtonSize.large),
-          child: childWidget,
+    // 1 node, busy or not, so a screen reader keeps its place.
+    builder: (onPressed, childWidget) => MergeSemantics(
+      child: Semantics(
+        button: true,
+        enabled: onPressed != null,
+        label: !isBusy ? null : action.label,
+        excludeSemantics: isBusy,
+        child: IgnorePointer(
+          ignoring: isBusy,
+          child: PlatformButton(
+            emphasis: emphasis,
+            // On while busy, since a disabled button would turn grey.
+            isEnabled: isBusy || onPressed != null,
+            onPressed: () => onPressed?.call(),
+            // As SwiftUI's own full-width buttons.
+            cupertinoButtonData: const CupertinoButtonData(sizeStyle: .large),
+            child: childWidget,
+          ),
         ),
       ),
     ),

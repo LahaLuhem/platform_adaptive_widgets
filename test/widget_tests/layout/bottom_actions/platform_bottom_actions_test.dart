@@ -59,10 +59,10 @@ Future<int> _fill(WidgetTester tester, String label) async => rgbaAt(
   (_button(tester, label).centerLeft + const Offset(8, 0)) * tester.view.devicePixelRatio,
 );
 
-Future<void> _pumpDebounced(WidgetTester tester) => _pumpPage(
+Future<void> _pumpDebounced(WidgetTester tester, {SlowWork? work}) => _pumpPage(
   tester,
   PlatformBottomActions(
-    primaryAction: .debounced(label: _continue, onPressed: SlowWork().run),
+    primaryAction: .debounced(label: _continue, onPressed: (work ?? SlowWork()).run),
     child: const SizedBox(),
   ),
 );
@@ -327,6 +327,27 @@ void main() {
           ..has('enabled', (data) => data.flagsCollection.isEnabled).equals(.isFalse)
           ..has('tap', (data) => data.hasAction(.tap)).isFalse;
         semantics.dispose();
+      });
+
+  Bdd(feature)
+      .scenario('keeps a screen reader on it while slow work runs, and after')
+      .runWidgets((tester) async {
+        final semantics = tester.ensureSemantics();
+        final work = SlowWork();
+        await _pumpDebounced(tester, work: work);
+        final idleSemanticsNode = buttonsNamed(_continue).evaluate().single;
+
+        await tapUntilBusy(tester, _buttonOf(_continue));
+        final busySemanticsNode = buttonsNamed(_continue).evaluate().single;
+        check(because: 'the work shows', actionSpinner.evaluate()).isNotEmpty;
+        work.end();
+        await pumpTransition(tester);
+        final doneSemanticsNode = buttonsNamed(_continue).evaluate().single;
+        check(because: 'the work is over', actionSpinner.evaluate()).isEmpty;
+        semantics.dispose();
+
+        check(because: 'while it runs', busySemanticsNode).identicalTo(idleSemanticsNode);
+        check(because: 'after', doneSemanticsNode).identicalTo(idleSemanticsNode);
       });
 
   // The same layout for both looks.
