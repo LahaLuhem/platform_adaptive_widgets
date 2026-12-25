@@ -25,15 +25,19 @@ final class const CupertinoSelectSection({
   Widget build(BuildContext context) {
     final header = this.header;
 
-    // The list's node, named by the header.
-    return Semantics(
-      container: true,
-      child: !FormSectionScope.contains(context)
-          ? CupertinoSection(
+    return !FormSectionScope.contains(context)
+        ? Semantics(
+            container: true,
+            child: CupertinoSection(
               header: header == null ? null : SectionHeader(child: Text(header)),
               rows: rows,
-            )
-          : CupertinoListSection.insetGrouped(
+            ),
+          )
+        : Semantics(
+            container: true,
+            // The header is read as dimmed but not drawn so, like SwiftUI's label row.
+            enabled: header == null ? null : isEnabled,
+            child: CupertinoListSection.insetGrouped(
               // No card of its own, only cupertino_ui's dividers.
               margin: .zero,
               decoration: const BoxDecoration(),
@@ -43,16 +47,10 @@ final class const CupertinoSelectSection({
               hasLeading: false,
               children: [
                 if (header != null)
-                  Semantics(
-                    // Read as dimmed but not drawn so, like SwiftUI's label row.
-                    enabled: isEnabled ? null : false,
-                    child: CupertinoListTile(
-                      title: SectionHeader(isInSection: true, child: Text(header)),
-                    ),
-                  ),
+                  CupertinoListTile(title: SectionHeader(isInSection: true, child: Text(header))),
                 ...rows,
               ],
             ),
-    );
+          );
   }
 }
