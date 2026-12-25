@@ -44,6 +44,7 @@ class const PlatformListTile({
 
   /// Disables the tile, not a control inside it. Material greys it out. Cupertino can't yet
   /// ([flutter/flutter#195327](https://github.com/flutter/flutter/issues/195327)), but VoiceOver reads it as dimmed.
+  /// There, a tappable tile also resets the widgets in it ([flutter/flutter#199394](https://github.com/flutter/flutter/issues/199394)).
   ///
   /// In a [MergeSemantics] with its switch, disable both, or it isn't read as disabled.
   final bool isEnabled = true,

@@ -16,6 +16,7 @@
 - Bumps material\_ui to 1.14.0
 - \[#111\] On Android, PlatformFormSection's rows move on M3's standard springs, and settle sooner
 - \[#123\] On Android, a busy PlatformBarAction.debounced shows M3's loading indicator, not a circle
+- \[#137\] On iOS, a PlatformListTile in a MergeSemantics with its switch reads as disabled only when both are, as on Android
 
 ### Deprecated
 - \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
@@ -33,6 +34,9 @@
 - \[#135\] On iOS, disabling a text field in a form section, or a plain one, no longer draws a grey box or resets its prefix and suffix
 - \[#135\] Disabling a text field disables each PlatformButton and PlatformMenuPicker in it, for the keyboard and screen readers too
 - \[#135\] On iOS, a disabled text field's icons go grey, unless they have their own colour
+- \[#137\] On iOS, VoiceOver keeps its place when a button, bar action, menu picker, list tile or a form's select list turns off or on
+- \[#137\] On iOS, a PlatformListTile with nothing to tap is read in one go, subtitle included
+- \[#137\] On iOS, a PlatformButton in a disabled PlatformListTile is read on its own, not as part of a dimmed row
 
 ## [3.3.0] - 2026-12-12
 ### Added
