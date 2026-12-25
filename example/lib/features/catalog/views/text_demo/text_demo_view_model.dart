@@ -13,6 +13,7 @@ final class TextDemoViewModel() extends ViewModel {
   final accountFormKey = GlobalKey<FormState>();
   MaterialTextFieldVariant? _fieldVariant;
   var _formLabelPosition = PlatformLabelPosition.inside;
+  var _isPinRevealed = false;
 
   final playgroundController = TextEditingController(text: 'Sample text');
   var _hintText = 'Placeholder';
@@ -31,6 +32,8 @@ final class TextDemoViewModel() extends ViewModel {
   MaterialTextFieldVariant? get fieldVariant => _fieldVariant;
 
   PlatformLabelPosition get formLabelPosition => _formLabelPosition;
+
+  bool get isPinRevealed => _isPinRevealed;
 
   String get hintText => _hintText;
 
@@ -79,6 +82,11 @@ final class TextDemoViewModel() extends ViewModel {
 
   void onFormLabelPositionSelected(PlatformLabelPosition position) {
     _formLabelPosition = position;
+    notifyListeners();
+  }
+
+  void onPinRevealToggled() {
+    _isPinRevealed = !_isPinRevealed;
     notifyListeners();
   }
 
