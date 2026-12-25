@@ -25,14 +25,10 @@ The public API is stable: `PlatformXxx` widgets, tuned per platform through `Mat
   [dartender's shared lints](https://github.com/LahaLuhem/dartender/blob/main/lints/lib/analysis_options.yaml),
   which are strict on purpose. That's not negotiable.
 - **`flutter_test`** for widget / unit tests.
-- **CLI linting via the [linterpol](https://github.com/LahaLuhem/linterpol) Docker image.** GitHub
-  workflows (`actionlint`), Markdown (`rumdl`) and YAML (`ryl`) are linted by running the public,
-  multi-arch `ghcr.io/lahaluhem/linterpol:latest` image
-  (`docker run --rm -v "$PWD:/work:ro" ghcr.io/lahaluhem/linterpol:latest <tool>`), not
-  hand-installed tools. CI runs the checks in `.github/lint-checks.json`, after copying in
-  [dartender's default configs](https://github.com/LahaLuhem/dartender/tree/main/actions/lint/defaults)
-  for any the repo lacks. This repo keeps its own `.rumdl.toml` but not `.yamllint.yaml`, so copy
-  that one in for a local ryl run. Don't reintroduce `brew` / `pip` / `uv` linter installs.
+- **CLI linting via the [linterpol](https://github.com/LahaLuhem/linterpol) Docker image,** never
+  hand-installed tools (`brew`, `pip`, `uv`). GitHub workflows (`actionlint`), Markdown (`rumdl`)
+  and YAML (`ryl`) are linted with `docker compose -f .github/compose.yaml run --rm lint <tool>`,
+  and CI runs the checks in `.github/lint-checks.json`.
 - **Cupertino on iOS and macOS, Material everywhere else.** One getter,
   [`designLanguage`](../lib/src/utils/design_language.dart), makes that call for every dispatch.
 - **Published to pub.dev.** `.pubignore` lists what ships in the tarball, so a new path consumers

@@ -1,0 +1,15 @@
+# ryl (YAML lint) config, in yamllint's format. Its defaults, bent to fit the repo's YAML.
+extends: default
+
+rules:
+  # Same width as rumdl's in .rumdl.toml.
+  line-length:
+    max: 100
+  # Room for pubspec.yaml's section dividers.
+  empty-lines:
+    max: 5
+  # Workflows use `on:`, which reads as a truthy key.
+  truthy:
+    check-keys: false
+  # Single documents, no leading `---`.
+  document-start: disable
