@@ -30,6 +30,9 @@
 - \[#124\] On iOS, a swipe asks a PopScope in an openPlatformSheet's body before closing it
 - \[#125\] On iOS, form sections and select lists no longer paint a grey band across the page. On a white one, their card is light grey instead
 - \[#125\] On iOS, CupertinoDatePickerData.backgroundColor fills the whole date and time popup, not only the wheel
+- \[#135\] On iOS, disabling a text field in a form section, or a plain one, no longer draws a grey box or resets its prefix and suffix
+- \[#135\] Disabling a text field disables each PlatformButton and PlatformMenuPicker in it, for the keyboard and screen readers too
+- \[#135\] On iOS, a disabled text field's icons go grey, unless they have their own colour
 
 ## [3.3.0] - 2026-12-12
 ### Added
