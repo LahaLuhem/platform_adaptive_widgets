@@ -1,3 +1,5 @@
+/// @docImport '/src/dialogs/menu_picker/platform_menu_picker.dart';
+/// @docImport '/src/interaction/button/platform_button.dart';
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
 /// @docImport '/src/interaction/text_field/platform_text_field.dart';
 library;
@@ -35,6 +37,8 @@ import '/src/interaction/text_form_field/platform_text_form_field_data.dart';
 ///   ([flutter/flutter#198332](https://github.com/flutter/flutter/issues/198332)).
 /// - On Material, a filled field with its label outside is 48 tall, not 56
 ///   ([flutter/flutter#198334](https://github.com/flutter/flutter/issues/198334)).
+/// - On Material, a keyboard still reaches a button in a disabled field, unless it's a [PlatformButton]
+///   or [PlatformMenuPicker] ([flutter/flutter#199382](https://github.com/flutter/flutter/issues/199382)).
 ///
 /// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
 /// [HIG text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields#Best-practices).

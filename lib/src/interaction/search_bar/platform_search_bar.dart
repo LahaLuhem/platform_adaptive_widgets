@@ -9,16 +9,18 @@ import '/src/utils/internal/deprecation_messages.dart';
 
 /// [SearchBar] on Material, [CupertinoSearchTextField] on Cupertino.
 ///
-/// Per-platform tuning lives in [materialSearchBarData] / [cupertinoSearchBarData], and there's more
-/// of it here than usual: `backgroundColor`, `padding`, `textStyle` and `hintStyle` all exist on both
-/// platforms but with different types, Material keying them off [WidgetStateProperty] where Cupertino
-/// takes a plain value. See `APPENDIX.md#field-classification` and `APPENDIX.md#cross-platform-field-mappings`.
+/// Its background, padding and text styles live in [materialSearchBarData] / [cupertinoSearchBarData], since
+/// Material takes a [WidgetStateProperty] for each and Cupertino a plain value. See
+/// `APPENDIX.md#field-classification`.
+///
+/// Known Flutter gap: a keyboard can still press a disabled bar's buttons, on Material
+/// ([flutter/flutter#199385](https://github.com/flutter/flutter/issues/199385)) and Cupertino
+/// ([flutter/flutter#199383](https://github.com/flutter/flutter/issues/199383)).
 ///
 /// Example:
 /// {@example /example/lib/snippets/interaction/search_bar/platform_search_bar.dart#platform_search_bar}
 class const PlatformSearchBar({
-  /// Stays required and non-null. A search bar nobody listens to is a text field with a magnifying glass.
-  /// Disable it with [isEnabled] instead. See `APPENDIX.md#callback-nullability`.
+  /// Required even when disabled, which is [isEnabled]'s job. See `APPENDIX.md#callback-nullability`.
   required final ValueChanged<String> onChanged,
 
   /// Forwards to [SearchBar.controller] on Material and [CupertinoSearchTextField.controller] on Cupertino.
@@ -27,26 +29,27 @@ class const PlatformSearchBar({
   /// Shown while the bar is empty. Cupertino calls it the placeholder.
   final String? hintText,
 
-  /// Usually the magnifying glass. Cupertino insists on having one, so it falls back to [kDefaultCupertinoSearchBarLeading]
-  /// when you leave this out. Material is happy without.
+  /// Usually the magnifying glass. Left out, Cupertino shows [kDefaultCupertinoSearchBarLeading], since it
+  /// needs one.
   final Widget? leading,
 
-  /// Fires on the keyboard's action key. Often unused, since [onChanged] already reports every keystroke.
+  /// Fires on the keyboard's action key.
   final ValueChanged<String>? onSubmitted,
 
-  /// Fires on a tap of the bar itself, which is separate from the editing callbacks.
+  /// Fires on a tap of the bar itself.
   final VoidCallback? onTap,
 
   /// Left out, each platform brings its own default.
   final TextInputType? keyboardType,
 
-  /// Note the capital F, which Cupertino spells lowercase underneath. See `APPENDIX.md#cross-platform-field-mappings`.
+  /// Whether the bar grabs focus when mounted. Forwards to [SearchBar.autoFocus] on Material and
+  /// [CupertinoSearchTextField.autofocus] on Cupertino.
   final bool autoFocus = false,
 
   /// {@macro flutter.widgets.Focus.focusNode}
   final FocusNode? focusNode,
 
-  /// One boolean for both, though Cupertino's own `enabled` is nullable and treats `null` as enabled.
+  /// Cupertino's nullable `enabled`, as one boolean.
   final bool isEnabled = true,
 
   /// Forwards to [CupertinoSearchTextField.smartDashesType].

@@ -43,6 +43,9 @@ import '/src/utils/internal/deprecation_messages.dart';
 ///   ([flutter/flutter#198332](https://github.com/flutter/flutter/issues/198332)).
 /// - On Material, a filled field with no label inside it is 48 tall, not 56
 ///   ([flutter/flutter#198334](https://github.com/flutter/flutter/issues/198334)).
+/// - A keyboard still reaches a button in a disabled field, unless it's a [PlatformButton] or
+///   [PlatformMenuPicker] ([flutter/flutter#199382](https://github.com/flutter/flutter/issues/199382),
+///   [flutter/flutter#199383](https://github.com/flutter/flutter/issues/199383)).
 ///
 /// Guidelines: [M3 text fields](https://m3.material.io/components/text-fields/guidelines),
 /// [HIG text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields#Best-practices).
@@ -507,7 +510,8 @@ class const PlatformTextField({
 
     return EnabledScope(
       isEnabled: isEnabled,
-      // material_ui's field greys its icons by itself, cupertino_ui's doesn't.
+      // material_ui's field greys its icons by itself, cupertino_ui's doesn't. The text stays as it is, since
+      // that grey is the placeholder's and a filled field would look empty.
       child: IconTheme.merge(
         data: IconThemeData(
           color: isEnabled ? null : CupertinoColors.tertiaryLabel.resolveFrom(context),

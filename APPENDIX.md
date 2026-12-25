@@ -417,11 +417,6 @@ picks that colour anyway.
 [`disabled_state_test.dart`](./test/widget_tests/disabled_state_test.dart) checks both halves on
 every disable path, and its canaries go red when upstream closes a gap.
 
-Upstream's disabled text field blocks taps but not the keyboard, which still presses a button in it.
-`EnabledScope` turns the package's own buttons off, as SwiftUI's `disabled` does. On iOS the field's
-icons go grey, as on iOS 18, while iOS 26 keeps them tinted. Its text keeps its colour, as in
-SwiftUI: that grey is the placeholder's, so a filled field would look empty.
-
 ### Carve-outs
 
 - **A callback tied to one visual field** (`onActiveThumbImageError` for `activeThumbImage`) follows
