@@ -23,7 +23,7 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
       children: [
         DemoCard(
           title: 'PlatformTextField',
-          description: 'Fiddle the shared-visual properties live, type into the field to see them.',
+          description: 'Change its properties live, and type to see them.',
           child: PropertyEditor(
             preview: PlatformTextField(
               controller: viewModel.playgroundController,
@@ -135,11 +135,28 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                         validator: viewModel.validatePassword,
                         isEnabled: shouldEnable,
                       ),
+                      // Not a form field, since iOS's form row has no suffix.
+                      PlatformTextField(
+                        label: 'PIN',
+                        labelPosition: viewModel.formLabelPosition,
+                        keyboardType: .number,
+                        obscureText: !viewModel.isPinRevealed,
+                        isEnabled: shouldEnable,
+                        prefix: Icon(PlatformIcons.lock),
+                        suffix: PlatformButton.iconOnly(
+                          emphasis: .low,
+                          label: viewModel.isPinRevealed ? 'Hide PIN' : 'Show PIN',
+                          onPressed: viewModel.onPinRevealToggled,
+                          icon: Icon(
+                            viewModel.isPinRevealed ? PlatformIcons.hide : PlatformIcons.show,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   PlatformFormSection(
                     children: [
-                      // Stays live, so a check shows a disabled field keeps no error.
+                      // Stays live, to show that a check skips disabled fields.
                       PlatformActionTile.normal(
                         label: 'Check Account',
                         onPressed: viewModel.onCheckAccountPressed,
