@@ -32,6 +32,7 @@
     "AGENTS.md",
     "CLAUDE.md",
     "CODESTYLE.md",
+    "CONTRIBUTING.md",
     "LICENSE",
     "analysis_options.yaml",
     "pubspec.lock",

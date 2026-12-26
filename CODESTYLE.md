@@ -1,19 +1,8 @@
-Library-package code style. Project facts (goal, stack, repo layout, hard rules) live in
-[`.ai/AGENTS.md`](./.ai/AGENTS.md), design rationale lives in [`APPENDIX.md`](./APPENDIX.md),
-example-app code style lives in
-[`example/CODESTYLE.md`](./example/CODESTYLE.md).
+How code, tests and prose in the package are written. [`.ai/AGENTS.md`](./.ai/AGENTS.md) has the
+hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
+[`example/CODESTYLE.md`](./example/CODESTYLE.md) the demo app's own style.
 
-The lint posture is deliberately strict (see
-[dartender's shared lints](https://github.com/LahaLuhem/dartender/blob/main/lints/lib/analysis_options.yaml),
-which [`analysis_options.yaml`](./analysis_options.yaml) includes: the `errors:` block promotes many
-lints to errors). The house style values explicit types, no ambient mutability, and small focused
-classes.
-
-Each heading below carries an explicit `<a id="…">` anchor. Link by anchor, not by heading text, so
-renames don't break callers.
-
-<!-- TOC start (generated with https://github.com/derlin/bitdowntoc) -->
-
+<!-- toc -->
 - [Type safety & nullability](#type-safety--nullability)
 - [Naming](#naming)
 - [Formatting](#formatting)
@@ -43,10 +32,9 @@ renames don't break callers.
   - [Link the M3 and HIG pages behind a widget](#link-the-m3-and-hig-pages-behind-a-widget)
   - [Wrap dartdoc past 100, not before it](#wrap-dartdoc-past-100-not-before-it)
   - [`@docImport` for dartdoc-only references](#docimport-for-dartdoc-only-references)
-- [DCM rules (applied by hand)](#dcm-rules-applied-by-hand)
+- [DCM rules](#dcm-rules)
 - [Documentation conventions (Markdown)](#documentation-conventions-markdown)
-
-<!-- TOC end -->
+<!-- tocstop -->
 
 <a id="type-safety-nullability"></a>
 
@@ -73,11 +61,10 @@ renames don't break callers.
 
   ```dart
   // Prefer:
-  class PlatformSingleSelectList<T extends Object> extends PlatformWidgetBase { … }
-  class PlatformSegmentButton<T extends Object> extends PlatformWidgetKeyedBase { … }
+  class PlatformFoo<T extends Object> extends PlatformWidgetBase { … }
 
   // Over:
-  class PlatformSingleSelectList<T> extends PlatformWidgetBase { … }
+  class PlatformFoo<T> extends PlatformWidgetBase { … }
 
   // Exception (a modal's result type may be null / void):
   Future<T?> openPlatformSheet<T>(…) { … }
@@ -93,9 +80,6 @@ renames don't break callers.
   interface-per-class. Use mixins / sealed classes / records / extension types where they add
   clarity, not weight. The `PlatformWidgetBase` hierarchy is the legitimate exception, it encodes
   the dispatch invariant that defines the package.
-
-The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
-[*Hard rules* in `.ai/AGENTS.md`](./.ai/AGENTS.md#hard-rules), they're contracts, not style.
 
 ---
 
@@ -169,20 +153,15 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
 
   ```dart
   // Prefer:
-  Widget build(BuildContext context) {
-    return PlatformDialogAction(
-      onPressed: (context) => Navigator.maybeOf(context)?.pop(),   // inner shadows outer, fine
-      child: const Text('OK'),
-    );
-  }
+  Widget build(BuildContext context) => Builder(
+    // The inner one shadows the outer one, which is fine.
+    builder: (context) => ColoredBox(color: PlatformTheme.of(context).primaryColor),
+  );
 
   // Over:
-  Widget build(BuildContext context) {
-    return PlatformDialogAction(
-      onPressed: (dialogContext) => Navigator.maybeOf(dialogContext)?.pop(),
-      child: const Text('OK'),
-    );
-  }
+  Widget build(BuildContext context) => Builder(
+    builder: (innerContext) => ColoredBox(color: PlatformTheme.of(innerContext).primaryColor),
+  );
   ```
 
   **The legitimate exception** is when the closure body needs to reference *both* the inner and
@@ -240,44 +219,17 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
 
 ## Constants & magic numbers
 
-- **No magic numbers in `lib/` code.** Pull constants to named `static const`s with a descriptive
-  identifier. Most existing examples sit on the `*Data` class itself
-  (`static const _shrunkCupertinoButtonData = CupertinoButtonData(padding: .zero);`) or in their
-  category's `internal/const_values.dart` (e.g.
-  [`lib/src/dialogs/internal/const_values.dart`](./lib/src/dialogs/internal/const_values.dart)).
-- **Cross-cutting defaults belong in their category's `internal/const_values.dart`.** When
-  more than one widget in the same category needs the same default, promote it. When only one widget
-  needs it, keep it as a `static const` on that widget's `*Data` class. The reference package's
-  `Values` god-class is **not** the pattern here. Flutter packages get a thicker per-category const
-  file. Before introducing a new magic number or default, check the existing `const_values.dart`
-  files in the same category first.
-- **Inline single-use defaults. Don't promote to a named `kDefault…` constant.** A `kDefaultXxx`
-  declaration earns its name when the value is read from **more than one place**: typically a data
-  class's field default *and* a widget's `build*`-method substitution
-  (`materialFooData.bar ?? kDefaultFooBar`). When the value appears only as one constructor's
-  parameter default, no second reader, no cross-file substitution, leave it as a literal at the
-  constructor and skip the constant. 2 reasons:
-  1. **API pollution.** Top-level `kDefaultXxx` constants (and public `static const` defaults on
-     data classes) appear in auto-complete and in the rendered dartdoc. Each one a downstream user
-     has to skim past.
-  2. **No drift risk.** Constants exist partly to keep 2 readers from diverging on the same value.
-     With only one reader, there's nothing to diverge from.
-
-  A copy of upstream's own default keeps its name even with one reader. It pegs a value that an
-  upstream release can move, so the name marks it as upstream's and is the one place to update. The
-  [upstream-default guard](./test/guards/upstream_defaults.dart) checks every `kDefault…` the
-  package sends against that default.
-
-  Counts as a real second use:
-  - A `build*` branch substituting the constant when a per-platform record's field is `null` (the
-    literal would otherwise appear in both the data class default and the build branch).
-  - Multiple constructors / call sites in different files reading the same upstream-Flutter
-    sentinel, e.g. [`kDefaultUseRootNavigator`](./lib/src/dialogs/internal/const_values.dart)
-    feeding the dialog and picker helpers.
-
-  Does **not** count:
-  - A dartdoc reference (`Defaults to [kDefaultXxx]`), that's documentation of the value, not a
-    second reader. Once inlined, the dartdoc just spells out the literal: `Defaults to \`false\``.
+- **A number, size, colour, duration or curve gets a name that says what it means,** even if only 1
+  place reads it. A default like `autofocus = false` explains itself, so it needs none.
+- **It's private, next to what reads it,** like `_kCupertinoCloseButtonDiameter`, or `_kDefault…`
+  for a default. Files in a category share theirs through `internal/const_values.dart`, like
+  [the dialogs](./lib/src/dialogs/internal/const_values.dart).
+- **It's public only when callers need it,** like the default label they translate. The public
+  `kDefault…` names that only 1 file reads go private in the next major.
+- **The [upstream-default guard](./test/guards/upstream_defaults.dart) checks a field's default by
+  its value,** named or not.
+- **A value that belongs to an enum's case lives on the enum**
+  ([how](#enhanced-enums-for-per-variant-config)).
 
 ---
 
@@ -287,11 +239,8 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
 
 - **Any class with fields and constructors: fields → constructors → other members.** Lets a reader
   scan the state shape first, then how to construct it, then how to use it. Within constructors,
-  unnamed first, then factories. Static helpers go after the methods. Applies to data classes
-  (`PlatformDialogData`, `PlatformButtonData`, …), widget classes (`PlatformButton`,
-  `PlatformScaffold`), and helper types (`TabDestination`, `AppArgs`), wherever a class has both
-  state and a constructor. The abstract `PlatformWidgetBase` family follows the same ordering even
-  though most members are abstract.
+  unnamed first, then factories. Static helpers go after the methods. The same goes for widgets,
+  records and helper types.
 - **`assert` for dev-time errors, `throw` for runtime ones.** Constraints a caller can see violated
   during development (negative number where non-negative is required, empty list where non-empty is
   expected, etc.) belong in `assert`: stripped in release mode, zero runtime cost. Reserve `throw`
@@ -324,15 +273,7 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
   `PlatformButton.iconOnly(...)`), do that, the type system enforces it without any runtime check at
   all. Reach for `assert` when the invariant can't be expressed in the constructor signature
   (cross-parameter conditions, value-range checks, Iterable-length constraints, etc.).
-- **Value types override `toString`.** Immutable data classes (`TabDestination`, the various `*Data`
-  value records) implement `toString()` returning `'ClassName(field1: value1, field2: value2)'`. The
-  default `Instance of 'ClassName'` is hostile in logs, exception traces, and `print` debugging.
-  Include every field with a meaningful string representation, as an expression-bodied one-liner
-  placed after the constructors, before any static helpers. Opaque fields (controllers, listenables,
-  builder callbacks, anything whose `.toString()` is just `Closure: …` or `Instance of …`) are
-  omitted: they add noise without informing the reader, and bare interpolation of a callable trips
-  DCM's `avoid-missed-calls`. Widget subclasses of `PlatformWidgetBase` and abstract interfaces are
-  exempt. Flutter's diagnostics already wire `toString` on `StatelessWidget`.
+- **A value type gets a `toString` only when the package prints it,** in an error or a log.
 
 ---
 
@@ -340,15 +281,16 @@ The `dynamic`-escape-hatch ban and the `print()`-in-library ban are listed under
 
 ## Platform-adaptive widget patterns
 
-These rules are specific to this package. They encode the load-bearing dispatch invariant and the
-data-class composition shape.
+[AGENTS](./.ai/AGENTS.md#the-widget-pattern) has the rules in short.
+[`platform_close_button.dart`](./lib/src/interaction/close_button/platform_close_button.dart) is a
+short widget to copy from.
 
 <a id="paw-subclass-base"></a>
 
 ### Subclass `PlatformWidgetBase`, override the 2 builders
 
-Every `PlatformXxx` widget subclasses one of the 4 base classes in
-[`lib/src/foundation/platform_widget_base.dart`](./lib/src/foundation/platform_widget_base.dart):
+The 4 bases are in
+[`platform_widget_base.dart`](./lib/src/foundation/platform_widget_base.dart):
 
 | Base                             | Use when                                                       |
 |----------------------------------|----------------------------------------------------------------|
@@ -357,72 +299,33 @@ Every `PlatformXxx` widget subclasses one of the 4 base classes in
 | `PlatformWidgetBuilderBase`      | Wrapper widget with a required `child`.                        |
 | `PlatformWidgetKeyedBuilderBase` | Wrapper widget needing both `widgetKey` and `child`.           |
 
-Override `buildMaterial` and `buildCupertino`, each with `@protected @visibleForOverriding`, since
-the analyzer doesn't carry them over from the base. The base's `@nonVirtual` `build` switches on
-`designLanguage`, **do not override `build` directly.** Why: the base's `build` is the only place
-the dispatch invariant lives, and overriding it forks the invariant per widget. See
-[`APPENDIX.md#platform-widget-base-hierarchy`](./APPENDIX.md#platform-widget-base-hierarchy).
-
 ```dart
-// Prefer:
-class const PlatformSwitch({
-  // Functional fields are flat, shared-visual defaults too. Per-platform tuning goes in the records.
-  required final bool value,
-  required final ValueChanged<bool> onChanged,
-  final MaterialSwitchData materialSwitchData = const MaterialSwitchData(),
-  final CupertinoSwitchData cupertinoSwitchData = const CupertinoSwitchData(),
-  super.key,
-}) extends PlatformWidgetBase {
+class const PlatformFoo({super.widgetKey, super.key}) extends PlatformWidgetKeyedBase {
   @override
   @protected
   @visibleForOverriding
-  Widget buildMaterial(BuildContext context) => Switch(
-    value: value,
-    onChanged: onChanged,
-    // …Material-only fields from materialSwitchData
-  );
+  Widget buildMaterial(BuildContext context) => Foo(key: widgetKey);
 
   @override
   @protected
   @visibleForOverriding
-  Widget buildCupertino(BuildContext context) => CupertinoSwitch(
-    value: value,
-    onChanged: onChanged,
-    // …Cupertino-only fields from cupertinoSwitchData
-  );
-}
-
-// Over (forks the dispatch invariant, invisible drift surface):
-class PlatformSwitch extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) =>
-          Platform.isIOS ? CupertinoSwitch(…) : Switch(…);
+  Widget buildCupertino(BuildContext context) => CupertinoFoo(key: widgetKey);
 }
 ```
+
+**Never override `build`.** The base picks the look there, and a widget that picks its own can drift
+from the rest ([why](./APPENDIX.md#platform-widget-base-hierarchy)).
 
 <a id="paw-field-classification"></a>
 
 ### Field classification: functional vs visual
 
-Every widget parameter falls into one of 3 buckets:
+[APPENDIX](./APPENDIX.md#field-classification) says which field goes where. In code:
 
-- **Functional** (identity, control, callbacks, state-gating, input data, behavioral tuning),
-  declared as **flat `const` params on the widget itself**. Single source of truth. No per-platform
-  override possible.
-- **Visual, shared across platforms**: declared **both** as a flat widget param (the default)
-  **and** on a private `_PlatformXxxData` abstract base inherited by `MaterialXxxData` and
-  `CupertinoXxxData`. The per-platform record's value overrides the widget default on its branch.
-- **Visual, platform-only**: declared on `MaterialXxxData` or `CupertinoXxxData`, whichever platform
-  exposes the concept. An item passed in a set has no record, so it takes the field flat, prefixed
-  with its platform: `PlatformChoice.materialIcon`.
-
-Field-ordering inside the `_PlatformXxxData` base and the per-platform records: keep the same field
-order across the trio for the shared-visual fields, so readers diffing the 3 see only real
-differences. Platform-only visual fields come after the inherited block.
-
-For the full rule (which fields land where, carve-outs, field-mapping discipline), see
-[`APPENDIX.md#field-classification`](./APPENDIX.md#field-classification) and
-[`APPENDIX.md#cross-platform-field-mappings`](./APPENDIX.md#cross-platform-field-mappings).
+- **Keep the shared fields in the same order** on the base and on both records, then the platform's
+  own. A reader comparing the 3 then sees only real differences.
+- **An item in a set has no record,** so a field for 1 platform sits on it flat, with the platform
+  in its name: `PlatformChoice.materialIcon`.
 
 ---
 
@@ -580,49 +483,22 @@ new rank still has to choose one.
 
 ### `Navigator.maybeOf` over `Navigator.of` for fire-and-forget pops
 
-When dismissing a route (`pop`) from inside a callback whose only job is the pop, dialog action
-buttons, snackbar action callbacks, modal close handlers, etc., reach for
-`Navigator.maybeOf(ctx)?.pop(value)`, not `Navigator.of(ctx).pop(value)` or the static
-`Navigator.pop(ctx, value)`.
+When a callback only closes something, like a dialog's button, use `Navigator.maybeOf`:
 
 ```dart
 // Prefer:
-PlatformDialogAction(
-onPressed: (ctx) => Navigator.maybeOf(ctx)?.pop(true),
-child: const Text('OK'),
-)
+onPressed: () => Navigator.maybeOf(context)?.pop(true),
 
 // Over:
-PlatformDialogAction(
-onPressed: (ctx) => Navigator.of(ctx).pop(true),       // throws if no Navigator
-child: const Text('OK'),
-)
-PlatformDialogAction(
-onPressed: (ctx) => Navigator.pop(ctx, true),          // same, wraps `.of`
-child: const Text('OK'),
-)
+onPressed: () => Navigator.of(context).pop(true),    // throws without a Navigator
+onPressed: () => Navigator.pop(context, true),       // the same, wrapped
 ```
 
-**Why.** `Navigator.of(ctx)` asserts in debug and throws in release if no `Navigator` exists in the
-context's ancestry. For fire-and-forget pops there's no value in the loud failure, if the route is
-already gone (because something else popped it first, the widget was disposed mid-tap, a hot-reload
-reshuffled the tree, or the action is being exercised in a unit test that pumps the button in
-isolation), the right behaviour is to *silently no-op*. That's exactly what
-`Navigator.maybeOf(ctx)?.pop(value)` gives, `maybeOf` returns `null` instead of throwing, and
-`?.pop(...)` short-circuits.
+**Why.** The route may be gone already, say after a 2nd tap or in a test that pumps the button
+alone. Then there's nothing to close and nothing to report.
 
-The cost of the defensive `?` is zero. Dart's null-aware chaining compiles to a null check, no
-allocations.
-
-**When `Navigator.of` is still right.** When you need the return value of `push` / `pushNamed` /
-etc. and the absence of a Navigator is a programmer error you want to surface loudly (e.g. inside a
-screen's mainline navigation flow, where missing-Navigator means a setup bug). The rule targets
-*dismissal* callbacks specifically, the asymmetric cases where the caller doesn't care about the
-result.
-
-**Doesn't apply.** `Navigator.maybePop(ctx)`: different concept (checks whether the current route
-*can* pop, used to handle back-press intercepts). Keep using `maybePop` where you need that
-semantic.
+**Doesn't apply** to a `push`, where a missing `Navigator` is a setup bug you want to hear about, or
+to `Navigator.maybePop`, which asks the route first.
 
 <a id="collection-for-collection-if-over-iterablemaptolist"></a>
 
@@ -860,7 +736,6 @@ PR and issue bodies.
 ## Comments & dartdoc
 
 Public symbols carry `///` dartdoc that explains *why*, not *what*, types already carry the *what*.
-See [hard rule 4 in `.ai/AGENTS.md`](./.ai/AGENTS.md#hard-rules) for the contract.
 
 **Aim for 1 or 2 lines.** A guideline, not a cap: an explanation that earns its length keeps it, and
 a decision a reader would otherwise question is worth the sentence. What doesn't earn it is
@@ -957,17 +832,13 @@ does not fire when a docImport is present.
 
 ---
 
-<a id="dcm-rules-applied-by-hand"></a>
+## DCM rules
 
-## DCM rules (applied by hand)
+`dcm analyze` checks these, `dart analyze` and CI don't. What each one means is at
+[dcm.dev/docs/rules](https://dcm.dev/docs/rules), this is only what we do about it.
 
-`flutter analyze` does not run these, and the project treats them as non-negotiable. Rule
-definitions live at [dcm.dev/docs/rules](https://dcm.dev/docs/rules), which is also where they
-change. What follows is only this project's policy on each.
-
-- **`no-empty-block`**: give the block work to do, or a `// TODO(handle): …` saying why it's empty.
-  The example's disabled-button pattern uses `// ignore: no-empty-block` with a one-line reason.
-  That's the intended escape valve, not a routine override.
+- **`no-empty-block`**: call [`noop`](./lib/src/utils/internal/noop.dart), or its
+  [test twin](./test/support/noop.dart), instead of adding another ignore.
 - **`newline-before-return`**: applies to a block-final `return` whose previous sibling is some
   other statement. Inline guards like `if (cond) return;` need no blank line.
 - **`prefer-commenting-analyzer-ignores`**: every `// ignore:` needs a `//` explanation next to it.
@@ -978,8 +849,6 @@ change. What follows is only this project's policy on each.
   suppresses nothing, so a misplaced one does not go unnoticed.
 - **`avoid-returning-widgets`**: allowed, but each occurrence needs an `// ignore:` with a reason.
   If the helper is reused or appears twice, make it a `StatelessWidget` instead.
-  [`example/lib/features/about/widgets/labeled_section.dart`](./example/lib/features/about/widgets/labeled_section.dart)
-  is the model.
 - **`prefer-correct-edge-insets-constructor`**: take the simplest valid constructor, even when
   mirroring an upstream Flutter constant verbatim. Flutter's source uses `.fromSTEB` defensively and
   the rule fires anyway. When you keep the upstream form for traceability, record it in the
@@ -998,27 +867,18 @@ change. What follows is only this project's policy on each.
 
 ## Documentation conventions (Markdown)
 
-- **Never restate what another file already states.** Point at it instead. A version constraint, a
-  lint list, a dependency set, a file tree, a test count: all of these live in `pubspec.yaml`, the
-  shared lints or the repo itself, and a prose copy is both redundant and quietly wrong the moment
-  the real one moves. Write "the floor is whatever `pubspec.yaml`'s `environment:` says", not the
-  numbers.
+- **Say a fact once, and link to it.** Versions, lint lists, folder contents and counts have a home
+  already, and nothing fails when a copy of one goes stale.
+- **Link a file, don't only name it.** rumdl fails on a link to a file or a heading that's gone.
+- **Rules go in AGENTS, their reasons in [`APPENDIX.md`](./APPENDIX.md).**
+- **An `<a id="…">` goes above a heading that code comments link to,** so a rename doesn't break
+  them: nothing checks those. Everywhere else, link the heading itself.
+- **rumdl checks the contents lists** between `<!-- toc -->` and `<!-- tocstop -->`. This prints a
+  file with its list put right:
 
-  **Why.** This isn't hypothetical. `.ai/AGENTS.md` claimed a Dart 3.10 / Flutter 3.38 floor and
-  `APPENDIX.md` claimed `sdk: >=3.12.0`, long after `pubspec.yaml` had moved past both. Nothing
-  failed, because nothing checks prose. That's what makes it worse than a stale comment: it reads as
-  authoritative and rots silently.
+  ```bash
+  docker compose -f .github/compose.yaml run --rm -T lint rumdl fmt - < README.md
+  ```
 
-  **Doesn't apply** to a fact the other file doesn't carry. "Dot shorthands need Dart 3.10+" is
-  language history, not a copy of our constraint, so it stays.
-- **APPENDIX.md is the source of truth for rationale.** Hard rules, pitfalls, and workflow stay in
-  `.ai/AGENTS.md` and `.ai/CLAUDE.md`. The "why we do it this way" essays live in
-  [`APPENDIX.md`](./APPENDIX.md).
-- **Explicit `<a id="…">` anchors** sit above every APPENDIX (and CODESTYLE) heading. Link to
-  sections via the anchor, not the heading text.
-- **Anchor stability is load-bearing.** When renaming a heading, keep the existing anchor. If you
-  must change it, grep `'#<old-anchor>'` across the repo and update every caller in the same change.
-- **Bare `flutter` / `dart` in command examples, never `fvm flutter` / `fvm dart`.** FVM is a local
-  implementation detail, `.fvmrc` pins the version. Docs (this file, README.md, AGENTS.md,
-  CLAUDE.md, APPENDIX.md) stay tool-agnostic so external contributors aren't forced into FVM. The
-  maintainer's shell aliases `flutter` / `dart` to the pinned toolchain for interactive use.
+- **Plain `flutter` and `dart` in commands,** never `fvm flutter`. `.fvmrc` is the pin, and what
+  reads it is up to each of us.

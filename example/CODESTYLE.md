@@ -1,11 +1,7 @@
-Example-app code style. Library-package style lives in [`../CODESTYLE.md`](../CODESTYLE.md), project
-facts and scope live in [`.ai/AGENTS.md`](./.ai/AGENTS.md).
+The demo app's own style. What the package's [`CODESTYLE.md`](../CODESTYLE.md) says goes here too,
+and [`.ai/AGENTS.md`](./.ai/AGENTS.md) says where files go.
 
-Each heading below carries an explicit `<a id="…">` anchor. Link by anchor, not by heading text, so
-renames don't break callers.
-
-<!-- TOC start (generated with https://github.com/derlin/bitdowntoc) -->
-
+<!-- toc -->
 - [MVVM architecture](#mvvm-architecture)
 - [Reactivity (ValueNotifier-first)](#reactivity-valuenotifier-first)
 - [Naming](#naming)
@@ -18,9 +14,8 @@ renames don't break callers.
   - [Spacing, rule of 8](#spacing-rule-of-8)
 - [Playground knobs](#playground-knobs)
 - [Async-action buttons](#async-action-buttons)
-- [Routing, `go_router` integration](#routing-go-router-integration)
-
-<!-- TOC end -->
+- [Routing, `go_router` integration](#routing-go_router-integration)
+<!-- tocstop -->
 
 > The demo code doesn't follow every rule below yet. New code does.
 
@@ -29,11 +24,8 @@ renames don't break callers.
 ## MVVM architecture
 
 The example uses [pmvvm](https://pub.dev/packages/pmvvm),
-`MVVM.builder(viewModel: …, viewBuilder: …)` binds a `ViewModel` to a `StatelessWidget` view. Each
-feature is a pair: `lib/features/<feature>/<feature>_view.dart` +
-`lib/features/<feature>/<feature>_view_model.dart`.
-
-A feature without observable state, like `about/`, can be a view alone. When in doubt, add the VM.
+`MVVM.builder(viewModel: …, viewBuilder: …)` binds a `ViewModel` to a `StatelessWidget` view. A
+feature is a pair of those ([where they go](./.ai/AGENTS.md)).
 
 ---
 
@@ -253,8 +245,7 @@ A knob shows only what it changes. One that changes nothing, or 2 values that dr
 as a bug in the widget under edit.
 
 - **Put a knob in the group of the platform it changes.** A shared parameter that only one platform
-  draws goes in that platform's group, like `actionKind` on the button card, which Material keeps
-  plain.
+  draws goes in that platform's group.
 - **Offer only the values that draw differently** in a state the playground can reach. Leave the
   rest out with a one-line reason at the call site, like `TextAlign.left`, which draws like `start`
   with no right-to-left.
@@ -306,6 +297,4 @@ binds to `PlatformApp.router`. Both entry points build their tabs from one enum:
   `navigationShell.goBranch`. Do not call `setState` on a parent or push a new route to switch tabs
   in this mode, go_router's branch-switching is the contract.
 - **Features that demonstrate router-only flows** (sub-routes, deep links) gate their UI on
-  `AppArgs.isUsingGoRouter`. The router-less `main.dart` passes `isUsingGoRouter: false`,
-  `main_go_router.dart` passes `true`. The pattern keeps both entry points runnable without
-  compile-time forking.
+  [`AppArgs.isUsingGoRouter`](./lib/features/core/data/models/app_args.dart), which the router sets.

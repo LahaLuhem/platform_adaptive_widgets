@@ -2,8 +2,8 @@
 
 Why the package is built the way it is: decisions, rejected options and trade-offs.
 
-Other docs link here by anchor, so keep a heading's `<a id="…">` when renaming it, or update every
-link to it.
+Code comments link here by anchor and nothing checks those, so keep a heading's `<a id="…">` when
+you rename it.
 
 ---
 
@@ -14,6 +14,8 @@ link to it.
 - **Decision:** both live under `.ai/`. Whoever uses a coding agent adds gitignored root symlinks,
   as the README shows.
 - **Why:** agents look for them at the root, where 2 loose files per level clutter the tree.
+- **`CLAUDE.md` imports `AGENTS.md`,** since Claude Code
+  [reads only the first](https://code.claude.com/docs/en/memory#agents-md) when both are there.
 
 ---
 
@@ -43,7 +45,7 @@ link to it.
 
 ## `PlatformWidgetBase` is an abstract base, not a function or mixin
 
-- **Chosen:** every `PlatformXxx` extends one of the 4 bases in
+- **Chosen:** every `PlatformXxx` widget extends one of the 4 bases in
   [`platform_widget_base.dart`](./lib/src/foundation/platform_widget_base.dart). Their `build` is
   `@nonVirtual` and switches on `designLanguage`, so subclasses only fill in `buildMaterial` and
   `buildCupertino`.
@@ -461,11 +463,12 @@ every disable path, and its canaries go red when upstream closes a gap.
 - **A whole feature one platform disallows** is platform-only too. `MaterialTabScaffoldData.appBar`
   exists because Material allows a top bar above tabs, while iOS gives each tab its own navigation
   bar and `CupertinoTabScaffold` has no slot for one. The bottom bar is the package's own, so
-  neither record exposes it.
+  the record leaves it out.
 
 ### What this rules out
 
-- A public `PlatformXxxData` class.
+- A public `PlatformXxxData` record. `PlatformAppBarData` isn't one, it's what a bar of your own
+  implements.
 - A functional field both platforms have, on a record. Only a platform-only one goes there, like
   `MaterialProgressIndicatorData.value`.
 - Passing an upstream widget or settings blob straight through, like a raw `InputDecoration`. The
@@ -693,8 +696,8 @@ in that build's excluded files, with the widget named beside it.
   go_router's `StatefulNavigationShell` owns it.
 - **Why?** Both constructors are public API and navigate differently, so one entry point would leave
   one untried.
-- **Shared:** everything under `features/`. Only the bootstrap and `app/router/` differ, and
-  [`AppArgs.isUsingGoRouter`](./example/lib/features/core/data/models/app_args.dart) says which
+- **Shared:** every demo. Only how the app starts and moves between tabs differs, and
+  [`AppArgs.isUsingGoRouter`](./example/lib/features/core/data/models/app_args.dart) says which one
   runs.
 - **Checking a change:** anything touching `PlatformApp`, `PlatformTabScaffold` or navigation runs
   both, on Android and iOS.
