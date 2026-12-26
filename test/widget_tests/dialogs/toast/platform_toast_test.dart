@@ -147,7 +147,6 @@ void main() {
 
   // Material's SnackBar marks itself a live region.
   Bdd(feature).scenario('is read out by screen readers').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
     final context = await _pumpPage(tester);
 
     _show(context);
@@ -158,8 +157,6 @@ void main() {
       node = node.parent;
     }
     final isReadOut = node != null;
-    semantics.dispose();
-
     check(isReadOut).isTrue;
   }, variant: iosOnly);
 

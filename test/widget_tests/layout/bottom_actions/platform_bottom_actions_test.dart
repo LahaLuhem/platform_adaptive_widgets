@@ -311,24 +311,6 @@ void main() {
         check(await _fill(tester, _continue)).equals(idleFill);
       }, variant: iosOnly);
 
-  // The rest of a busy one is PlatformButton's.
-  Bdd(feature)
-      .scenario('puts the spinner beside its label on iOS while slow work runs')
-      .runWidgets((tester) async {
-        await _pumpPage(
-          tester,
-          PlatformBottomActions(
-            primaryAction: .debounced(label: _continue, onPressed: SlowWork().run),
-            child: const SizedBox(),
-          ),
-        );
-
-        await tapUntilBusy(tester, _buttonOf(_continue));
-
-        check(tester.getRect(actionSpinner).right)
-            .isLessThan(tester.getRect(find.text(_continue)).left);
-      }, variant: iosOnly);
-
   // The same layout for both looks.
   Bdd(feature)
       .scenario("refuses to sit in a scroll view, where it can't pin")

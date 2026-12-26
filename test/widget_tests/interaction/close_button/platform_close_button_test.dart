@@ -62,7 +62,6 @@ void main() {
   });
 
   Bdd(feature).scenario('names itself for screen readers').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
     unawaited(_open(await pumpForContext(tester)));
     await pumpTransition(tester);
     final name = switch (designLanguage) {
@@ -73,14 +72,12 @@ void main() {
     };
 
     check(buttonsNamed(name).evaluate()).isNotEmpty;
-    semantics.dispose();
   });
 
   // Material's CloseButton names itself either way.
   Bdd(feature)
       .scenario('names itself for screen readers without a label')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         unawaited(
           _open(
             await pumpForContext(tester),
@@ -96,6 +93,5 @@ void main() {
             return data.flagsCollection.isButton && data.label.isNotEmpty;
           }).evaluate(),
         ).isNotEmpty;
-        semantics.dispose();
       }, variant: iosOnly);
 }

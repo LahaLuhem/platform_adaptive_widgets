@@ -12,14 +12,11 @@ void main() {
   final feature = BddFeature('PlatformProgressIndicator');
 
   Bdd(feature).scenario('tells screen readers what is loading').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
     await pumpPlatformWidget(
       tester,
       const Center(child: PlatformProgressIndicator(semanticsLabel: _label)),
     );
     final isNamed = find.semantics.byLabel(_label).evaluate().isNotEmpty;
-    semantics.dispose();
-
     check(isNamed).isTrue;
   });
 }

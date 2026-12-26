@@ -29,16 +29,13 @@ Future<({T empty, T filled})> _emptyAndFilled<T>(
   Widget placement,
   T Function() read,
 ) async {
-  final semantics = tester.ensureSemantics();
   await pumpInPlatformScaffold(tester, placement);
   final empty = read();
 
   await tester.enterText(find.byType(EditableText), 'ada@example.com');
   await tester.pump();
-  final filled = read();
-  semantics.dispose();
 
-  return (empty: empty, filled: filled);
+  return (empty: empty, filled: read());
 }
 
 void main() {

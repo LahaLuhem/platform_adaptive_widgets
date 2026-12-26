@@ -1,7 +1,7 @@
 // Named after what it tests, not after its helper widget.
 // ignore_for_file: prefer-match-file-name
 
-import 'dart:ui' show SemanticsAction, Tristate;
+import 'dart:ui' show SemanticsAction;
 
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
@@ -91,14 +91,12 @@ Future<void> _tapOutside(WidgetTester tester) async {
 }
 
 Future<void> _closeByScreenReader(WidgetTester tester) async {
-  final semantics = tester.ensureSemantics();
   await tester.pump();
   tester.semantics.performAction(
     find.semantics.byAction(SemanticsAction.dismiss),
     SemanticsAction.dismiss,
   );
   await pumpTransition(tester);
-  semantics.dispose();
 }
 
 Future<void> _goBack(WidgetTester tester) async {
@@ -493,16 +491,13 @@ void main() {
   Bdd(feature)
       .scenario("tells a screen reader which row of a very long list's page is picked")
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         await _pump(tester, const _Picker(count: 300, current: 5));
 
         await _open(tester);
         final picked = tester.getSemantics(_listRow(_label(5))).getSemanticsData();
         final next = tester.getSemantics(_listRow(_label(6))).getSemanticsData();
-        semantics.dispose();
-
-        check(picked.flagsCollection.isSelected).equals(Tristate.isTrue);
-        check(next.flagsCollection.isSelected).not(.it()..equals(Tristate.isTrue));
+        check(readsAsPicked(picked)).isTrue;
+        check(readsAsPicked(next)).isFalse;
       }, variant: iosOnly);
 
   Bdd(feature)
@@ -555,7 +550,6 @@ void main() {
       )
       .runWidgets((tester) async {
         final picked = <int>[];
-        final semantics = tester.ensureSemantics();
         final pickerNotifier = await _pumpChangeable(
           tester,
           _Picker(count: 300, current: 5, onSelected: picked.add),
@@ -575,9 +569,7 @@ void main() {
           await tester.tap(_listRow(_label(300)));
           await pumpTransition(tester);
         }
-        semantics.dispose();
-
-        check(currentRow.flagsCollection.isSelected).equals(Tristate.isTrue);
+        check(readsAsPicked(currentRow)).isTrue;
         check(showsNewLastItem).isTrue;
         check(picked).deepEquals([300]);
       }, variant: iosOnly);

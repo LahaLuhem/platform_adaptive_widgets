@@ -40,18 +40,6 @@ void main() {
     check(_checkmarksIn(_other)).equals(0);
   }, variant: iosOnly);
 
-  Bdd(feature).scenario('tells a screen reader which row is picked').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
-    await _pumpRows(tester);
-
-    final picked = tester.getSemantics(find.text(_picked)).getSemanticsData();
-    final other = tester.getSemantics(find.text(_other)).getSemanticsData();
-    semantics.dispose();
-
-    check(readsAsPicked(picked)).isTrue;
-    check(readsAsPicked(other)).isFalse;
-  }, variant: iosOnly);
-
   Bdd(feature)
       .scenario("takes a tap at the row's far end, away from its label")
       .runWidgets((tester) async {

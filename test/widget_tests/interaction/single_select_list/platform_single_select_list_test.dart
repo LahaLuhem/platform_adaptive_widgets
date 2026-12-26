@@ -49,7 +49,7 @@ void main() {
         options: _Fruit.values.toSet(),
         selected: _picked,
         label: (fruit) => fruit.name,
-        onChanged: (_) => noop(),
+        onChanged: noopValue,
         widgetKey: widgetKey,
       ),
     );
@@ -118,13 +118,10 @@ void main() {
       });
 
   Bdd(feature).scenario('tells a screen reader which row is picked').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
     await pumpInPlatformScaffold(tester, const _Fruits());
 
     final picked = tester.getSemantics(find.text(_picked.name)).getSemanticsData();
     final other = tester.getSemantics(find.text(_Fruit.plum.name)).getSemanticsData();
-    semantics.dispose();
-
     check(readsAsPicked(picked)).isTrue;
     check(readsAsPicked(other)).isFalse;
   });

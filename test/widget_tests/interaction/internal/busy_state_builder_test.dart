@@ -15,8 +15,6 @@ import 'package:platform_adaptive_widgets/src/painting/internal/short_wait_spinn
 import '../../../support/support.dart';
 
 const _label = 'Publish';
-const _textColour = Color(0xFF00695C);
-const _iconColour = Color(0xFFD81B60);
 
 final Finder _button = find.byType(GestureDetector).last;
 final Finder _content = find.text(_label);
@@ -32,7 +30,6 @@ class const _Fade(final Widget child, final Animation<double> animation) extends
 Future<void> _pump(
   WidgetTester tester, {
   bool isBusy = false,
-  bool isIcon = false,
   bool keepsContent = false,
   double? iconSize,
   double maxWidth = .infinity,
@@ -43,20 +40,16 @@ Future<void> _pump(
     child: BusyStateBuilder(
       isBusy: isBusy,
       content: const Text(_label),
-      isIcon: isIcon,
       keepsContent: keepsContent,
       transitionBuilder: transition,
       builder: (isBusy, child) => GestureDetector(
         onTap: isBusy ? null : noop,
-        // Real buttons set their content's size and colours like this.
+        // Real buttons set their content's size like this.
         child: IconTheme.merge(
-          data: IconThemeData(size: iconSize, color: _iconColour),
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(color: _textColour),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: child,
-            ),
+          data: IconThemeData(size: iconSize),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: child,
           ),
         ),
       ),
@@ -66,7 +59,6 @@ Future<void> _pump(
 
 Future<void> _pumpUntilBusy(
   WidgetTester tester, {
-  bool isIcon = false,
   bool keepsContent = false,
   double? iconSize,
   AnimatedSwitcherTransitionBuilder? transition,
@@ -74,7 +66,6 @@ Future<void> _pumpUntilBusy(
   await _pump(
     tester,
     isBusy: true,
-    isIcon: isIcon,
     keepsContent: keepsContent,
     iconSize: iconSize,
     transition: transition,
@@ -228,34 +219,15 @@ void main() {
         check(tester.getSize(_content).width).isLessOrEqual(maxWidth);
       }, variant: androidOnly);
 
-  Bdd(feature)
-      .scenario("draws the spinner in its content's own colour")
-      .runOutlineWidgets<({bool isIcon, Color colour})>(
-        examples: const {
-          'text': (isIcon: false, colour: _textColour),
-          'an icon': (isIcon: true, colour: _iconColour),
-        },
-        outline: (tester, content) async {
-          await _pump(tester, isIcon: content.isIcon);
-
-          await _pumpUntilBusy(tester, isIcon: content.isIcon);
-
-          check(tester.widget<ShortWaitSpinner>(_spinner).color).equals(content.colour);
-        },
-        variant: androidOnly,
-      );
-
   // On iOS its role would replace the button's.
   Bdd(feature)
       .scenario('keeps the spinner from screen readers, which read the button')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
-
         await _pumpUntilBusy(tester);
 
         check(readNodes().map((data) => data.role))
-            .not(.it()..contains(SemanticsRole.loadingSpinner));
-        semantics.dispose();
+          ..isNotEmpty
+          ..not(.it()..contains(SemanticsRole.loadingSpinner));
       }, variant: androidOnly);
 
   Bdd(feature)

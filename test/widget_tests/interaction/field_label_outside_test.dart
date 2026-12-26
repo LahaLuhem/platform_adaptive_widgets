@@ -117,7 +117,7 @@ void main() {
   Bdd(feature)
       .scenario("keeps the label clear of the field's border off a section")
       .runOutlineWidgets(
-        examples: {for (final MapEntry(key: name, value: field) in _fields.entries) name: field},
+        examples: _fields,
         outline: (tester, field) async {
           await pumpInPlatformScaffold(tester, field(_resting));
 
@@ -132,9 +132,8 @@ void main() {
   Bdd(feature)
       .scenario('keeps a trailing button as a stop of its own')
       .runOutlineWidgets(
-        examples: {for (final MapEntry(key: name, value: field) in _fields.entries) name: field},
+        examples: _fields,
         outline: (tester, field) async {
-          final semantics = tester.ensureSemantics();
           await pumpInPlatformScaffold(
             tester,
             field((
@@ -151,8 +150,6 @@ void main() {
           final toggles = readNodes()
               .where((data) => data.tooltip == _toggleTooltip && data.flagsCollection.isButton)
               .toList(growable: false);
-          semantics.dispose();
-
           check(toggles).length.equals(1);
           check(
             because: "it isn't folded into the field",
@@ -189,7 +186,7 @@ void main() {
   Bdd(feature)
       .scenario('fades the label with a disabled field')
       .runOutlineWidgets(
-        examples: {for (final MapEntry(key: name, value: field) in _fields.entries) name: field},
+        examples: _fields,
         outline: (tester, field) async {
           await pumpInPlatformScaffold(tester, field(_resting));
           final enabled = _labelColor(tester)!;

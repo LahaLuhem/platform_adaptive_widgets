@@ -658,7 +658,7 @@ Keep a widget's changing state in a `ValueNotifier`, named `_xxxNotifier`, read 
 Tests split by kind, a folder each under `test/`. The unit and widget tests mirror `lib/src/`.
 
 - **One test file per library,** `part`s included. A file with no behaviour (a typedef, an enum, a
-  plain value) gets none.
+  plain value) gets none, and neither does a helper whose callers' suites already cover it.
 - **A scenario lives with the library that owns its rule.**
 - **A library too big for one file gets a folder of its name,** one file per behaviour.
 - **A rule every widget shares gets its own file** at its kind's root, like
@@ -674,14 +674,15 @@ The 3 kinds:
   (`bothPlatforms`). `androidOnly` and `iosOnly` are for what only one look's code does. Code no
   look owns, like an assert that runs before the look is picked, runs once as `androidOnly`, since
   its iOS row would only ever go red with the Android one.
-- **`guards/`**: rules over `lib/src`, a file each. The AST guards run from `guards_test.dart`, so
-  they share one analysis of `lib/` from `test/support/lib_src.dart`. A guard that reads only
-  lines, like `doc_example_guard_test.dart`, runs on its own.
+- **`guards/`**: rules over the code itself, a file each. The AST guards run from
+  `guards_test.dart`, so they share one analysis of `lib/` from `test/support/lib_src.dart`. A guard
+  that reads only lines, like `doc_example_guard_test.dart`, runs on its own.
 
 Assert with `checks`, evaluating finders: `check(find.text(...).evaluate()).length.equals(1)`.
 Pump a fixed number of frames, never `pumpAndSettle`, which hides in-between states like a sheet
-halfway up: `pumpTransition` for a route or menu, `pumpThrough` for anything longer. Cover the
-failure paths too.
+halfway up: `pumpTransition` for a route or menu, `pumpThrough` for anything longer. Never call
+`ensureSemantics` either, since every widget test already has semantics on. A guard fails both.
+Cover the failure paths too.
 
 **Widget tests share one harness,** the `test/support/support.dart` barrel. Check it before writing
 a helper. A suite's `_pump*` wrapper only adds that suite's setup.

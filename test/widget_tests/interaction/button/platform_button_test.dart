@@ -161,13 +161,10 @@ _Drawn _drawn(WidgetTester tester) {
     outline: _shown(outline),
     // The first glyph on it: the icon where there is one, or else the label.
     content: _plain(
-      tester
-          .widget<RichText>(
-            find.descendant(of: find.byType(PlatformButton), matching: find.byType(RichText)).first,
-          )
-          .text
-          .style!
-          .color!,
+      paintedStyle(
+        tester,
+        find.descendant(of: find.byType(PlatformButton), matching: find.byType(RichText)).first,
+      ).color!,
     ),
   );
 }
@@ -327,11 +324,9 @@ void main() {
       .runOutlineWidgets<PlatformButtonEmphasis>(
         examples: _emphases,
         outline: (tester, emphasis) async {
-          final semantics = tester.ensureSemantics();
           await _pump(tester, _Button(emphasis, shape: .iconOnly));
 
           check(buttonsNamed(_label).evaluate()).isNotEmpty;
-          semantics.dispose();
         },
       );
 
@@ -340,12 +335,9 @@ void main() {
       .scenario("reads an app's own hint along with the button it's on")
       .runWidgets((tester) async {
         const hint = 'Saves the draft';
-        final semantics = tester.ensureSemantics();
         await pumpInPlatformScaffold(tester, Semantics(hint: hint, child: const _Button(.high)));
 
         final buttonSemanticsData = buttonsNamed(_label).evaluate().single.getSemanticsData();
-        semantics.dispose();
-
         check(
           because:
               'If upstream says "enabled" itself now (https://github.com/flutter/flutter/issues/195514), '
@@ -502,15 +494,12 @@ void main() {
   Bdd(busyButton)
       .scenario('stays the same button to screen readers while busy, only disabled')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         await _pump(tester, const _Button(.high));
         final idleSemanticsNode = buttonsNamed(_label).evaluate().single;
 
         await _pump(tester, const _Button(.high, isBusy: true));
         final busySemanticsNode = buttonsNamed(_label).evaluate().single;
         final busySemanticsData = busySemanticsNode.getSemanticsData();
-        semantics.dispose();
-
         check(busySemanticsNode).identicalTo(idleSemanticsNode);
         check(busySemanticsData)
           ..has('enabled', (data) => data.flagsCollection.isEnabled).equals(.isFalse)

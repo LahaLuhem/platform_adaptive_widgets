@@ -92,9 +92,8 @@ Future<void> _checkTabSkips(WidgetTester tester, Widget fieldWidget) async {
     ),
   );
 
-  await tester.sendKeyEvent(.tab);
-  await tester.pump();
-  await tester.sendKeyEvent(.enter);
+  await pressKey(tester, .tab);
+  await pressKey(tester, .enter);
 
   check(nextButtonPressCount).equals(1);
 }
@@ -214,14 +213,11 @@ void main() {
 
   // Material's say it by themselves.
   Bdd(feature).scenario('tells screen readers its buttons are disabled').runWidgets((tester) async {
-    final semanticsHandle = tester.ensureSemantics();
     await _pumpFieldWith(tester, _platformButton, isEnabled: false);
     final [buttonSemanticsData] = buttonsNamed(_buttonLabel)
         .evaluate()
         .map((node) => node.getSemanticsData())
         .toList(growable: false);
-    semanticsHandle.dispose();
-
     check(buttonSemanticsData.flagsCollection.isEnabled).equals(.isFalse);
   }, variant: iosOnly);
 }

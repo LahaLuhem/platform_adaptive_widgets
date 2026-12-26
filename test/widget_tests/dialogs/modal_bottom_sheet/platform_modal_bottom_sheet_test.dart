@@ -108,7 +108,6 @@ void main() {
       }, variant: iosOnly);
 
   Bdd(feature).scenario('closes when a screen reader dismisses it').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
     unawaited(_open(await _pumpPage(tester)));
     await pumpTransition(tester);
 
@@ -119,7 +118,6 @@ void main() {
     await pumpTransition(tester);
 
     check(_isUp()).isFalse;
-    semantics.dispose();
   });
 
   Bdd(feature).scenario('sits at the bottom, as tall as its content').runWidgets((tester) async {

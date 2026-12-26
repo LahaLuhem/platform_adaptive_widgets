@@ -118,12 +118,6 @@ bool _takesSafeArea(CompilationUnitMember declaration) =>
     ) ??
     false;
 
-String _nameOf(CompilationUnitMember declaration) => switch (declaration) {
-  ClassDeclaration(:final namePart) => namePart.typeName.lexeme,
-  FunctionDeclaration(:final name) => name.lexeme,
-  _ => declaration.toSource(),
-};
-
 void main() {
   final feature = BddFeature('useSafeArea');
 
@@ -218,7 +212,7 @@ void main() {
         .expand((unit) => unit.ast.declarations.where(unit.barrelExports))
         .where(_takesSafeArea)
         .where((declaration) => !declaration.metadata.any((tag) => tag.name.name == 'Deprecated'))
-        .map(_nameOf);
+        .expand(declaredNames);
 
     check(
       because: 'An entry point taking useSafeArea needs a row here.',
