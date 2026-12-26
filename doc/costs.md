@@ -216,3 +216,19 @@ An enum getter built on `designLanguage`, switched on to pick a widget per look.
 - **With `@pragma('vm:platform-const-if', !kDebugMode)`:** gone either way.
 
 Android and iOS alike. *Probe app, 2026-12-01.*
+
+<a id="closure-in-an-arm"></a>
+
+### A closure in a `switch` arm the app never takes
+
+The arms for a debounced bar or pinned action, which build a busy button through callbacks, in an
+app that has neither. **The arm goes, but a closure in it stays,** with all it reaches.
+
+| Shape                                                 | Android   | iOS      |
+|-------------------------------------------------------|-----------|----------|
+| The callbacks in the arm, one reading `this.action`   | +11,208 B | +2,284 B |
+| The same, reading only the variable the arm declares  | -16 B     | +4 B     |
+| In a widget of its own, taking a `DebouncedBarAction` | the base  | the base |
+
+The 2nd is one careless edit from the 1st, so the package uses the 3rd. *Bar, pinned buttons and 3
+plain ones, per-function sizes, 2026-12-25.*

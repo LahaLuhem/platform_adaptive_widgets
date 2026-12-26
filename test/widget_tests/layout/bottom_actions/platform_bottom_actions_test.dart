@@ -266,27 +266,36 @@ void main() {
     check(await _fill(tester, _later)).not(.it()..equals(accentRgba));
   });
 
-  Bdd(feature).scenario('holds an action until its input is in').runWidgets((tester) async {
-    final input = AwaitedInput();
-    await _pumpPage(
-      tester,
-      PlatformBottomActions(
-        primaryAction: PlatformBottomAction(
-          label: _continue,
-          requiredInput: input.requiredInput,
-          onPressed: input.press,
-        ),
-        child: const SizedBox(),
-      ),
-    );
+  Bdd(feature)
+      .scenario('holds an action until its input is in')
+      .runOutlineWidgets<PlatformBottomAction Function(AwaitedInput input)>(
+        examples: {
+          'a plain one': (input) => PlatformBottomAction(
+            label: _continue,
+            requiredInput: input.requiredInput,
+            onPressed: input.press,
+          ),
+          'a debounced one': (input) => .debounced(
+            label: _continue,
+            requiredInput: input.requiredInput,
+            onPressed: () async => input.press(),
+          ),
+        },
+        outline: (tester, actionHeldBy) async {
+          final input = AwaitedInput();
+          await _pumpPage(
+            tester,
+            PlatformBottomActions(primaryAction: actionHeldBy(input), child: const SizedBox()),
+          );
 
-    await tester.tap(_buttonOf(_continue));
-    input.isIn = true;
-    await tester.pump();
-    await tester.tap(_buttonOf(_continue));
+          await tester.tap(_buttonOf(_continue), warnIfMissed: false);
+          input.isIn = true;
+          await tester.pump();
+          await tester.tap(_buttonOf(_continue));
 
-    check(input.taps).deepEquals([if (designLanguage == .material) incomplete, pressed]);
-  });
+          check(input.taps).deepEquals([if (designLanguage == .material) incomplete, pressed]);
+        },
+      );
 
   Bdd(feature)
       .scenario("shows a spinner in the label's colour while slow work runs")

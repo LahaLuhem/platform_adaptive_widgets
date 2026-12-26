@@ -243,6 +243,18 @@ final _paths = <String, _Path>{
     target: _isButton,
     use: _tapIcon,
   ),
+  'bar action, debounced': _Path(
+    owner: 'PlatformBarAction',
+    screen: ({required isEnabled, onUse = noop}) => _InBar(
+      PlatformAppBar(
+        primaryAction: .debounced(
+          label: _label,
+          onPressed: () async => onUse(),
+          isEnabled: isEnabled,
+        ),
+      ),
+    ),
+  ),
   'bottom action': _Path(
     owner: 'PlatformBottomAction',
     screen: ({required isEnabled, onUse = noop}) => PlatformScaffold(
