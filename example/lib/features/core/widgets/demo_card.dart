@@ -1,15 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-/// A labelled frame around one live demo, so the catalog reads as a gallery rather than a wall of bare
-/// controls. Outlined rather than filled, which keeps it cross-platform and stops a coloured box hiding
-/// a Material child's own background and ink.
+/// A labelled frame around one demo. Outlined rather than filled, so it fits both platforms and can't
+/// hide a Material child's own background and ink.
 class const DemoCard({
   required final String title,
   required final Widget child,
 
-  /// One line, under the title.
-  final String? description,
+  /// Under the title.
+  required final String description,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -28,7 +27,7 @@ class const DemoCard({
         spacing: 8,
         children: [
           Text(title, style: const TextStyle(fontSize: 16, fontWeight: .w600)),
-          if (description != null) Text(description!),
+          Text(description),
           child,
         ],
       ),

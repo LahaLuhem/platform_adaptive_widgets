@@ -234,7 +234,7 @@ packages:
     source: hosted
     version: "1.3.0"
   multi_value_listenable_builder_typed:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: multi_value_listenable_builder_typed
       sha256: ff2010cf53c249fb2975ae0be565500b0b54547c191c7d64ad65f711067a7525

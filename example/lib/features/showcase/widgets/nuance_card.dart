@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-/// One entry in the Under-the-hood tour. Outlined rather than filled, so it stays clear of Material's
-/// surface and works on both platforms.
+import '/features/core/widgets/demo_card.dart';
+
+/// One entry in the Under-the-hood tour.
 class const NuanceCard({
   required final String title,
 
@@ -15,28 +16,18 @@ class const NuanceCard({
   super.key,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    final primaryColor = PlatformTheme.of(context).primaryColor;
-
-    return Container(
-      padding: const .all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: primaryColor.withValues(alpha: 0.25)),
-        // 12: conventional card corner radius (between the 8 and 16 steps).
-        borderRadius: const .all(.circular(12)),
-      ),
-      child: Column(
-        crossAxisAlignment: .start,
-        spacing: 8,
-        children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: .w600)),
-          Text(body),
-          if (code != null) _CodeBlock(code: code!),
-          ?demo,
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DemoCard(
+    title: title,
+    description: body,
+    child: Column(
+      crossAxisAlignment: .start,
+      spacing: 8,
+      children: [
+        if (code != null) _CodeBlock(code: code!),
+        ?demo,
+      ],
+    ),
+  );
 }
 
 /// The tinted monospace block inside a [NuanceCard].

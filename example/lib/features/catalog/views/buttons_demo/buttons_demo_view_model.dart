@@ -33,8 +33,7 @@ final class ButtonsDemoViewModel() extends ViewModel {
 
   CupertinoButtonSize get cupertinoSizeStyle => _cupertinoSizeStyle;
 
-  Future<void> onButtonPressed(String label) =>
-      showPlatformToast(context: context, message: '$label button pressed');
+  Future<void> onButtonPressed() => showPlatformToast(context: context, message: 'Button pressed');
 
   Future<void> onPrintPressed() async {
     _isPrinting = true;

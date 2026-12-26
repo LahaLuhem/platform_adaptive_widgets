@@ -41,9 +41,9 @@ Views subscribe via `ValueListenableBuilder`.
 - **Naming: `_xNotifier` for the private field, `xListenable` for the public getter.**
 
   ```dart
-  final _gatedValueNotifier = ValueNotifier(true);
+  final _isGatedControlOnNotifier = ValueNotifier(true);
 
-  ValueListenable<bool> get gatedValueListenable => _gatedValueNotifier;
+  ValueListenable<bool> get isGatedControlOnListenable => _isGatedControlOnNotifier;
   ```
 
   The suffixes show which side reads and which writes, and keep the 2 names apart.
@@ -67,6 +67,9 @@ Views subscribe via `ValueListenableBuilder`.
 > methods that call `notifyListeners()`. That rebuilds only the demo's own small subtree, for far
 > less code. Never a public mutable field, and the knobs stay plain controlled widgets (`value` +
 > `onChanged`).
+>
+> **And [`AppViewModel`](./lib/app/app_view_model.dart), for the platform.** Flutter holds that one,
+> so a notifier would be a 2nd copy that can go stale.
 
 ---
 
@@ -249,8 +252,8 @@ as a bug in the widget under edit.
 - **Offer only the values that draw differently** in a state the playground can reach. Leave the
   rest out with a one-line reason at the call site, like `TextAlign.left`, which draws like `start`
   with no right-to-left.
-- **Start a color knob unset**, with the "none" swatch (`ColorKnob.onCleared`), so the preview opens
-  on the platform's own colors. A set color can hide the platform's look, like M3's disabled switch.
+- **Start a color knob unset**, on its "none" swatch, so the preview opens on the platform's own
+  colors. A set color can hide the platform's look, like M3's disabled switch.
 - **The disabled state comes from the Catalog's one Disable widgets bar action**, which each demo
   takes as `shouldEnable`. Wire every widget that can be disabled to it instead of giving its card a
   knob. A button that opens a dialog stays live, so what it opens can be seen disabled.

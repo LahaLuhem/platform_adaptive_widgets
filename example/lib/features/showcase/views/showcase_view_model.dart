@@ -7,35 +7,35 @@ import 'pushed_demo_page.dart';
 /// State for the "Under the hood" tab's live proofs, and the 2 page pushes, which go through [pushPlatformRoute].
 final class ShowcaseViewModel() extends ViewModel {
   final _tapCountNotifier = ValueNotifier(0);
-  final _controlEnabledNotifier = ValueNotifier(true);
-  final _gatedValueNotifier = ValueNotifier(true);
+  final _shouldEnableControlNotifier = ValueNotifier(true);
+  final _isGatedControlOnNotifier = ValueNotifier(true);
 
   /// Survives tab switches, which is the proof: the tab is kept alive, not rebuilt.
   ValueListenable<int> get tapCountListenable => _tapCountNotifier;
 
   /// Drives the control below the master switch.
-  ValueListenable<bool> get controlEnabledListenable => _controlEnabledNotifier;
+  ValueListenable<bool> get shouldEnableControlListenable => _shouldEnableControlNotifier;
 
-  ValueListenable<bool> get gatedValueListenable => _gatedValueNotifier;
+  ValueListenable<bool> get isGatedControlOnListenable => _isGatedControlOnNotifier;
 
-  void onProbeIncremented() => _tapCountNotifier.value++;
-
-  // A view-event callback, named on<Event> per CODESTYLE.
-  // ignore: use_setters_to_change_properties
-  void onControlEnabledToggled({required bool value}) => _controlEnabledNotifier.value = value;
+  void onIncrementPressed() => _tapCountNotifier.value++;
 
   // A view-event callback, named on<Event> per CODESTYLE.
   // ignore: use_setters_to_change_properties
-  void onGatedToggled({required bool value}) => _gatedValueNotifier.value = value;
+  void onEnableControlToggled({required bool value}) => _shouldEnableControlNotifier.value = value;
 
-  Future<void> onPushPagePressed({required bool large}) =>
-      pushPlatformRoute(context, (_) => PushedDemoPage(large: large));
+  // A view-event callback, named on<Event> per CODESTYLE.
+  // ignore: use_setters_to_change_properties
+  void onGatedControlToggled({required bool value}) => _isGatedControlOnNotifier.value = value;
+
+  Future<void> onPushPagePressed({required bool shouldUseLargeTitle}) =>
+      pushPlatformRoute(context, (_) => PushedDemoPage(shouldUseLargeTitle: shouldUseLargeTitle));
 
   @override
   void dispose() {
     _tapCountNotifier.dispose();
-    _controlEnabledNotifier.dispose();
-    _gatedValueNotifier.dispose();
+    _shouldEnableControlNotifier.dispose();
+    _isGatedControlOnNotifier.dispose();
 
     super.dispose();
   }

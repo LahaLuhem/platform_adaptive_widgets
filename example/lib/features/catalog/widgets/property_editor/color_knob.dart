@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-/// [ColorKnob]'s palette when the caller passes no other: recognisable hues, plus black and white.
-const _defaultSwatches = <Color>[
+/// [ColorKnob]'s palette: recognisable hues, plus black and white.
+const _swatches = <Color>[
   Color(0xFF000000), // black
   Color(0xFFF44336), // red
   Color(0xFFFF9800), // orange
@@ -13,16 +13,12 @@ const _defaultSwatches = <Color>[
   Color(0xFFFFFFFF), // white
 ];
 
-/// A tap-to-select grid of [swatches]. A grid rather than a full HSV picker, which would mean another
-/// dependency for a demo app.
+/// A tap-to-select grid of colours, plus a "none" swatch that gives the widget its own back. A grid
+/// rather than a full HSV picker, which would mean another dependency for a demo app.
 class const ColorKnob({
   required final String label,
   required final Color? value,
-  required final ValueChanged<Color> onChanged,
-
-  /// Adds a "none" swatch, which clears the colour so the widget falls back to its own default.
-  final VoidCallback? onCleared,
-  final List<Color> swatches = _defaultSwatches,
+  required final ValueChanged<Color?> onChanged,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -35,12 +31,7 @@ class const ColorKnob({
         spacing: 8,
         runSpacing: 8,
         children: [
-          if (onCleared != null)
-            GestureDetector(
-              onTap: onCleared,
-              child: _Swatch(color: null, isSelected: value == null),
-            ),
-          for (final swatch in swatches)
+          for (final swatch in [null, ..._swatches])
             GestureDetector(
               onTap: () => onChanged(swatch),
               child: _Swatch(color: swatch, isSelected: swatch == value),

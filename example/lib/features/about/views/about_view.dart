@@ -4,16 +4,16 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+import 'package:pmvvm/pmvvm.dart' show ProviderExtensions;
 
-import '/app/platform_scope.dart';
-import '/app/theme_scope.dart';
+import '/app/app_view_model.dart';
 import '/features/about/widgets/labeled_section.dart';
 import '/features/core/data/models/app_args.dart';
 
 /// The About tab: what the library is, a theme-mode control that dogfoods [PlatformSegmentButton], and
 /// a readout of how this build is wired.
 ///
-/// No view model, since the only state it watches is the theme mode over in [ThemeScope].
+/// No view model of its own, since what it sets is the whole app's, in [AppViewModel].
 class const AboutView({
   /// Only read to report the navigation mode.
   required final AppArgs args,
@@ -21,8 +21,7 @@ class const AboutView({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final themeModeNotifier = ThemeScope.of(context);
-    final platformNotifier = PlatformScope.of(context);
+    final appViewModel = context.fetch<AppViewModel>(listen: false);
     final primaryColor = PlatformTheme.of(context).primaryColor;
 
     return PlatformScaffold(
@@ -50,37 +49,36 @@ class const AboutView({
           LabeledSection(
             title: 'Appearance',
             child: ValueListenableBuilder(
-              valueListenable: themeModeNotifier,
+              valueListenable: appViewModel.themeModeListenable,
               builder: (_, themeMode, _) => PlatformSegmentButton(
                 choices: ThemeMode.values.toSet(),
                 selectedChoice: themeMode,
                 segmentBuilder: (mode) => Text(_themeModeLabel(mode)),
-                onSelectionChanged: (mode) => themeModeNotifier.value = mode!,
+                onSelectionChanged: (mode) => appViewModel.onThemeModeSelected(mode!),
               ),
             ),
           ),
           const Gap(24),
-          LabeledSection(
-            title: 'Platform',
-            child: Column(
-              crossAxisAlignment: .start,
-              spacing: 8,
-              children: [
-                ValueListenableBuilder(
-                  valueListenable: platformNotifier,
-                  builder: (_, platformOverride, _) => PlatformSegmentButton(
+          // Release builds only hold the device's own look.
+          if (kDebugMode) ...[
+            LabeledSection(
+              title: 'Platform',
+              child: Column(
+                crossAxisAlignment: .start,
+                spacing: 8,
+                children: [
+                  PlatformSegmentButton(
                     choices: const {TargetPlatform.android, TargetPlatform.iOS},
-                    // null = follow the device. Show the effective platform.
-                    selectedChoice: platformOverride ?? defaultTargetPlatform,
+                    selectedChoice: defaultTargetPlatform,
                     segmentBuilder: (platform) => Text(platform.name),
-                    onSelectionChanged: (platform) => platformNotifier.value = platform,
+                    onSelectionChanged: (platform) => appViewModel.onPlatformSelected(platform!),
                   ),
-                ),
-                const Text('Preview the other platform without its device. Debug builds only.'),
-              ],
+                  const Text('Preview the other platform without its device. Debug builds only.'),
+                ],
+              ),
             ),
-          ),
-          const Gap(24),
+            const Gap(24),
+          ],
           LabeledSection(
             title: 'This build',
             child: Column(

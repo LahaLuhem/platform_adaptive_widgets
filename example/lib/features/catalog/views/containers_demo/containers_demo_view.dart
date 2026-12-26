@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart' show ListTileTitleAlignment;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
-import '/features/catalog/widgets/demo_card.dart';
 import '/features/catalog/widgets/property_editor/bool_knob.dart';
 import '/features/catalog/widgets/property_editor/color_knob.dart';
 import '/features/catalog/widgets/property_editor/double_knob.dart';
@@ -11,6 +10,7 @@ import '/features/catalog/widgets/property_editor/enum_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
+import '/features/core/widgets/demo_card.dart';
 import 'containers_demo_view_model.dart';
 
 // Stands in for a photo.
@@ -63,7 +63,6 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                 label: 'color',
                 value: viewModel.listTileColor,
                 onChanged: viewModel.onListTileColorSelected,
-                onCleared: () => viewModel.onListTileColorSelected(null),
               ),
             ],
             materialKnobs: [
@@ -71,21 +70,18 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                 label: 'iconColor',
                 value: viewModel.listTileIconColor,
                 onChanged: viewModel.onListTileIconColorSelected,
-                onCleared: () => viewModel.onListTileIconColorSelected(null),
               ),
               ColorKnob(
                 label: 'textColor',
                 value: viewModel.listTileTextColor,
                 onChanged: viewModel.onListTileTextColorSelected,
-                onCleared: () => viewModel.onListTileTextColorSelected(null),
               ),
-              EnumKnob<ListTileTitleAlignment>(
+              EnumKnob<ListTileTitleAlignment?>(
                 label: 'titleAlignment',
                 value: viewModel.listTileTitleAlignment,
                 // Center draws like threeLine on this two-line tile.
                 values: const {.threeLine, .titleHeight, .top, .bottom},
                 onChanged: viewModel.onListTileTitleAlignmentSelected,
-                onCleared: () => viewModel.onListTileTitleAlignmentSelected(null),
               ),
             ],
           ),
@@ -158,13 +154,11 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                 label: 'textColor',
                 value: viewModel.expansionTextColor,
                 onChanged: viewModel.onExpansionTextColorSelected,
-                onCleared: () => viewModel.onExpansionTextColorSelected(null),
               ),
               ColorKnob(
                 label: 'iconColor',
                 value: viewModel.expansionIconColor,
                 onChanged: viewModel.onExpansionIconColorSelected,
-                onCleared: () => viewModel.onExpansionIconColorSelected(null),
               ),
             ],
           ),
@@ -265,7 +259,6 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                 label: 'color',
                 value: viewModel.spinnerColor,
                 onChanged: viewModel.onSpinnerColorSelected,
-                onCleared: () => viewModel.onSpinnerColorSelected(null),
               ),
               BoolKnob(
                 label: 'isOverContent',
@@ -305,7 +298,6 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
                 label: 'color',
                 value: viewModel.progressColor,
                 onChanged: viewModel.onProgressColorSelected,
-                onCleared: () => viewModel.onProgressColorSelected(null),
               ),
               DoubleKnob(
                 label: 'value',
