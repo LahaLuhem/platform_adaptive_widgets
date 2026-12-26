@@ -11,6 +11,7 @@
 - \[#123\] PlatformBottomActions: 1 or 2 buttons that stay at the bottom of a sheet or page, like Continue and Not Now
 - \[#125\] CupertinoFormSectionData.cardColor, the colour of a form section's card on iOS
 - \[#126\] PlatformLoadingIndicator: a spinner for waits of up to 5 seconds, which a quick load doesn't flash
+- \[#138\] PlatformButton.isBusy, which shows the platform's spinner and ignores taps while its work runs
 
 ### Changed
 - Bumps material\_ui to 1.14.0
@@ -37,6 +38,8 @@
 - \[#137\] On iOS, VoiceOver keeps its place when a button, bar action, menu picker, list tile or a form's select list turns off or on
 - \[#137\] On iOS, a PlatformListTile with nothing to tap is read in one go, subtitle included
 - \[#137\] On iOS, a PlatformButton in a disabled PlatformListTile is read on its own, not as part of a dimmed row
+- \[#138\] A primaryAction made with PlatformBarAction.debounced keeps its spinner when its label changes while its work runs, and a 2nd tap no longer runs the work again
+- \[#138\] A busy PlatformBarAction.debounced keeps the keyboard's focus, so a 2nd Enter no longer presses the button that had it before
 
 ## [3.3.0] - 2026-12-12
 ### Added
