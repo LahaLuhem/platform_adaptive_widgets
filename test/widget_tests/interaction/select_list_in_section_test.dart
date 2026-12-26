@@ -29,7 +29,7 @@ class const _Single({final bool isEnabled = true, final String? header = _header
     options: _Speed.values.toSet(),
     selected: .standard,
     label: (speed) => speed.name,
-    onChanged: (_) => noop(),
+    onChanged: noopValue,
     isEnabled: isEnabled,
     header: header,
   );
@@ -42,7 +42,7 @@ class const _Multi({final bool isEnabled = true, final String? header = _header}
     options: _Speed.values.toSet(),
     selected: const {},
     label: (speed) => speed.name,
-    onChanged: (_) => noop(),
+    onChanged: noopValue,
     isEnabled: isEnabled,
     header: header,
   );
@@ -169,19 +169,15 @@ void main() {
       .runOutlineWidgets(
         examples: _lists,
         outline: (tester, list) async {
-          final semantics = tester.ensureSemantics();
           await _pumpInSection(tester, list());
 
           final section = tester.getSemantics(find.text('Delivery')).getSemanticsData();
           final title = tester.getSemantics(find.text(_header));
           final titleData = title.getSemanticsData();
-          final optionCount = title.childrenCount;
-          semantics.dispose();
-
           check(titleData.label).equals(_header);
           check(titleData.headingLevel).equals(section.headingLevel + 1);
           // The node it names holds the options.
-          check(optionCount).equals(_Speed.values.length);
+          check(title.childrenCount).equals(_Speed.values.length);
         },
       );
 
@@ -190,12 +186,9 @@ void main() {
       .runOutlineWidgets(
         examples: _lists,
         outline: (tester, list) async {
-          final semantics = tester.ensureSemantics();
           await _pumpInSection(tester, list(isEnabled: false));
 
           final title = tester.getSemantics(find.text(_header)).getSemanticsData();
-          semantics.dispose();
-
           check(title.flagsCollection.isEnabled).equals(Tristate.isFalse);
         },
         variant: iosOnly,
@@ -205,7 +198,6 @@ void main() {
   Bdd(feature)
       .scenario('keeps a screen reader on the header as the list turns off and back on, on iOS')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         Future<SemanticsNode> headerNodeOnceTurned({required bool isEnabled}) async {
           await _pumpInSection(tester, _Single(isEnabled: isEnabled));
 
@@ -215,8 +207,6 @@ void main() {
         final enabledSemanticsNode = await headerNodeOnceTurned(isEnabled: true);
         final disabledSemanticsNode = await headerNodeOnceTurned(isEnabled: false);
         final reenabledSemanticsNode = await headerNodeOnceTurned(isEnabled: true);
-        semantics.dispose();
-
         check(because: 'turned off', disabledSemanticsNode).identicalTo(enabledSemanticsNode);
         check(because: 'back on', reenabledSemanticsNode).identicalTo(enabledSemanticsNode);
       }, variant: iosOnly);
@@ -224,15 +214,12 @@ void main() {
   Bdd(feature)
       .scenario('gives screen readers nothing nameless without a header on iOS')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         await _pumpInSection(tester, const _Single(header: null));
 
         final labels = tester.semantics
             .simulatedAccessibilityTraversal()
             .map((node) => node.label)
             .toList(growable: false);
-        semantics.dispose();
-
         check(because: 'it reads the options', labels).contains(_Speed.express.name);
         check(labels).not(.it()..contains(''));
       }, variant: iosOnly);

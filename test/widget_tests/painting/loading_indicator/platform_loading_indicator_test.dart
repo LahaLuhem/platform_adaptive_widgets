@@ -78,14 +78,11 @@ void main() {
   Bdd(feature)
       .scenario('tells screen readers what is loading, once it shows')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         bool isRead() => find.semantics.byLabel(_label).evaluate().isNotEmpty;
         await _pump(tester, _spinner);
         final isReadHidden = isRead();
         await tester.pump(kShortWaitDelay);
         final isReadShown = isRead();
-        semantics.dispose();
-
         check(because: 'while it waits', isReadHidden).isFalse;
         check(because: 'once it shows', isReadShown).isTrue;
       });

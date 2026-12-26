@@ -49,23 +49,17 @@ void main() {
   Bdd(feature)
       .scenario('tells screen readers how far along known progress is')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         await _pump(tester, const PlatformProgressBar(value: 0.3, semanticsLabel: _label));
         final atThird = _spokenValue();
         await _pump(tester, const PlatformProgressBar(value: 0.6, semanticsLabel: _label));
         final atTwoThirds = _spokenValue();
-        semantics.dispose();
-
         check(atThird).isNotEmpty;
         check(atTwoThirds).not(.it()..equals(atThird));
       }, variant: iosOnly);
 
   Bdd(feature).scenario('tells screen readers what is loading').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
     await _pump(tester, const PlatformProgressBar(value: 0.3, semanticsLabel: _label));
     final isNamed = find.semantics.byLabel(_label).evaluate().isNotEmpty;
-    semantics.dispose();
-
     check(isNamed).isTrue;
   });
 

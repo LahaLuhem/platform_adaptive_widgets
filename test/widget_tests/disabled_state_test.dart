@@ -182,12 +182,7 @@ final _paths = <String, _Path>{
   'search bar': _Path(
     owner: 'PlatformSearchBar',
     screen: ({required isEnabled, onUse = noop}) => _InBody(
-      PlatformSearchBar(
-        onChanged: (_) => noop(),
-        onTap: onUse,
-        hintText: _label,
-        isEnabled: isEnabled,
-      ),
+      PlatformSearchBar(onChanged: noopValue, onTap: onUse, hintText: _label, isEnabled: isEnabled),
     ),
     target: (data) => data.flagsCollection.isTextField,
   ),
@@ -307,7 +302,7 @@ final _longMenuPicker = _Path(
   ),
 );
 
-// Each has its own row under 'until upstream' below.
+// Each has a check under 'until upstream' below.
 const _noLookOnIos = {'row', 'multi-select list', 'single-select list', 'search bar'};
 
 // A disabled slider has nothing to read until https://github.com/flutter/packages/pull/13615 is out.
@@ -361,16 +356,13 @@ Future<bool> _disablingShows(WidgetTester tester, _Path path) async {
 }
 
 Future<List<SemanticsData>> _disabledTargets(WidgetTester tester, _Path path) async {
-  final semantics = tester.ensureSemantics();
   await _pump(tester, path, isEnabled: false);
-  final targets = find.semantics
+
+  return find.semantics
       .byPredicate((node) => path.target(node.getSemanticsData()))
       .evaluate()
       .map((node) => node.getSemanticsData())
       .toList(growable: false);
-  semantics.dispose();
-
-  return targets;
 }
 
 SemanticsNode _targetNodeOf(_Path path) => find.semantics
@@ -468,15 +460,12 @@ void main() {
           'menu picker, too long for a menu': _longMenuPicker,
         },
         outline: (tester, path) async {
-          final semantics = tester.ensureSemantics();
           await _pump(tester, path, isEnabled: true);
           final enabledSemanticsNode = _targetNodeOf(path);
 
           final disabledSemanticsNode = await _turn(tester, path, isEnabled: false);
           final disabledSemanticsData = disabledSemanticsNode.getSemanticsData();
           final reenabledSemanticsNode = await _turn(tester, path, isEnabled: true);
-          semantics.dispose();
-
           check(
             because: 'it did turn off',
             disabledSemanticsData.flagsCollection.isEnabled,
@@ -498,8 +487,7 @@ void main() {
                   .intersection(const {'isEnabled', 'disabledChildren'})
                   .isNotEmpty,
         )
-        .map((declaration) => declaration.namePart.typeName.lexeme)
-        .where((name) => !name.startsWith('_'));
+        .expand(declaredNames);
 
     check(
       because: 'A class that can disable something needs a row here.',

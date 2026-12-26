@@ -83,7 +83,6 @@ void main() {
 
   // Material's barrier lets one by itself.
   Bdd(feature).scenario('answers null when a screen reader closes it').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
     final context = await pumpForContext(tester);
     final answerFuture = _show(context);
     await pumpTransition(tester);
@@ -96,7 +95,6 @@ void main() {
 
     check(_isShowing()).isFalse;
     check(await answerFuture).isNull;
-    semantics.dispose();
   }, variant: iosOnly);
 
   Bdd(feature).scenario('answers null on Cancel').runWidgets((tester) async {

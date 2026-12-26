@@ -93,7 +93,7 @@ void main() {
     final inTheRow = Offset(tester.getCenter(find.byKey(_shownKey)).dx, (without + partway) / 2);
     final partwayPixels = await pixelsOf(tester, find.byType(PlatformApp));
     final background = rgbaAt(partwayPixels, tester.getCenter(find.byKey(_belowKey)) * ratio);
-    await tester.pumpAndSettle();
+    await pumpTransition(tester);
     final settledPixels = await pixelsOf(tester, find.byType(PlatformApp));
 
     check(because: 'it makes room gradually', partway)
@@ -117,7 +117,7 @@ void main() {
     await _pumpRows(tester, const [_shown]);
     await tester.pump(_partway);
     final partway = _bottomOfRows(tester);
-    await tester.pumpAndSettle();
+    await pumpTransition(tester);
 
     check(because: 'it gives its room back gradually', partway)
       ..isGreaterThan(without)
@@ -153,7 +153,7 @@ void main() {
     await tester.pump(_partway);
     final partway = _bottomOfRows(tester);
     final partwayPixel = rgbaAt(await pixelsOf(tester, find.byType(PlatformApp)), inTheRow);
-    await tester.pumpAndSettle();
+    await pumpTransition(tester);
     final settledPixel = rgbaAt(await pixelsOf(tester, find.byType(PlatformApp)), inTheRow);
 
     check(because: 'at full height from the start', partway).equals(_bottomOfRows(tester));
@@ -171,7 +171,7 @@ void main() {
         await _pumpRows(tester, const [_shown]);
         await tester.pump(_partway);
         final partway = _bottomOfRows(tester);
-        await tester.pumpAndSettle();
+        await pumpTransition(tester);
 
         check(because: 'it keeps its room while it fades', partway).equals(withRow);
         check(because: 'gone once out', find.byKey(_addedKey).evaluate()).isEmpty;
@@ -180,7 +180,7 @@ void main() {
   Bdd(feature).scenario('shows the rows it starts with at once').runWidgets((tester) async {
     await _pumpRows(tester, const [_shown, _added]);
     final firstFrame = _bottomOfRows(tester);
-    await tester.pumpAndSettle();
+    await pumpTransition(tester);
 
     check(_bottomOfRows(tester)).equals(firstFrame);
   }, variant: androidOnly);
@@ -248,7 +248,7 @@ void main() {
             tester,
             rows.isBefore ? [rows.newcomer, rows.name] : [rows.name, rows.newcomer],
           );
-          await tester.pumpAndSettle();
+          await pumpTransition(tester);
 
           check(tester.widget<EditableText>(_fieldLabelled('Name')).controller.text).equals('Ada');
         },
@@ -276,7 +276,7 @@ void main() {
 
         await _pumpRows(tester, const [_shown, _added]);
         final firstFrame = _bottomOfRows(tester);
-        await tester.pumpAndSettle();
+        await pumpTransition(tester);
         final added = _bottomOfRows(tester);
         await _pumpRows(tester, const [_shown]);
 
@@ -298,12 +298,12 @@ void main() {
     );
     await pumpRows(const [_shown]);
     await pumpRows(const [_shown, _added]);
-    await tester.pumpAndSettle();
+    await pumpTransition(tester);
 
     debugDefaultTargetPlatformOverride = .iOS;
     await pumpRows(const [_shown, _added]);
     await pumpRows(const [_shown]);
-    await tester.pumpAndSettle();
+    await pumpTransition(tester);
 
     check(tester.takeException()).isNull;
     check(because: 'gone once out', find.byKey(_addedKey).evaluate()).isEmpty;

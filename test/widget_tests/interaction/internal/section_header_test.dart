@@ -20,14 +20,14 @@ final _lists = {
     options: _Fruit.values.toSet(),
     selected: .apple,
     label: (fruit) => fruit.name,
-    onChanged: (_) => noop(),
+    onChanged: noopValue,
     header: 'Fruit',
   ),
   'multi select list': PlatformMultiSelectList<_Fruit>(
     options: _Fruit.values.toSet(),
     selected: const {},
     label: (fruit) => fruit.name,
-    onChanged: (_) => noop(),
+    onChanged: noopValue,
     header: 'Fruit',
   ),
 };
@@ -70,7 +70,6 @@ void main() {
           ),
         },
         outline: (tester, section) async {
-          final semantics = tester.ensureSemantics();
           // A list item is one node unless split, so a loose header gets read with the text beside it.
           await pumpInPlatformScaffold(
             tester,
@@ -82,8 +81,6 @@ void main() {
           );
 
           final header = tester.getSemantics(find.text('Fruit')).getSemanticsData();
-          semantics.dispose();
-
           // Nothing else in its node: no row, footer or text beside it.
           check(header.label).equals('Fruit');
           check(header.headingLevel).isGreaterThan(0);

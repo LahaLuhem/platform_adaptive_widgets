@@ -45,15 +45,11 @@ Future<Set<Color>> _popupColours(WidgetTester tester) async {
   final pixels = await pixelsOf(tester, find.byType(PlatformApp));
 
   return [
-        popupRect.topLeft.translate(1, 1),
-        wheelRect.centerLeft.translate(1, 0),
-        wheelRect.topCenter.translate(0, 1),
-        popupRect.bottomRight.translate(-2, -2),
-      ]
-      .map(
-        (point) => Color(rgbaAt(pixels, point * tester.view.devicePixelRatio) >>> 8 | 0xFF000000),
-      )
-      .toSet();
+    popupRect.topLeft.translate(1, 1),
+    wheelRect.centerLeft.translate(1, 0),
+    wheelRect.topCenter.translate(0, 1),
+    popupRect.bottomRight.translate(-2, -2),
+  ].map((point) => colourAt(pixels, point * tester.view.devicePixelRatio)).toSet();
 }
 
 void main() {
@@ -95,7 +91,6 @@ void main() {
   Bdd(feature)
       .scenario('lets a screen reader close it, as a tap outside can')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         final today = Date.now();
         unawaited(
           showPlatformDatePicker(
@@ -108,6 +103,5 @@ void main() {
         check(find.byType(CupertinoDatePicker).evaluate()).isNotEmpty;
 
         check(find.semantics.byAction(SemanticsAction.dismiss).evaluate()).isNotEmpty;
-        semantics.dispose();
       }, variant: iosOnly);
 }

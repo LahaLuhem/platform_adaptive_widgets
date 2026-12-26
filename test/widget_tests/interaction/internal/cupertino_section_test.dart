@@ -32,13 +32,13 @@ final _sections = {
     options: _Fruit.values.toSet(),
     selected: .apple,
     label: (fruit) => fruit.name,
-    onChanged: (_) => noop(),
+    onChanged: noopValue,
   ),
   'multi select list': PlatformMultiSelectList<_Fruit>(
     options: _Fruit.values.toSet(),
     selected: const {},
     label: (fruit) => fruit.name,
-    onChanged: (_) => noop(),
+    onChanged: noopValue,
   ),
 };
 

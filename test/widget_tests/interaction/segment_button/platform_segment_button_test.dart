@@ -25,7 +25,7 @@ void main() {
               choices: row.choices,
               segmentBuilder: Text.new,
               selectedChoice: row.selectedChoice,
-              onSelectionChanged: (_) => noop(),
+              onSelectionChanged: noopValue,
             ),
           );
 

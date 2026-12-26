@@ -173,7 +173,6 @@ void main() {
   Bdd(feature)
       .scenario('reads as a button to screen readers, disabled or not')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         await _pump(tester, const [
           PlatformActionTile.normal(label: _share, onPressed: noop),
           PlatformActionTile.delete(
@@ -187,7 +186,6 @@ void main() {
         for (final label in const [_share, _delete]) {
           check(because: label, buttonsNamed(label).evaluate()).isNotEmpty;
         }
-        semantics.dispose();
       });
 
   Bdd(feature)

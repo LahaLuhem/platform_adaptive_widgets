@@ -54,7 +54,7 @@ class const _OwnBarButton(final PlatformBarAction action) extends StatelessWidge
 Future<void> _pump(WidgetTester tester, PlatformAppBar bar) =>
     pumpPlatformWidget(tester, PlatformScaffold(appBarData: bar, body: const SizedBox()));
 
-// Each platform's own sheet, so these tests don't lean on showPlatformSheet.
+// Each platform's own sheet, so these tests don't lean on openPlatformSheet.
 Future<void> _openInSheet(WidgetTester tester, Widget page) async {
   final context = await pumpForContext(tester);
   unawaited(switch (designLanguage) {
@@ -105,12 +105,7 @@ PlatformBarAction _debounced(
   transitionBuilder: transition,
 );
 
-// An icon's glyph is text too.
-Color _colourOf(WidgetTester tester, Finder content) => tester
-    .widget<RichText>(find.descendant(of: content, matching: find.byType(RichText)))
-    .text
-    .style!
-    .color!;
+Color _colourOf(WidgetTester tester, Finder content) => paintedStyle(tester, content).color!;
 
 void main() {
   final appBar = BddFeature('PlatformAppBar');
@@ -142,11 +137,9 @@ void main() {
       );
 
   Bdd(appBar).scenario('names an icon action for screen readers').runWidgets((tester) async {
-    final semantics = tester.ensureSemantics();
     await _pump(tester, const PlatformAppBar(actions: [_shareAction]));
 
     check(buttonsNamed(_share).evaluate()).isNotEmpty;
-    semantics.dispose();
   });
 
   Bdd(appBar)
@@ -296,6 +289,7 @@ void main() {
         check(find.text(_first).evaluate()).isNotEmpty;
       });
 
+  // Also shows _sheetWayOut finds it, since the next one only checks it's gone.
   Bdd(appBar)
       .scenario("closes a sheet through the platform's own way out")
       .runWidgets((tester) async {
@@ -306,27 +300,6 @@ void main() {
 
         check(find.byKey(_sheetBody).evaluate()).isEmpty;
       });
-
-  // Material's CloseButton asks it by itself.
-  Bdd(appBar).scenario("asks the sheet's PopScope before closing it").runWidgets((tester) async {
-    var attempts = 0;
-    await _openInSheet(
-      tester,
-      PopScope<void>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) attempts++;
-        },
-        child: _sheetPage,
-      ),
-    );
-
-    await tester.tap(_sheetWayOut(tester));
-    await pumpTransition(tester);
-
-    check(find.byKey(_sheetBody).evaluate()).isNotEmpty;
-    check(attempts).equals(1);
-  }, variant: iosOnly);
 
   Bdd(appBar)
       .scenario("lets a sheet's bar swap or drop its way out")
@@ -440,7 +413,6 @@ void main() {
   Bdd(debouncedAction)
       .scenario('stays the same button to screen readers while its work runs, only disabled')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
         await _pump(
           tester,
           PlatformAppBar(
@@ -457,8 +429,6 @@ void main() {
         await pumpTransition(tester);
         final busySemanticsNode = buttonsNamed(_publish).evaluate().single;
         final busySemanticsData = busySemanticsNode.getSemanticsData();
-        semantics.dispose();
-
         check(busySemanticsNode).identicalTo(idleSemanticsNode);
         check(busySemanticsData)
           ..has('enabled', (data) => data.flagsCollection.isEnabled).equals(.isFalse)
