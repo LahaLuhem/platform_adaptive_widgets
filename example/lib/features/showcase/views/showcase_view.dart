@@ -33,7 +33,7 @@ class const ShowcaseView({super.key}) extends StatelessWidget {
                   spacing: 12,
                   children: [
                     PlatformButton(
-                      onPressed: viewModel.onProbeIncremented,
+                      onPressed: viewModel.onIncrementPressed,
                       emphasis: .medium,
                       child: const Text('Tap +'),
                     ),
@@ -50,7 +50,7 @@ class const ShowcaseView({super.key}) extends StatelessWidget {
                   'left edge to go back), a MaterialPageRoute on Material.',
               code: 'pushPlatformRoute(context, (_) => const DetailPage())',
               demo: PlatformButton(
-                onPressed: () => viewModel.onPushPagePressed(large: false),
+                onPressed: () => viewModel.onPushPagePressed(shouldUseLargeTitle: false),
                 emphasis: .medium,
                 child: const Text('Push a page'),
               ),
@@ -66,29 +66,29 @@ class const ShowcaseView({super.key}) extends StatelessWidget {
                 spacing: 8,
                 children: [
                   ValueListenableBuilder(
-                    valueListenable: viewModel.controlEnabledListenable,
+                    valueListenable: viewModel.shouldEnableControlListenable,
                     builder: (_, enabled, _) => Row(
                       spacing: 12,
                       children: [
                         PlatformSwitch(
                           value: enabled,
-                          onChanged: (value) => viewModel.onControlEnabledToggled(value: value),
+                          onChanged: (value) => viewModel.onEnableControlToggled(value: value),
                         ),
                         const Text('Enable the control below'),
                       ],
                     ),
                   ),
                   ValueListenableBuilder(
-                    valueListenable: viewModel.controlEnabledListenable,
+                    valueListenable: viewModel.shouldEnableControlListenable,
                     builder: (_, enabled, _) => ValueListenableBuilder(
-                      valueListenable: viewModel.gatedValueListenable,
+                      valueListenable: viewModel.isGatedControlOnListenable,
                       builder: (_, gatedValue, _) => Row(
                         spacing: 12,
                         children: [
                           PlatformSwitch(
                             value: gatedValue,
                             isEnabled: enabled,
-                            onChanged: (value) => viewModel.onGatedToggled(value: value),
+                            onChanged: (value) => viewModel.onGatedControlToggled(value: value),
                           ),
                           const Text('Gated control'),
                         ],
@@ -106,7 +106,7 @@ class const ShowcaseView({super.key}) extends StatelessWidget {
                   'in, and the same PlatformAppBar stays a standard bar on Material.',
               code: 'cupertinoNavigationBarData: CupertinoNavigationBarData(large: true)',
               demo: PlatformButton(
-                onPressed: () => viewModel.onPushPagePressed(large: true),
+                onPressed: () => viewModel.onPushPagePressed(shouldUseLargeTitle: true),
                 emphasis: .medium,
                 child: const Text('Push a large-title page'),
               ),

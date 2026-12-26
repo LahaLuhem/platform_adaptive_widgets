@@ -22,7 +22,6 @@ dependencies:
   list_smith: ^2.2.0
   material_ui: ^1.14.0
   minted_chronology: ^1.2.0
-  multi_value_listenable_builder_typed: ^0.2.1
   minted_contact: ^1.2.1
   pmvvm: ^4.0.1
 

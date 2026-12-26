@@ -7,21 +7,21 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 /// Arrives on a `CupertinoPageRoute` on Cupertino, so it swipes back, and a `MaterialPageRoute` on Material.
 class const PushedDemoPage({
   /// Opts into Cupertino's large, collapse-on-scroll title. Material has no such bar and ignores it.
-  required final bool large,
+  required final bool shouldUseLargeTitle,
   super.key,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PlatformScaffold(
     appBarData: PlatformAppBar(
       title: const Text('Pushed page'),
-      cupertinoNavigationBarData: CupertinoNavigationBarData(large: large),
+      cupertinoNavigationBarData: CupertinoNavigationBarData(large: shouldUseLargeTitle),
     ),
     useSafeArea: true,
     body: ListView(
       padding: const .all(16),
       children: [
         Text(
-          large
+          shouldUseLargeTitle
               ? 'This nav bar sets large: true. On Cupertino the title is large and '
                     'collapses as you scroll. On Material the same PlatformAppBar '
                     'is a standard bar.'

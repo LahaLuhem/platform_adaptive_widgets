@@ -7,7 +7,6 @@ import 'package:pmvvm/pmvvm.dart';
 /// State for the Text & search demos: their controllers, the live query and the playground's properties.
 final class TextDemoViewModel() extends ViewModel {
   final searchController = TextEditingController();
-  final textFieldController = TextEditingController();
   var _searchQuery = '';
 
   final accountFormKey = GlobalKey<FormState>();
@@ -68,9 +67,6 @@ final class TextDemoViewModel() extends ViewModel {
     notifyListeners();
   }
 
-  Future<void> onTextSubmitted(String value) =>
-      showPlatformToast(context: context, message: 'Submitted: $value');
-
   void onCheckAccountPressed() {
     accountFormKey.currentState?.validate();
   }
@@ -85,7 +81,7 @@ final class TextDemoViewModel() extends ViewModel {
     notifyListeners();
   }
 
-  void onPinRevealToggled() {
+  void onRevealPinPressed() {
     _isPinRevealed = !_isPinRevealed;
     notifyListeners();
   }
@@ -143,7 +139,6 @@ final class TextDemoViewModel() extends ViewModel {
   @override
   void dispose() {
     searchController.dispose();
-    textFieldController.dispose();
     playgroundController.dispose();
 
     super.dispose();

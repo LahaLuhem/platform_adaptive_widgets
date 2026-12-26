@@ -3,13 +3,13 @@ import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
-import '/features/catalog/widgets/demo_card.dart';
 import '/features/catalog/widgets/property_editor/bool_knob.dart';
 import '/features/catalog/widgets/property_editor/color_knob.dart';
 import '/features/catalog/widgets/property_editor/double_knob.dart';
 import '/features/catalog/widgets/property_editor/enum_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
+import '/features/core/widgets/demo_card.dart';
 import 'text_demo_view_model.dart';
 
 /// The Catalog's Text & search section.
@@ -67,7 +67,6 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                 label: 'cursorColor',
                 value: viewModel.cursorColor,
                 onChanged: viewModel.onCursorColorSelected,
-                onCleared: () => viewModel.onCursorColorSelected(null),
               ),
               DoubleKnob(
                 label: 'cursorWidth',
@@ -146,7 +145,7 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
                         suffix: PlatformButton.iconOnly(
                           emphasis: .low,
                           label: viewModel.isPinRevealed ? 'Hide PIN' : 'Show PIN',
-                          onPressed: viewModel.onPinRevealToggled,
+                          onPressed: viewModel.onRevealPinPressed,
                           icon: Icon(
                             viewModel.isPinRevealed ? PlatformIcons.hide : PlatformIcons.show,
                           ),
@@ -175,12 +174,11 @@ class const TextDemoView({required final bool shouldEnable, super.key}) extends 
               ),
             ],
             materialKnobs: [
-              EnumKnob<MaterialTextFieldVariant>(
+              EnumKnob<MaterialTextFieldVariant?>(
                 label: 'fieldVariant',
                 value: viewModel.fieldVariant,
                 values: MaterialTextFieldVariant.values.toSet(),
                 onChanged: viewModel.onFieldVariantSelected,
-                onCleared: () => viewModel.onFieldVariantSelected(null),
               ),
             ],
           ),

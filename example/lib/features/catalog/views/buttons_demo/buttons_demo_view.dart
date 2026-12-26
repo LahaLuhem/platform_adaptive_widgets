@@ -4,12 +4,12 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
 import '/features/catalog/data/enums/button_shape.dart';
-import '/features/catalog/widgets/demo_card.dart';
 import '/features/catalog/widgets/property_editor/color_knob.dart';
 import '/features/catalog/widgets/property_editor/double_knob.dart';
 import '/features/catalog/widgets/property_editor/enum_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
+import '/features/core/widgets/demo_card.dart';
 import 'buttons_demo_view_model.dart';
 
 /// A live `PlatformButton` playground. Only Cupertino gets a platform panel here, since Material puts
@@ -26,7 +26,6 @@ class const ButtonsDemoView({required final bool shouldEnable, super.key}) exten
         sizeStyle: viewModel.cupertinoSizeStyle,
       );
       final addIcon = Icon(PlatformIcons.add);
-      Future<void> onPressed() => viewModel.onButtonPressed('Playground');
 
       return Column(
         crossAxisAlignment: .stretch,
@@ -39,7 +38,7 @@ class const ButtonsDemoView({required final bool shouldEnable, super.key}) exten
             child: PropertyEditor(
               preview: switch (viewModel.shape) {
                 .child => PlatformButton(
-                  onPressed: onPressed,
+                  onPressed: viewModel.onButtonPressed,
                   isEnabled: shouldEnable,
                   emphasis: viewModel.emphasis,
                   actionKind: viewModel.actionKind,
@@ -47,7 +46,7 @@ class const ButtonsDemoView({required final bool shouldEnable, super.key}) exten
                   child: const Text('Button'),
                 ),
                 .icon => PlatformButton.icon(
-                  onPressed: onPressed,
+                  onPressed: viewModel.onButtonPressed,
                   isEnabled: shouldEnable,
                   emphasis: viewModel.emphasis,
                   actionKind: viewModel.actionKind,
@@ -56,7 +55,7 @@ class const ButtonsDemoView({required final bool shouldEnable, super.key}) exten
                   label: const Text('Add'),
                 ),
                 .iconOnly => PlatformButton.iconOnly(
-                  onPressed: onPressed,
+                  onPressed: viewModel.onButtonPressed,
                   isEnabled: shouldEnable,
                   emphasis: viewModel.emphasis,
                   actionKind: viewModel.actionKind,
@@ -66,13 +65,13 @@ class const ButtonsDemoView({required final bool shouldEnable, super.key}) exten
                 ),
               },
               knobs: [
-                EnumKnob<PlatformButtonEmphasis>(
+                EnumKnob(
                   label: 'emphasis',
                   value: viewModel.emphasis,
                   values: PlatformButtonEmphasis.values.toSet(),
                   onChanged: viewModel.onEmphasisSelected,
                 ),
-                SegmentKnob<ButtonShape>(
+                SegmentKnob(
                   label: 'shape',
                   value: viewModel.shape,
                   values: ButtonShape.values.toSet(),
@@ -91,13 +90,11 @@ class const ButtonsDemoView({required final bool shouldEnable, super.key}) exten
                   label: 'color',
                   value: viewModel.cupertinoColor,
                   onChanged: viewModel.onCupertinoColorSelected,
-                  onCleared: () => viewModel.onCupertinoColorSelected(null),
                 ),
                 ColorKnob(
                   label: 'foregroundColor',
                   value: viewModel.cupertinoForegroundColor,
                   onChanged: viewModel.onCupertinoForegroundColorSelected,
-                  onCleared: () => viewModel.onCupertinoForegroundColorSelected(null),
                 ),
                 DoubleKnob(
                   label: 'pressedOpacity',

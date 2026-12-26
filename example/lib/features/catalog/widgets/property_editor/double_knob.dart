@@ -8,10 +8,7 @@ class const DoubleKnob({
   required final ValueChanged<double> onChanged,
   required final double min,
   required final double max,
-  final int? divisions,
-
-  /// Left out, the readout is the value to 1 decimal place. Useful for naming a sentinel value.
-  final String Function(double)? valueLabel,
+  required final int divisions,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -22,7 +19,7 @@ class const DoubleKnob({
         spacing: 16,
         children: [
           Expanded(child: Text(label)),
-          Text(valueLabel?.call(value) ?? value.toStringAsFixed(1)),
+          Text(value.toStringAsFixed(1)),
         ],
       ),
       PlatformSlider(value: value, min: min, max: max, divisions: divisions, onChanged: onChanged),

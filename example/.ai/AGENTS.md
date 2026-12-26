@@ -16,5 +16,5 @@ The demo app. [The package's own guide](../../.ai/AGENTS.md) applies here too, a
   | `widgets/` | What only this feature uses                                                    |
   | `data/`    | Its models, enums and the like, a folder per kind                              |
 
-- **Nothing to observe, no view model,** like `about/`.
+- **Nothing of its own to observe, no view model,** like `about/`.
 - **`core/` is for what several features use.** Used by 1, it belongs to that one.

@@ -3,11 +3,11 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
 import '/features/catalog/data/enums/alert_actions.dart';
-import '/features/catalog/widgets/demo_card.dart';
 import '/features/catalog/widgets/property_editor/bool_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
+import '/features/core/widgets/demo_card.dart';
 import 'dialogs_demo_view_model.dart';
 
 /// The Dialogs & pickers section of the Catalog accordion. Dialogs open from a function call, not as a

@@ -3,11 +3,11 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
 import '/features/catalog/data/enums/menu_picker_length.dart';
-import '/features/catalog/widgets/demo_card.dart';
 import '/features/catalog/widgets/property_editor/color_knob.dart';
 import '/features/catalog/widgets/property_editor/property_editor.dart';
 import '/features/catalog/widgets/property_editor/segment_knob.dart';
 import '/features/catalog/widgets/property_editor/string_knob.dart';
+import '/features/core/widgets/demo_card.dart';
 import 'selection_demo_view_model.dart';
 
 /// The Catalog's Selection controls section.
@@ -86,19 +86,16 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
                 label: 'activeTrackColor',
                 value: viewModel.switchActiveTrackColor,
                 onChanged: viewModel.onSwitchActiveTrackColorSelected,
-                onCleared: () => viewModel.onSwitchActiveTrackColorSelected(null),
               ),
               ColorKnob(
                 label: 'activeThumbColor',
                 value: viewModel.switchActiveThumbColor,
                 onChanged: viewModel.onSwitchActiveThumbColorSelected,
-                onCleared: () => viewModel.onSwitchActiveThumbColorSelected(null),
               ),
               ColorKnob(
                 label: 'inactiveThumbColor',
                 value: viewModel.switchInactiveThumbColor,
                 onChanged: viewModel.onSwitchInactiveThumbColorSelected,
-                onCleared: () => viewModel.onSwitchInactiveThumbColorSelected(null),
               ),
             ],
           ),
@@ -120,13 +117,11 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
                 label: 'activeColor',
                 value: viewModel.sliderActiveColor,
                 onChanged: viewModel.onSliderActiveColorSelected,
-                onCleared: () => viewModel.onSliderActiveColorSelected(null),
               ),
               ColorKnob(
                 label: 'thumbColor',
                 value: viewModel.sliderThumbColor,
                 onChanged: viewModel.onSliderThumbColorSelected,
-                onCleared: () => viewModel.onSliderThumbColorSelected(null),
               ),
             ],
             materialKnobs: [
@@ -134,7 +129,6 @@ class const SelectionDemoView({required final bool shouldEnable, super.key})
                 label: 'inactiveColor',
                 value: viewModel.sliderInactiveColor,
                 onChanged: viewModel.onSliderInactiveColorSelected,
-                onCleared: () => viewModel.onSliderInactiveColorSelected(null),
               ),
             ],
           ),
