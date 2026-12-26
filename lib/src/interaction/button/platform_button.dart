@@ -19,9 +19,12 @@ import '/src/dialogs/platform_action_kind.dart';
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/button/platform_button_data.dart';
 import '/src/interaction/button/platform_button_emphasis.dart';
+import '/src/interaction/internal/busy_state_builder.dart';
 import '/src/interaction/internal/disabled_semantics.dart';
 import '/src/interaction/internal/enabled_scope.dart';
+import '/src/interaction/internal/material_busy_hold.dart';
 import '/src/interaction/internal/material_destructive_tier.dart';
+import '/src/utils/internal/noop.dart';
 
 /// One of Material's buttons or one of Cupertino's, at the rank [emphasis] asks for. In a [PlatformFormSection],
 /// use a [PlatformActionTile]. To keep one at the bottom, use [PlatformBottomActions].
@@ -30,6 +33,12 @@ import '/src/interaction/internal/material_destructive_tier.dart';
 /// [PlatformButton.iconOnly] only an icon.
 ///
 /// Per-platform tuning lives in [materialButtonData] / [cupertinoButtonData]. See `APPENDIX.md#field-classification`.
+///
+/// {@template platform_adaptive_widgets.disabled_focus_gaps}
+/// Known Flutter gaps: with a remote ([NavigationMode.directional]), a disabled one on Material doesn't show the
+/// focus ([flutter/flutter#199416](https://github.com/flutter/flutter/issues/199416)), and still draws a ripple
+/// for Enter ([flutter/flutter#199417](https://github.com/flutter/flutter/issues/199417)).
+/// {@endtemplate}
 ///
 /// Guidelines: [M3 buttons](https://m3.material.io/components/buttons/guidelines),
 /// [HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons#Best-practices).
@@ -42,6 +51,9 @@ import '/src/interaction/internal/material_destructive_tier.dart';
 ///
 /// Icon only:
 /// {@example /example/lib/snippets/interaction/button/platform_button.dart#platform_button_icon_only}
+///
+/// With slow work:
+/// {@example /example/lib/snippets/interaction/button/platform_button.dart#platform_button_busy}
 class PlatformButton extends PlatformWidgetKeyedBase {
   /// Required even when disabled, which is [isEnabled]'s job. See `APPENDIX.md#callback-nullability`.
   final VoidCallback onPressed;
@@ -51,6 +63,15 @@ class PlatformButton extends PlatformWidgetKeyedBase {
 
   /// `false` shows the button disabled, as a disabled text field around it does.
   final bool isEnabled;
+
+  /// Whether the button's work is running. It ignores taps right away, and shows a spinner after 200 ms.
+  ///
+  /// If the work asks first, wait for the yes. A label like "Printing…" is yours to pass, though a text button
+  /// on Material hides it.
+  ///
+  /// With `tap_debouncer`, use `action != null && onTap == null`. A null `onTap` alone can also mean there's
+  /// nothing to run.
+  final bool isBusy;
 
   /// Focus node for the button.
   final FocusNode? focusNode;
@@ -90,6 +111,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
     this.actionKind = .normal,
     this.onLongPress,
     this.isEnabled = true,
+    this.isBusy = false,
     this.focusNode,
     this.autofocus = false,
     this.onFocusChange,
@@ -113,6 +135,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
     this.actionKind = .normal,
     this.onLongPress,
     this.isEnabled = true,
+    this.isBusy = false,
     this.focusNode,
     this.autofocus = false,
     this.onFocusChange,
@@ -135,6 +158,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
     required String label,
     this.actionKind = .normal,
     this.isEnabled = true,
+    this.isBusy = false,
     this.focusNode,
     this.autofocus = false,
     this.materialButtonData = const MaterialButtonData(),
@@ -154,8 +178,6 @@ class PlatformButton extends PlatformWidgetKeyedBase {
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
     final canPress = _canPress(context);
-    final pressCallback = !canPress ? null : onPressed;
-    final longPressCallback = !canPress ? null : onLongPress;
     final onHover = materialButtonData.onHover;
     final style = switch (actionKind) {
       .normal => materialButtonData.style,
@@ -169,162 +191,178 @@ class PlatformButton extends PlatformWidgetKeyedBase {
       ),
     };
 
-    return switch ((emphasis, _shape)) {
-      (.high, .child) => FilledButton(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        onHover: onHover,
-        onFocusChange: onFocusChange,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
-        statesController: materialButtonData.statesController,
-        // No bang: upstream, only TextButton's child is non-null.
-        child: _child,
-      ),
-      (.high, .iconAndLabel) => FilledButton.icon(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        onHover: onHover,
-        onFocusChange: onFocusChange,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
-        statesController: materialButtonData.statesController,
-        icon: _icon,
-        label: _label!,
-      ),
-      (.high, .iconOnly) => IconButton.filled(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onHover: onHover,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        statesController: materialButtonData.statesController,
-        tooltip: _iconOnlyLabel,
-        icon: _icon!,
-      ),
-      (.medium, .child) => FilledButton.tonal(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        onHover: onHover,
-        onFocusChange: onFocusChange,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
-        statesController: materialButtonData.statesController,
-        child: _child,
-      ),
-      (.medium, .iconAndLabel) => FilledButton.tonalIcon(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        onHover: onHover,
-        onFocusChange: onFocusChange,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
-        statesController: materialButtonData.statesController,
-        icon: _icon,
-        label: _label!,
-      ),
-      (.medium, .iconOnly) => IconButton.filledTonal(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onHover: onHover,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        statesController: materialButtonData.statesController,
-        tooltip: _iconOnlyLabel,
-        icon: _icon!,
-      ),
-      (.mediumNeutral, .child) => OutlinedButton(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        onHover: onHover,
-        onFocusChange: onFocusChange,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        clipBehavior: materialButtonData.clipBehavior,
-        statesController: materialButtonData.statesController,
-        child: _child,
-      ),
-      (.mediumNeutral, .iconAndLabel) => OutlinedButton.icon(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        onHover: onHover,
-        onFocusChange: onFocusChange,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        clipBehavior: materialButtonData.clipBehavior,
-        statesController: materialButtonData.statesController,
-        icon: _icon,
-        label: _label!,
-      ),
-      (.mediumNeutral, .iconOnly) => IconButton.outlined(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onHover: onHover,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        statesController: materialButtonData.statesController,
-        tooltip: _iconOnlyLabel,
-        icon: _icon!,
-      ),
-      (.low, .child) => TextButton(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        onHover: onHover,
-        onFocusChange: onFocusChange,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        clipBehavior: materialButtonData.clipBehavior,
-        statesController: materialButtonData.statesController,
-        isSemanticButton: materialButtonData.isSemanticButton,
-        child: _child!,
-      ),
-      (.low, .iconAndLabel) => TextButton.icon(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        onHover: onHover,
-        onFocusChange: onFocusChange,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
-        statesController: materialButtonData.statesController,
-        icon: _icon,
-        label: _label!,
-      ),
-      (.low, .iconOnly) => IconButton(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onHover: onHover,
-        style: style,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        statesController: materialButtonData.statesController,
-        tooltip: _iconOnlyLabel,
-        icon: _icon!,
-      ),
-    };
+    return BusyStateBuilder(
+      isBusy: isBusy,
+      content: _child ?? _icon!,
+      isIcon: _shape != .child,
+      builder: (hasSpinner, child) {
+        final isOn = canPress && !hasSpinner;
+        final pressCallback = !isOn ? null : _pressCallback;
+        final longPressCallback = !isOn ? null : _longPressCallback;
+
+        return MaterialBusyHold(
+          // One that's off as well turns grey like any other.
+          isBusy: canPress && hasSpinner,
+          statesController: materialButtonData.statesController,
+          style: style,
+          builder: (statesController, style) => switch ((emphasis, _shape)) {
+            (.high, .child) => FilledButton(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onLongPress: longPressCallback,
+              onHover: onHover,
+              onFocusChange: onFocusChange,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
+              statesController: statesController,
+              child: child,
+            ),
+            (.high, .iconAndLabel) => FilledButton.icon(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onLongPress: longPressCallback,
+              onHover: onHover,
+              onFocusChange: onFocusChange,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
+              statesController: statesController,
+              icon: child,
+              label: _label!,
+            ),
+            (.high, .iconOnly) => IconButton.filled(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onHover: onHover,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              statesController: statesController,
+              tooltip: _iconOnlyLabel,
+              icon: child,
+            ),
+            (.medium, .child) => FilledButton.tonal(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onLongPress: longPressCallback,
+              onHover: onHover,
+              onFocusChange: onFocusChange,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
+              statesController: statesController,
+              child: child,
+            ),
+            (.medium, .iconAndLabel) => FilledButton.tonalIcon(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onLongPress: longPressCallback,
+              onHover: onHover,
+              onFocusChange: onFocusChange,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
+              statesController: statesController,
+              icon: child,
+              label: _label!,
+            ),
+            (.medium, .iconOnly) => IconButton.filledTonal(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onHover: onHover,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              statesController: statesController,
+              tooltip: _iconOnlyLabel,
+              icon: child,
+            ),
+            (.mediumNeutral, .child) => OutlinedButton(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onLongPress: longPressCallback,
+              onHover: onHover,
+              onFocusChange: onFocusChange,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              clipBehavior: materialButtonData.clipBehavior,
+              statesController: statesController,
+              child: child,
+            ),
+            (.mediumNeutral, .iconAndLabel) => OutlinedButton.icon(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onLongPress: longPressCallback,
+              onHover: onHover,
+              onFocusChange: onFocusChange,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              clipBehavior: materialButtonData.clipBehavior,
+              statesController: statesController,
+              icon: child,
+              label: _label!,
+            ),
+            (.mediumNeutral, .iconOnly) => IconButton.outlined(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onHover: onHover,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              statesController: statesController,
+              tooltip: _iconOnlyLabel,
+              icon: child,
+            ),
+            (.low, .child) => TextButton(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onLongPress: longPressCallback,
+              onHover: onHover,
+              onFocusChange: onFocusChange,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              clipBehavior: materialButtonData.clipBehavior,
+              statesController: statesController,
+              isSemanticButton: materialButtonData.isSemanticButton,
+              child: child,
+            ),
+            (.low, .iconAndLabel) => TextButton.icon(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onLongPress: longPressCallback,
+              onHover: onHover,
+              onFocusChange: onFocusChange,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
+              statesController: statesController,
+              icon: child,
+              label: _label!,
+            ),
+            (.low, .iconOnly) => IconButton(
+              key: widgetKey,
+              onPressed: pressCallback,
+              onHover: onHover,
+              style: style,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              statesController: statesController,
+              tooltip: _iconOnlyLabel,
+              icon: child,
+            ),
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -332,19 +370,9 @@ class PlatformButton extends PlatformWidgetKeyedBase {
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) {
     final canPress = _canPress(context);
-    final pressCallback = !canPress ? null : onPressed;
-    final longPressCallback = !canPress ? null : onLongPress;
-    final child = switch (_shape) {
-      .child => _child!,
-      // Cupertino has no icon factory, so the icon and the label share a Row.
-      .iconAndLabel => Row(
-        mainAxisSize: .min,
-        spacing: kDefaultButtonIconLabelGap,
-        children: [_icon!, _label!],
-      ),
-      // The label names it, in place of anything the icon says about itself.
-      .iconOnly => Semantics(label: _iconOnlyLabel, excludeSemantics: true, child: _icon),
-    };
+    // On underneath while busy, which keeps its colours and the keyboard's focus.
+    final pressCallback = !canPress ? null : _pressCallback;
+    final longPressCallback = !canPress ? null : _longPressCallback;
     final sizeStyle = cupertinoButtonData.sizeStyle;
     final padding = cupertinoButtonData.padding;
     // cupertino_ui's recipe for iOS's gray button.
@@ -366,85 +394,110 @@ class PlatformButton extends PlatformWidgetKeyedBase {
     final focusColor = cupertinoButtonData.focusColor;
     final mouseCursor = cupertinoButtonData.mouseCursor;
 
-    final button = switch (emphasis) {
-      .high => CupertinoButton.filled(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        mouseCursor: mouseCursor,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        onFocusChange: onFocusChange,
-        sizeStyle: sizeStyle,
-        padding: padding,
-        color: color,
-        foregroundColor: foregroundColor,
-        disabledColor: disabledColor,
-        minimumSize: minimumSize,
-        pressedOpacity: pressedOpacity,
-        borderRadius: borderRadius,
-        alignment: alignment,
-        focusColor: focusColor,
-        child: child,
-      ),
-      .medium || .mediumNeutral => CupertinoButton.tinted(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        mouseCursor: mouseCursor,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        onFocusChange: onFocusChange,
-        sizeStyle: sizeStyle,
-        padding: padding,
-        color: color,
-        foregroundColor: foregroundColor,
-        disabledColor: disabledColor,
-        minimumSize: minimumSize,
-        pressedOpacity: pressedOpacity,
-        borderRadius: borderRadius,
-        alignment: alignment,
-        focusColor: focusColor,
-        child: child,
-      ),
-      .low => CupertinoButton(
-        key: widgetKey,
-        onPressed: pressCallback,
-        onLongPress: longPressCallback,
-        mouseCursor: mouseCursor,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        onFocusChange: onFocusChange,
-        sizeStyle: sizeStyle,
-        padding: padding,
-        color: color,
-        foregroundColor: foregroundColor,
-        disabledColor: disabledColor,
-        minimumSize: minimumSize,
-        pressedOpacity: pressedOpacity,
-        borderRadius: borderRadius,
-        alignment: alignment,
-        focusColor: focusColor,
-        child: child,
-      ),
-    };
-
-    return DisabledSemantics(
-      isEnabled: canPress,
-      child: switch (actionKind) {
-        .normal => button,
-        // A red accent turns exactly the parts that would wear the accent red, at every rank. A filled
-        // one's label goes back to upstream's white, as SwiftUI draws it.
-        .delete || .discard => CupertinoTheme(
-          data: CupertinoTheme.of(context).copyWith(
-            primaryColor: CupertinoColors.systemRed,
-            primaryContrastingColor: CupertinoColors.white,
+    return BusyStateBuilder(
+      isBusy: isBusy,
+      content: _child ?? _icon!,
+      isIcon: _shape != .child,
+      keepsContent: _shape == .child,
+      builder: (hasSpinner, child) {
+        final content = switch (_shape) {
+          .child => child,
+          // Cupertino has no icon factory, so the icon and the label share a Row.
+          .iconAndLabel => Row(
+            mainAxisSize: .min,
+            spacing: kDefaultButtonIconLabelGap,
+            children: [child, _label!],
           ),
-          child: button,
-        ),
+          // The label names it, in place of anything the icon says about itself.
+          .iconOnly => Semantics(label: _iconOnlyLabel, excludeSemantics: true, child: child),
+        };
+        final button = switch (emphasis) {
+          .high => CupertinoButton.filled(
+            key: widgetKey,
+            onPressed: pressCallback,
+            onLongPress: longPressCallback,
+            mouseCursor: mouseCursor,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            onFocusChange: onFocusChange,
+            sizeStyle: sizeStyle,
+            padding: padding,
+            color: color,
+            foregroundColor: foregroundColor,
+            disabledColor: disabledColor,
+            minimumSize: minimumSize,
+            pressedOpacity: pressedOpacity,
+            borderRadius: borderRadius,
+            alignment: alignment,
+            focusColor: focusColor,
+            child: content,
+          ),
+          .medium || .mediumNeutral => CupertinoButton.tinted(
+            key: widgetKey,
+            onPressed: pressCallback,
+            onLongPress: longPressCallback,
+            mouseCursor: mouseCursor,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            onFocusChange: onFocusChange,
+            sizeStyle: sizeStyle,
+            padding: padding,
+            color: color,
+            foregroundColor: foregroundColor,
+            disabledColor: disabledColor,
+            minimumSize: minimumSize,
+            pressedOpacity: pressedOpacity,
+            borderRadius: borderRadius,
+            alignment: alignment,
+            focusColor: focusColor,
+            child: content,
+          ),
+          .low => CupertinoButton(
+            key: widgetKey,
+            onPressed: pressCallback,
+            onLongPress: longPressCallback,
+            mouseCursor: mouseCursor,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            onFocusChange: onFocusChange,
+            sizeStyle: sizeStyle,
+            padding: padding,
+            color: color,
+            foregroundColor: foregroundColor,
+            disabledColor: disabledColor,
+            minimumSize: minimumSize,
+            pressedOpacity: pressedOpacity,
+            borderRadius: borderRadius,
+            alignment: alignment,
+            focusColor: focusColor,
+            child: content,
+          ),
+        };
+
+        return DisabledSemantics(
+          isEnabled: canPress,
+          isBusy: hasSpinner,
+          child: switch (actionKind) {
+            .normal => button,
+            // A red accent turns exactly the parts that would wear the accent red, at every rank. A filled
+            // one's label goes back to upstream's white, as SwiftUI draws it.
+            .delete || .discard => CupertinoTheme(
+              data: CupertinoTheme.of(context).copyWith(
+                primaryColor: CupertinoColors.systemRed,
+                primaryContrastingColor: CupertinoColors.white,
+              ),
+              child: button,
+            ),
+          },
+        );
       },
     );
   }
+
+  // Busy, it still takes a press but runs nothing, so a row around it doesn't get it.
+  VoidCallback get _pressCallback => !isBusy ? onPressed : noop;
+
+  VoidCallback? get _longPressCallback => isBusy ? null : onLongPress;
 
   bool _canPress(BuildContext context) => isEnabled && EnabledScope.of(context);
 }

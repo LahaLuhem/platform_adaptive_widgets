@@ -43,3 +43,21 @@ class const PlatformButtonIconOnlySnippet({required final VoidCallback onSharePr
       );
   // #endregion
 }
+
+class const PlatformButtonBusySnippet({
+  required final bool isPrinting,
+  required final VoidCallback onPrintPressed,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      // #region platform_button_busy
+      PlatformButton.icon(
+        isBusy: isPrinting,
+        onPressed: onPrintPressed,
+        emphasis: .medium,
+        icon: Icon(PlatformIcons.printFill),
+        label: const Text('Print'),
+      );
+  // #endregion
+}

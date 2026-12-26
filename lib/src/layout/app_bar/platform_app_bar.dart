@@ -8,22 +8,14 @@ import 'package:cupertino_ui/cupertino_ui.dart'
         CupertinoLocalizations,
         CupertinoNavigationBar,
         CupertinoSheetRoute,
-        CupertinoTheme,
         ObstructingPreferredSizeWidget;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        AppBar,
-        CloseButton,
-        IconButton,
-        IconButtonTheme,
-        ModalBottomSheetRoute,
-        TextButton,
-        TextButtonTheme,
-        Theme;
+    show AppBar, ButtonStyle, CloseButton, IconButton, ModalBottomSheetRoute, TextButton;
 
 import '/src/interaction/internal/busy_state_builder.dart';
 import '/src/interaction/internal/disabled_semantics.dart';
+import '/src/interaction/internal/material_busy_hold.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
 import '/src/layout/app_bar/platform_bar_action.dart';
 import '/src/layout/internal/action_base.dart';
@@ -285,15 +277,19 @@ class const _MaterialDebouncedBarAction(
       content: content,
       isIcon: action.icon != null,
       transitionBuilder: action.transitionBuilder,
-      builder: (isBusy, child) => _MaterialBarButton(
-        action,
-        onPressed: isBusy ? null : tapFor(action, onPressed),
+      builder: (isBusy, child) => MaterialBusyHold(
         isBusy: isBusy,
-        child: Semantics(
-          // An icon button names itself through its tooltip.
-          label: action.icon != null ? null : action.label,
-          excludeSemantics: true,
-          child: child,
+        builder: (statesController, style) => _MaterialBarButton(
+          action,
+          onPressed: isBusy ? null : tapFor(action, onPressed),
+          statesController: statesController,
+          style: style,
+          child: Semantics(
+            // An icon button names itself through its tooltip.
+            label: action.icon != null ? null : action.label,
+            excludeSemantics: true,
+            child: child,
+          ),
         ),
       ),
     ),
@@ -305,34 +301,25 @@ class const _MaterialBarButton(
   final PlatformBarAction action, {
   required final VoidCallback? onPressed,
   required final Widget child,
-
-  // Material fades a button's colour between states, so a busy one keeps its own rather than grey.
-  final bool isBusy = false,
+  final WidgetStatesController? statesController,
+  final ButtonStyle? style,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => action.icon == null
-      ? TextButton(
-          onPressed: onPressed,
-          style: !isBusy
-              ? null
-              : TextButton.styleFrom(disabledForegroundColor: _textActionColour(context)),
-          child: child,
-        )
-      : IconButton(
+  Widget build(BuildContext context) => action.icon != null
+      ? IconButton(
           onPressed: onPressed,
           tooltip: action.label,
-          disabledColor: !isBusy ? null : _iconActionColour(context),
+          statesController: statesController,
+          style: style,
           icon: child,
+        )
+      : TextButton(
+          onPressed: onPressed,
+          statesController: statesController,
+          style: style,
+          child: child,
         );
 }
-
-Color _textActionColour(BuildContext context) =>
-    TextButtonTheme.of(context).style?.foregroundColor?.resolve(const {}) ??
-    Theme.of(context).colorScheme.primary;
-
-Color? _iconActionColour(BuildContext context) =>
-    IconButtonTheme.of(context).style?.foregroundColor?.resolve(const {}) ??
-    IconTheme.of(context).color;
 
 class const _CupertinoBarAction(
   final PlatformBarAction action, {
@@ -386,8 +373,6 @@ class const _CupertinoBarButton(
   final PlatformBarAction action, {
   required final VoidCallback? onPressed,
   required final Widget child,
-
-  // A busy one keeps its own colour, which its spinner takes, rather than a disabled one's grey.
   final bool isBusy = false,
 }) extends StatelessWidget {
   @override
@@ -401,8 +386,8 @@ class const _CupertinoBarButton(
       child: CupertinoButton(
         // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
         padding: .zero,
-        foregroundColor: !isBusy ? null : CupertinoTheme.of(context).primaryColor,
-        onPressed: onPressed,
+        // On underneath while busy, which keeps its colour and the keyboard's focus.
+        onPressed: !isBusy ? onPressed : () => onPressed?.call(),
         // The label names it, in place of anything the icon or the spinner says about itself.
         child: Semantics(label: action.label, excludeSemantics: true, child: childWidget),
       ),

@@ -7,8 +7,6 @@ import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoNavigationBarBackButton, CupertinoSheetRoute;
-import 'package:flutter/semantics.dart' show SemanticsData;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
@@ -388,86 +386,71 @@ void main() {
         },
       );
 
-  // Only Material fades a button's colour between states.
+  // Through a fade of the app's own, which takes the label from screen readers.
   Bdd(debouncedAction)
-      .scenario('brings its content back in its own colour, not a disabled grey')
-      .runOutlineWidgets<_Kind>(
-        examples: _kinds,
-        variant: androidOnly,
-        outline: (tester, kind) async {
-          final work = SlowWork();
-          await _pump(tester, PlatformAppBar(actions: [_debounced(work, kind)]));
-          final contentColour = _colourOf(tester, kind.content);
-          await tapUntilBusy(tester, _buttonOf(kind.content));
-          check(because: 'the work shows', actionSpinner.evaluate()).isNotEmpty;
-          await pumpTransition(tester);
-
-          // One pump is enough, since the bar hears of the end before it draws.
-          work.end();
-          await tester.pump();
-
-          check(_colourOf(tester, kind.content).toARGB32()).equals(contentColour.toARGB32());
-        },
-      );
-
-  Bdd(debouncedAction)
-      .scenario('tells screen readers it is disabled while its work runs, under its own name')
+      .scenario('stays the same button to screen readers while its work runs, only disabled')
       .runWidgets((tester) async {
         final semantics = tester.ensureSemantics();
-        await _pump(tester, PlatformAppBar(primaryAction: _debounced(SlowWork(), _textKind)));
-        SemanticsData publishSemantics() =>
-            buttonsNamed(_publish).evaluate().single.getSemanticsData();
-        check(
-          because: 'before the tap',
-          publishSemantics().flagsCollection.isEnabled,
-        ).equals(.isTrue);
-
-        await tapUntilBusy(tester, _buttonOf(_textKind.content));
-
-        check(because: 'it keeps its name', buttonsNamed(_publish).evaluate()).length.equals(1);
-        check(publishSemantics())
-          ..has('enabled', (data) => data.flagsCollection.isEnabled).equals(.isFalse)
-          ..has('tap', (data) => data.hasAction(.tap)).isFalse;
-        semantics.dispose();
-      });
-
-  Bdd(debouncedAction)
-      .scenario('keeps a screen reader on it while its work runs, and after')
-      .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
-        final work = SlowWork();
-        await _pump(tester, PlatformAppBar(primaryAction: _debounced(work, _textKind)));
+        await _pump(
+          tester,
+          PlatformAppBar(
+            primaryAction: _debounced(
+              SlowWork(),
+              _textKind,
+              transition: (child, animation) => FadeTransition(opacity: animation, child: child),
+            ),
+          ),
+        );
         final idleSemanticsNode = buttonsNamed(_publish).evaluate().single;
 
         await tapUntilBusy(tester, _buttonOf(_textKind.content));
-        final busySemanticsNode = buttonsNamed(_publish).evaluate().single;
-        check(because: 'the work shows', actionSpinner.evaluate()).isNotEmpty;
-        work.end();
         await pumpTransition(tester);
-        final doneSemanticsNode = buttonsNamed(_publish).evaluate().single;
-        check(because: 'the work is over', actionSpinner.evaluate()).isEmpty;
+        final busySemanticsNode = buttonsNamed(_publish).evaluate().single;
+        final busySemanticsData = busySemanticsNode.getSemanticsData();
         semantics.dispose();
 
-        check(because: 'while it runs', busySemanticsNode).identicalTo(idleSemanticsNode);
-        check(because: 'after', doneSemanticsNode).identicalTo(idleSemanticsNode);
-      }, variant: iosOnly);
+        check(busySemanticsNode).identicalTo(idleSemanticsNode);
+        check(busySemanticsData)
+          ..has('enabled', (data) => data.flagsCollection.isEnabled).equals(.isFalse)
+          ..has('tap', (data) => data.hasAction(.tap)).isFalse;
+      });
 
   Bdd(debouncedAction)
-      .scenario("keeps the keyboard's focus through quick work")
+      .scenario("keeps showing the keyboard's focus while its work runs")
       .runWidgets((tester) async {
-        final work = SlowWork();
-        await _pump(tester, PlatformAppBar(primaryAction: _debounced(work, _textKind)));
-        final buttonFocusNode = Focus.of(tester.element(_textKind.content))..requestFocus();
-        await tester.pump();
+        final publishButton = _buttonOf(_textKind.content);
+        await _pump(tester, PlatformAppBar(primaryAction: _debounced(SlowWork(), _textKind)));
+        final idleColour = await focusColourOf(tester, publishButton);
+        await pressKey(tester, .tab);
+        await pumpTransition(tester);
+        final focusedColour = await focusColourOf(tester, publishButton);
+        check(because: 'it shows at all', focusedColour).not(.it()..equals(idleColour));
 
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pump();
-        check(because: 'the work runs', work.starts).equals(1);
-        work.end();
+        await pressKey(tester, .enter);
         await pumpTransition(tester);
 
-        check(buttonFocusNode.hasFocus).isTrue;
+        check(because: 'its work runs', actionSpinner.evaluate()).isNotEmpty;
+        check(await focusColourOf(tester, publishButton)).equals(focusedColour);
       });
+
+  // Only Material has a ripple.
+  Bdd(debouncedAction)
+      .scenario('shows nothing for a 2nd Enter while its work runs')
+      .runWidgets((tester) async {
+        final publishButton = _buttonOf(_textKind.content);
+        await _pump(tester, PlatformAppBar(primaryAction: _debounced(SlowWork(), _textKind)));
+        await pressKey(tester, .tab);
+        await pressKey(tester, .enter);
+        await pumpTransition(tester);
+        check(because: 'its work runs', actionSpinner.evaluate()).isNotEmpty;
+        final busyColour = await focusColourOf(tester, publishButton);
+
+        await pressKey(tester, .enter);
+        // By then a ripple has spread to the edge.
+        await pumpThrough(tester, const Duration(milliseconds: 240));
+
+        check(await focusColourOf(tester, publishButton)).equals(busyColour);
+      }, variant: androidOnly);
 
   // Neither look decides it.
   Bdd(debouncedAction)

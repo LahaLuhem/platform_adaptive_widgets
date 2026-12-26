@@ -27,6 +27,8 @@ import '/src/interaction/internal/material_action_row.dart';
 /// - Choosing what happens next, like Delete Draft or Save Draft: [showPlatformChoices].
 /// - Opening something: [PlatformListTile].
 ///
+/// {@macro platform_adaptive_widgets.disabled_focus_gaps}
+///
 /// Guidelines: [M3 lists](https://m3.material.io/components/lists/guidelines),
 /// [SwiftUI Button](https://developer.apple.com/documentation/swiftui/button).
 ///

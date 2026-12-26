@@ -170,8 +170,33 @@ smooth_sheets, and the size check counts it there.
 - **It matches the button's icon,** 24 at the least. M3's default of 48 is for a page: the one
   button M3 [shows it in](https://m3.material.io/components/loading-indicator/guidelines) is 96
   tall, ours are 40. No param, since a button theme's `iconSize` already does it.
+- **It keeps the keyboard's focus.** A button that turns off hands it back to the one before, so a
+  2nd Enter on a busy Save could run Delete. On Material,
+  [Flutter's mode for remotes](https://api.flutter.dev/flutter/widgets/NavigationMode.html) keeps it
+  there. On iOS the button stays on underneath.
 - **The pinned buttons share it,** minus `transitionBuilder`, which nothing asked for. A busy one
   stays enabled underneath, since a disabled button greys its whole fill.
+
+---
+
+<a id="busy-button"></a>
+
+## The app says when a button is busy
+
+- **It's a flag, not a wait on the tap.** Work can ask first, or start without a tap, like a sign-in
+  on launch.
+- **The spinner goes where the platform has it.** iOS
+  [keeps the label](https://developer.apple.com/design/human-interface-guidelines/buttons#iOS-iPadOS),
+  so a text button gets wider. Material swaps the text and keeps the width. With an icon, both swap
+  that.
+- **It turns off once the spinner shows,** not at the tap. Turning off costs a Material button its
+  hover and the keyboard's focus, too much for quick work.
+- **Off, but not grey.** Material's button never hears that it's off, so an app's own colours stay
+  too. iOS's stays on underneath, and still fades under a press. One the app turned off as well is
+  grey, as in UIKit.
+- **A tap on it stays with it.** In a row that takes taps, an impatient 2nd one would open the row.
+- **An app that's never busy ships no spinner,** since only the end of the wait makes one. Made in
+  `build`, it would be in every app.
 
 ---
 

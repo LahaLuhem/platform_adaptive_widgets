@@ -22,6 +22,8 @@ const _kSelectedOutsideMessage =
 ///
 /// A tap on a row adds its option or drops it.
 ///
+/// {@macro platform_adaptive_widgets.disabled_focus_gaps}
+///
 /// Guidelines: [M3 checkboxes](https://m3.material.io/components/checkbox/guidelines),
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
 ///

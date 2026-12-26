@@ -821,6 +821,8 @@ a helper. A suite's `_pump*` wrapper only adds that suite's setup.
 - **A guarantee the design rests on counts too,** like a release build dropping the unused look.
 - **One check, one scenario.** A check another scenario makes goes, one 2 scenarios share gets its
   own, and each example row takes a branch no other row does.
+- **A spec that's a table goes in as the examples,** a row each, so a change to it starts as a red
+  cell. Only what the table says: rules that hold for every row keep their own scenarios.
 - **Assert what the user gets, not the string,** unless 2 messages on one screen mean different
   things.
 - **Prove a regression test fails:** break what it guards, watch it go red, put it back. For a

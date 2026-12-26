@@ -24,6 +24,8 @@ const _kSelectedMissingMessage = 'Pass one of the options as selected, or nothin
 /// One option is always picked, so a tap on the picked row does nothing. Past 5 options, M3 suggests
 /// a menu, so use [PlatformMenuPicker].
 ///
+/// {@macro platform_adaptive_widgets.disabled_focus_gaps}
+///
 /// Guidelines: [M3 radio buttons](https://m3.material.io/components/radio-button/guidelines),
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
 ///
