@@ -363,7 +363,8 @@ class const _CupertinoDebouncedBarAction(
       builder: (isOff, child) => _CupertinoBarButton(
         action,
         onPressed: isOff ? null : tapFor(action, onPressed),
-        isBusy: isOff,
+        // Not only once it's off, since its work can clear its input as it starts.
+        isBusy: isRunning || isOff,
         child: child,
       ),
     ),

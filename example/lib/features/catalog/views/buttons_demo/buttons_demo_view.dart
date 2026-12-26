@@ -116,6 +116,19 @@ class const ButtonsDemoView({required final bool shouldEnable, super.key}) exten
               ],
             ),
           ),
+          DemoCard(
+            title: 'Slow work',
+            description:
+                'Takes 2 seconds. It ignores taps right away, and shows a spinner after 200 ms.',
+            child: PlatformButton.icon(
+              onPressed: viewModel.onPrintPressed,
+              isBusy: viewModel.isPrinting,
+              isEnabled: shouldEnable,
+              emphasis: .medium,
+              icon: Icon(PlatformIcons.printFill),
+              label: const Text('Print label'),
+            ),
+          ),
         ],
       );
     },

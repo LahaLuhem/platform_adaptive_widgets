@@ -386,6 +386,56 @@ void main() {
         },
       );
 
+  // Only iOS turns an action off for its input.
+  Bdd(debouncedAction)
+      .scenario('keeps its colour on iOS when its work clears its own input')
+      .runWidgets((tester) async {
+        final work = SlowWork();
+        final input = AwaitedInput(isIn: true);
+        await _pump(
+          tester,
+          PlatformAppBar(
+            primaryAction: .debounced(
+              label: _publish,
+              requiredInput: input.requiredInput,
+              onPressed: () {
+                input.isIn = false;
+
+                return work.run();
+              },
+            ),
+          ),
+        );
+        final idleColour = _colourOf(tester, _textKind.content);
+
+        await tester.tap(_buttonOf(_textKind.content));
+        await tester.pump();
+
+        check(because: 'its work runs', work.starts).equals(1);
+        check(_colourOf(tester, _textKind.content).toARGB32()).equals(idleColour.toARGB32());
+      }, variant: iosOnly);
+
+  // Material turns it off in its own colours.
+  Bdd(debouncedAction)
+      .scenario('keeps its colour on iOS under a finger that is still down as its work ends')
+      .runWidgets((tester) async {
+        final work = SlowWork();
+        final publishButton = _buttonOf(_textKind.content);
+        await _pump(tester, PlatformAppBar(primaryAction: _debounced(work, _textKind)));
+        final idleColour = _colourOf(tester, _textKind.content);
+        await tester.tap(publishButton);
+        await tester.pump();
+
+        final pressGesture = await tester.startGesture(tester.getCenter(publishButton));
+        await pumpThrough(tester, kShortWaitDelay);
+        check(because: 'its work runs', actionSpinner.evaluate()).isNotEmpty;
+        work.end();
+        await tester.pump();
+
+        check(_colourOf(tester, _textKind.content).toARGB32()).equals(idleColour.toARGB32());
+        await pressGesture.up();
+      }, variant: iosOnly);
+
   // Through a fade of the app's own, which takes the label from screen readers.
   Bdd(debouncedAction)
       .scenario('stays the same button to screen readers while its work runs, only disabled')
