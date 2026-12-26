@@ -174,8 +174,8 @@ smooth_sheets, and the size check counts it there.
   2nd Enter on a busy Save could run Delete. On Material,
   [Flutter's mode for remotes](https://api.flutter.dev/flutter/widgets/NavigationMode.html) keeps it
   there. On iOS the button stays on underneath.
-- **The pinned buttons share it,** minus `transitionBuilder`, which nothing asked for. A busy one
-  stays enabled underneath, since a disabled button greys its whole fill.
+- **The pinned buttons wait the same way,** minus `transitionBuilder`, which nothing asked for. Each
+  is a [`PlatformButton`](#busy-button), so on iOS a busy one keeps its label.
 
 ---
 
@@ -191,6 +191,8 @@ smooth_sheets, and the size check counts it there.
   that.
 - **It turns off once the spinner shows,** not at the tap. Turning off costs a Material button its
   hover and the keyboard's focus, too much for quick work.
+- **It isn't back on while a finger's on it,** or that press would end as a tap and run the work
+  again.
 - **Off, but not grey.** Material's button never hears that it's off, so an app's own colours stay
   too. iOS's stays on underneath, and still fades under a press. One the app turned off as well is
   grey, as in UIKit.

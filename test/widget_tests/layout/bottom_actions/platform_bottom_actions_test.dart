@@ -59,14 +59,6 @@ Future<int> _fill(WidgetTester tester, String label) async => rgbaAt(
   (_button(tester, label).centerLeft + const Offset(8, 0)) * tester.view.devicePixelRatio,
 );
 
-Future<void> _pumpDebounced(WidgetTester tester, {SlowWork? work}) => _pumpPage(
-  tester,
-  PlatformBottomActions(
-    primaryAction: .debounced(label: _continue, onPressed: (work ?? SlowWork()).run),
-    child: const SizedBox(),
-  ),
-);
-
 void main() {
   final feature = BddFeature('PlatformBottomActions');
 
@@ -266,98 +258,76 @@ void main() {
     check(await _fill(tester, _later)).not(.it()..equals(accentRgba));
   });
 
+  Bdd(feature).scenario('holds an action until its input is in').runWidgets((tester) async {
+    final input = AwaitedInput();
+    await _pumpPage(
+      tester,
+      PlatformBottomActions(
+        primaryAction: PlatformBottomAction(
+          label: _continue,
+          requiredInput: input.requiredInput,
+          onPressed: input.press,
+        ),
+        child: const SizedBox(),
+      ),
+    );
+
+    await tester.tap(_buttonOf(_continue), warnIfMissed: false);
+    input.isIn = true;
+    await tester.pump();
+    await tester.tap(_buttonOf(_continue));
+
+    check(input.taps).deepEquals([if (designLanguage == .material) incomplete, pressed]);
+  });
+
+  // Only iOS turns a button off for its input.
   Bdd(feature)
-      .scenario('holds an action until its input is in')
-      .runOutlineWidgets<PlatformBottomAction Function(AwaitedInput input)>(
-        examples: {
-          'a plain one': (input) => PlatformBottomAction(
-            label: _continue,
-            requiredInput: input.requiredInput,
-            onPressed: input.press,
-          ),
-          'a debounced one': (input) => .debounced(
-            label: _continue,
-            requiredInput: input.requiredInput,
-            onPressed: () async => input.press(),
-          ),
-        },
-        outline: (tester, actionHeldBy) async {
-          final input = AwaitedInput();
-          await _pumpPage(
-            tester,
-            PlatformBottomActions(primaryAction: actionHeldBy(input), child: const SizedBox()),
-          );
-
-          await tester.tap(_buttonOf(_continue), warnIfMissed: false);
-          input.isIn = true;
-          await tester.pump();
-          await tester.tap(_buttonOf(_continue));
-
-          check(input.taps).deepEquals([if (designLanguage == .material) incomplete, pressed]);
-        },
-      );
-
-  Bdd(feature)
-      .scenario("shows a spinner in the label's colour while slow work runs")
+      .scenario('keeps its fill on iOS when its slow work clears its own input')
       .runWidgets((tester) async {
-        await _pumpDebounced(tester);
-        final labelColour = labelStyle(tester, _continue).color!;
+        final work = SlowWork();
+        final input = AwaitedInput(isIn: true);
+        await _pumpPage(
+          tester,
+          PlatformBottomActions(
+            primaryAction: .debounced(
+              label: _continue,
+              requiredInput: input.requiredInput,
+              onPressed: () {
+                input.isIn = false;
 
-        await tapUntilBusy(tester, _buttonOf(_continue));
-
-        check(actionSpinnerColour(tester)?.toARGB32()).equals(labelColour.toARGB32());
-      });
-
-  Bdd(feature)
-      .scenario('keeps its fill while slow work runs, even under a press')
-      .runWidgets((tester) async {
-        await _pumpDebounced(tester);
+                return work.run();
+              },
+            ),
+            child: const SizedBox(),
+          ),
+        );
         final idleFill = await _fill(tester, _continue);
 
         await tapUntilBusy(tester, _buttonOf(_continue));
-        final press = await tester.startGesture(tester.getCenter(_buttonOf(_continue)));
-        // Past the time either look's button takes to change its fill.
+        // Past the tap's own fade.
         await pumpTransition(tester);
 
+        check(because: 'its work runs', actionSpinner.evaluate()).isNotEmpty;
         check(await _fill(tester, _continue)).equals(idleFill);
-        await press.up();
-      });
+      }, variant: iosOnly);
 
+  // The rest of a busy one is PlatformButton's.
   Bdd(feature)
-      .scenario('tells screen readers it is disabled while slow work runs, under its own name')
+      .scenario('puts the spinner beside its label on iOS while slow work runs')
       .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
-        await _pumpDebounced(tester);
+        await _pumpPage(
+          tester,
+          PlatformBottomActions(
+            primaryAction: .debounced(label: _continue, onPressed: SlowWork().run),
+            child: const SizedBox(),
+          ),
+        );
 
         await tapUntilBusy(tester, _buttonOf(_continue));
 
-        final busy = buttonsNamed(_continue).evaluate().single.getSemanticsData();
-        check(busy)
-          ..has('enabled', (data) => data.flagsCollection.isEnabled).equals(.isFalse)
-          ..has('tap', (data) => data.hasAction(.tap)).isFalse;
-        semantics.dispose();
-      });
-
-  Bdd(feature)
-      .scenario('keeps a screen reader on it while slow work runs, and after')
-      .runWidgets((tester) async {
-        final semantics = tester.ensureSemantics();
-        final work = SlowWork();
-        await _pumpDebounced(tester, work: work);
-        final idleSemanticsNode = buttonsNamed(_continue).evaluate().single;
-
-        await tapUntilBusy(tester, _buttonOf(_continue));
-        final busySemanticsNode = buttonsNamed(_continue).evaluate().single;
-        check(because: 'the work shows', actionSpinner.evaluate()).isNotEmpty;
-        work.end();
-        await pumpTransition(tester);
-        final doneSemanticsNode = buttonsNamed(_continue).evaluate().single;
-        check(because: 'the work is over', actionSpinner.evaluate()).isEmpty;
-        semantics.dispose();
-
-        check(because: 'while it runs', busySemanticsNode).identicalTo(idleSemanticsNode);
-        check(because: 'after', doneSemanticsNode).identicalTo(idleSemanticsNode);
-      });
+        check(tester.getRect(actionSpinner).right)
+            .isLessThan(tester.getRect(find.text(_continue)).left);
+      }, variant: iosOnly);
 
   // The same layout for both looks.
   Bdd(feature)

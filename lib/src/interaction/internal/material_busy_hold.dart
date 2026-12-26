@@ -12,6 +12,9 @@ import '/src/utils/internal/noop.dart';
 class const MaterialBusyHold({
   required final bool isBusy,
 
+  /// Whether busy has turned the button off, which waits for the spinner.
+  required final bool isOff,
+
   /// Hand the button both, or it won't keep its look.
   required final Widget Function(WidgetStatesController statesController, ButtonStyle? style)
   builder,
@@ -55,17 +58,17 @@ class _MaterialBusyHoldState() extends State<MaterialBusyHold> {
 
   @override
   Widget build(BuildContext context) => _FocusHold(
-    isBusy: widget.isBusy,
+    isOff: widget.isOff,
     child: ExcludeFocusTraversal(
       // Material wouldn't show the focus there: https://github.com/flutter/flutter/issues/199416.
-      excluding: widget.isBusy,
+      excluding: widget.isOff,
       child: GestureDetector(
-        // Beats a row around it to the tap.
-        onTap: !widget.isBusy ? null : noop,
+        // Beats a row around it to the tap, even for a finger that's down as the button turns off.
+        onTap: !(widget.isBusy || widget.isOff) ? null : noop,
         excludeFromSemantics: true,
         child: widget.builder(
-          !widget.isBusy ? _statesController : _busyStatesController,
-          !widget.isBusy ? widget.style : _busyStyle.merge(widget.style),
+          !widget.isOff ? _statesController : _busyStatesController,
+          !widget.isOff ? widget.style : _busyStyle.merge(widget.style),
         ),
       ),
     ),
@@ -73,12 +76,12 @@ class _MaterialBusyHoldState() extends State<MaterialBusyHold> {
 }
 
 // A widget of its own, so a keyboard sliding in doesn't rebuild every button with it.
-class const _FocusHold({required final bool isBusy, required final Widget child})
+class const _FocusHold({required final bool isOff, required final Widget child})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MediaQuery(
     // Flutter's mode for remotes, the only one where a button that turns off keeps the focus.
-    data: MediaQuery.of(context).copyWith(navigationMode: !isBusy ? null : .directional),
+    data: MediaQuery.of(context).copyWith(navigationMode: !isOff ? null : .directional),
     child: child,
   );
 }

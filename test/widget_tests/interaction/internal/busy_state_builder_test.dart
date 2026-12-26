@@ -174,6 +174,19 @@ void main() {
         check(tester.getSize(_swap)).equals(idleSize);
       }, variant: androidOnly);
 
+  // Beside content it keeps, a button only gets wider.
+  Bdd(feature)
+      .scenario("gets no taller for a spinner that's taller than its content")
+      .runWidgets((tester) async {
+        await _pump(tester, keepsContent: true);
+        final idleHeight = tester.getSize(_button).height;
+
+        await _pumpUntilBusy(tester, keepsContent: true);
+
+        check(because: 'the spinner', tester.getSize(_spinner).height).isGreaterThan(idleHeight);
+        check(tester.getSize(_button).height).equals(idleHeight);
+      }, variant: androidOnly);
+
   Bdd(feature)
       .scenario("draws the spinner as big as the button's icon, and never under M3's smallest")
       .runOutlineWidgets<({double icon, double spinner})>(
@@ -278,6 +291,19 @@ void main() {
 
         check(because: 'once it has', _isButtonOn(tester)).isFalse;
       }, variant: androidOnly);
+
+  // As a Continue does, whose work opens the next screen.
+  Bdd(feature).scenario('lets its work close the screen under a press').runWidgets((tester) async {
+    await _pump(tester);
+    await _pumpUntilBusy(tester);
+    final pressGesture = await tester.startGesture(tester.getCenter(_button));
+
+    await _pump(tester);
+    await tester.pumpWidget(const SizedBox());
+    await pressGesture.up();
+
+    check(tester.takeException()).isNull;
+  }, variant: androidOnly);
 
   Bdd(feature)
       .scenario('swaps at once when the device asks for less motion, even after it is built')

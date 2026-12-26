@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show ButtonStyle, ColorScheme, FilledButtonThemeData, Icons, Material, ThemeData;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+import 'package:platform_adaptive_widgets/src/painting/internal/short_wait_spinner.dart'
+    show kShortWaitDelay;
 
 import '../../../support/support.dart';
 
@@ -516,25 +518,76 @@ void main() {
       });
 
   Bdd(busyButton)
-      .scenario('keeps a tap to itself in a row that takes taps')
-      .runWidgets((tester) async {
-        const rowTitle = 'Label printer';
-        var rowTapCount = 0;
-        await pumpInPlatformScaffold(
-          tester,
-          GestureDetector(
-            behavior: .opaque,
-            onTap: () => rowTapCount++,
-            child: const Row(children: [Text(rowTitle), _Button(.high, isBusy: true)]),
-          ),
-        );
-        await pumpTransition(tester);
-        check(because: 'it is busy', actionSpinner.evaluate()).isNotEmpty;
-        await tester.tap(find.text(rowTitle));
-        check(because: 'the row takes taps', rowTapCount).equals(1);
+      .scenario('keeps a tap from the row around it, unless it is off as well')
+      .runOutlineWidgets<({bool isEnabled, Duration delay, int rowTapCount})>(
+        examples: {
+          'under the spinner': (isEnabled: true, delay: kShortWaitDelay, rowTapCount: 0),
+          'as the spinner comes': (isEnabled: true, delay: .zero, rowTapCount: 0),
+          'off as well': (isEnabled: false, delay: kShortWaitDelay, rowTapCount: 1),
+        },
+        outline: (tester, example) async {
+          var rowTapCount = 0;
+          await pumpInPlatformScaffold(
+            tester,
+            GestureDetector(
+              behavior: .opaque,
+              onTap: () => rowTapCount++,
+              child: Center(child: _Button(.high, isBusy: true, isEnabled: example.isEnabled)),
+            ),
+          );
 
-        await tester.tap(find.byType(PlatformButton));
+          await pumpThrough(tester, example.delay);
+          final tapGesture = await tester.startGesture(
+            tester.getCenter(find.byType(PlatformButton)),
+          );
+          await pumpThrough(tester, kShortWaitDelay);
+          check(because: 'it is busy', actionSpinner.evaluate()).isNotEmpty;
+          await tapGesture.up();
 
-        check(rowTapCount).equals(1);
-      });
+          check(rowTapCount).equals(example.rowTapCount);
+        },
+      );
+
+  Bdd(busyButton)
+      .scenario('runs nothing for a press still down as its work ends, then takes the next one')
+      .runOutlineWidgets<Future<void> Function(TestGesture gesture)>(
+        examples: {
+          'one that lifts': (gesture) => gesture.up(),
+          'one the system takes over': (gesture) => gesture.cancel(),
+        },
+        outline: (tester, end) async {
+          var tapCount = 0;
+          final buttonFinder = find.byType(PlatformButton);
+          Future<void> pump({required bool isBusy}) async {
+            await pumpInPlatformScaffold(
+              tester,
+              // The row around it mustn't open either.
+              GestureDetector(
+                onTap: () => tapCount++,
+                child: Center(
+                  child: PlatformButton(
+                    onPressed: () => tapCount++,
+                    emphasis: .high,
+                    isBusy: isBusy,
+                    child: const Text(_label),
+                  ),
+                ),
+              ),
+            );
+            await pumpTransition(tester);
+          }
+
+          await pump(isBusy: true);
+          check(because: 'it is busy', actionSpinner.evaluate()).isNotEmpty;
+          final pressGesture = await tester.startGesture(tester.getCenter(buttonFinder));
+
+          await pump(isBusy: false);
+          await end(pressGesture);
+          check(because: 'the press', tapCount).equals(0);
+          await tester.pump();
+          await tester.tap(buttonFinder);
+
+          check(because: 'the next one', tapCount).equals(1);
+        },
+      );
 }
