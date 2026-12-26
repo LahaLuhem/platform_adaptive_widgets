@@ -20,6 +20,8 @@ const _kSelectedMissingMessage = 'Pass one of the choices as selectedChoice, or 
 ///
 /// Picks 1 at a time, since Cupertino can't do more. For several, use [PlatformMultiSelectList].
 ///
+/// {@macro platform_adaptive_widgets.disabled_focus_gaps}
+///
 /// Guidelines: [M3 segmented buttons](https://m3.material.io/components/segmented-buttons/guidelines),
 /// [HIG segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls#Best-practices).
 ///

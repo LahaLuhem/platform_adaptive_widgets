@@ -6,6 +6,7 @@ export 'cancel_label.dart';
 export 'contrast.dart';
 export 'destructive_color.dart';
 export 'dialog_insets.dart';
+export 'keyboard.dart';
 export 'label_style.dart';
 export 'less_motion.dart';
 export 'noop.dart';

@@ -11,6 +11,9 @@ import 'package:flutter/widgets.dart';
 final class const DisabledSemantics({
   required final bool isEnabled,
   required final Widget child,
+
+  /// Whether an enabled [child] is busy. Read as disabled too, but it keeps its taps to itself.
+  final bool isBusy = false,
   super.key,
 }) extends StatelessWidget {
   /// Wraps [child] for screen readers.
@@ -19,7 +22,8 @@ final class const DisabledSemantics({
   @override
   Widget build(BuildContext context) => Semantics(
     // Null would hand its node to another widget, and VoiceOver loses its place.
-    enabled: isEnabled,
+    enabled: isEnabled && !isBusy,
+    blockUserActions: isBusy,
     child: IgnorePointer(ignoring: !isEnabled, child: child),
   );
 }

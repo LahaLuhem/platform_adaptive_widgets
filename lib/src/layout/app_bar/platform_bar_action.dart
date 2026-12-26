@@ -11,6 +11,8 @@ import '/src/layout/internal/action_base.dart';
 import '/src/layout/platform_required_input.dart';
 
 /// One action in a bar, like Share or Save, drawn as each platform's own bar button.
+///
+/// {@macro platform_adaptive_widgets.disabled_focus_gaps}
 sealed class const PlatformBarAction._({
   required super.label,
 

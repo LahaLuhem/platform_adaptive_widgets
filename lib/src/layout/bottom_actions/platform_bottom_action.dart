@@ -8,6 +8,8 @@ import '/src/layout/internal/action_base.dart';
 import '/src/layout/platform_required_input.dart';
 
 /// One button of a [PlatformBottomActions]. Text only, as neither platform puts an icon there.
+///
+/// {@macro platform_adaptive_widgets.disabled_focus_gaps}
 sealed class const PlatformBottomAction._({
   required super.label,
   super.isEnabled,

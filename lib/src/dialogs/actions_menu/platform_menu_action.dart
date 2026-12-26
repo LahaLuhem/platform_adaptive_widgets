@@ -8,6 +8,8 @@ import '/src/utils/internal/deprecation_messages.dart';
 
 /// One action in a [PlatformActionsMenu]. Its constructor says what it does, so a delete or discard
 /// can't ship without the message its confirm asks.
+///
+/// {@macro platform_adaptive_widgets.disabled_focus_gaps}
 final class PlatformMenuAction {
   /// Names what it does, like Delete List.
   final String label;

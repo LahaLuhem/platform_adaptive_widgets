@@ -18,6 +18,8 @@ import '/src/painting/list_tile/platform_list_tile_data.dart';
 /// variant is [CupertinoListTileData.isNotched]. See `APPENDIX.md#field-classification`, and `APPENDIX.md#cross-platform-field-mappings`
 /// for the fields named differently underneath.
 ///
+/// {@macro platform_adaptive_widgets.disabled_focus_gaps}
+///
 /// Guidelines: [M3 lists](https://m3.material.io/components/lists/guidelines),
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
 ///

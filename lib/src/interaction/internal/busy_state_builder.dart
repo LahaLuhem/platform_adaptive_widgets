@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show kThemeChangeDuration;
 
+import '/src/interaction/button/platform_button_data.dart' show kDefaultButtonIconLabelGap;
 import '/src/painting/internal/short_wait_spinner.dart';
 import '/src/utils/design_language.dart';
 import '/src/utils/internal/less_motion.dart';
@@ -47,6 +48,9 @@ class const BusyStateBuilder({
   /// Whether [content] is an icon, whose colour a theme can set apart from the text's.
   final bool isIcon = false,
 
+  /// Whether [content] stays, with the spinner before it, as iOS draws text.
+  final bool keepsContent = false,
+
   /// Animates the swap. Null swaps at once.
   final AnimatedSwitcherTransitionBuilder? transitionBuilder,
   super.key,
@@ -62,6 +66,7 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
   // Equal records don't notify, so the button rebuilds as a swap starts and settles, not every frame.
   final _swapStageNotifier = ValueNotifier((isBusy: false, hasSpinner: false));
   Timer? _waitTimer;
+  Widget? _spinner;
 
   @override
   void initState() {
@@ -72,6 +77,7 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
       (status) =>
           _swapStageNotifier.value = (isBusy: status.isCompleted, hasSpinner: !status.isDismissed),
     );
+    if (widget.isBusy) _waitForSpinner();
   }
 
   @override
@@ -81,7 +87,7 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
     if (widget.isBusy == oldWidget.isBusy) return;
 
     if (widget.isBusy) {
-      _waitTimer = Timer(kShortWaitDelay, () => _swapTo(isBusy: true));
+      _waitForSpinner();
     } else {
       _waitTimer?.cancel();
       _swapTo(isBusy: false);
@@ -96,6 +102,12 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
 
     super.dispose();
   }
+
+  void _waitForSpinner() => _waitTimer = Timer(kShortWaitDelay, () {
+    // Made here and not in build, or an app that's never busy ships it: APPENDIX.md#busy-button.
+    _spinner = _ContentSpinner(isIcon: widget.isIcon);
+    _swapTo(isBusy: true);
+  });
 
   void _swapTo({required bool isBusy}) {
     if (widget.transitionBuilder == null || asksForLessMotion) {
@@ -129,9 +141,16 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
       stage.isBusy,
       _SwapContent(
         widget.content,
-        isIcon: widget.isIcon,
-        hasSpinner: stage.hasSpinner,
-        transitionBuilder: widget.transitionBuilder ?? AnimatedSwitcher.defaultTransitionBuilder,
+        spinner: !stage.hasSpinner ? null : _spinner,
+        keepsContent: widget.keepsContent,
+        transitionBuilder:
+            widget.transitionBuilder ??
+            (child, animation) => FadeTransition(
+              opacity: animation,
+              // Hidden content still names its button.
+              alwaysIncludeSemantics: true,
+              child: child,
+            ),
         contentAnimation: _contentSwapAnimation,
         spinnerAnimation: _swapAnimationController,
       ),
@@ -139,42 +158,69 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
   );
 }
 
-// A widget of its own, to read the colours and the size its button sets for what's in it.
+// A widget of its own, to read the size its button sets for what's in it.
 class const _SwapContent(
   final Widget content, {
-  required final bool isIcon,
-  required final bool hasSpinner,
+  required final Widget? spinner,
+  required final bool keepsContent,
   required final AnimatedSwitcherTransitionBuilder transitionBuilder,
   required final Animation<double> contentAnimation,
   required final Animation<double> spinnerAnimation,
 }) extends StatelessWidget {
   // M3's smallest loading indicator.
-  static const _smallestSpinner = 24.0;
+  static const _smallestMaterialSpinner = 24.0;
 
   @override
   Widget build(BuildContext context) {
-    final iconThemeData = IconTheme.of(context);
+    final spinner = this.spinner;
     // The icon fits its button, whatever the size, so this does too.
-    final spinnerSize = math.max(_smallestSpinner, iconThemeData.size ?? 0);
+    final iconSize = IconTheme.of(context).size ?? 0;
+    final spinnerSize = switch (designLanguage) {
+      .material => math.max(_smallestMaterialSpinner, iconSize),
+      .cupertino => iconSize,
+    };
 
-    return Stack(
-      alignment: .center,
-      clipBehavior: .none,
-      children: [
-        transitionBuilder(content, contentAnimation),
-        if (hasSpinner)
-          // Without a fixed size it would stretch the button.
-          Positioned(
-            width: spinnerSize,
-            height: spinnerSize,
-            child: transitionBuilder(
-              ShortWaitSpinner(
-                color: isIcon ? iconThemeData.color : DefaultTextStyle.of(context).style.color,
-              ),
-              spinnerAnimation,
-            ),
-          ),
-      ],
+    return keepsContent
+        ? Row(
+            mainAxisSize: .min,
+            spacing: kDefaultButtonIconLabelGap,
+            children: [
+              if (spinner != null) SizedBox.square(dimension: spinnerSize, child: spinner),
+              Flexible(child: content),
+            ],
+          )
+        : Stack(
+            alignment: .center,
+            clipBehavior: .none,
+            children: [
+              transitionBuilder(content, contentAnimation),
+              if (spinner != null)
+                // Without a fixed size it would stretch the button.
+                Positioned(
+                  width: spinnerSize,
+                  height: spinnerSize,
+                  child: transitionBuilder(spinner, spinnerAnimation),
+                ),
+            ],
+          );
+  }
+}
+
+// A widget of its own too, for the colour.
+class const _ContentSpinner({required final bool isIcon}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final shortWaitSpinner = ShortWaitSpinner(
+      color: isIcon ? IconTheme.of(context).color : DefaultTextStyle.of(context).style.color,
+    );
+
+    return ExcludeSemantics(
+      // The button says it all, and on iOS the spinner's role would replace its own.
+      child: switch (designLanguage) {
+        .material => shortWaitSpinner,
+        // cupertino_ui's keeps its own size, too big for a small button.
+        .cupertino => FittedBox(fit: .scaleDown, child: shortWaitSpinner),
+      },
     );
   }
 }

@@ -5,11 +5,13 @@ import 'dart:math' as math;
 
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
+import 'package:collection/collection.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoColors, CupertinoThemeData;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ColorScheme, Icons, Material, ThemeData;
+import 'package:material_ui/material_ui.dart'
+    show ButtonStyle, ColorScheme, FilledButtonThemeData, Icons, Material, ThemeData;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
@@ -50,6 +52,20 @@ enum _Shape() {
   iconOnly,
 }
 
+// What can show on one.
+enum _Part() {
+  spinner,
+  icon,
+  label,
+}
+
+// Colours the icons apart from the text, as an app theme might.
+final _twoColourTheme = ThemeData(
+  filledButtonTheme: const FilledButtonThemeData(
+    style: ButtonStyle(iconColor: WidgetStatePropertyAll(Color(0xFFFFC107))),
+  ),
+);
+
 typedef _Drawn = ({Color? fill, Color? outline, Color content});
 
 class const _Button(
@@ -57,6 +73,7 @@ class const _Button(
   final _Shape shape = .child,
   final PlatformActionKind actionKind = .normal,
   final bool isEnabled = true,
+  final bool isBusy = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (shape) {
@@ -65,6 +82,7 @@ class const _Button(
       emphasis: emphasis,
       actionKind: actionKind,
       isEnabled: isEnabled,
+      isBusy: isBusy,
       child: const Text(_label),
     ),
     .iconAndLabel => PlatformButton.icon(
@@ -72,6 +90,7 @@ class const _Button(
       emphasis: emphasis,
       actionKind: actionKind,
       isEnabled: isEnabled,
+      isBusy: isBusy,
       icon: const Icon(_icon),
       label: const Text(_label),
     ),
@@ -80,6 +99,7 @@ class const _Button(
       emphasis: emphasis,
       actionKind: actionKind,
       isEnabled: isEnabled,
+      isBusy: isBusy,
       icon: const Icon(_icon),
       label: _label,
     ),
@@ -167,6 +187,33 @@ _Backdrop _backdrop(WidgetTester tester) {
     final color when _chroma(color) < _grayChromaLimit => .gray,
     _ => .tint,
   };
+}
+
+// What shows on the button, from left to right. A hidden part stays in the tree, so its painting tells.
+List<_Part> _shownParts(WidgetTester tester) {
+  final buttonFinder = find.byType(PlatformButton);
+  final recordingCanvas = TestRecordingCanvas();
+  tester.renderObject(buttonFinder).paint(TestRecordingPaintingContext(recordingCanvas), .zero);
+  final paintedOffsets = recordingCanvas.invocations
+      .where((recorded) => recorded.invocation.memberName == #drawParagraph)
+      .map((recorded) => recorded.invocation.positionalArguments.last as Offset);
+  bool isPainted(Finder finder) {
+    if (finder.evaluate().isEmpty) return false;
+
+    final partOffset = tester.getTopLeft(finder) - tester.getTopLeft(buttonFinder);
+
+    return paintedOffsets.any((paintedOffset) => (paintedOffset - partOffset).distance < 0.5);
+  }
+
+  final iconFinder = find.byIcon(_icon);
+  final labelFinder = find.text(_label);
+  final shownFinders = {
+    if (actionSpinner.evaluate().isNotEmpty) _Part.spinner: actionSpinner,
+    if (isPainted(iconFinder)) _Part.icon: iconFinder,
+    if (isPainted(labelFinder)) _Part.label: labelFinder,
+  };
+
+  return shownFinders.keys.sortedBy((part) => tester.getCenter(shownFinders[part]!).dx);
 }
 
 void main() {
@@ -304,4 +351,190 @@ void main() {
           buttonSemanticsData.hint,
         ).equals(hint);
       }, variant: iosOnly);
+
+  final busyButton = BddFeature('Busy PlatformButton');
+
+  // By the HIG and M3. M3 is silent on an icon with a label, where Google's own apps keep the label.
+  Bdd(busyButton)
+      .scenario('shows the spinner where each platform puts it')
+      .runOutlineWidgets<
+        ({_Shape shape, List<_Part> idle, List<_Part> busyOnIos, List<_Part> busyOnAndroid})
+      >(
+        examples: {
+          'text': (
+            shape: .child,
+            idle: [.label],
+            busyOnIos: [.spinner, .label],
+            busyOnAndroid: [.spinner],
+          ),
+          'an icon and a label': (
+            shape: .iconAndLabel,
+            idle: [.icon, .label],
+            busyOnIos: [.spinner, .label],
+            busyOnAndroid: [.spinner, .label],
+          ),
+          'an icon': (
+            shape: .iconOnly,
+            idle: [.icon],
+            busyOnIos: [.spinner],
+            busyOnAndroid: [.spinner],
+          ),
+        },
+        outline: (tester, row) async {
+          await _pump(tester, _Button(.high, shape: row.shape));
+          check(because: 'before', _shownParts(tester)).deepEquals(row.idle);
+
+          await _pump(tester, _Button(.high, shape: row.shape, isBusy: true));
+
+          check(because: 'while busy', _shownParts(tester)).deepEquals(switch (designLanguage) {
+            .material => row.busyOnAndroid,
+            .cupertino => row.busyOnIos,
+          });
+        },
+      );
+
+  // iOS has 1 colour for both.
+  Bdd(busyButton)
+      .scenario('draws the spinner in the colour of what it replaces on Android')
+      .runOutlineWidgets<_Shape>(
+        examples: {'text': .child, 'an icon and a label': .iconAndLabel},
+        outline: (tester, shape) async {
+          await _pump(tester, _Button(.high, shape: shape), materialTheme: _twoColourTheme);
+          final contentColour = _drawn(tester).content;
+
+          await _pump(
+            tester,
+            _Button(.high, shape: shape, isBusy: true),
+            materialTheme: _twoColourTheme,
+          );
+
+          check(actionSpinnerColour(tester)?.toARGB32()).equals(contentColour.toARGB32());
+        },
+        variant: androidOnly,
+      );
+
+  // Red, so that it can't fall back on the theme's colours.
+  Bdd(busyButton)
+      .scenario('keeps its own colours while busy')
+      .runOutlineWidgets<PlatformButtonEmphasis>(
+        examples: _emphases,
+        outline: (tester, emphasis) async {
+          for (final shape in _Shape.values) {
+            await _pump(tester, _Button(emphasis, shape: shape, actionKind: _destructive));
+            final idle = _drawn(tester);
+
+            await _pump(
+              tester,
+              _Button(emphasis, shape: shape, actionKind: _destructive, isBusy: true),
+            );
+
+            check(because: '${shape.name} is busy', actionSpinner.evaluate()).isNotEmpty;
+            check(because: shape.name, _drawn(tester)).equals(idle);
+          }
+        },
+      );
+
+  Bdd(busyButton)
+      .scenario('greys out like any other once it is off as well')
+      .runWidgets((tester) async {
+        await _pump(tester, const _Button(.high, isEnabled: false));
+        final off = _drawn(tester);
+        await _pump(tester, const _Button(.high, isBusy: true));
+
+        await _pump(tester, const _Button(.high, isBusy: true, isEnabled: false));
+
+        check(because: 'it is still busy', actionSpinner.evaluate()).isNotEmpty;
+        check(_drawn(tester)).equals(off);
+      });
+
+  Bdd(busyButton)
+      .scenario('ignores a press from its first busy frame on')
+      .runOutlineWidgets<Future<void> Function(WidgetTester tester, Finder finder)>(
+        examples: {
+          'a tap': (tester, finder) => tester.tap(finder),
+          'a long press': (tester, finder) => tester.longPress(finder),
+        },
+        outline: (tester, press) async {
+          var pressCount = 0;
+          Future<void> pump({required bool isBusy}) => pumpInPlatformScaffold(
+            tester,
+            Center(
+              child: PlatformButton(
+                onPressed: () => pressCount++,
+                onLongPress: () => pressCount++,
+                emphasis: .high,
+                isBusy: isBusy,
+                child: const Text(_label),
+              ),
+            ),
+          );
+          await pump(isBusy: false);
+          await press(tester, find.byType(PlatformButton));
+          check(because: 'before', pressCount).equals(1);
+
+          await pump(isBusy: true);
+          await press(tester, find.byType(PlatformButton));
+
+          check(because: 'while busy', pressCount).equals(1);
+        },
+      );
+
+  // Both looks draw it on the outline of this one.
+  Bdd(busyButton)
+      .scenario("keeps showing the keyboard's focus while busy, and after")
+      .runWidgets((tester) async {
+        await _pump(tester, const _Button(.mediumNeutral));
+        final idleOutline = _drawn(tester).outline;
+        await pressKey(tester, .tab);
+        final focusedOutline = _drawn(tester).outline;
+        check(because: 'it shows at all', focusedOutline).not(.it()..equals(idleOutline));
+
+        await _pump(tester, const _Button(.mediumNeutral, isBusy: true));
+        check(because: 'it is busy', actionSpinner.evaluate()).isNotEmpty;
+        check(because: 'while busy', _drawn(tester).outline).equals(focusedOutline);
+        await _pump(tester, const _Button(.mediumNeutral));
+
+        check(because: 'after', _drawn(tester).outline).equals(focusedOutline);
+      });
+
+  Bdd(busyButton)
+      .scenario('stays the same button to screen readers while busy, only disabled')
+      .runWidgets((tester) async {
+        final semantics = tester.ensureSemantics();
+        await _pump(tester, const _Button(.high));
+        final idleSemanticsNode = buttonsNamed(_label).evaluate().single;
+
+        await _pump(tester, const _Button(.high, isBusy: true));
+        final busySemanticsNode = buttonsNamed(_label).evaluate().single;
+        final busySemanticsData = busySemanticsNode.getSemanticsData();
+        semantics.dispose();
+
+        check(busySemanticsNode).identicalTo(idleSemanticsNode);
+        check(busySemanticsData)
+          ..has('enabled', (data) => data.flagsCollection.isEnabled).equals(.isFalse)
+          ..has('tap', (data) => data.hasAction(.tap)).isFalse;
+      });
+
+  Bdd(busyButton)
+      .scenario('keeps a tap to itself in a row that takes taps')
+      .runWidgets((tester) async {
+        const rowTitle = 'Label printer';
+        var rowTapCount = 0;
+        await pumpInPlatformScaffold(
+          tester,
+          GestureDetector(
+            behavior: .opaque,
+            onTap: () => rowTapCount++,
+            child: const Row(children: [Text(rowTitle), _Button(.high, isBusy: true)]),
+          ),
+        );
+        await pumpTransition(tester);
+        check(because: 'it is busy', actionSpinner.evaluate()).isNotEmpty;
+        await tester.tap(find.text(rowTitle));
+        check(because: 'the row takes taps', rowTapCount).equals(1);
+
+        await tester.tap(find.byType(PlatformButton));
+
+        check(rowTapCount).equals(1);
+      });
 }
