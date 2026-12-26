@@ -10,6 +10,7 @@ final class ButtonsDemoViewModel() extends ViewModel {
   var _shape = ButtonShape.child;
   var _emphasis = PlatformButtonEmphasis.high;
   var _actionKind = PlatformActionKind.normal;
+  var _isPrinting = false;
 
   Color? _cupertinoColor;
   Color? _cupertinoForegroundColor;
@@ -22,6 +23,8 @@ final class ButtonsDemoViewModel() extends ViewModel {
 
   PlatformActionKind get actionKind => _actionKind;
 
+  bool get isPrinting => _isPrinting;
+
   Color? get cupertinoColor => _cupertinoColor;
 
   Color? get cupertinoForegroundColor => _cupertinoForegroundColor;
@@ -32,6 +35,19 @@ final class ButtonsDemoViewModel() extends ViewModel {
 
   Future<void> onButtonPressed(String label) =>
       showPlatformToast(context: context, message: '$label button pressed');
+
+  Future<void> onPrintPressed() async {
+    _isPrinting = true;
+    notifyListeners();
+
+    // A fake slow print, so the spinner shows.
+    await Future<void>.delayed(const Duration(seconds: 2));
+    _isPrinting = false;
+    notifyListeners();
+
+    if (!context.mounted) return;
+    await showPlatformToast(context: context, message: 'Label printed');
+  }
 
   void onShapeChanged(ButtonShape shape) {
     _shape = shape;

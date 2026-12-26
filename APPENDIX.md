@@ -183,8 +183,8 @@ smooth_sheets, and the size check counts it there.
 
 ## The app says when a button is busy
 
-- **It's a flag, not a wait on the tap.** Work can ask first, or start without a tap, like a sign-in
-  on launch.
+- **It's a flag, not a wait on the tap.** A tap may open a confirm dialog before any work runs, and
+  some work starts without a tap, like a sign-in on launch.
 - **The spinner goes where the platform has it.** iOS
   [keeps the label](https://developer.apple.com/design/human-interface-guidelines/buttons#iOS-iPadOS),
   so a text button gets wider. Material swaps the text and keeps the width. With an icon, both swap

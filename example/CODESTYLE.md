@@ -92,14 +92,13 @@ with a **modal verb** (`should`, `can`, `may`, `would`, `must`), so it reads as 
 - ★ Default to `should`, for user preferences and UI toggles.
 - `can` for a capability, `may` for a permission, `would` for what an unrun branch would do.
 
-| Bad                  | Good                                                                 |
-|----------------------|----------------------------------------------------------------------|
-| `acceptAny`          | `shouldAcceptAny`                                                    |
-| `includeBogusTarget` | `shouldIncludeBogusTarget`                                           |
-| `isRunning`          | (removed, view-local, [Async-action buttons](#async-action-buttons)) |
+| Bad                  | Good                       |
+|----------------------|----------------------------|
+| `acceptAny`          | `shouldAcceptAny`          |
+| `includeBogusTarget` | `shouldIncludeBogusTarget` |
 
-**`is` is fine for a fact that's no user toggle,** like `AppArgs.isUsingGoRouter`. `should` is what
-the user *wants*, `is` is what the world *is*.
+**`is` is fine for a fact that's no user toggle,** like `AppArgs.isUsingGoRouter` or a slow button's
+`isPrinting`. `should` is what the user *wants*, `is` is what the world *is*.
 
 The field, its notifier and its getter all take the prefix. A callback like `onAcceptAnyToggled`
 doesn't, since it names the event and matches the UI label.
@@ -175,10 +174,9 @@ Apply this ordering to every `ViewModel` subclass. It lets a reader scan depende
   `ScrollController`, `FocusNode`, `ExpansibleController`: these carry user input the VM operates on
   (validates a URL, scrolls to an offset on save, expands / collapses on demand). The VM creates and
   disposes them. The view binds directly (`controller: viewModel.searchController`).
-- **Widget-state describing pure UI presentation belongs on the view.** "This button is mid-async,
-  show a spinner" is purely visual, no VM logic and no other widget consume it. Use `tap_debouncer`
-  (via a shared async-button widget, see [*Async-action buttons*](#async-action-buttons)) so the
-  view tracks its own in-flight gate. Don't add an `isRunning` field to the VM for it.
+- **Widget-state describing pure UI presentation belongs on the view.** Whether work is running
+  isn't that. The VM runs it, so only the VM knows when it ends
+  ([*Async-action buttons*](#async-action-buttons)).
 
 ---
 
@@ -272,25 +270,22 @@ as a bug in the widget under edit.
 
 ## Async-action buttons
 
-Every async button in the example should wrap `tap_debouncer` (with `cooldown: Duration.zero`) in a
-shared widget under `lib/features/core/widgets/async_icon_action_button.dart`. The wrapper:
+A slow button shows that it's working by itself, so don't wrap one or draw a spinner in it.
 
-- Locks the button while the work runs, and frees it the moment it's done.
-- Shows the same busy state (spinner + busy label) in every feature.
+- **In a bar or pinned at the bottom:** `.debounced`, which knows by itself when its work runs.
+- **Anywhere else:** `PlatformButton.isBusy`, fed by a flag on the VM named after the work. Work
+  that can fail turns it off in a `finally`, or the button spins on.
 
 ```dart
-AsyncIconActionButton(
-  onPressed: viewModel.onRunCheckPressed,
-  idleIcon: Icons.send,
-  idleLabel: 'Run check',
-  busyLabel: 'Running…',
+PlatformButton.icon(
+  isBusy: viewModel.isPrinting,
+  onPressed: viewModel.onPrintPressed,
+  // ...
 )
 ```
 
-It doesn't exist yet. The first feature that needs a busy state, like a network call, adds it and
-moves the existing async buttons over.
-
-Add a flexible (builder-based) variant only when a real non-icon caller appears.
+The Catalog's [Buttons section](./lib/features/catalog/views/buttons_demo/buttons_demo_view.dart)
+has one.
 
 ---
 

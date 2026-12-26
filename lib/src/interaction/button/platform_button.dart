@@ -66,8 +66,10 @@ class PlatformButton extends PlatformWidgetKeyedBase {
 
   /// Whether the button's work is running. It ignores taps right away, and shows a spinner after 200 ms.
   ///
-  /// If the work asks first, wait for the yes. A label like "Printing…" is yours to pass, though a text button
-  /// on Material hides it.
+  /// If a tap opens a confirm dialog first, turn this on only once the person has confirmed.
+  ///
+  /// The label stays the same unless you pass another one, like "Printing…". A text-only button on Material
+  /// shows the spinner instead of its label, so there it can't be seen.
   ///
   /// With `tap_debouncer`, use `action != null && onTap == null`. A null `onTap` alone can also mean there's
   /// nothing to run.
