@@ -21,8 +21,7 @@ Where one platform needs something special, there's a typed setting for it.
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
 | <img src="https://raw.githubusercontent.com/LahaLuhem/platform_adaptive_widgets/master/doc/screenshots/material.png" width="240" alt="The actions menu as an M3 menu, Delete in the error colour"> | <img src="https://raw.githubusercontent.com/LahaLuhem/platform_adaptive_widgets/master/doc/screenshots/cupertino.png" width="240" alt="The same menu as a Cupertino pull-down, Delete in red"> |
 
-<!-- TOC start (generated with https://github.com/derlin/bitdowntoc) -->
-
+<!-- toc -->
 - [Why you'd want it](#why-youd-want-it)
 - [How it compares](#how-it-compares)
 - [Getting started](#getting-started)
@@ -33,6 +32,7 @@ Where one platform needs something special, there's a typed setting for it.
   - [Layout](#layout)
   - [Painting](#painting)
     - [Icons](#icons)
+  - [Where an action goes](#where-an-action-goes)
     - [Generic Platform Widgets](#generic-platform-widgets)
     - [Platform Theme](#platform-theme)
     - [Platform value selectors](#platform-value-selectors)
@@ -46,8 +46,7 @@ Where one platform needs something special, there's a typed setting for it.
 - [Contributors](#contributors)
 - [Authors](#authors)
 - [Used By](#used-by)
-
-<!-- TOC end -->
+<!-- tocstop -->
 
 ---
 
@@ -144,7 +143,7 @@ The same code is Material on an Android phone and Cupertino on an iPhone.
 ## See it live
 
 The [`example/`](./example) app is an interactive catalog: a card per widget, most with a **property
-editor** to flip `isEnabled`, drag a slider or pick a colour and watch it react. Its **About** tab
+editor** to drag a slider or pick a colour and watch it react. Its **About** tab
 switches platform and theme live, to compare Material and Cupertino without rebuilding.
 
 ```sh
@@ -200,13 +199,13 @@ Each widget renders the native counterpart listed. The `*Data` column is what tu
 
 ### Layout
 
-| Widget                                                           | Material                                                                                                                                                   | Cupertino                                                                                                                                                               | Data Classes                                                                |
-|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| `PlatformApp` / `PlatformApp.router`                             | `MaterialApp` / `MaterialApp.router`                                                                                                                       | `CupertinoApp` / `CupertinoApp.router`                                                                                                                                  | `MaterialAppData`, `CupertinoAppData` (shared config is flat on the widget) |
-| `PlatformAppBar` + `PlatformBarAction` + `PlatformRequiredInput` | `AppBar`, each action an `IconButton` with its label as the tooltip, or a `TextButton`. A `.debounced` one shows a `LoadingIndicator` while slow work runs | `CupertinoNavigationBar`, each action a flush `CupertinoButton`, the primary one semibold. A `.debounced` one shows a `CupertinoActivityIndicator` while slow work runs | `MaterialAppBarData`, `CupertinoNavigationBarData`                          |
-| `PlatformBottomActions` + `PlatformBottomAction`                 | `OutlinedButton`, then `FilledButton`, side by side at the end. A `.debounced` one shows a `LoadingIndicator` while slow work runs                         | Large `CupertinoButton.filled` over a grey `.tinted` one, full width. A `.debounced` one shows a `CupertinoActivityIndicator` before its label while slow work runs     | N/A (flat params, no data classes)                                          |
-| `PlatformScaffold`                                               | `Scaffold`                                                                                                                                                 | `CupertinoPageScaffold`                                                                                                                                                 | `MaterialScaffoldData`, `CupertinoScaffoldData`                             |
-| `PlatformTabScaffold`                                            | `Scaffold` + `NavigationBar` + `NavigationDestination`                                                                                                     | `CupertinoTabScaffold` + `CupertinoTabBar` + `CupertinoTabView`                                                                                                         | `MaterialTabScaffoldData`, `TabDestination`                                 |
+| Widget                                                           | Material                                                                                                                                                   | Cupertino                                                                                                                                                               | Data Classes                                                                                          |
+|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| `PlatformApp` / `PlatformApp.router`                             | `MaterialApp` / `MaterialApp.router`                                                                                                                       | `CupertinoApp` / `CupertinoApp.router`                                                                                                                                  | `MaterialAppData`, `CupertinoAppData` (shared config is flat on the widget)                           |
+| `PlatformAppBar` + `PlatformBarAction` + `PlatformRequiredInput` | `AppBar`, each action an `IconButton` with its label as the tooltip, or a `TextButton`. A `.debounced` one shows a `LoadingIndicator` while slow work runs | `CupertinoNavigationBar`, each action a flush `CupertinoButton`, the primary one semibold. A `.debounced` one shows a `CupertinoActivityIndicator` while slow work runs | `MaterialAppBarData`, `CupertinoNavigationBarData`. A bar of your own implements `PlatformAppBarData` |
+| `PlatformBottomActions` + `PlatformBottomAction`                 | `OutlinedButton`, then `FilledButton`, side by side at the end. A `.debounced` one shows a `LoadingIndicator` while slow work runs                         | Large `CupertinoButton.filled` over a grey `.tinted` one, full width. A `.debounced` one shows a `CupertinoActivityIndicator` before its label while slow work runs     | N/A (flat params, no data classes)                                                                    |
+| `PlatformScaffold`                                               | `Scaffold`                                                                                                                                                 | `CupertinoPageScaffold`                                                                                                                                                 | `MaterialScaffoldData`, `CupertinoScaffoldData`                                                       |
+| `PlatformTabScaffold`                                            | `Scaffold` + `NavigationBar` + `NavigationDestination`                                                                                                     | `CupertinoTabScaffold` + `CupertinoTabBar` + `CupertinoTabView`                                                                                                         | `MaterialTabScaffoldData`, `TabDestination`                                                           |
 
 ### Painting
 
@@ -385,9 +384,7 @@ The [widget catalog](#widget-catalog) maps what you use today.
 
 ## Contributing
 
-Issues and PRs welcome. Before a bigger change, read [`CODESTYLE.md`](./CODESTYLE.md) for the style,
-[`.ai/AGENTS.md`](./.ai/AGENTS.md) for the hard rules and [`APPENDIX.md`](./APPENDIX.md) for the
-reasons behind the design.
+Issues and PRs welcome. [`CONTRIBUTING.md`](./CONTRIBUTING.md) says what a PR needs.
 
 ### Optional: AI-agent discovery symlinks
 
@@ -398,6 +395,7 @@ use one, add the gitignored symlinks once:
 ln -s .ai/AGENTS.md AGENTS.md
 ln -s .ai/CLAUDE.md CLAUDE.md
 ln -s .ai/AGENTS.md example/AGENTS.md
+ln -s .ai/AGENTS.md example/CLAUDE.md
 ```
 
 Nothing in the build or CI needs them ([why `.ai/`](./APPENDIX.md#ai-files-symlinked)).

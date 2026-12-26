@@ -17,3 +17,7 @@ line-length = 100
 code_blocks = false
 tables = false
 reflow = true
+
+# Off by default. Checks the contents lists between `<!-- toc -->` and `<!-- tocstop -->`.
+[MD073]
+enabled = true

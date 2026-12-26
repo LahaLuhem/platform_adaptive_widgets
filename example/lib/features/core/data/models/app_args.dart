@@ -1,6 +1,5 @@
-/// What the entry point tells the feature tree about itself, which is only ever the navigation mode.
-/// That lets router-only affordances branch at runtime instead of forking the code.
+/// What the demos need to know about how the app was started.
 final class const AppArgs({
-  /// `false` from `main.dart`, `true` from `main_go_router.dart`.
+  /// Whether go_router owns the tabs, for a demo that only works with it.
   final bool isUsingGoRouter = false,
 });
