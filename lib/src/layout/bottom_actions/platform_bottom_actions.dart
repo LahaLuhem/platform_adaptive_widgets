@@ -12,7 +12,6 @@ import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/button/platform_button.dart';
 import '/src/interaction/button/platform_button_data.dart';
 import '/src/interaction/button/platform_button_emphasis.dart';
-import '/src/interaction/internal/busy_state_builder.dart';
 import '/src/layout/bottom_actions/platform_bottom_action.dart';
 import '/src/layout/internal/action_base.dart';
 import '/src/layout/internal/body_safe_area.dart';
@@ -151,8 +150,7 @@ class const _BottomButton(
     PlainBottomAction(:final onPressed) => _HeldButton(
       action,
       emphasis: emphasis,
-      onPressed: tapFor(action, onPressed),
-      child: Text(action.label),
+      onPressed: onPressed,
     ),
     final DebouncedBottomAction debouncedAction => _DebouncedBottomButton(
       debouncedAction,
@@ -169,52 +167,31 @@ class const _DebouncedBottomButton(
   @override
   Widget build(BuildContext context) => DebouncedWork(
     work: action.onPressed,
-    builder: (onPressed, isRunning) => BusyStateBuilder(
-      isBusy: isRunning,
-      content: Text(action.label),
-      builder: (isBusy, child) => _HeldButton(
-        action,
-        emphasis: emphasis,
-        onPressed: isBusy ? null : tapFor(action, onPressed),
-        isBusy: isBusy,
-        child: child,
-      ),
-    ),
+    builder: (onPressed, isRunning) =>
+        _HeldButton(action, emphasis: emphasis, onPressed: onPressed, isBusy: isRunning),
   );
 }
 
 class const _HeldButton(
   final PlatformBottomAction action, {
   required final PlatformButtonEmphasis emphasis,
-  required final VoidCallback? onPressed,
-  required final Widget child,
+  required final VoidCallback onPressed,
   final bool isBusy = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => HeldInput(
     requiredInput: action.requiredInput,
-    onPressed: onPressed,
-    child: child,
-    // 1 node, busy or not, so a screen reader keeps its place.
-    builder: (onPressed, childWidget) => MergeSemantics(
-      child: Semantics(
-        button: true,
-        enabled: onPressed != null,
-        label: !isBusy ? null : action.label,
-        excludeSemantics: isBusy,
-        child: IgnorePointer(
-          ignoring: isBusy,
-          child: PlatformButton(
-            emphasis: emphasis,
-            // On while busy, since a disabled button would turn grey.
-            isEnabled: isBusy || onPressed != null,
-            onPressed: () => onPressed?.call(),
-            // As SwiftUI's own full-width buttons.
-            cupertinoButtonData: const CupertinoButtonData(sizeStyle: .large),
-            child: childWidget,
-          ),
-        ),
-      ),
+    onPressed: tapFor(action, onPressed),
+    child: Text(action.label),
+    builder: (onPressed, childWidget) => PlatformButton(
+      emphasis: emphasis,
+      isBusy: isBusy,
+      // Its work can clear its input. Off, a busy one would turn grey and lose the keyboard's focus.
+      isEnabled: isBusy || onPressed != null,
+      onPressed: () => onPressed?.call(),
+      // As SwiftUI's own full-width buttons.
+      cupertinoButtonData: const CupertinoButtonData(sizeStyle: .large),
+      child: childWidget,
     ),
   );
 }

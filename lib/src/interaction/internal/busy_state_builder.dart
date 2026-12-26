@@ -41,9 +41,9 @@ class const BusyStateBuilder({
   /// The button's text or icon. Hidden, it still sizes the button.
   required final Widget content,
 
-  /// Gets whether the spinner has taken over, and what to draw in the button. Turn the button off then
-  /// and not sooner, or quick work costs it the keyboard's focus, and its hover on Material.
-  required final Widget Function(bool isBusy, Widget child) builder,
+  /// Gets whether to turn the button off, and what to draw in it. It goes off with the spinner and not
+  /// sooner, or quick work costs it the keyboard's focus, and its hover on Material.
+  required final Widget Function(bool isOff, Widget child) builder,
 
   /// Whether [content] is an icon, whose colour a theme can set apart from the text's.
   final bool isIcon = false,
@@ -64,19 +64,16 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
   late final _swapAnimationController = AnimationController(vsync: this);
   late final _contentSwapAnimation = ReverseAnimation(_swapAnimationController);
   // Equal records don't notify, so the button rebuilds as a swap starts and settles, not every frame.
-  final _swapStageNotifier = ValueNotifier((isBusy: false, hasSpinner: false));
+  final _swapStageNotifier = ValueNotifier((isOff: false, hasSpinner: false));
   Timer? _waitTimer;
   Widget? _spinner;
+  var _isPressed = false;
 
   @override
   void initState() {
     super.initState();
 
-    _swapAnimationController.addStatusListener(
-      // Busy once the spinner has taken over, so the button doesn't change in the middle of a fade.
-      (status) =>
-          _swapStageNotifier.value = (isBusy: status.isCompleted, hasSpinner: !status.isDismissed),
-    );
+    _swapAnimationController.addStatusListener((_) => _updateSwapStage());
     if (widget.isBusy) _waitForSpinner();
   }
 
@@ -109,6 +106,19 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
     _swapTo(isBusy: true);
   });
 
+  void _updateSwapStage() => _swapStageNotifier.value = (
+    // Off once the spinner has taken over, so the button doesn't change in the middle of a fade. Not back on
+    // under a finger, or that press would run the work again.
+    isOff: _swapAnimationController.isCompleted || (_isPressed && _swapStageNotifier.value.isOff),
+    hasSpinner: !_swapAnimationController.isDismissed,
+  );
+
+  void _onLift(PointerEvent _) {
+    _isPressed = false;
+    // The work may have closed the screen under the press.
+    if (mounted) _updateSwapStage();
+  }
+
   void _swapTo({required bool isBusy}) {
     if (widget.transitionBuilder == null || asksForLessMotion) {
       _swapAnimationController.value = isBusy ? 1 : 0;
@@ -135,24 +145,29 @@ class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTicker
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _swapStageNotifier,
-    builder: (_, stage, _) => widget.builder(
-      stage.isBusy,
-      _SwapContent(
-        widget.content,
-        spinner: !stage.hasSpinner ? null : _spinner,
-        keepsContent: widget.keepsContent,
-        transitionBuilder:
-            widget.transitionBuilder ??
-            (child, animation) => FadeTransition(
-              opacity: animation,
-              // Hidden content still names its button.
-              alwaysIncludeSemantics: true,
-              child: child,
-            ),
-        contentAnimation: _contentSwapAnimation,
-        spinnerAnimation: _swapAnimationController,
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _isPressed = true,
+    onPointerUp: _onLift,
+    onPointerCancel: _onLift,
+    child: ValueListenableBuilder(
+      valueListenable: _swapStageNotifier,
+      builder: (_, stage, _) => widget.builder(
+        stage.isOff,
+        _SwapContent(
+          widget.content,
+          spinner: !stage.hasSpinner ? null : _spinner,
+          keepsContent: widget.keepsContent,
+          transitionBuilder:
+              widget.transitionBuilder ??
+              (child, animation) => FadeTransition(
+                opacity: animation,
+                // Hidden content still names its button.
+                alwaysIncludeSemantics: true,
+                child: child,
+              ),
+          contentAnimation: _contentSwapAnimation,
+          spinnerAnimation: _swapAnimationController,
+        ),
       ),
     ),
   );
@@ -185,7 +200,13 @@ class const _SwapContent(
             mainAxisSize: .min,
             spacing: kDefaultButtonIconLabelGap,
             children: [
-              if (spinner != null) SizedBox.square(dimension: spinnerSize, child: spinner),
+              if (spinner != null)
+                SizedBox(
+                  width: spinnerSize,
+                  // No height, or a busy button gets taller and moves what's around it.
+                  height: 0,
+                  child: OverflowBox(maxHeight: spinnerSize, child: spinner),
+                ),
               Flexible(child: content),
             ],
           )

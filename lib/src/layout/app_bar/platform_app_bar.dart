@@ -277,11 +277,12 @@ class const _MaterialDebouncedBarAction(
       content: content,
       isIcon: action.icon != null,
       transitionBuilder: action.transitionBuilder,
-      builder: (isBusy, child) => MaterialBusyHold(
-        isBusy: isBusy,
+      builder: (isOff, child) => MaterialBusyHold(
+        isBusy: isRunning,
+        isOff: isOff,
         builder: (statesController, style) => _MaterialBarButton(
           action,
-          onPressed: isBusy ? null : tapFor(action, onPressed),
+          onPressed: isOff ? null : tapFor(action, onPressed),
           statesController: statesController,
           style: style,
           child: Semantics(
@@ -359,10 +360,10 @@ class const _CupertinoDebouncedBarAction(
       content: content,
       isIcon: action.icon != null,
       transitionBuilder: action.transitionBuilder,
-      builder: (isBusy, child) => _CupertinoBarButton(
+      builder: (isOff, child) => _CupertinoBarButton(
         action,
-        onPressed: isBusy ? null : tapFor(action, onPressed),
-        isBusy: isBusy,
+        onPressed: isOff ? null : tapFor(action, onPressed),
+        isBusy: isOff,
         child: child,
       ),
     ),

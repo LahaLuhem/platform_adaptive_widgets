@@ -1,3 +1,4 @@
+/// @docImport '/src/interaction/button/platform_button.dart';
 /// @docImport '/src/layout/app_bar/platform_bar_action.dart';
 /// @docImport '/src/layout/bottom_actions/platform_bottom_actions.dart';
 library;
@@ -24,7 +25,7 @@ sealed class const PlatformBottomAction._({
   }) = PlainBottomAction;
 
   /// Creates a button whose work takes a moment, like signing up. [PlatformBarAction.debounced] says what it
-  /// does and when to use it.
+  /// does and when to use it, and [PlatformButton.isBusy] how it looks meanwhile.
   const factory debounced({
     required String label,
     required AsyncCallback onPressed,

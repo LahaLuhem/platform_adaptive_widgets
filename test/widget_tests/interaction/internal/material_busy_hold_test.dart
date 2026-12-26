@@ -22,6 +22,7 @@ class const _Buttons({required final bool isBusy, final WidgetStatesController? 
     children: [
       MaterialBusyHold(
         isBusy: isBusy,
+        isOff: isBusy,
         statesController: statesController,
         builder: (statesController, style) => TextButton(
           onPressed: isBusy ? null : noop,

@@ -195,14 +195,15 @@ class PlatformButton extends PlatformWidgetKeyedBase {
       isBusy: isBusy,
       content: _child ?? _icon!,
       isIcon: _shape != .child,
-      builder: (hasSpinner, child) {
-        final isOn = canPress && !hasSpinner;
-        final pressCallback = !isOn ? null : _pressCallback;
+      builder: (isOff, child) {
+        final isOn = canPress && !isOff;
+        final pressCallback = !isOn ? null : _pressCallback(isOff: isOff);
         final longPressCallback = !isOn ? null : _longPressCallback;
 
         return MaterialBusyHold(
           // One that's off as well turns grey like any other.
-          isBusy: canPress && hasSpinner,
+          isBusy: canPress && isBusy,
+          isOff: canPress && isOff,
           statesController: materialButtonData.statesController,
           style: style,
           builder: (statesController, style) => switch ((emphasis, _shape)) {
@@ -370,8 +371,6 @@ class PlatformButton extends PlatformWidgetKeyedBase {
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) {
     final canPress = _canPress(context);
-    // On underneath while busy, which keeps its colours and the keyboard's focus.
-    final pressCallback = !canPress ? null : _pressCallback;
     final longPressCallback = !canPress ? null : _longPressCallback;
     final sizeStyle = cupertinoButtonData.sizeStyle;
     final padding = cupertinoButtonData.padding;
@@ -399,7 +398,9 @@ class PlatformButton extends PlatformWidgetKeyedBase {
       content: _child ?? _icon!,
       isIcon: _shape != .child,
       keepsContent: _shape == .child,
-      builder: (hasSpinner, child) {
+      builder: (isOff, child) {
+        // On underneath while busy, which keeps its colours and the keyboard's focus.
+        final pressCallback = !canPress ? null : _pressCallback(isOff: isOff);
         final content = switch (_shape) {
           .child => child,
           // Cupertino has no icon factory, so the icon and the label share a Row.
@@ -476,7 +477,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
 
         return DisabledSemantics(
           isEnabled: canPress,
-          isBusy: hasSpinner,
+          isBusy: isOff,
           child: switch (actionKind) {
             .normal => button,
             // A red accent turns exactly the parts that would wear the accent red, at every rank. A filled
@@ -494,8 +495,9 @@ class PlatformButton extends PlatformWidgetKeyedBase {
     );
   }
 
-  // Busy, it still takes a press but runs nothing, so a row around it doesn't get it.
-  VoidCallback get _pressCallback => !isBusy ? onPressed : noop;
+  // Busy, it still takes a press but runs nothing, so a row around it doesn't get it. It stays off until that
+  // press lifts, even once the work is done.
+  VoidCallback _pressCallback({required bool isOff}) => isBusy || isOff ? noop : onPressed;
 
   VoidCallback? get _longPressCallback => isBusy ? null : onLongPress;
 
