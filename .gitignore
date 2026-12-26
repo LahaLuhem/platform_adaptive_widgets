@@ -1,13 +1,12 @@
 # Custom
 .fvm/
-ios/**
 
-# IDE state is per-machine; only run configs and JetBrains' own ignore file are shared.
+# IDE state is per machine. Only the run configs and JetBrains' own ignore file are shared.
 /.idea/*
 !/.idea/.gitignore
 !/.idea/runConfigurations/
 
-# AI symlinks point into adjacent .ai/ folders; targets are committed, symlinks are not.
+# Symlinks into .ai/. The files there are committed, the links aren't.
 /AGENTS.md
 /CLAUDE.md
 

@@ -11,7 +11,7 @@ exclude = [
 disable = ["MD033", "MD041"]
 
 [MD013]
-# 100 to match .editorconfig. Code blocks and tables are exempt: fixed-width ASCII trees, sample
+# 100, like the Dart formatter. Code blocks and tables are exempt: fixed-width ASCII trees, sample
 # output and table rows can't reflow.
 line-length = 100
 code_blocks = false

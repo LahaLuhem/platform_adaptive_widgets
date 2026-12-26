@@ -47,7 +47,7 @@ dependencies:
 
 
 dev_dependencies:
-  analyzer: ^14.7.0   # test/guards
+  analyzer: ^14.7.0
   bdd_framework: ^5.2.3
   checks: ^0.4.0
   collection: ^1.19.1
@@ -58,12 +58,8 @@ dev_dependencies:
       ref: main
   flutter_test:
     sdk: flutter
-  monolib_dart: ^0.1.5   # tool/icons/icon_data.dart
-  record_use: ^1.1.1   # tool/check_size_regression.dart
-  # Analysis
-  # dcm check-unused-files lib --exclude-public-api
-  # Selectively on/off due to https://github.com/huanghui1998hhh/prefer_shorthands/issues/7
-#  prefer_shorthands: ^0.4.7
+  monolib_dart: ^0.1.5
+  record_use: ^1.1.1
 
 cider:
   link_template:

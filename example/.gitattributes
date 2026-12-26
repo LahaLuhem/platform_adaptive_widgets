@@ -1,0 +1,13 @@
+# Created by https://gitattributes.io/api/swift
+# Edit at https://gitattributes.io/?templates=swift
+
+### Swift ###
+# Swift gitattributes
+*.pbxproj merge=union
+*.swift   text diff=swift
+
+# End of https://gitattributes.io/api/swift
+
+### Custom ###
+# The `union` quietly keeps both sides of a changed setting. This stops on a conflict.
+*.pbxproj merge=text

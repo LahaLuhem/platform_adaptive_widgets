@@ -1,7 +1,8 @@
 // ignore_for_file: prefer-match-file-name
 
-import 'dart:convert';
 import 'dart:io';
+
+import 'size_report.dart';
 
 const _usage = 'Usage: dart tool/diff_size_reports.dart <before.json> <after.json> [path filter]';
 
@@ -39,32 +40,12 @@ int _total(Map<String, int> leafBytes) => leafBytes.values.fold(0, (sum, bytes) 
 
 Map<String, int> _leafBytes(File report, String filter) {
   final leafBytes = <String, int>{};
-  void walk(_Node node, String path) {
-    if (node.children.isEmpty) {
-      final bytes = node.bytes;
-      if (bytes != null && path.toLowerCase().contains(filter)) {
-        leafBytes.update(path, (sum) => sum + bytes, ifAbsent: () => bytes);
-      }
+  for (final (:path, :bytes) in SizeNode.read(report).leaves()) {
+    final saltlessPath = path.replaceAll(_nameSalt, '');
+    if (!saltlessPath.toLowerCase().contains(filter)) continue;
 
-      return;
-    }
-    for (final child in node.children) {
-      walk(child, '$path/${child.name.replaceAll(_nameSalt, '')}');
-    }
+    leafBytes.update(saltlessPath, (sum) => sum + bytes, ifAbsent: () => bytes);
   }
 
-  final root = _Node(jsonDecode(report.readAsStringSync()) as Map<String, dynamic>);
-  walk(root, root.name);
-
   return leafBytes;
-}
-
-/// A node of the `--analyze-size` tree.
-extension type const _Node(Map<String, dynamic> _json) {
-  String get name => _json['n']?.toString() ?? '';
-
-  Iterable<_Node> get children =>
-      (_json['children'] as List?)?.cast<Map<String, dynamic>>().map(_Node.new) ?? const [];
-
-  int? get bytes => (_json['value'] as num?)?.toInt();
 }

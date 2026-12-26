@@ -5,6 +5,8 @@ import 'dart:io';
 
 import 'package:record_use/record_use.dart';
 
+import 'size_report.dart';
+
 /// A harness build, and the look its platform doesn't draw, which the check counts.
 enum _Build({
   /// The report's `type`, which also starts its file name.
@@ -50,7 +52,7 @@ enum _Build({
     drawnIconFont: 'CupertinoIcons',
   );
 
-  bool excludes(_Symbol symbol) => excludedFiles.any((file) => symbol.path.contains('$file/'));
+  bool excludes(SizeLeaf symbol) => excludedFiles.any((file) => symbol.path.contains('$file/'));
 }
 
 /// Number of top offenders to print on failure.
@@ -72,7 +74,7 @@ Future<void> main(List<String> args) async {
     stderr.writeln('Usage: dart tool/check_size_regression.dart [path-to-app-size-analysis.json]');
     exit(64);
   }
-  final file = args.isEmpty ? _newestReport() : File(args.single);
+  final file = args.isEmpty ? _newestFile(_reportsDir, _reportName) : File(args.single);
   if (file == null) {
     stderr.writeln('No size report in ${_reportsDir.path} to check.');
     exit(66);
@@ -82,14 +84,14 @@ Future<void> main(List<String> args) async {
     exit(66);
   }
 
-  final rootNode = _Node(jsonDecode(file.readAsStringSync()) as Map<String, dynamic>);
+  final rootNode = SizeNode.read(file);
   final build = _Build.values.where((build) => build.reportType == rootNode.type).firstOrNull;
   if (build == null) {
     stderr.writeln('No budget for "${rootNode.type}" reports: ${file.path}');
     exit(65);
   }
 
-  final recordFile = _newestRecord();
+  final recordFile = _newestFile(_harnessBuildsDir, _recordName);
   if (recordFile == null) {
     stderr.writeln('No $_recordName under ${_harnessBuildsDir.path} to check icons in.');
     exit(66);
@@ -159,18 +161,19 @@ Future<void> main(List<String> args) async {
   exit(1);
 }
 
-File? _newestRecord() {
-  if (!_harnessBuildsDir.existsSync()) return null;
+/// The last file written under [folder] whose name starts with [namePattern].
+File? _newestFile(Directory folder, Pattern namePattern) {
+  if (!folder.existsSync()) return null;
 
-  final recordFiles =
-      _harnessBuildsDir
+  final files =
+      folder
           .listSync(recursive: true)
           .whereType<File>()
-          .where((file) => file.uri.pathSegments.last == _recordName)
+          .where((file) => file.uri.pathSegments.last.startsWith(namePattern))
           .toList(growable: false)
         ..sort((a, b) => a.lastModifiedSync().compareTo(b.lastModifiedSync()));
 
-  return recordFiles.lastOrNull;
+  return files.lastOrNull;
 }
 
 /// The code points of each icon font's `IconData` constants in [recordings].
@@ -201,53 +204,17 @@ Map<String, Set<int>> _iconsByFont(Recordings recordings) {
 
 String _hex(int codePoint) => '0x${codePoint.toRadixString(16)}';
 
-File? _newestReport() {
-  if (!_reportsDir.existsSync()) return null;
-
-  final reportFiles =
-      _reportsDir
-          .listSync()
-          .whereType<File>()
-          .where((file) => _reportName.hasMatch(file.uri.pathSegments.last))
-          .toList(growable: false)
-        ..sort((a, b) => a.lastModifiedSync().compareTo(b.lastModifiedSync()));
-
-  return reportFiles.lastOrNull;
-}
-
 /// The leaves under [node], at [path], whose path mentions [lookName] or sits in one of [packages]. A
 /// look's name holds no `/`, so a path mentions it exactly when one of its names does.
-List<_Symbol> _symbolsMentioning(String lookName, Set<String> packages, _Node node, String path) =>
-    node.name.toLowerCase().contains(lookName) || packages.contains(node.name)
-    ? _leaves(node, path)
+List<SizeLeaf> _symbolsMentioning(
+  String lookName,
+  Set<String> packages,
+  SizeNode node,
+  String path,
+) => node.name.toLowerCase().contains(lookName) || packages.contains(node.name)
+    ? node.leaves(path)
     : [
-        // Spreads here and in `_leaves`, not `expand`: AOT walks a big report a little faster.
+        // Spreads, not `expand`: AOT walks a big report a little faster.
         for (final child in node.children)
           ..._symbolsMentioning(lookName, packages, child, '$path/${child.name}'),
       ];
-
-/// Every leaf under [node], at [path].
-List<_Symbol> _leaves(_Node node, String path) {
-  if (node.children.isNotEmpty) {
-    return [for (final child in node.children) ..._leaves(child, '$path/${child.name}')];
-  }
-
-  final bytes = node.bytes;
-
-  return [if (bytes != null) _Symbol(path, bytes)];
-}
-
-class _Symbol(final String path, final int bytes);
-
-/// A node of the `--analyze-size` tree.
-extension type const _Node(Map<String, dynamic> _json) {
-  String get name => _json['n']?.toString() ?? '';
-
-  /// The report's platform, set on the root only.
-  String? get type => _json['type']?.toString();
-
-  Iterable<_Node> get children =>
-      (_json['children'] as List?)?.cast<Map<String, dynamic>>().map(_Node.new) ?? const [];
-
-  int? get bytes => (_json['value'] as num?)?.toInt();
-}

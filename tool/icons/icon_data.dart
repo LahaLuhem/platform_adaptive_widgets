@@ -15,7 +15,7 @@ const iconLedgerPath = 'doc/icons/ledger.jsonl';
 /// [iconTable]'s getters, in table order: each one's icons, the looks that mirror it, and every
 /// other name that leads to it.
 String iconIndexSource(IconTable iconTable) {
-  final namesOf = IconNames(iconTable.catalogIcons).of;
+  final iconNames = IconNames(iconTable.catalogIcons);
 
   return _jsonl.encode([
     for (final getter in iconTable.getters)
@@ -28,11 +28,10 @@ String iconIndexSource(IconTable iconTable) {
           for (final catalog in Catalog.values)
             if (getter.rtl.mirrorsOn(catalog)) catalog.name,
         ],
-        'otherNames': {
-          ...getter.aliases,
-          ...namesOf(getter.material),
-          ...namesOf(getter.cupertino),
-        }.difference({getter.material.name, getter.cupertino.name}).toList(),
+        'otherNames': iconNames.leadingTo(getter).difference({
+          getter.material.name,
+          getter.cupertino.name,
+        }).toList(),
       },
   ]);
 }
