@@ -22,13 +22,13 @@ import 'package:material_ui/material_ui.dart'
         TextButtonTheme,
         Theme;
 
+import '/src/interaction/internal/busy_state_builder.dart';
 import '/src/interaction/internal/disabled_semantics.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
 import '/src/layout/app_bar/platform_bar_action.dart';
 import '/src/layout/internal/action_base.dart';
-import '/src/layout/internal/debounced_action.dart';
+import '/src/layout/internal/debounced_work.dart';
 import '/src/layout/internal/held_input.dart';
-import '/src/painting/internal/short_wait_spinner.dart';
 
 // Fixed, unlike _keyOf's, since its label can change while it runs.
 const _primaryActionKey = ValueKey(#primaryAction);
@@ -255,71 +255,75 @@ class const PlatformAppBar({
 class const _MaterialBarAction(final PlatformBarAction action, {super.key})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => switch (action) {
-    PlainBarAction(:final onPressed) => _MaterialBarButton(
-      action,
-      onPressed: tapFor(action, onPressed),
-    ),
-    DebouncedBarAction(:final onPressed, :final transitionBuilder) => DebouncedAction(
-      action: action,
-      work: onPressed,
-      transitionBuilder: transitionBuilder,
-      buttonBuilder: (onPressed, swap) => _MaterialBarButton(
+  Widget build(BuildContext context) {
+    final content = action.icon ?? Text(action.label);
+
+    return switch (action) {
+      PlainBarAction(:final onPressed) => _MaterialBarButton(
         action,
-        onPressed: onPressed,
-        swap: swap,
-        // Built only here, so an app with no debounced action ships no spinner.
-        spinner: !swap.hasSpinner
-            ? null
-            : ShortWaitSpinner(
-                color: action.icon == null
-                    ? _textActionColour(context)
-                    : _iconActionColour(context),
-              ),
+        onPressed: tapFor(action, onPressed),
+        child: content,
+      ),
+      final DebouncedBarAction debouncedAction => _MaterialDebouncedBarAction(
+        debouncedAction,
+        content: content,
+      ),
+    };
+  }
+}
+
+// Not inline in the switch, or every app ships what a busy button needs: doc/costs.md#closure-in-an-arm.
+class const _MaterialDebouncedBarAction(
+  final DebouncedBarAction action, {
+  required final Widget content,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => DebouncedWork(
+    work: action.onPressed,
+    builder: (onPressed, isRunning) => BusyStateBuilder(
+      isBusy: isRunning,
+      content: content,
+      isIcon: action.icon != null,
+      transitionBuilder: action.transitionBuilder,
+      builder: (isBusy, child) => _MaterialBarButton(
+        action,
+        onPressed: isBusy ? null : tapFor(action, onPressed),
+        isBusy: isBusy,
+        child: Semantics(
+          // An icon button names itself through its tooltip.
+          label: action.icon != null ? null : action.label,
+          excludeSemantics: true,
+          child: child,
+        ),
       ),
     ),
-  };
+  );
 }
 
 // Each platform's own bar button, not a PlatformButton, which is sized to stand alone.
 class const _MaterialBarButton(
   final PlatformBarAction action, {
   required final VoidCallback? onPressed,
-  final ActionSwap? swap,
-  final Widget? spinner,
+  required final Widget child,
+
+  // Material fades a button's colour between states, so a busy one keeps its own rather than grey.
+  final bool isBusy = false,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    final icon = action.icon;
-    final busySwap = swap;
-    // Material fades a button's colour between states, so a busy one keeps its own rather than grey.
-    final isBusy = busySwap != null && busySwap.isBusy;
-    final content = icon ?? Text(action.label);
-    final shownContent = busySwap == null
-        ? content
-        : ActionSwapContent(
-            content,
-            spinner: spinner,
-            swap: busySwap,
-            // An icon button names itself through its tooltip.
-            semanticLabel: icon != null ? null : action.label,
-          );
-
-    return icon == null
-        ? TextButton(
-            onPressed: onPressed,
-            style: isBusy
-                ? TextButton.styleFrom(disabledForegroundColor: _textActionColour(context))
-                : null,
-            child: shownContent,
-          )
-        : IconButton(
-            onPressed: onPressed,
-            tooltip: action.label,
-            disabledColor: isBusy ? _iconActionColour(context) : null,
-            icon: shownContent,
-          );
-  }
+  Widget build(BuildContext context) => action.icon == null
+      ? TextButton(
+          onPressed: onPressed,
+          style: !isBusy
+              ? null
+              : TextButton.styleFrom(disabledForegroundColor: _textActionColour(context)),
+          child: child,
+        )
+      : IconButton(
+          onPressed: onPressed,
+          tooltip: action.label,
+          disabledColor: !isBusy ? null : _iconActionColour(context),
+          icon: child,
+        );
 }
 
 Color _textActionColour(BuildContext context) =>
@@ -336,70 +340,74 @@ class const _CupertinoBarAction(
   super.key,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => switch (action) {
-    PlainBarAction(:final onPressed) => _CupertinoBarButton(
-      action,
-      isPrimary: isPrimary,
-      onPressed: tapFor(action, onPressed),
-    ),
-    DebouncedBarAction(:final onPressed, :final transitionBuilder) => DebouncedAction(
-      action: action,
-      work: onPressed,
-      transitionBuilder: transitionBuilder,
-      buttonBuilder: (onPressed, swap) => _CupertinoBarButton(
+  Widget build(BuildContext context) {
+    final content =
+        action.icon ??
+        Text(action.label, style: !isPrimary ? null : const TextStyle(fontWeight: .w600));
+
+    return switch (action) {
+      PlainBarAction(:final onPressed) => _CupertinoBarButton(
         action,
-        isPrimary: isPrimary,
-        onPressed: onPressed,
-        swap: swap,
-        // Built only here, so an app with no debounced action ships no spinner.
-        spinner: !swap.hasSpinner
-            ? null
-            // A plain CupertinoButton's colour, not the grey of a busy, disabled one.
-            : ShortWaitSpinner(color: CupertinoTheme.of(context).primaryColor),
+        onPressed: tapFor(action, onPressed),
+        child: content,
+      ),
+      final DebouncedBarAction debouncedAction => _CupertinoDebouncedBarAction(
+        debouncedAction,
+        content: content,
+      ),
+    };
+  }
+}
+
+// Not inline either, as on Material.
+class const _CupertinoDebouncedBarAction(
+  final DebouncedBarAction action, {
+  required final Widget content,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => DebouncedWork(
+    work: action.onPressed,
+    builder: (onPressed, isRunning) => BusyStateBuilder(
+      isBusy: isRunning,
+      content: content,
+      isIcon: action.icon != null,
+      transitionBuilder: action.transitionBuilder,
+      builder: (isBusy, child) => _CupertinoBarButton(
+        action,
+        onPressed: isBusy ? null : tapFor(action, onPressed),
+        isBusy: isBusy,
+        child: child,
       ),
     ),
-  };
+  );
 }
 
 class const _CupertinoBarButton(
   final PlatformBarAction action, {
   required final VoidCallback? onPressed,
-  final bool isPrimary = false,
-  final ActionSwap? swap,
-  final Widget? spinner,
+  required final Widget child,
+
+  // A busy one keeps its own colour, which its spinner takes, rather than a disabled one's grey.
+  final bool isBusy = false,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    final icon = action.icon;
-    final busySwap = swap;
-    final content = icon == null
-        ? Text(action.label, style: !isPrimary ? null : const TextStyle(fontWeight: .w600))
-        // The label names it, in place of anything the icon says about itself.
-        : Semantics(label: action.label, excludeSemantics: true, child: icon);
-
-    return HeldInput(
-      requiredInput: action.requiredInput,
-      onPressed: onPressed,
-      child: busySwap == null
-          ? content
-          : ActionSwapContent(
-              content,
-              spinner: spinner,
-              swap: busySwap,
-              semanticLabel: action.label,
-            ),
-      builder: (onPressed, swapContentWidget) => DisabledSemantics(
-        isEnabled: onPressed != null,
-        // Left at large, whose 44pt minimum is native bar items' tap height.
-        child: CupertinoButton(
-          // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
-          padding: .zero,
-          onPressed: onPressed,
-          child: swapContentWidget,
-        ),
+  Widget build(BuildContext context) => HeldInput(
+    requiredInput: action.requiredInput,
+    onPressed: onPressed,
+    child: child,
+    builder: (onPressed, childWidget) => DisabledSemantics(
+      isEnabled: onPressed != null,
+      // Left at large, whose 44pt minimum is native bar items' tap height.
+      child: CupertinoButton(
+        // Flush, like cupertino_ui's own bar buttons. Any padding squeezes the content in a 44pt bar.
+        padding: .zero,
+        foregroundColor: !isBusy ? null : CupertinoTheme.of(context).primaryColor,
+        onPressed: onPressed,
+        // The label names it, in place of anything the icon or the spinner says about itself.
+        child: Semantics(label: action.label, excludeSemantics: true, child: childWidget),
       ),
-    );
-  }
+    ),
+  );
 }
 
 // Keeps a running action's state with it as the actions before it change. By place, an action that replaced

@@ -40,5 +40,7 @@ Color? actionSpinnerColour(WidgetTester tester) => switch (designLanguage) {
 
 Future<void> tapUntilBusy(WidgetTester tester, Finder button) async {
   await tester.tap(button);
+  // The wait starts with the frame after the tap.
+  await tester.pump();
   await pumpThrough(tester, kShortWaitDelay);
 }

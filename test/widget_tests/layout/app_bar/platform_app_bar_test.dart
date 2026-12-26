@@ -8,6 +8,7 @@ import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoNavigationBarBackButton, CupertinoSheetRoute;
 import 'package:flutter/semantics.dart' show SemanticsData;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
@@ -196,26 +197,33 @@ void main() {
         check(work.starts).equals(2);
       });
 
-  Bdd(appBar).scenario('holds an action until its input is in').runWidgets((tester) async {
-    final input = AwaitedInput();
-    await _pump(
-      tester,
-      PlatformAppBar(
-        primaryAction: PlatformBarAction(
-          label: _save,
-          requiredInput: input.requiredInput,
-          onPressed: input.press,
-        ),
-      ),
-    );
+  Bdd(appBar)
+      .scenario('holds an action until its input is in')
+      .runOutlineWidgets<PlatformBarAction Function(AwaitedInput input)>(
+        examples: {
+          'a plain one': (input) => PlatformBarAction(
+            label: _save,
+            requiredInput: input.requiredInput,
+            onPressed: input.press,
+          ),
+          'a debounced one': (input) => .debounced(
+            label: _save,
+            requiredInput: input.requiredInput,
+            onPressed: () async => input.press(),
+          ),
+        },
+        outline: (tester, actionHeldBy) async {
+          final input = AwaitedInput();
+          await _pump(tester, PlatformAppBar(primaryAction: actionHeldBy(input)));
 
-    await tester.tap(find.text(_save));
-    input.isIn = true;
-    await tester.pump();
-    await tester.tap(find.text(_save));
+          await tester.tap(find.text(_save), warnIfMissed: false);
+          input.isIn = true;
+          await tester.pump();
+          await tester.tap(find.text(_save));
 
-    check(input.taps).deepEquals([if (designLanguage == .material) incomplete, pressed]);
-  });
+          check(input.taps).deepEquals([if (designLanguage == .material) incomplete, pressed]);
+        },
+      );
 
   Bdd(appBar)
       .scenario("lets one platform's own widgets replace its side's actions")
@@ -443,6 +451,45 @@ void main() {
         check(because: 'while it runs', busySemanticsNode).identicalTo(idleSemanticsNode);
         check(because: 'after', doneSemanticsNode).identicalTo(idleSemanticsNode);
       }, variant: iosOnly);
+
+  Bdd(debouncedAction)
+      .scenario("keeps the keyboard's focus through quick work")
+      .runWidgets((tester) async {
+        final work = SlowWork();
+        await _pump(tester, PlatformAppBar(primaryAction: _debounced(work, _textKind)));
+        final buttonFocusNode = Focus.of(tester.element(_textKind.content))..requestFocus();
+        await tester.pump();
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        check(because: 'the work runs', work.starts).equals(1);
+        work.end();
+        await pumpTransition(tester);
+
+        check(buttonFocusNode.hasFocus).isTrue;
+      });
+
+  // Neither look decides it.
+  Bdd(debouncedAction)
+      .scenario('lets its screen close while its work runs')
+      .runWidgets((tester) async {
+        final work = SlowWork();
+        final errors = <Object>[];
+        await _pump(tester, PlatformAppBar(primaryAction: _debounced(work, _textKind)));
+        await runZonedGuarded(
+          () => tester.tap(_buttonOf(_textKind.content)),
+          (error, _) => errors.add(error),
+        );
+        await tester.pump();
+
+        await tester.pumpWidget(const SizedBox());
+        await pumpThrough(tester, kShortWaitDelay);
+        work.end();
+        await tester.idle();
+
+        check(because: 'the work ran', work.starts).equals(1);
+        check(errors).isEmpty;
+      }, variant: androidOnly);
 
   Bdd(debouncedAction)
       .scenario('keeps the busy look on its own action when one lands before it')

@@ -12,12 +12,12 @@ import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/button/platform_button.dart';
 import '/src/interaction/button/platform_button_data.dart';
 import '/src/interaction/button/platform_button_emphasis.dart';
+import '/src/interaction/internal/busy_state_builder.dart';
 import '/src/layout/bottom_actions/platform_bottom_action.dart';
 import '/src/layout/internal/action_base.dart';
 import '/src/layout/internal/body_safe_area.dart';
-import '/src/layout/internal/debounced_action.dart';
+import '/src/layout/internal/debounced_work.dart';
 import '/src/layout/internal/held_input.dart';
-import '/src/painting/internal/short_wait_spinner.dart';
 
 /// Pins 1 or 2 buttons, like Continue and Not Now, under the content of a sheet or a page. They stay put
 /// as it scrolls, and rise with the keyboard.
@@ -154,31 +154,33 @@ class const _BottomButton(
       onPressed: tapFor(action, onPressed),
       child: Text(action.label),
     ),
-    DebouncedBottomAction(:final onPressed) => DebouncedAction(
-      action: action,
-      work: onPressed,
-      transitionBuilder: null,
-      buttonBuilder: (onPressed, swap) => _HeldButton(
-        action,
-        emphasis: emphasis,
-        onPressed: onPressed,
-        isBusy: swap.isBusy,
-        child: ActionSwapContent(
-          Text(action.label),
-          // Built only here, so an app with no debounced action ships no spinner.
-          spinner: !swap.hasSpinner
-              ? null
-              // The button sets its label's colour below this context.
-              : Builder(
-                  builder: (context) =>
-                      ShortWaitSpinner(color: DefaultTextStyle.of(context).style.color),
-                ),
-          swap: swap,
-          semanticLabel: action.label,
-        ),
-      ),
+    final DebouncedBottomAction debouncedAction => _DebouncedBottomButton(
+      debouncedAction,
+      emphasis: emphasis,
     ),
   };
+}
+
+// Not inline in the switch, or every app ships what a busy button needs: doc/costs.md#closure-in-an-arm.
+class const _DebouncedBottomButton(
+  final DebouncedBottomAction action, {
+  required final PlatformButtonEmphasis emphasis,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => DebouncedWork(
+    work: action.onPressed,
+    builder: (onPressed, isRunning) => BusyStateBuilder(
+      isBusy: isRunning,
+      content: Text(action.label),
+      builder: (isBusy, child) => _HeldButton(
+        action,
+        emphasis: emphasis,
+        onPressed: isBusy ? null : tapFor(action, onPressed),
+        isBusy: isBusy,
+        child: child,
+      ),
+    ),
+  );
 }
 
 class const _HeldButton(

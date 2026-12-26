@@ -1,0 +1,180 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show kThemeChangeDuration;
+
+import '/src/painting/internal/short_wait_spinner.dart';
+import '/src/utils/design_language.dart';
+import '/src/utils/internal/less_motion.dart';
+
+typedef _SwapStyle = ({
+  Duration duration,
+  Curve curve,
+  Duration reverseDuration,
+  Curve reverseCurve,
+});
+
+// Material's own buttons change state over this.
+const _SwapStyle _materialSwapStyle = (
+  duration: kThemeChangeDuration,
+  curve: Curves.fastOutSlowIn,
+  reverseDuration: kThemeChangeDuration,
+  reverseCurve: Curves.fastOutSlowIn,
+);
+
+// CupertinoButton's press and release fades, which it keeps private.
+const _SwapStyle _cupertinoSwapStyle = (
+  duration: Duration(milliseconds: 120),
+  curve: Curves.easeInOutCubicEmphasized,
+  reverseDuration: Duration(milliseconds: 180),
+  reverseCurve: Curves.easeOutCubic,
+);
+
+/// Builds a button that swaps its [content] for each look's spinner, once [isBusy] has lasted [kShortWaitDelay].
+@internal
+class const BusyStateBuilder({
+  required final bool isBusy,
+
+  /// The button's text or icon. Hidden, it still sizes the button.
+  required final Widget content,
+
+  /// Gets whether the spinner has taken over, and what to draw in the button. Turn the button off then
+  /// and not sooner, or quick work costs it the keyboard's focus, and its hover on Material.
+  required final Widget Function(bool isBusy, Widget child) builder,
+
+  /// Whether [content] is an icon, whose colour a theme can set apart from the text's.
+  final bool isIcon = false,
+
+  /// Animates the swap. Null swaps at once.
+  final AnimatedSwitcherTransitionBuilder? transitionBuilder,
+  super.key,
+}) extends StatefulWidget {
+  @override
+  State<BusyStateBuilder> createState() => _BusyStateBuilderState();
+}
+
+class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTickerProviderStateMixin {
+  // 0 shows the content, 1 the spinner.
+  late final _swapAnimationController = AnimationController(vsync: this);
+  late final _contentSwapAnimation = ReverseAnimation(_swapAnimationController);
+  // Equal records don't notify, so the button rebuilds as a swap starts and settles, not every frame.
+  final _swapStageNotifier = ValueNotifier((isBusy: false, hasSpinner: false));
+  Timer? _waitTimer;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _swapAnimationController.addStatusListener(
+      // Busy once the spinner has taken over, so the button doesn't change in the middle of a fade.
+      (status) =>
+          _swapStageNotifier.value = (isBusy: status.isCompleted, hasSpinner: !status.isDismissed),
+    );
+  }
+
+  @override
+  void didUpdateWidget(BusyStateBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.isBusy == oldWidget.isBusy) return;
+
+    if (widget.isBusy) {
+      _waitTimer = Timer(kShortWaitDelay, () => _swapTo(isBusy: true));
+    } else {
+      _waitTimer?.cancel();
+      _swapTo(isBusy: false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _waitTimer?.cancel();
+    _swapAnimationController.dispose();
+    _swapStageNotifier.dispose();
+
+    super.dispose();
+  }
+
+  void _swapTo({required bool isBusy}) {
+    if (widget.transitionBuilder == null || asksForLessMotion) {
+      _swapAnimationController.value = isBusy ? 1 : 0;
+
+      return;
+    }
+    final swapStyle = switch (designLanguage) {
+      .material => _materialSwapStyle,
+      .cupertino => _cupertinoSwapStyle,
+    };
+    unawaited(
+      isBusy
+          ? _swapAnimationController.animateTo(
+              1,
+              duration: swapStyle.duration,
+              curve: swapStyle.curve,
+            )
+          : _swapAnimationController.animateBack(
+              0,
+              duration: swapStyle.reverseDuration,
+              curve: swapStyle.reverseCurve,
+            ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _swapStageNotifier,
+    builder: (_, stage, _) => widget.builder(
+      stage.isBusy,
+      _SwapContent(
+        widget.content,
+        isIcon: widget.isIcon,
+        hasSpinner: stage.hasSpinner,
+        transitionBuilder: widget.transitionBuilder ?? AnimatedSwitcher.defaultTransitionBuilder,
+        contentAnimation: _contentSwapAnimation,
+        spinnerAnimation: _swapAnimationController,
+      ),
+    ),
+  );
+}
+
+// A widget of its own, to read the colours and the size its button sets for what's in it.
+class const _SwapContent(
+  final Widget content, {
+  required final bool isIcon,
+  required final bool hasSpinner,
+  required final AnimatedSwitcherTransitionBuilder transitionBuilder,
+  required final Animation<double> contentAnimation,
+  required final Animation<double> spinnerAnimation,
+}) extends StatelessWidget {
+  // M3's smallest loading indicator.
+  static const _smallestSpinner = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconThemeData = IconTheme.of(context);
+    // The icon fits its button, whatever the size, so this does too.
+    final spinnerSize = math.max(_smallestSpinner, iconThemeData.size ?? 0);
+
+    return Stack(
+      alignment: .center,
+      clipBehavior: .none,
+      children: [
+        transitionBuilder(content, contentAnimation),
+        if (hasSpinner)
+          // Without a fixed size it would stretch the button.
+          Positioned(
+            width: spinnerSize,
+            height: spinnerSize,
+            child: transitionBuilder(
+              ShortWaitSpinner(
+                color: isIcon ? iconThemeData.color : DefaultTextStyle.of(context).style.color,
+              ),
+              spinnerAnimation,
+            ),
+          ),
+      ],
+    );
+  }
+}
