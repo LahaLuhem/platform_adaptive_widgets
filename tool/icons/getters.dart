@@ -9,7 +9,16 @@ const platformIconsPath = 'lib/src/painting/platform_icons.dart';
 /// Where the generated `PlatformGlyphs` goes.
 const platformGlyphsPath = 'lib/src/painting/platform_glyphs.dart';
 
-const _pageWidth = 100;
+/// The formatter's, so what the generator writes is already formatted.
+const pageWidth = 100;
+
+/// What a file that names both catalogs' icons imports.
+const iconImports = [
+  "import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;",
+  "import 'package:flutter/widgets.dart' show IconData;",
+  "import 'package:material_ui/material_ui.dart' show Icons;",
+];
+
 const _docPrefix = '  ///';
 const _docs = 'https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc';
 
@@ -57,9 +66,7 @@ String _library(
     if (docImport != null) ...["/// @docImport '$docImport';", 'library;', ''],
     // An empty class would leave these unused.
     if (getters.isNotEmpty) ...[
-      "import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;",
-      "import 'package:flutter/widgets.dart' show IconData;",
-      "import 'package:material_ui/material_ui.dart' show Icons;",
+      ...iconImports,
       '',
       "import '/src/utils/design_language.dart';",
       '',
@@ -126,7 +133,7 @@ String iconLine(String head, CatalogIcon catalogIcon, {required bool mirrored}) 
   ];
   final line = '$prefix const IconData(${arguments.join(', ')}),';
 
-  return line.length <= _pageWidth
+  return line.length <= pageWidth
       ? line
       : [
           '$prefix const IconData(',
@@ -141,7 +148,7 @@ List<String> _doc(String text) {
   final lineBuffer = StringBuffer(_docPrefix);
   for (final word in text.split(' ')) {
     lineBuffer.write(' $word');
-    if (lineBuffer.length >= _pageWidth) {
+    if (lineBuffer.length >= pageWidth) {
       lines.add(lineBuffer.toString());
       lineBuffer
         ..clear()

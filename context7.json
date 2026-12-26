@@ -1,57 +1,17 @@
 {
+  "$schema": "https://context7.com/schema/context7.json",
   "url": "https://context7.com/lahaluhem/platform_adaptive_widgets",
   "public_key": "pk_zRQqaALefsVNkJ7uS6fVf",
   "projectTitle": "Platform Adaptive Widgets",
   "description": "Flutter package exposing PlatformXxx widgets that render Cupertino on iOS and macOS and Material everywhere else, without app-code branching.",
   "branch": "master",
-  "excludeFolders": [
-    ".git",
-    ".github",
-    ".dart_tool",
-    ".fvm",
-    ".idea",
-    ".vscode",
-    ".ai",
-    ".claude",
-    "build",
-    "test",
-    "scripts",
-    "tool",
-    "example/.ai",
-    "example/.dart_tool",
-    "example/.idea",
-    "example/android",
-    "example/ios",
-    "example/macos",
-    "example/windows",
-    "example/linux",
-    "example/web",
-    "example/build"
-  ],
-  "excludeFiles": [
-    "AGENTS.md",
-    "CLAUDE.md",
-    "CODESTYLE.md",
-    "CONTRIBUTING.md",
-    "LICENSE",
-    "analysis_options.yaml",
-    "pubspec.lock",
-    ".metadata",
-    ".pubignore"
-  ],
+  "excludeFolders": [".ai", ".github", "test", "tool", "example/ios"],
+  "excludeFiles": ["CODESTYLE.md", "CONTRIBUTING.md"],
   "rules": [
     "Use the PlatformXxx widgets instead of branching on Theme.of(context).platform or Platform.isIOS. Each renders Cupertino on iOS and macOS and Material everywhere else. Where your own code has to match them, switch on designLanguage.",
-    "Import only the barrel entry point 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart'; never import from lib/src/ paths directly.",
+    "Import only the barrel entry point 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart'. Never import from lib/src/ paths directly.",
     "Configure a PlatformXxx widget through its paired *Data classes (e.g. MaterialAppBarData / CupertinoNavigationBarData for PlatformAppBar) to set platform-specific options without per-platform branching in app code.",
     "Runs on every Flutter platform, with the Flutter and Dart floors in pubspec.yaml's environment block."
   ],
-  "previousVersions": [
-    { "tag": "1.1.0" },
-    { "tag": "1.0.5" },
-    { "tag": "1.0.4" },
-    { "tag": "1.0.3" },
-    { "tag": "1.0.2" },
-    { "tag": "1.0.1" },
-    { "tag": "0.1.0" }
-  ]
+  "previousVersions": [{ "tag": "2.2.0" }, { "tag": "1.1.0" }]
 }

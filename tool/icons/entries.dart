@@ -7,8 +7,6 @@ import 'table.dart';
 /// Where the example's entries go.
 const iconEntriesPath = 'example/lib/features/icons/data/icon_entries.dart';
 
-const _pageWidth = 100;
-
 /// [iconTable] as the example's entries: one per getter, in table order.
 String iconEntriesSource(IconTable iconTable) {
   final iconNames = IconNames(iconTable.catalogIcons);
@@ -17,9 +15,7 @@ String iconEntriesSource(IconTable iconTable) {
   return [
     "// Generated from tool/icons/'s tables: edit those, then `dart run tool/generate_icons.dart`.",
     '',
-    "import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;",
-    "import 'package:flutter/widgets.dart' show IconData;",
-    "import 'package:material_ui/material_ui.dart' show Icons;",
+    ...iconImports,
     '',
     if (declarations.isNotEmpty) ...[...declarations, ''],
     "/// A getter: its class, each look's icon and its name, and every name that leads to it.",
@@ -35,12 +31,7 @@ String iconEntriesSource(IconTable iconTable) {
     '',
     '/// Every `PlatformIcons` and `PlatformGlyphs` getter, in table order.',
     'final iconEntries = <IconEntry>[',
-    for (final getter in iconTable.getters)
-      _entry(getter, {
-        ...getter.aliases,
-        ...iconNames.of(getter.material),
-        ...iconNames.of(getter.cupertino),
-      }),
+    for (final getter in iconTable.getters) _entry(getter, iconNames.leadingTo(getter)),
     '];',
     '',
   ].join('\n');
@@ -58,7 +49,7 @@ String _entry(TableGetter getter, Set<String> otherNames) {
     "    materialName: '${getter.material.name}',",
     iconLine('cupertinoIcon:', getter.cupertino, mirrored: getter.rtl.mirrorsOn(.cupertino)),
     "    cupertinoName: '${getter.cupertino.name}',",
-    if (namesLine.length <= _pageWidth)
+    if (namesLine.length <= pageWidth)
       namesLine
     else ...[
       '    names: {',

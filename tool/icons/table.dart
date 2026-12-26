@@ -131,6 +131,13 @@ final class IconNames(final List<CatalogIcon> _catalogIcons) {
   Iterable<String> of(CatalogIcon catalogIcon) =>
       _iconsOfCodePoint[_codePoint(catalogIcon)]!.map((icon) => icon.name);
 
+  /// Every other name that leads to [getter]: its aliases, and both icons' names.
+  Set<String> leadingTo(TableGetter getter) => {
+    ...getter.aliases,
+    ...of(getter.material),
+    ...of(getter.cupertino),
+  };
+
   static ({Catalog catalog, int codePoint}) _codePoint(CatalogIcon catalogIcon) =>
       (catalog: catalogIcon.catalog, codePoint: catalogIcon.codePoint);
 }

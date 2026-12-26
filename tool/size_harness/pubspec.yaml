@@ -1,9 +1,7 @@
 name: size_harness
 description: >-
-  Minimal Flutter app built by the size-regression CI job to verify that AOT
-  pruning still strips Cupertino code from an Android build of code that
-  consumes the package. Not shipped. Platform scaffolding (android/) is
-  generated on demand by `flutter create --platforms=android .` in CI.
+  A small app the size check builds, to prove a release keeps only the look its
+  platform draws. Not shipped. `flutter create` makes its platform folders.
 publish_to: 'none'
 version: 0.0.1
 
@@ -12,7 +10,6 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
-  cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
   material_ui: ^1.14.0

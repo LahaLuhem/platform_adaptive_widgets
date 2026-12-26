@@ -1,0 +1,34 @@
+name: Bug report
+description: Something looks or behaves wrong
+body:
+  - type: textarea
+    attributes:
+      label: What happens, and what did you expect?
+      description: A screenshot or recording helps when it's about looks.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Code that shows it
+      description: The smallest widget that does it.
+      render: dart
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Package version
+      description: Your `pubspec.lock` has it.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Flutter version
+      description: The first line of `flutter --version`.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Device and OS
+      placeholder: iPhone 16, iOS 18.5
+    validations:
+      required: true
