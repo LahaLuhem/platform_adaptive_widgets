@@ -341,6 +341,23 @@ survey.
 
 ---
 
+<a id="one-owner-for-the-open-tab"></a>
+
+## One owner for the open tab
+
+- **Decision:** `PlatformTabScaffold` holds the open tab above both looks, and each look only draws
+  it. The body says who switches: a `view` per tab leaves it to the scaffold, a `tabBody` or
+  `tabBodyBuilder` to the app.
+- **Why:** each look used to decide for itself, and they drifted. iOS opened a tab before the app
+  could say no, so a go_router tab that redirected stayed empty. SwiftUI's `TabView` asks first too.
+- **`tabBody` next to `tabBodyBuilder`:** go_router's `.indexedStack` shell is 1 widget with a
+  `GlobalKey`, so building it for every tab crashes.
+- **No setting for a tab that's off:** Material and SwiftUI have one, but the HIG asks not to use it
+  ([tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars#Best-practices)),
+  and cupertino_ui can't draw it.
+
+---
+
 <a id="motion-on-flutter"></a>
 
 ## Motion runs on Flutter's own animation API
@@ -522,6 +539,7 @@ Fields whose name, type or meaning differs from the upstream parameter they feed
 | `PlatformSearchBar`     | `leading`                    | `SearchBar.leading` (`Widget?`)                                        | `CupertinoSearchTextField.prefixIcon` (`Widget`, non-null, default `Icon(CupertinoIcons.search)`)  | `Widget?`. Material passes it through. Cupertino falls back to `kDefaultCupertinoSearchBarLeading`.                                                                        |
 | `PlatformSearchBar`     | `autoFocus`                  | `SearchBar.autoFocus` (`bool`, default `false`)                        | `CupertinoSearchTextField.autofocus` (`bool`, default `false`)                                     | Name only, in Material's casing.                                                                                                                                           |
 | `PlatformSearchBar`     | `isEnabled`                  | `SearchBar.enabled` (`bool`, default `true`)                           | `CupertinoSearchTextField.enabled` (`bool?`, `null` means enabled)                                 | One non-null `bool` ([why](#callback-nullability)).                                                                                                                        |
+| `PlatformTabScaffold`   | `restorationId`              | `Scaffold.restorationId`                                               | None                                                                                               | The scaffold saves its open tab too, as upstream's only does without a controller.                                                                                         |
 | `PlatformTextField`     | `hintText`                   | `TextField.decoration.hintText` (`String?` inside `InputDecoration`)   | `CupertinoTextField.placeholder` (`String?`, top-level)                                            | A placeholder in Cupertino's record wins.                                                                                                                                  |
 | `PlatformTextField`     | `prefix`                     | `TextField.decoration.prefixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.prefix` (`Widget?`, top-level, visibility via `prefixMode`)                    | Material's `prefixIcon`, which always shows, not `prefix`, which waits for focus. A prefix in Cupertino's record wins.                                                     |
 | `PlatformTextField`     | `suffix`                     | `TextField.decoration.suffixIcon` (`Widget?` inside `InputDecoration`) | `CupertinoTextField.suffix` (`Widget?`, top-level, visibility via `suffixMode`)                    | Symmetric to `prefix`: maps to Material's `suffixIcon`.                                                                                                                    |

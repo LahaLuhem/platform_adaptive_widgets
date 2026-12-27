@@ -85,9 +85,9 @@ class const _CupertinoPickerContainer({
   @override
   Widget build(BuildContext context) => Container(
     height: 216,
-    padding: const EdgeInsets.only(top: 6),
+    padding: const .only(top: 6),
     // Keeps the wheel above the keyboard, if one's up.
-    margin: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    margin: .only(bottom: MediaQuery.viewInsetsOf(context).bottom),
     color: CupertinoDynamicColor.resolve(
       backgroundColor ?? CupertinoColors.systemBackground,
       context,

@@ -14,10 +14,8 @@ final class AppRouter() {
     initialLocation: RootTab.catalog.path,
     errorBuilder: (_, state) => ErrorView(error: state.error),
     routes: [
-      StatefulShellRoute(
-        builder: (_, _, navigationShell) => navigationShell,
-        navigatorContainerBuilder: (_, navigationShell, children) =>
-            RootTabsRouterView(navigationShell: navigationShell, children: children),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, navigationShell) => RootTabsRouterView(navigationShell: navigationShell),
         branches: [
           for (final tab in RootTab.values)
             StatefulShellBranch(

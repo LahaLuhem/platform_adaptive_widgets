@@ -296,8 +296,8 @@ binds to `PlatformApp.router`. Both entry points build their tabs from one enum:
 - [`app_router.dart`](./lib/app/router/app_router.dart), the `GoRouter` instance, with a
   `StatefulShellRoute` branch per tab.
 - **`StatefulNavigationShell` owns tab selection** when running through go_router.
-  `PlatformTabScaffold` binds to `navigationShell.currentIndex` and routes the tap through
-  `navigationShell.goBranch`. Do not call `setState` on a parent or push a new route to switch tabs
-  in this mode, go_router's branch-switching is the contract.
+  `PlatformTabScaffold` takes the shell as its `tabBody`, binds to `navigationShell.currentIndex`
+  and routes the tap through `navigationShell.goBranch`. Do not call `setState` on a parent or push
+  a new route to switch tabs in this mode, go_router's branch-switching is the contract.
 - **Features that demonstrate router-only flows** (sub-routes, deep links) gate their UI on
   [`AppArgs.isUsingGoRouter`](./lib/features/core/data/models/app_args.dart), which the router sets.
