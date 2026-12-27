@@ -128,4 +128,25 @@ void main() {
         },
         variant: androidOnly,
       );
+
+  // With the opposite of each platform's default.
+  Bdd(feature)
+      .scenario('closes on a tap outside only when barrierDismissible allows it')
+      .runWidgets((tester) async {
+        final barrierDismissible = designLanguage == .cupertino;
+        unawaited(
+          showPlatformAcknowledge(
+            context: await pumpForContext(tester),
+            title: _title,
+            barrierDismissible: barrierDismissible,
+          ),
+        );
+        await pumpTransition(tester);
+        check(find.text(_title).evaluate()).isNotEmpty;
+
+        await tester.tapAt(const Offset(4, 4));
+        await pumpTransition(tester);
+
+        check(find.text(_title).evaluate().isEmpty).equals(barrierDismissible);
+      });
 }

@@ -1,17 +1,10 @@
-// Named for the popup, its private shell rides along.
-// ignore_for_file: prefer-match-file-name
-
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoColors,
-        CupertinoDatePicker,
-        CupertinoDatePickerMode,
-        CupertinoDynamicColor,
-        showCupertinoModalPopup;
+    show CupertinoDatePicker, CupertinoDatePickerMode, showCupertinoModalPopup;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '/src/dialogs/date_picker/platform_date_picker_data.dart';
+import '/src/dialogs/internal/cupertino_wheel_panel.dart';
 
 const _kNoWayOutMessage =
     "Leave barrierDismissible on, or pass a builder with a way out. iOS's picker has no buttons.";
@@ -68,30 +61,11 @@ Future<DateTime> showCupertinoPickerPopup({
     semanticsDismissible: barrierDismissible,
     builder: (context) =>
         transitionBuilder?.call(context, pickerWidget) ??
-        _CupertinoPickerContainer(
+        CupertinoWheelPanel(
           backgroundColor: cupertinoDatePickerData.backgroundColor,
-          pickerWidget: pickerWidget,
+          child: pickerWidget,
         ),
   );
 
   return selectedDateTime;
-}
-
-/// The standard 216pt popup around the wheel.
-class const _CupertinoPickerContainer({
-  required final Color? backgroundColor,
-  required final CupertinoDatePicker pickerWidget,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 216,
-    padding: const .only(top: 6),
-    // Keeps the wheel above the keyboard, if one's up.
-    margin: .only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    color: CupertinoDynamicColor.resolve(
-      backgroundColor ?? CupertinoColors.systemBackground,
-      context,
-    ),
-    child: SafeArea(top: false, child: pickerWidget),
-  );
 }

@@ -11,7 +11,10 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/widgets.dart';
 
-/// What the package's dialogs pass as `showDialog`'s `useSafeArea`, its own default.
+/// `showDialog`'s own default for `useSafeArea`.
+@Deprecated(
+  "Does nothing, the dialogs leave it to showDialog's own default. Goes in the next major.",
+)
 const kDefaultMaterialDialogUseSafeArea = true;
 
 /// Default value for [MaterialFullscreenDialogData.insetAnimationDuration]. Same as `Dialog.fullscreen`'s.

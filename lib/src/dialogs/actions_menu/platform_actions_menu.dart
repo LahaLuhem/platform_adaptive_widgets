@@ -94,19 +94,12 @@ class const PlatformActionsMenu({
       controller.isOpen ? controller.close() : controller.open();
 
   // The HIG asks to confirm a destructive pull-down item.
-  static Future<void> _run(BuildContext context, PlatformMenuAction action) async {
-    final confirmMessage = action.confirmMessage;
-    if (confirmMessage != null &&
-        !await showPlatformDestructiveConfirm(
-          context: context,
-          message: confirmMessage,
-          confirmLabel: action.label,
-        )) {
-      return;
-    }
-
-    action.onPressed();
-  }
+  static Future<void> _run(BuildContext context, PlatformMenuAction action) => runAfterConfirm(
+    context: context,
+    confirmMessage: action.confirmMessage,
+    confirmLabel: action.label,
+    onConfirmed: action.onPressed,
+  );
 
   // Per build rather than in a constructor assert, so callers keep their `const`.
   void _debugAssertUsage() {

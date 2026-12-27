@@ -4,14 +4,13 @@
 /// @docImport '../sheet/platform_sheet.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute, showCupertinoDialog;
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Dialog;
+import 'package:material_ui/material_ui.dart' show Dialog, showDialog;
 
 import '/src/dialogs/dialog/platform_dialog_data.dart';
 import '/src/dialogs/internal/builder_invariant.dart';
 import '/src/dialogs/internal/const_values.dart';
-import '/src/dialogs/internal/dialog_routes.dart';
 import '/src/dialogs/internal/optional_listenable_builder.dart';
 import '/src/dialogs/internal/until_content_gone.dart';
 import '/src/layout/app_bar/platform_app_bar_data.dart';
@@ -122,7 +121,7 @@ Future<T?> _showFullscreenDialog<T>({
   );
 
   return switch (designLanguage) {
-    .material => showMaterialDialogRoute(
+    .material => showDialog(
       context: context,
       builder: (context) => Dialog.fullscreen(
         insetAnimationDuration: materialDialogData.insetAnimationDuration,
@@ -130,11 +129,9 @@ Future<T?> _showFullscreenDialog<T>({
         semanticsRole: materialDialogData.semanticsRole,
         child: page(context),
       ),
-      isFullscreenRoute: true,
-      // A full-screen dialog has no outside, so the barrier settings don't apply and it covers the status bar.
+      fullscreenDialog: true,
+      // It covers the status bar too, so nothing is outside it.
       barrierDismissible: false,
-      barrierColor: null,
-      barrierLabel: null,
       useSafeArea: false,
       anchorPoint: materialDialogData.anchorPoint,
       routeSettings: routeSettings,
@@ -257,29 +254,25 @@ Future<T?> _showRawDialog<T>({
   required bool useRootNavigator,
   required bool? requestFocus,
 }) => switch (designLanguage) {
-  .material => showMaterialDialogRoute(
+  .material => showDialog(
     context: context,
     // No Dialog wrap, the caller owns the surface.
     builder: builder,
-    isFullscreenRoute: false,
     anchorPoint: anchorPoint,
     barrierColor: barrierColor,
-    barrierDismissible: barrierDismissible,
+    barrierDismissible: barrierDismissible ?? kMaterialBarrierDismissible,
     barrierLabel: barrierLabel,
     routeSettings: routeSettings,
     useRootNavigator: useRootNavigator,
     requestFocus: requestFocus,
-    animationStyle: null,
-    traversalEdgeBehavior: null,
-    useSafeArea: kDefaultMaterialDialogUseSafeArea,
   ),
-  .cupertino => showCupertinoDialogRoute(
+  .cupertino => showCupertinoDialog(
     context: context,
     // No CupertinoPopupSurface wrap, the caller owns the surface.
     builder: builder,
     anchorPoint: anchorPoint,
     barrierColor: barrierColor,
-    barrierDismissible: barrierDismissible,
+    barrierDismissible: barrierDismissible ?? kCupertinoBarrierDismissible,
     barrierLabel: barrierLabel,
     routeSettings: routeSettings,
     useRootNavigator: useRootNavigator,
@@ -287,7 +280,7 @@ Future<T?> _showRawDialog<T>({
   ),
 };
 
-/// A page route rather than a dialog one, since that's what a Cupertino full-screen modal is. See [showMaterialDialogRoute].
+/// A page route rather than a dialog one, since that's what a Cupertino full-screen modal is.
 Future<T?> _showCupertinoFullscreenDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,

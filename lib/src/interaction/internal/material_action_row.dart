@@ -15,9 +15,6 @@ final class const MaterialActionRow({
   final bool isEnabled = true,
   super.key,
 }) extends StatelessWidget {
-  /// Creates a row for one action.
-  this;
-
   @override
   Widget build(BuildContext context) {
     final destructiveColor = actionKind == .normal

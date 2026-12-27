@@ -1,4 +1,4 @@
-// Multiple data classes in one file. Private base + per-platform records.
+// 2 records and their base.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
@@ -20,8 +20,7 @@ const kDefaultSliderAutofocus = false;
 /// for it, so we keep our own copy.
 const kDefaultCupertinoSliderThumbColor = CupertinoColors.white;
 
-/// Shared-visual fields for [PlatformSlider], forwarded into both records via `super.x`. Private, never
-/// exported. See `APPENDIX.md#field-classification`.
+/// What both records take, by `APPENDIX.md#field-classification`.
 abstract class const _PlatformSliderData({
   /// Colours the filled part of the track, not the thumb.
   final Color? activeColor,
@@ -31,9 +30,7 @@ abstract class const _PlatformSliderData({
   final Color? thumbColor,
 });
 
-/// Material-side settings for [PlatformSlider], passed as `materialSliderData`. The inherited shared-visual
-/// fields override the widget's flat ones on this branch, and everything declared here has no Cupertino
-/// counterpart at all.
+/// [PlatformSlider]'s settings for Material only. They win over the widget's own.
 final class const MaterialSliderData({
   super.activeColor,
   super.thumbColor,
@@ -78,10 +75,7 @@ final class const MaterialSliderData({
   this;
 }
 
-/// Cupertino-side settings for [PlatformSlider], passed as `cupertinoSliderData`.
-///
-/// Looks empty because [CupertinoSlider] has nothing of its own beyond the shared fields. It's here
-/// so you can retune [activeColor] / [thumbColor] on Cupertino without touching Material.
+/// [PlatformSlider]'s settings for Cupertino only. They win over the widget's own.
 final class const CupertinoSliderData({super.activeColor, super.thumbColor})
     extends _PlatformSliderData {
   /// Creates Cupertino-side settings for [PlatformSlider].

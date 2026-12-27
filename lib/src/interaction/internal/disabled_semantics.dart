@@ -16,9 +16,6 @@ final class const DisabledSemantics({
   final bool isBusy = false,
   super.key,
 }) extends StatelessWidget {
-  /// Wraps [child] for screen readers.
-  this;
-
   @override
   Widget build(BuildContext context) => Semantics(
     // Null would hand its node to another widget, and VoiceOver loses its place.

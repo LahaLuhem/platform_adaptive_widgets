@@ -1,4 +1,4 @@
-// Multiple data classes in one file. Private base + per-platform records.
+// 2 records and their base.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:material_ui/material_ui.dart';
@@ -12,19 +12,20 @@ import 'package:flutter/widgets.dart';
 /// upstream. The rest point at `CupertinoScrollbar.defaultX` so they track it themselves.
 const kDefaultCupertinoScrollbarMainAxisMargin = 3.0;
 
-/// Shared-visual fields for [PlatformScrollbar], forwarded into both records via `super.x`. Private,
-/// never exported. See `APPENDIX.md#field-classification`.
+/// What both records take, by `APPENDIX.md#field-classification`.
 abstract class const _PlatformScrollbarData({
+  /// Forwards to [Scrollbar.thickness] on Material and [RawScrollbar.thickness] on Cupertino, where a
+  /// drag takes [CupertinoScrollbarData.thicknessWhileDragging] instead.
   final double? thickness,
 
+  /// Rounds the thumb's ends.
   final Radius? radius,
 
+  /// {@macro flutter.widgets.Scrollbar.scrollbarOrientation}
   final ScrollbarOrientation? scrollbarOrientation,
 });
 
-/// Material-side settings for [PlatformScrollbar], passed as `materialScrollbarData`. The inherited
-/// shared-visual fields override the widget's flat ones on this branch, and everything declared here
-/// has no Cupertino counterpart at all.
+/// [PlatformScrollbar]'s settings for Material only. They win over the widget's own.
 final class const MaterialScrollbarData({
   super.thickness,
   super.radius,
@@ -40,8 +41,7 @@ final class const MaterialScrollbarData({
   this;
 }
 
-/// Cupertino-side settings for [PlatformScrollbar], passed as `cupertinoScrollbarData`. Everything declared
-/// here has no Material counterpart at all.
+/// [PlatformScrollbar]'s settings for Cupertino only. They win over the widget's own.
 final class const CupertinoScrollbarData({
   super.thickness,
   super.radius,

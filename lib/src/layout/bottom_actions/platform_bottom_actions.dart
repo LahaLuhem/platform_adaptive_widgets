@@ -21,6 +21,9 @@ import '/src/layout/internal/held_input.dart';
 /// Pins 1 or 2 buttons, like Continue and Not Now, under the content of a sheet or a page. They stay put
 /// as it scrolls, and rise with the keyboard.
 ///
+/// Put this around a scroll view, not in it. A [SafeArea] of your own goes inside too, or it lifts the
+/// buttons.
+///
 /// 2 is M3's limit for a decision. Other actions go elsewhere:
 ///
 /// - Finishing the screen, like Save: [PlatformAppBar.primaryAction]. Don't repeat it here.
@@ -40,8 +43,6 @@ class const PlatformBottomActions({
   /// The way on, filled on both. On top on Cupertino, at the end on Material.
   required final PlatformBottomAction primaryAction,
 
-  /// What the buttons sit under. It scrolls by itself, so put this around the scroll view, not in it.
-  /// A [SafeArea] of your own goes in here too, or it lifts the buttons.
   required super.child,
 
   /// The other way on, outlined on Material and grey on Cupertino.

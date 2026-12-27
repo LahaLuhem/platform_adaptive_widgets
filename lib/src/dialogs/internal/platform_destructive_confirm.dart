@@ -39,3 +39,21 @@ Future<bool> showPlatformDestructiveConfirm({
     requestFocus: null,
   ).then((isConfirmed) => isConfirmed ?? false),
 };
+
+/// Calls [onConfirmed] after a yes to [confirmMessage], or right away without one.
+@internal
+Future<void> runAfterConfirm({
+  required BuildContext context,
+  required String? confirmMessage,
+  required String confirmLabel,
+  required VoidCallback onConfirmed,
+}) async {
+  if (confirmMessage == null ||
+      await showPlatformDestructiveConfirm(
+        context: context,
+        message: confirmMessage,
+        confirmLabel: confirmLabel,
+      )) {
+    onConfirmed();
+  }
+}

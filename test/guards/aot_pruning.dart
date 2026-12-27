@@ -1,16 +1,5 @@
-// Regression guard for the AOT-pruning contract documented in
-// APPENDIX.md#aot-pruning-rules. 2 static checks over `lib/src/`:
-//
-//   1. No call hands arguments to both a `material*`-named and a `cupertino*`-named parameter, the
-//      package's per-look records aside: a value selector (`platformValue` and co) or a helper
-//      taking both builders. Both arms then exist at the call site, so the unused one stays
-//      reachable and defeats AOT pruning.
-//
-//   2. Every read of `designLanguage` is a switch whose cases are each one look. Release builds fold
-//      only that shape early, so an `==`, a `_`, an `||` or a `when` keeps the other arm's code in.
-//
-// Necessary-but-not-sufficient. The empirical guarantee lives in the
-// size-regression CI job. See `tool/check_size_regression.dart`.
+// Checks only the shapes APPENDIX.md#aot-pruning-rules names. tool/check_size_regression.dart checks
+// what a release build really keeps.
 
 // ignore_for_file: prefer-match-file-name
 
@@ -41,7 +30,7 @@ void aotPruningGuard() {
         because:
             "Both arms exist at the call site, so AOT pruning can't drop the look that never draws. "
             'Switch on `designLanguage` there and call a one-look helper instead (like '
-            '`showMaterialDialogRoute`). See APPENDIX.md#aot-pruning-rules.',
+            '`showMaterialSheetRoute`). See APPENDIX.md#aot-pruning-rules.',
         visitors.expand((visitor) => visitor.offenders),
       ).isEmpty;
     });

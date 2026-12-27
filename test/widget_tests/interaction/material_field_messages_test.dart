@@ -114,6 +114,28 @@ void main() {
       }, variant: androidOnly);
 
   Bdd(feature)
+      .scenario("shows an error icon once the app swaps a form field's statesController")
+      .runWidgets((tester) async {
+        for (var i = 0; i < 2; i++) {
+          final statesController = WidgetStatesController();
+          addTearDown(statesController.dispose);
+          await _pump(
+            tester,
+            PlatformTextFormField(
+              label: _label,
+              validator: _failing,
+              materialTextFormFieldData: MaterialTextFormFieldData(
+                statesController: statesController,
+              ),
+            ),
+          );
+        }
+        await _validate(tester);
+
+        check(_errorIcon.evaluate()).isNotEmpty;
+      }, variant: androidOnly);
+
+  Bdd(feature)
       .scenario('keeps its own trailing icon over the error icon')
       .runOutlineWidgets(
         examples: {

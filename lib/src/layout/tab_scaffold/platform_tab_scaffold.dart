@@ -106,7 +106,7 @@ class const PlatformTabScaffold({
       drawerScrimColor: materialTabScaffoldData.drawerScrimColor,
       bottomSheetScrimBuilder:
           materialTabScaffoldData.bottomSheetScrimBuilder ??
-          MaterialScaffoldData.kDefaultBottomSheetScrimBuilder,
+          const Scaffold().bottomSheetScrimBuilder,
       drawerEdgeDragWidth: materialTabScaffoldData.drawerEdgeDragWidth,
       drawerEnableOpenDragGesture: materialTabScaffoldData.drawerEnableOpenDragGesture,
       endDrawerEnableOpenDragGesture: materialTabScaffoldData.endDrawerEnableOpenDragGesture,
@@ -147,8 +147,7 @@ class const PlatformTabScaffold({
     ),
   );
 
-  /// Per build rather than in a constructor assert, because neither the length check nor the `.every`
-  /// closure is const-evaluable and moving them up would cost every caller their `const`.
+  // Per build rather than in a constructor assert, so callers keep their `const`.
   void _debugAssertUsage() {
     assert(
       tabDestinations.length >= 2,

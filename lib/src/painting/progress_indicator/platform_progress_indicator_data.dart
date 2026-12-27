@@ -1,4 +1,4 @@
-// Multiple data classes in one file. Private base + per-platform records.
+// 2 records and their base.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
@@ -14,13 +14,15 @@ const kDefaultProgressIndicatorAnimating = true;
 /// Default value for [CupertinoProgressIndicatorData.radius].
 const kDefaultProgressIndicatorRadius = 10.0;
 
-/// Shared-visual fields for [PlatformProgressIndicator], forwarded into both records via `super.x`.
-/// Private, never exported. See `APPENDIX.md#field-classification`.
-abstract class const _PlatformProgressIndicatorData({final Color? color});
+/// What both records take, by `APPENDIX.md#field-classification`.
+abstract class const _PlatformProgressIndicatorData({
+  /// {@macro material_ui.progress_indicator.ProgressIndicator.color}
+  ///
+  /// On Cupertino, forwards to [CupertinoActivityIndicator.color].
+  final Color? color,
+});
 
-/// Material-side settings for [PlatformProgressIndicator], passed as `materialProgressIndicatorData`.
-/// The inherited [color] overrides the widget's flat one on this branch, and everything declared here
-/// has no Cupertino counterpart, its activity indicator being a much plainer thing.
+/// [PlatformProgressIndicator]'s settings for Material only. They win over the widget's own.
 final class const MaterialProgressIndicatorData({
   super.color,
 
@@ -55,8 +57,7 @@ final class const MaterialProgressIndicatorData({
   this;
 }
 
-/// Cupertino-side settings for [PlatformProgressIndicator], passed as `cupertinoProgressIndicatorData`.
-/// The inherited [color] overrides the widget's flat one on this branch.
+/// [PlatformProgressIndicator]'s settings for Cupertino only. They win over the widget's own.
 final class const CupertinoProgressIndicatorData({
   super.color,
 

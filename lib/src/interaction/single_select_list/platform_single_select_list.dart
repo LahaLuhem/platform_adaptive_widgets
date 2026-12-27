@@ -11,9 +11,7 @@ import 'package:material_ui/material_ui.dart' show RadioListTile;
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_checkmark_row.dart';
 import '/src/interaction/internal/cupertino_select_section.dart';
-import '/src/interaction/internal/form_section_scope.dart';
-import '/src/interaction/internal/material_section.dart';
-import '/src/interaction/internal/section_header.dart';
+import '/src/interaction/internal/material_select_section.dart';
 
 const _kSelectedMissingMessage = 'Pass one of the options as selected, or nothing shows picked.';
 
@@ -62,20 +60,14 @@ class const PlatformSingleSelectList<T extends Object>({
   Widget buildMaterial(BuildContext context) {
     assert(options.contains(selected), _kSelectedMissingMessage);
 
-    final header = this.header;
-    final isInSection = FormSectionScope.contains(context);
-
     // The radio group is the list's node, named by the header, as M3 asks.
     return RadioGroup<T>(
       key: widgetKey,
       groupValue: selected,
       // No row is toggleable, so a pick is never cleared to null.
       onChanged: (option) => onChanged(option!),
-      child: MaterialSection(
-        textInset: !isInSection ? kSelectListTextInset : kFormSectionInset,
-        header: header == null
-            ? null
-            : SectionHeader(isInSection: isInSection, child: Text(header)),
+      child: MaterialSelectSection(
+        header: header,
         rows: [
           for (final option in options)
             RadioListTile<T>(

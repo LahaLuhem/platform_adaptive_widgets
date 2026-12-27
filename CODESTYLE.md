@@ -219,13 +219,15 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
 
 ## Constants & magic numbers
 
-- **A number, size, colour, duration or curve gets a name that says what it means,** even if only 1
-  place reads it. A default like `autofocus = false` explains itself, so it needs none.
-- **It's private, next to what reads it,** like `_kCupertinoCloseButtonDiameter`, or `_kDefault…`
-  for a default. Files in a category share theirs through `internal/const_values.dart`, like
+- **A number, size, colour or duration in code gets a name that says what it means,** even if only 1
+  place reads it. Curves and named colours have one already.
+- **A public field's default stays in place,** like `maxWidth = 480`. The field names it, and the API
+  docs show it as written.
+- **The name is private, next to what reads it,** like `_kCupertinoCloseButtonDiameter`. Files in a
+  category share theirs through `internal/const_values.dart`, like
   [the dialogs](./lib/src/dialogs/internal/const_values.dart).
-- **It's public only when callers need it,** like the default label they translate. The public
-  `kDefault…` names that only 1 file reads go private in the next major.
+- **It's public only when callers need it,** like the default label they translate. In the next
+  major, the public `kDefault…` names that only 1 file reads go back in place.
 - **The [upstream-default guard](./test/guards/upstream_defaults.dart) checks a field's default by
   its value,** named or not.
 - **A value that belongs to an enum's case lives on the enum**
@@ -775,7 +777,7 @@ A link into a package the file doesn't import goes through
 [`@docImport`](#docimport-for-dartdoc-only-references). An upstream template can name a member the
 class lacks, which dartdoc flags as an unresolved reference, so that field takes the link instead.
 
-The primary constructor needs its own doc too, hung on its `this;` body.
+A public class's primary constructor needs its own doc too, hung on its `this;` body.
 
 ### Link the M3 and HIG pages behind a widget
 

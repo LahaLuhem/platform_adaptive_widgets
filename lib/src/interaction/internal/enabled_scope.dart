@@ -5,9 +5,6 @@ import 'package:flutter/widgets.dart';
 @internal
 final class const EnabledScope({required final bool isEnabled, required super.child, super.key})
     extends InheritedWidget {
-  /// Tells [child] whether it's enabled.
-  this;
-
   /// Whether the field around [context] is enabled, `true` outside one.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<EnabledScope>()?.isEnabled ?? true;

@@ -25,6 +25,9 @@ import '/src/layout/internal/held_input.dart';
 // Fixed, unlike _keyOf's, since its label can change while it runs.
 const _primaryActionKey = ValueKey(#primaryAction);
 
+/// UIKit's, between bar items.
+const _kCupertinoActionGap = 8.0;
+
 /// `AppBar` on Material, `CupertinoNavigationBar` on Cupertino.
 ///
 /// [materialAppBarData] and [cupertinoNavigationBarData] tune one side, [backgroundColor] included,
@@ -135,11 +138,7 @@ class const PlatformAppBar({
   ObstructingPreferredSizeWidget cupertinoBuilder(BuildContext context) {
     final primaryAction = this.primaryAction;
     final resolvedBackgroundColor = cupertinoNavigationBarData.backgroundColor ?? backgroundColor;
-    final automaticallyImplyMiddle = cupertinoNavigationBarData.automaticallyImplyMiddle;
-    final automaticBackgroundVisibility = cupertinoNavigationBarData.automaticBackgroundVisibility;
-    final enableBackgroundFilterBlur = cupertinoNavigationBarData.enableBackgroundFilterBlur;
-    final transitionBetweenRoutes = cupertinoNavigationBarData.transitionBetweenRoutes;
-    final heroTag = cupertinoNavigationBarData.heroTag;
+    final heroTag = cupertinoNavigationBarData.heroTag ?? const CupertinoNavigationBar().heroTag;
     final leading =
         cupertinoNavigationBarData.leading ??
         // cupertino_ui gives a full-screen dialog's bar a Cancel, but leaves a sheet's empty.
@@ -157,8 +156,7 @@ class const PlatformAppBar({
             ? null
             : Row(
                 mainAxisSize: .min,
-                // UIKit's gap between bar items.
-                spacing: 8,
+                spacing: _kCupertinoActionGap,
                 children: [
                   for (final action in actions) _CupertinoBarAction(action, key: _keyOf(action)),
                   if (primaryAction != null)
@@ -167,80 +165,44 @@ class const PlatformAppBar({
               ));
 
     if (cupertinoNavigationBarData.large) {
-      return heroTag == null
-          ? CupertinoNavigationBar.large(
-              key: widgetKey,
-              largeTitle: title,
-              leading: leading,
-              automaticallyImplyLeading: automaticallyImplyLeading,
-              automaticallyImplyTitle: automaticallyImplyMiddle,
-              previousPageTitle: cupertinoNavigationBarData.previousPageTitle,
-              trailing: trailing,
-              border: cupertinoNavigationBarData.border,
-              backgroundColor: resolvedBackgroundColor,
-              automaticBackgroundVisibility: automaticBackgroundVisibility,
-              enableBackgroundFilterBlur: enableBackgroundFilterBlur,
-              brightness: cupertinoNavigationBarData.brightness,
-              padding: cupertinoNavigationBarData.padding,
-              transitionBetweenRoutes: transitionBetweenRoutes,
-              bottom: bottom,
-            )
-          : CupertinoNavigationBar.large(
-              key: widgetKey,
-              largeTitle: title,
-              leading: leading,
-              automaticallyImplyLeading: automaticallyImplyLeading,
-              automaticallyImplyTitle: automaticallyImplyMiddle,
-              previousPageTitle: cupertinoNavigationBarData.previousPageTitle,
-              trailing: trailing,
-              border: cupertinoNavigationBarData.border,
-              backgroundColor: resolvedBackgroundColor,
-              automaticBackgroundVisibility: automaticBackgroundVisibility,
-              enableBackgroundFilterBlur: enableBackgroundFilterBlur,
-              brightness: cupertinoNavigationBarData.brightness,
-              padding: cupertinoNavigationBarData.padding,
-              transitionBetweenRoutes: transitionBetweenRoutes,
-              bottom: bottom,
-              heroTag: heroTag,
-            );
+      return CupertinoNavigationBar.large(
+        key: widgetKey,
+        largeTitle: title,
+        leading: leading,
+        automaticallyImplyLeading: automaticallyImplyLeading,
+        automaticallyImplyTitle: cupertinoNavigationBarData.automaticallyImplyMiddle,
+        previousPageTitle: cupertinoNavigationBarData.previousPageTitle,
+        trailing: trailing,
+        border: cupertinoNavigationBarData.border,
+        backgroundColor: resolvedBackgroundColor,
+        automaticBackgroundVisibility: cupertinoNavigationBarData.automaticBackgroundVisibility,
+        enableBackgroundFilterBlur: cupertinoNavigationBarData.enableBackgroundFilterBlur,
+        brightness: cupertinoNavigationBarData.brightness,
+        padding: cupertinoNavigationBarData.padding,
+        transitionBetweenRoutes: cupertinoNavigationBarData.transitionBetweenRoutes,
+        bottom: bottom,
+        heroTag: heroTag,
+      );
     }
 
-    return heroTag == null
-        ? CupertinoNavigationBar(
-            key: widgetKey,
-            leading: leading,
-            middle: title,
-            backgroundColor: resolvedBackgroundColor,
-            automaticallyImplyLeading: automaticallyImplyLeading,
-            bottom: bottom,
-            automaticallyImplyMiddle: automaticallyImplyMiddle,
-            previousPageTitle: cupertinoNavigationBarData.previousPageTitle,
-            trailing: trailing,
-            border: cupertinoNavigationBarData.border,
-            automaticBackgroundVisibility: automaticBackgroundVisibility,
-            enableBackgroundFilterBlur: enableBackgroundFilterBlur,
-            brightness: cupertinoNavigationBarData.brightness,
-            padding: cupertinoNavigationBarData.padding,
-            transitionBetweenRoutes: transitionBetweenRoutes,
-          )
-        : CupertinoNavigationBar(
-            key: widgetKey,
-            leading: leading,
-            middle: title,
-            backgroundColor: resolvedBackgroundColor,
-            automaticallyImplyLeading: automaticallyImplyLeading,
-            bottom: bottom,
-            automaticallyImplyMiddle: automaticallyImplyMiddle,
-            previousPageTitle: cupertinoNavigationBarData.previousPageTitle,
-            trailing: trailing,
-            border: cupertinoNavigationBarData.border,
-            automaticBackgroundVisibility: automaticBackgroundVisibility,
-            enableBackgroundFilterBlur: enableBackgroundFilterBlur,
-            brightness: cupertinoNavigationBarData.brightness,
-            padding: cupertinoNavigationBarData.padding,
-            transitionBetweenRoutes: transitionBetweenRoutes,
-            heroTag: heroTag,
-          );
+    return CupertinoNavigationBar(
+      key: widgetKey,
+      leading: leading,
+      middle: title,
+      backgroundColor: resolvedBackgroundColor,
+      automaticallyImplyLeading: automaticallyImplyLeading,
+      bottom: bottom,
+      automaticallyImplyMiddle: cupertinoNavigationBarData.automaticallyImplyMiddle,
+      previousPageTitle: cupertinoNavigationBarData.previousPageTitle,
+      trailing: trailing,
+      border: cupertinoNavigationBarData.border,
+      automaticBackgroundVisibility: cupertinoNavigationBarData.automaticBackgroundVisibility,
+      enableBackgroundFilterBlur: cupertinoNavigationBarData.enableBackgroundFilterBlur,
+      brightness: cupertinoNavigationBarData.brightness,
+      padding: cupertinoNavigationBarData.padding,
+      transitionBetweenRoutes: cupertinoNavigationBarData.transitionBetweenRoutes,
+      heroTag: heroTag,
+    );
   }
 }
 

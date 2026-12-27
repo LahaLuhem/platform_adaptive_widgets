@@ -6,7 +6,10 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 
 /// M3's figure: 4dp in from the box's edge, 8dp under the label's line box.
-const _inset = EdgeInsetsDirectional.only(start: 4, end: 4, bottom: 8);
+const _kInset = EdgeInsetsDirectional.only(start: 4, end: 4, bottom: 8);
+
+/// M3's opacity for disabled content.
+const _kDisabledOpacity = 0.38;
 
 /// A label above [field], as [PlatformLabelPosition.outside] puts it on Material. APPENDIX.md#outside-label
 /// has its sources.
@@ -22,9 +25,6 @@ final class const MaterialOutsideLabel({
   required final Widget field,
   super.key,
 }) extends StatelessWidget {
-  /// Creates a label above [field].
-  this;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -37,12 +37,12 @@ final class const MaterialOutsideLabel({
         // The field carries it as its own name, so a screen reader hears it once.
         ExcludeSemantics(
           child: Padding(
-            padding: _inset,
+            padding: _kInset,
             child: Text(
               label,
               // A separate label in M3's figure, steady through focus. Disabled fades it with the field.
               style: theme.textTheme.bodySmall?.copyWith(
-                color: isEnabled ? color : color.withValues(alpha: 0.38),
+                color: isEnabled ? color : color.withValues(alpha: _kDisabledOpacity),
               ),
             ),
           ),

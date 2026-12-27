@@ -1,4 +1,4 @@
-// Multiple data classes in one file. Private base + per-platform records.
+// 2 records and their base.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
@@ -9,41 +9,52 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialTapTargetSize;
 
-/// Shared-visual fields for [PlatformSwitch], forwarded into both records via `super.x`. Private, never
-/// exported. See `APPENDIX.md#field-classification`.
+/// What both records take, by `APPENDIX.md#field-classification`.
 abstract class const _PlatformSwitchData({
   /// Cupertino calls this [CupertinoSwitch.thumbColor], which despite the plain name only covers the
   /// switched-on thumb. See `APPENDIX.md#cross-platform-field-mappings`.
   final Color? activeThumbColor,
 
+  /// Forwards to [Switch.activeTrackColor] on Material and [CupertinoSwitch.activeTrackColor] on Cupertino.
   final Color? activeTrackColor,
 
+  /// Forwards to [Switch.inactiveThumbColor] on Material and [CupertinoSwitch.inactiveThumbColor] on
+  /// Cupertino.
   final Color? inactiveThumbColor,
 
+  /// Forwards to [Switch.inactiveTrackColor] on Material and [CupertinoSwitch.inactiveTrackColor] on
+  /// Cupertino.
   final Color? inactiveTrackColor,
 
+  /// Forwards to [Switch.focusColor] on Material and [CupertinoSwitch.focusColor] on Cupertino.
   final Color? focusColor,
 
+  /// {@macro cupertino_ui.switch.activeThumbImage}
   final ImageProvider? activeThumbImage,
 
+  /// {@macro cupertino_ui.switch.onActiveThumbImageError}
   final ImageErrorListener? onActiveThumbImageError,
 
+  /// {@macro cupertino_ui.switch.inactiveThumbImage}
   final ImageProvider? inactiveThumbImage,
 
+  /// {@macro cupertino_ui.switch.onInactiveThumbImageError}
   final ImageErrorListener? onInactiveThumbImageError,
 
+  /// Forwards to [Switch.trackOutlineColor] on Material and [CupertinoSwitch.trackOutlineColor] on Cupertino.
   final WidgetStateProperty<Color?>? trackOutlineColor,
 
+  /// Forwards to [Switch.trackOutlineWidth] on Material and [CupertinoSwitch.trackOutlineWidth] on Cupertino.
   final WidgetStateProperty<double?>? trackOutlineWidth,
 
+  /// Forwards to [Switch.thumbIcon] on Material and [CupertinoSwitch.thumbIcon] on Cupertino.
   final WidgetStateProperty<Icon?>? thumbIcon,
 
+  /// Forwards to [Switch.mouseCursor] on Material and [CupertinoSwitch.mouseCursor] on Cupertino.
   final WidgetStateProperty<MouseCursor>? mouseCursor,
 });
 
-/// Material-side settings for [PlatformSwitch], passed as `materialSwitchData`. The inherited shared-visual
-/// fields override the widget's flat ones on this branch, and everything declared here has no Cupertino
-/// counterpart at all.
+/// [PlatformSwitch]'s settings for Material only. They win over the widget's own.
 final class const MaterialSwitchData({
   super.activeThumbColor,
   super.activeTrackColor,
@@ -84,9 +95,7 @@ final class const MaterialSwitchData({
   this;
 }
 
-/// Cupertino-side settings for [PlatformSwitch], passed as `cupertinoSwitchData`. The inherited shared-visual
-/// fields override the widget's flat ones on this branch, and everything declared here has no Material
-/// counterpart at all.
+/// [PlatformSwitch]'s settings for Cupertino only. They win over the widget's own.
 final class const CupertinoSwitchData({
   super.activeThumbColor,
   super.activeTrackColor,
