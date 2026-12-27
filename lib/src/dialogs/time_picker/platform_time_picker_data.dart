@@ -1,7 +1,4 @@
-// Only `MaterialTimePickerData` lives here, the Cupertino time picker reuses
-// the same `CupertinoDatePicker` widget as the date picker (only the `mode`
-// differs), so the Cupertino-side data class lives next door in
-// `platform_date_picker_data.dart` and is shared.
+// Named after its function, like the date picker's.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
@@ -11,19 +8,14 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show TimePickerEntryMode;
 
-/// Default value for [MaterialTimePickerData.initialEntryMode]. Matches upstream `showTimePicker`'s
-/// default.
+/// Default value for [MaterialTimePickerData.initialEntryMode]. Matches upstream.
 const kDefaultMaterialTimePickerInitialEntryMode = TimePickerEntryMode.dial;
 
-/// Default value for [MaterialTimePickerData.emptyInitialInput]. Matches upstream `showTimePicker`'s
-/// default.
+/// Default value for [MaterialTimePickerData.emptyInitialInput]. Matches upstream.
 const kDefaultMaterialTimePickerEmptyInitialInput = false;
 
-/// Material-side settings for `showPlatformTimePicker`, passed as `materialTimePickerData`. None of
-/// it reaches Cupertino, which spins a wheel where Material offers a dial or typed input.
-///
-/// There's no Cupertino twin of this class. That side draws its time picker with the same widget as
-/// its date picker, so it shares `CupertinoDatePickerData` next door.
+/// Material-side settings for `showPlatformTimePicker`. Cupertino's are in `CupertinoDatePickerData`,
+/// since it draws both pickers with one widget.
 final class const MaterialTimePickerData({
   /// What screen readers call the barrier, passed to [showTimePicker].
   final String? barrierLabel,

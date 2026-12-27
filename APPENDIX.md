@@ -635,7 +635,7 @@ Whether the other arm drops out depends on the shape you write.
 [`doc/design_language.md`](./doc/design_language.md) says which to use, and
 [`doc/costs.md`](./doc/costs.md#patterns) what each one keeps. Why the rest leak:
 
-- **A `_` arm, `||`, `when`, `==` or `if-case` on `designLanguage`:** AOT can't fold it early enough,
+- **A `_` arm, `||`, `when`, `==` or `if-case` on `designLanguage`:** AOT can't fold it early,
   so what the other arm builds stays.
 - **A getter on the value,** like `designLanguage.isMaterial`: it can't take the pragma, so the
   package ships none.

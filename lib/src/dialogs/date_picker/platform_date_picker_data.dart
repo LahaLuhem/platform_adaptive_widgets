@@ -3,6 +3,7 @@
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
+///
 /// @docImport '/src/dialogs/date_picker/platform_date_picker.dart';
 library;
 
@@ -129,7 +130,7 @@ final class const MaterialDatePickerData({
 /// Cupertino-side settings for `showPlatformDatePicker` and `showPlatformTimePicker`, which share the
 /// [CupertinoDatePicker].
 ///
-/// So a date-only field like [showDayOfWeek] does nothing in the time picker, and the other way round.
+/// So some fields fit only one of them. [showDayOfWeek] and [showTimeSeparator] assert in the other.
 final class const CupertinoDatePickerData({
   /// Usually a Gaussian blur, for iOS's frosted glass look.
   final ImageFilter? filter,
@@ -141,7 +142,8 @@ final class const CupertinoDatePickerData({
   @Deprecated('Screen readers follow barrierDismissible now. Goes in the next major.')
   final bool semanticsDismissible = false,
 
-  /// Date mode only.
+  /// Does nothing, iOS's date wheel never read it.
+  @Deprecated("Does nothing, iOS's date wheel never read it. Pass showPlatformDatePicker's own.")
   final SelectableDayPredicate? selectableDayPredicate,
 
   /// Fills the popup. Left out, white, or dark grey in dark mode.
@@ -167,6 +169,9 @@ final class const CupertinoDatePickerData({
   final int minimumYear = kDefaultCupertinoDatePickerMinimumYear,
 
   /// Step between selectable minutes, so `15` gives you quarter hours.
+  ///
+  /// Known Flutter gap: a time that doesn't fit the step asserts, where iOS rounds it down
+  /// ([flutter/flutter#60456](https://github.com/flutter/flutter/issues/60456)).
   final int minuteInterval = kDefaultCupertinoDatePickerMinuteInterval,
 
   /// Decorates the band across the middle of the wheel.
