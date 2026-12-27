@@ -21,6 +21,8 @@ import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/section_header.dart';
 
+const _kNoRowsMessage = 'Pass at least 1 row, or leave the section out.';
+
 /// Groups a form's rows: an inset-grouped [CupertinoFormSection] on Cupertino, a headed column on
 /// Material. A [PlatformTextFormField] inside draws as a row. A row that does something, like Delete Contact,
 /// is a [PlatformActionTile].
@@ -45,7 +47,7 @@ import '/src/interaction/internal/section_header.dart';
 /// Example:
 /// {@example /example/lib/snippets/interaction/form_section/platform_form_section.dart#platform_form_section}
 class const PlatformFormSection({
-  /// Rows that pad themselves, like a [PlatformListTile].
+  /// Rows that pad themselves, like a [PlatformListTile]. At least 1.
   required final List<Widget> children,
 
   /// Names the group. Screen readers hear it as a heading.
@@ -69,6 +71,8 @@ class const PlatformFormSection({
   @protected
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
+    assert(children.isNotEmpty, _kNoRowsMessage);
+
     final header = this.header;
     final section = FormSectionScope(
       // Or the header gets read with whatever's beside it.
@@ -115,6 +119,8 @@ class const PlatformFormSection({
   @protected
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) {
+    assert(children.isNotEmpty, _kNoRowsMessage);
+
     final header = this.header;
 
     return FormSectionScope(

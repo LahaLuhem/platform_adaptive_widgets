@@ -143,6 +143,16 @@ void main() {
     check(rows.map(readsAsPicked)).deepEquals([true, false, true]);
   });
 
+  Bdd(feature).scenario('flags a list with no options').runWidgets(
+    (tester) async {
+      await pumpInPlatformScaffold(tester, const _Fruits(selected: {}, options: {}));
+
+      check(tester.takeException()).isA<AssertionError>();
+    },
+    // cupertino_ui asserts it on iOS too, so a run there would test it instead of the package.
+    variant: androidOnly,
+  );
+
   Bdd(feature).scenario("flags a selected value that isn't an option").runWidgets((tester) async {
     await pumpInPlatformScaffold(
       tester,

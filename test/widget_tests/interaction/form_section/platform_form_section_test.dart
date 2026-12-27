@@ -82,6 +82,16 @@ void main() {
             .equals(rgbaAt(pixels, tester.getCenter(find.byKey(_swatchKey)) * ratio));
       }, variant: iosOnly);
 
+  Bdd(feature).scenario('flags a section with no rows').runWidgets(
+    (tester) async {
+      await pumpInPlatformScaffold(tester, const PlatformFormSection(children: []));
+
+      check(tester.takeException()).isA<AssertionError>();
+    },
+    // cupertino_ui asserts it on iOS too, so a run there would test it instead of the package.
+    variant: androidOnly,
+  );
+
   Bdd(feature).scenario('grows and fades in an added row').runWidgets((tester) async {
     await _pumpRows(tester, const [_shown]);
     final without = _bottomOfRows(tester);

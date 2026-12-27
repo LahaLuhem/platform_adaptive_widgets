@@ -63,10 +63,11 @@ class PlatformApp extends PlatformWidgetKeyedBase {
   /// The "DEBUG" ribbon in the corner, on by default in debug builds.
   final bool debugShowCheckedModeBanner;
 
-  /// App-wide key bindings.
-  final Map<LogicalKeySet, Intent>? shortcuts;
+  /// App-wide key bindings, on top of Flutter's own. Yours win, and a [DoNothingIntent] turns one of
+  /// Flutter's off.
+  final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// What those bindings actually do.
+  /// What those bindings actually do, on top of Flutter's own.
   final Map<Type, Action<Intent>>? actions;
 
   /// Turns on state restoration for the whole app.
@@ -237,8 +238,8 @@ class PlatformApp extends PlatformWidgetKeyedBase {
           checkerboardOffscreenLayers: checkerboardOffscreenLayers,
           showSemanticsDebugger: showSemanticsDebugger,
           debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-          shortcuts: shortcuts,
-          actions: actions,
+          shortcuts: _allShortcuts,
+          actions: _allActions,
           restorationScopeId: restorationScopeId,
           scrollBehavior: scrollBehavior,
           scaffoldMessengerKey: materialAppData.scaffoldMessengerKey,
@@ -277,8 +278,8 @@ class PlatformApp extends PlatformWidgetKeyedBase {
           checkerboardOffscreenLayers: checkerboardOffscreenLayers,
           showSemanticsDebugger: showSemanticsDebugger,
           debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-          shortcuts: shortcuts,
-          actions: actions,
+          shortcuts: _allShortcuts,
+          actions: _allActions,
           restorationScopeId: restorationScopeId,
           scrollBehavior: scrollBehavior,
           scaffoldMessengerKey: materialAppData.scaffoldMessengerKey,
@@ -319,8 +320,8 @@ class PlatformApp extends PlatformWidgetKeyedBase {
           checkerboardOffscreenLayers: checkerboardOffscreenLayers,
           showSemanticsDebugger: showSemanticsDebugger,
           debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-          shortcuts: shortcuts,
-          actions: actions,
+          shortcuts: _allShortcuts,
+          actions: _allActions,
           restorationScopeId: restorationScopeId,
           scrollBehavior: scrollBehavior,
           theme: cupertinoAppData.theme,
@@ -350,10 +351,24 @@ class PlatformApp extends PlatformWidgetKeyedBase {
           checkerboardOffscreenLayers: checkerboardOffscreenLayers,
           showSemanticsDebugger: showSemanticsDebugger,
           debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-          shortcuts: shortcuts,
-          actions: actions,
+          shortcuts: _allShortcuts,
+          actions: _allActions,
           restorationScopeId: restorationScopeId,
           scrollBehavior: scrollBehavior,
           theme: cupertinoAppData.theme,
         );
+
+  // Passed on alone, an app's own would replace Flutter's, and Tab would stop working. Spread first to
+  // be tried first, and last to win a key Flutter spells the same.
+  Map<ShortcutActivator, Intent>? get _allShortcuts {
+    final shortcuts = this.shortcuts;
+
+    return shortcuts == null ? null : {...shortcuts, ...WidgetsApp.defaultShortcuts, ...shortcuts};
+  }
+
+  Map<Type, Action<Intent>>? get _allActions {
+    final actions = this.actions;
+
+    return actions == null ? null : {...WidgetsApp.defaultActions, ...actions};
+  }
 }

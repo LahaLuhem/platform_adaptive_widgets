@@ -245,12 +245,13 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
   during development (negative number where non-negative is required, empty list where non-empty is
   expected, etc.) belong in `assert`: stripped in release mode, zero runtime cost. Reserve `throw`
   and `Exception` for genuine runtime conditions the caller cannot guarantee at compile/dev time,
-  like a missing platform channel.
+  like a missing platform channel. A state upstream asserts on gets an `assert` on both looks,
+  never a fallback of our own. If the other look supports it, upstream's own is enough.
 - **Enforce constructor invariants with `assert(condition, message)` in the initializer list, not by
   silently accepting params and ignoring them downstream.** When 2 parameters are mutually exclusive
   (only one of `child` / `icon`+`label` should be set), or one parameter is only meaningful when
-  another flag is set (`emptySelectionAllowed: true` requires the `selected` set type to accept
-  empty state, etc.), say so loudly at construction time:
+  another is set (`appBarListenable` only reruns an `appBarBuilder`), say so loudly at construction
+  time:
 
   ```dart
   const PlatformFoo({
@@ -651,7 +652,7 @@ Keep a widget's changing state in a `ValueNotifier`, named `_xxxNotifier`, read 
 
 ---
 
-<a id="test-style"></a>
+<a id="platform_form_section.dart"></a>
 
 ## Test style
 

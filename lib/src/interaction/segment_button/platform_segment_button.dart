@@ -34,8 +34,7 @@ class const PlatformSegmentButton<T extends Object>({
   /// Usually a [Text] or an [Icon].
   required final Widget Function(T choice) segmentBuilder,
 
-  /// One of [choices], or `null` for nothing selected, which on Material needs [MaterialSegmentButtonData.emptySelectionAllowed]
-  /// or [SegmentedButton] trips an assert.
+  /// One of [choices], or `null` for nothing selected.
   required final T? selectedChoice,
 
   /// Stays required and non-null, since Cupertino won't construct without it. It can still hand you
@@ -74,7 +73,8 @@ class const PlatformSegmentButton<T extends Object>({
       ],
       selected: {?selectedChoice},
       onSelectionChanged: (set) => onSelectionChanged(set.firstOrNull),
-      emptySelectionAllowed: materialSegmentButtonData.emptySelectionAllowed,
+      emptySelectionAllowed:
+          selectedChoice == null || materialSegmentButtonData.emptySelectionAllowed,
       expandedInsets: materialSegmentButtonData.expandedInsets,
       style: materialSegmentButtonData.style,
       showSelectedIcon: materialSegmentButtonData.showSelectedIcon,

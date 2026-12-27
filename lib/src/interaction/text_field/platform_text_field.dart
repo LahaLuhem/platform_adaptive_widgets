@@ -172,7 +172,8 @@ class const PlatformTextField({
   /// Fills the parent's height, which needs [maxLines] and [minLines] both `null`.
   final bool expands = false,
 
-  /// Forwards to [TextField.maxLength] on Material and [CupertinoTextField.maxLength] on Cupertino.
+  /// Forwards to [TextField.maxLength] on Material and [CupertinoTextField.maxLength] on Cupertino,
+  /// which doesn't take [TextField.noMaxLength].
   final int? maxLength,
 
   /// Blocks or only flags going over [maxLength]. Left out, upstream picks per platform.
