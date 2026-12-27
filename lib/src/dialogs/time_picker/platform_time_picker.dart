@@ -1,4 +1,5 @@
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
+///
 /// @docImport '/src/dialogs/date_picker/platform_date_picker.dart';
 library;
 
@@ -16,12 +17,15 @@ import '/src/utils/design_language.dart';
 /// Shows a time picker. [showTimePicker] on Material, a [CupertinoDatePicker] in a bottom
 /// popup on Cupertino.
 ///
-/// Cupertino draws this with the same widget as [showPlatformDatePicker] and only changes its `mode`,
-/// which is why [cupertinoTimePickerData] is a [CupertinoDatePickerData]. Date-only fields on it, like
-/// [CupertinoDatePickerData.showDayOfWeek], are simply ignored here.
+/// Returns the picked time, or null if none was picked. On Cupertino, closing the popup picks the time
+/// its wheel last reported ([CupertinoDatePickerData.changeReportingBehavior]). It completes as soon as
+/// it closes, while the picker is still on its way out.
 ///
-/// Returns the picked time, or null if none was picked. It completes as soon as it closes, while the
-/// picker is still on its way out.
+/// Per-platform tuning lives in [materialTimePickerData] / [cupertinoTimePickerData], the latter shared
+/// with [showPlatformDatePicker] since Cupertino draws both with one widget.
+///
+/// Known Flutter gap: on Cupertino, nobody can type into the wheel
+/// ([flutter/flutter#146868](https://github.com/flutter/flutter/issues/146868)).
 ///
 /// Guidelines: [M3 time pickers](https://m3.material.io/components/time-pickers/guidelines),
 /// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).
@@ -72,7 +76,7 @@ Future<TimeOfDay?> showPlatformTimePicker({
     barrierDismissible: barrierDismissible,
     routeSettings: routeSettings,
     useRootNavigator: useRootNavigator,
-    builder: builder,
+    transitionBuilder: builder,
     cupertinoDatePickerData: cupertinoTimePickerData,
-  ).then((dateTime) => dateTime == null ? null : TimeOfDay.fromDateTime(dateTime)),
+  ).then(TimeOfDay.fromDateTime),
 };

@@ -1,4 +1,5 @@
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
+///
 /// @docImport '/src/dialogs/time_picker/platform_time_picker.dart';
 library;
 
@@ -15,14 +16,21 @@ import '/src/utils/design_language.dart';
 /// Shows a date picker. [showDatePicker] on Material, a [CupertinoDatePicker] in a bottom
 /// popup on Cupertino.
 ///
-/// On Cupertino the wheel's last report is the pick, and [CupertinoDatePickerData.changeReportingBehavior]
-/// decides how often it reports.
+/// Returns the picked date, or null if none was picked. On Cupertino, closing the popup picks the day
+/// its wheel last reported ([CupertinoDatePickerData.changeReportingBehavior]). It completes as soon as
+/// it closes, while the picker is still on its way out.
+///
+/// Without an [initialDate], Material opens with no day picked, and Cupertino on the one nearest today.
 ///
 /// Per-platform tuning lives in [materialDatePickerData] / [cupertinoDatePickerData], the latter shared
 /// with [showPlatformTimePicker] since Cupertino draws both with one widget.
 ///
-/// Returns the picked date, or null if none was picked. It completes as soon as it closes, while the
-/// picker is still on its way out.
+/// Known Flutter gaps:
+///
+/// - On Cupertino, the wheel stops on days [selectableDayPredicate] blocks. Closing on one returns null
+///   ([flutter/flutter#199451](https://github.com/flutter/flutter/issues/199451)).
+/// - On Cupertino, nobody can type into the wheel
+///   ([flutter/flutter#146868](https://github.com/flutter/flutter/issues/146868)).
 ///
 /// Guidelines: [M3 date pickers](https://m3.material.io/components/date-pickers/guidelines),
 /// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).
@@ -82,23 +90,38 @@ Future<Date?> showPlatformDatePicker({
       dayBuilder: materialDatePickerData.dayBuilder,
       weekdayBuilder: materialDatePickerData.weekdayBuilder,
     ).then(_toDate),
-    .cupertino => showCupertinoPickerPopup(
-      context: context,
-      mode: CupertinoDatePickerMode.date,
-      initialDateTime: initialDateTime,
-      firstDateTime: firstDateTime,
-      lastDateTime: lastDateTime,
-      anchorPoint: anchorPoint,
-      barrierColor: barrierColor,
-      barrierDismissible: barrierDismissible,
-      routeSettings: routeSettings,
-      useRootNavigator: useRootNavigator,
-      builder: builder,
-      cupertinoDatePickerData: cupertinoDatePickerData,
-    ).then(_toDate),
+    .cupertino =>
+      showCupertinoPickerPopup(
+        context: context,
+        mode: CupertinoDatePickerMode.date,
+        initialDateTime: (initialDate ?? _nearestToToday(firstDate, lastDate)).toDateTime(),
+        firstDateTime: firstDateTime,
+        lastDateTime: lastDateTime,
+        anchorPoint: anchorPoint,
+        barrierColor: barrierColor,
+        barrierDismissible: barrierDismissible,
+        routeSettings: routeSettings,
+        useRootNavigator: useRootNavigator,
+        transitionBuilder: builder,
+        cupertinoDatePickerData: cupertinoDatePickerData,
+      ).then((dateTime) {
+        // Its wheel can stop on one (https://github.com/flutter/flutter/issues/199451).
+        final isBlocked = selectableDayPredicate != null && !selectableDayPredicate(dateTime);
+
+        return isBlocked ? null : _toDate(dateTime);
+      }),
   };
 }
 
-// The picker clamps to [firstDate, lastDate], so the null arm is unreachable. Null beats throwing.
+// Where SwiftUI's wheel opens too. cupertino_ui opens on this moment, and asserts if the range leaves
+// it out.
+Date _nearestToToday(Date firstDate, Date lastDate) {
+  final today = Date.now();
+  if (today < firstDate) return firstDate;
+
+  return today > lastDate ? lastDate : today;
+}
+
+// Both pickers stay within [firstDate, lastDate], so a day always parses.
 Date? _toDate(DateTime? dateTime) =>
     dateTime == null ? null : Date.fromDateTime(dateTime).getOrNull();
