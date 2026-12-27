@@ -15,7 +15,7 @@ final class const TabDestination({
   /// Forwards to [NavigationDestination.icon] on Material and [BottomNavigationBarItem.icon] on Cupertino.
   required final Widget inactiveIcon,
 
-  /// What the tab shows when it's the selected one.
+  /// What the tab shows. Leave it out next to a [PlatformTabScaffold.tabBody] or [PlatformTabScaffold.tabBodyBuilder].
   final Widget? view,
 
   /// Left out, [inactiveIcon] is used for both states.
@@ -31,13 +31,12 @@ final class const TabDestination({
   /// Keys the [NavigationDestination] on Material. Cupertino's [BottomNavigationBarItem] takes none.
   final Key? key,
 }) {
-  //TODO(lahaluhem): account for material's `enabled` property
   /// Creates a [TabDestination].
   this;
 }
 
-/// Material-side settings for a tab scaffold, a trimmed-down [MaterialScaffoldData]. The tab inputs
-/// themselves (selected index, destinations, callbacks, body builder) stay flat on [PlatformTabScaffold].
+/// Material-side settings for a tab scaffold, a trimmed-down [MaterialScaffoldData]. The tabs themselves
+/// stay on [PlatformTabScaffold].
 ///
 /// `appBar` survives the trim, which makes this lopsided on purpose. Material is happy to put one persistent
 /// bar above every tab, Cupertino is not: Apple's HIG gives each tab its own navigation stack and nav

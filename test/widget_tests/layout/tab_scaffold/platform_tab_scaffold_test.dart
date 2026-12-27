@@ -1,8 +1,12 @@
+// Named after what it tests, not after its helper class.
+// ignore_for_file: prefer-match-file-name
+
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show NavigationDestination;
+import 'package:material_ui/material_ui.dart'
+    show CircularProgressIndicator, FloatingActionButton, NavigationDestination;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
@@ -11,81 +15,353 @@ const _tab = TabDestination(inactiveIcon: SizedBox(), view: SizedBox());
 const _viewlessTab = TabDestination(inactiveIcon: SizedBox());
 
 void main() {
-  final tabCount = BddFeature('PlatformTabScaffold tab-count guard');
+  final setup = BddFeature('PlatformTabScaffold setup');
 
   // Material's NavigationBar refuses it by itself.
-  Bdd(tabCount).scenario('refuses fewer than 2 destinations').runWidgets((tester) async {
+  Bdd(setup).scenario('refuses a single tab').runWidgets((tester) async {
     await pumpPlatformWidget(tester, const PlatformTabScaffold(tabDestinations: [_tab]));
 
     check(tester.takeException()).isA<AssertionError>();
   }, variant: iosOnly);
 
-  Bdd(tabCount).scenario('builds with 2 destinations').runWidgets((tester) async {
-    await pumpPlatformWidget(tester, PlatformTabScaffold(tabDestinations: List.filled(2, _tab)));
-
-    check(tester.takeException()).isNull;
-  });
-
-  final modeGuard = BddFeature('PlatformTabScaffold mode guard');
-
-  // Managed means every destination carries its own view. Controlled means a tabBodyBuilder
-  // builds them instead. Doing both, or neither, leaves it ambiguous which one owns the body.
-  Bdd(modeGuard)
-      .scenario('refuses a tabBodyBuilder next to per-destination views')
-      .runWidgets((tester) async {
-        await pumpPlatformWidget(
-          tester,
-          PlatformTabScaffold(
+  Bdd(setup)
+      .scenario('refuses what leaves open who shows or switches the tabs')
+      .runOutlineWidgets(
+        examples: {
+          'views and a tabBodyBuilder': PlatformTabScaffold(
             tabDestinations: List.filled(2, _tab),
+            onTabDestinationTap: noopValue,
             tabBodyBuilder: (_, _) => const SizedBox(),
           ),
-        );
-
-        check(tester.takeException()).isA<AssertionError>();
-      });
-
-  Bdd(modeGuard)
-      .scenario('refuses destinations with neither a view nor a builder')
-      .runWidgets((tester) async {
-        await pumpPlatformWidget(
-          tester,
-          PlatformTabScaffold(tabDestinations: List.filled(2, _viewlessTab)),
-        );
-
-        check(tester.takeException()).isA<AssertionError>();
-      });
-
-  Bdd(modeGuard)
-      .scenario('accepts a tabBodyBuilder with viewless destinations')
-      .runWidgets((tester) async {
-        await pumpPlatformWidget(
-          tester,
-          PlatformTabScaffold(
+          'views and a tabBody': PlatformTabScaffold(
+            tabDestinations: List.filled(2, _tab),
+            onTabDestinationTap: noopValue,
+            tabBody: const SizedBox(),
+          ),
+          'no body at all': PlatformTabScaffold(tabDestinations: List.filled(2, _viewlessTab)),
+          'a tabBodyBuilder without an onTabDestinationTap': PlatformTabScaffold(
             tabDestinations: List.filled(2, _viewlessTab),
             tabBodyBuilder: (_, _) => const SizedBox(),
           ),
-        );
+          'a selectedIndex past the last tab': PlatformTabScaffold(
+            selectedIndex: 2,
+            tabDestinations: List.filled(2, _tab),
+          ),
+        },
+        outline: (tester, platformTabScaffold) async {
+          await pumpPlatformWidget(tester, platformTabScaffold);
 
-        check(tester.takeException()).isNull;
-      });
-
-  final destinationKey = BddFeature('PlatformTabScaffold destination key');
+          check(tester.takeException()).isA<AssertionError>();
+        },
+        variant: androidOnly,
+      );
 
   // Cupertino's BottomNavigationBarItem takes no key, so only Material has a widget to put it on.
-  Bdd(destinationKey)
-      .scenario("a tab's key reaches its Material destination")
-      .runWidgets((tester) async {
-        const key = Key('second tab');
-        await pumpPlatformWidget(
-          tester,
-          const PlatformTabScaffold(
-            tabDestinations: [
-              _tab,
-              TabDestination(inactiveIcon: SizedBox(), view: SizedBox(), key: key),
-            ],
-          ),
-        );
+  Bdd(setup).scenario("a tab's key reaches its Material destination").runWidgets((tester) async {
+    const key = Key('second tab');
+    await pumpPlatformWidget(
+      tester,
+      const PlatformTabScaffold(
+        tabDestinations: [
+          _tab,
+          TabDestination(inactiveIcon: SizedBox(), view: SizedBox(), key: key),
+        ],
+      ),
+    );
 
-        check(tester.widget(find.byKey(key))).isA<NavigationDestination>();
-      }, variant: androidOnly);
+    check(tester.widget(find.byKey(key))).isA<NavigationDestination>();
+  }, variant: androidOnly);
+
+  final ownTabs = BddFeature('PlatformTabScaffold switches tabs by itself');
+
+  Bdd(ownTabs).scenario('a tap opens its tab and tells the app').runWidgets((tester) async {
+    final tappedIndexes = <int>[];
+    await pumpPlatformWidget(
+      tester,
+      PlatformTabScaffold(tabDestinations: _tabs(2), onTabDestinationTap: tappedIndexes.add),
+    );
+    await _tapTab(tester, 1);
+
+    check(find.text('Body 1').evaluate()).isNotEmpty;
+    check(_isPicked(tester, 1)).isTrue;
+    check(tappedIndexes).deepEquals([1]);
+  });
+
+  Bdd(ownTabs).scenario('the last tab opens once the open one is gone').runWidgets((tester) async {
+    await pumpPlatformWidget(tester, PlatformTabScaffold(tabDestinations: _tabs(3)));
+    await _tapTab(tester, 2);
+    await pumpPlatformWidget(tester, PlatformTabScaffold(tabDestinations: _tabs(2)));
+
+    check(find.text('Body 1').evaluate()).isNotEmpty;
+  }, variant: androidOnly);
+
+  Bdd(ownTabs).scenario('restorationId brings the open tab back').runWidgets((tester) async {
+    await _pumpRestorable(
+      tester,
+      PlatformTabScaffold(restorationId: 'tabs', tabDestinations: _tabs(2)),
+    );
+    await _tapTab(tester, 1);
+    await tester.restartAndRestore();
+
+    check(find.text('Body 1').evaluate()).isNotEmpty;
+  }, variant: androidOnly);
+
+  Bdd(ownTabs).scenario('an open tab shows its changed view').runWidgets((tester) async {
+    for (final label in ['Before', 'After']) {
+      await pumpPlatformWidget(
+        tester,
+        PlatformTabScaffold(tabDestinations: _tabs(2, viewBuilder: (_) => Text(label))),
+      );
+    }
+
+    check(find.text('After').evaluate()).isNotEmpty;
+  }, variant: iosOnly);
+
+  // Only Cupertino gives each tab a navigator.
+  final tabPages = BddFeature("PlatformTabScaffold's pages in a tab");
+
+  Bdd(tabPages).scenario('stay while another tab is open').runWidgets((tester) async {
+    await _pumpPushedPage(tester, const Text('Pushed'));
+    await _tapTab(tester, 1);
+    await _tapTab(tester, 0);
+    await pumpTransition(tester);
+
+    check(find.text('Pushed').evaluate()).isNotEmpty;
+  }, variant: iosOnly);
+
+  Bdd(tabPages).scenario('close on a 2nd tap on the open tab').runWidgets((tester) async {
+    await _pumpPushedPage(tester, const Text('Pushed'));
+    await _tapTab(tester, 0);
+    await pumpTransition(tester);
+
+    check(find.text('Body 0').evaluate()).isNotEmpty;
+  }, variant: iosOnly);
+
+  Bdd(tabPages).scenario('stay on a 2nd tap when they refuse to close').runWidgets((tester) async {
+    await _pumpPushedPage(tester, const PopScope(canPop: false, child: Text('Unsaved')));
+    await _tapTab(tester, 0);
+    await pumpTransition(tester);
+
+    check(find.text('Unsaved').evaluate()).isNotEmpty;
+  }, variant: iosOnly);
+
+  final appTabs = BddFeature('PlatformTabScaffold follows the app');
+
+  Bdd(appTabs)
+      .scenario('a tap the app says no to changes nothing')
+      .runOutlineWidgets(
+        examples: {
+          'a tabBodyBuilder': const _AppSwitchedTabs(selectedIndex: 0),
+          'a tabBody': const _AppSwitchedTabs(selectedIndex: 0, tabBody: Text('Body 0')),
+        },
+        outline: (tester, appSwitchedTabs) async {
+          await pumpPlatformWidget(tester, appSwitchedTabs);
+          await _tapTab(tester, 1);
+
+          check(find.text('Body 0').evaluate()).isNotEmpty;
+          check(_isPicked(tester, 0)).isTrue;
+        },
+      );
+
+  Bdd(appTabs)
+      .scenario('a changed selectedIndex opens its tab')
+      .runOutlineWidgets(
+        examples: {
+          'the scaffold switches tabs': (int selectedIndex) =>
+              PlatformTabScaffold(selectedIndex: selectedIndex, tabDestinations: _tabs(2)),
+          'the app switches tabs': (int selectedIndex) =>
+              _AppSwitchedTabs(selectedIndex: selectedIndex),
+        },
+        outline: (tester, build) async {
+          await pumpPlatformWidget(tester, build(0));
+          await pumpPlatformWidget(tester, build(1));
+
+          check(find.text('Body 1').evaluate()).isNotEmpty;
+        },
+      );
+
+  Bdd(appTabs).scenario('a tabBody keeps its state from tab to tab').runWidgets((tester) async {
+    var startCount = 0;
+    final tabBody = _StartReporter(onStart: () => startCount++);
+    await pumpPlatformWidget(tester, _AppSwitchedTabs(selectedIndex: 0, tabBody: tabBody));
+    await pumpPlatformWidget(tester, _AppSwitchedTabs(selectedIndex: 1, tabBody: tabBody));
+
+    check(find.byWidget(tabBody).evaluate()).isNotEmpty;
+    check(startCount).equals(1);
+  });
+
+  Bdd(appTabs).scenario("the app's tab wins over a saved one").runWidgets((tester) async {
+    var selectedIndex = 0;
+    await _pumpRestorable(
+      tester,
+      StatefulBuilder(
+        builder: (_, setState) => _AppSwitchedTabs(
+          selectedIndex: selectedIndex,
+          onTabDestinationTap: (index) => setState(() => selectedIndex = index),
+        ),
+      ),
+    );
+    await _tapTab(tester, 1);
+    selectedIndex = 0;
+    await tester.restartAndRestore();
+
+    check(find.text('Body 0').evaluate()).isNotEmpty;
+  }, variant: androidOnly);
+
+  // Cupertino gets the same from CupertinoTabScaffold.
+  final hiddenTabs = BddFeature("PlatformTabScaffold's hidden tabs on Material");
+
+  Bdd(hiddenTabs).scenario('build on the 1st visit and stay').runWidgets((tester) async {
+    final startedIndexes = <int>[];
+    await pumpPlatformWidget(
+      tester,
+      PlatformTabScaffold(
+        tabDestinations: _tabs(
+          2,
+          viewBuilder: (index) => _StartReporter(onStart: () => startedIndexes.add(index)),
+        ),
+      ),
+    );
+    check(startedIndexes).deepEquals([0]);
+
+    await _tapTab(tester, 1);
+    await _tapTab(tester, 0);
+    check(startedIndexes).deepEquals([0, 1]);
+  }, variant: androidOnly);
+
+  Bdd(hiddenTabs).scenario('stop their animations').runWidgets((tester) async {
+    await pumpPlatformWidget(
+      tester,
+      PlatformTabScaffold(
+        tabDestinations: _tabs(
+          2,
+          viewBuilder: (index) => index == 0 ? const CircularProgressIndicator() : const SizedBox(),
+        ),
+      ),
+    );
+    check(tester.hasRunningAnimations).isTrue;
+
+    await _tapTab(tester, 1);
+    await pumpTransition(tester);
+    check(tester.hasRunningAnimations).isFalse;
+  }, variant: androidOnly);
+
+  // 2 heroes with 1 tag on screen assert as a page opens.
+  Bdd(hiddenTabs).scenario("keep their heroes out of a new page's way").runWidgets((tester) async {
+    await pumpPlatformWidget(
+      tester,
+      PlatformTabScaffold(
+        tabDestinations: _tabs(
+          2,
+          viewBuilder: (_) => const FloatingActionButton(onPressed: noop, child: SizedBox()),
+        ),
+      ),
+    );
+    await _tapTab(tester, 1);
+    await _pushPage(tester, from: find.byType(FloatingActionButton), page: const SizedBox());
+
+    check(tester.takeException()).isNull;
+  }, variant: androidOnly);
+
+  final untilUpstream = BddFeature('PlatformTabScaffold, until upstream');
+
+  Bdd(untilUpstream).scenario('a 2nd tap on the open tab leaves its list scrolled').runWidgets((
+    tester,
+  ) async {
+    await pumpPlatformWidget(
+      tester,
+      PlatformTabScaffold(
+        tabDestinations: _tabs(
+          2,
+          viewBuilder: (_) => ListView(children: const [SizedBox(height: 5000)]),
+        ),
+      ),
+    );
+    final position = tester.state<ScrollableState>(find.byType(Scrollable)).position..jumpTo(500);
+    await _tapTab(tester, 0);
+    await pumpTransition(tester);
+
+    check(
+      because:
+          'cupertino_ui may have fixed flutter/flutter#62327. Drop the known gap from the docs, '
+          'and this scenario.',
+      position.pixels,
+    ).equals(500);
+  }, variant: iosOnly);
+}
+
+List<TabDestination> _tabs(int tabCount, {Widget Function(int index)? viewBuilder}) => [
+  for (var i = 0; i < tabCount; i++)
+    TabDestination(
+      inactiveIcon: const SizedBox(),
+      label: 'Tab $i',
+      view: viewBuilder == null ? Text('Body $i') : viewBuilder(i),
+    ),
+];
+
+Future<void> _tapTab(WidgetTester tester, int index) async {
+  await tester.tap(find.text('Tab $index'));
+  await tester.pump();
+}
+
+bool _isPicked(WidgetTester tester, int index) =>
+    tester.getSemantics(find.text('Tab $index')).flagsCollection.isSelected == .isTrue;
+
+/// Opens [page] in the 1st of 2 tabs.
+Future<void> _pumpPushedPage(WidgetTester tester, Widget page) async {
+  await pumpPlatformWidget(tester, PlatformTabScaffold(tabDestinations: _tabs(2)));
+  await _pushPage(tester, from: find.text('Body 0'), page: page);
+}
+
+Future<void> _pushPage(WidgetTester tester, {required Finder from, required Widget page}) {
+  Navigator.of(tester.element(from))
+      .push(PageRouteBuilder<void>(pageBuilder: (_, _, _) => page))
+      .ignore();
+
+  return pumpTransition(tester);
+}
+
+/// Pumps [home] in an app that saves its state, for [WidgetTester.restartAndRestore].
+Future<void> _pumpRestorable(WidgetTester tester, Widget home) => tester.pumpWidget(
+  RootRestorationScope(
+    restorationId: 'root',
+    child: PlatformApp(restorationScopeId: 'app', home: home),
+  ),
+);
+
+/// 2 tabs the app switches, through its [tabBody] or else a `tabBodyBuilder`.
+class const _AppSwitchedTabs({
+  required final int selectedIndex,
+  final ValueChanged<int> onTabDestinationTap = noopValue,
+  final Widget? tabBody,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => PlatformTabScaffold(
+    restorationId: 'tabs',
+    selectedIndex: selectedIndex,
+    tabDestinations: const [
+      TabDestination(inactiveIcon: SizedBox(), label: 'Tab 0'),
+      TabDestination(inactiveIcon: SizedBox(), label: 'Tab 1'),
+    ],
+    onTabDestinationTap: onTabDestinationTap,
+    tabBody: tabBody,
+    tabBodyBuilder: tabBody == null ? (_, index) => Text('Body $index') : null,
+  );
+}
+
+class const _StartReporter({required final VoidCallback onStart}) extends StatefulWidget {
+  @override
+  State<_StartReporter> createState() => _StartReporterState();
+}
+
+class _StartReporterState() extends State<_StartReporter> {
+  @override
+  void initState() {
+    super.initState();
+
+    widget.onStart();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }

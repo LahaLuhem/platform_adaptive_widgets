@@ -4,21 +4,17 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '/app/root_tab.dart';
 
-/// The `main_go_router.dart` tab shell, where go_router owns selection and the scaffold just reflects
-/// it. Taps go back out through [StatefulNavigationShell.goBranch].
+/// The `main_go_router.dart` tab shell, where go_router switches the tabs and keeps them.
 class const RootTabsRouterView({
-  /// go_router's shell, the source of truth for the selected tab.
+  /// go_router's shell, which shows the open tab.
   required final StatefulNavigationShell navigationShell,
-
-  /// One per tab, in tab order.
-  required final List<Widget> children,
   super.key,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PlatformTabScaffold(
     selectedIndex: navigationShell.currentIndex,
     onTabDestinationTap: navigationShell.goBranch,
-    tabBodyBuilder: (_, index) => children[index],
+    tabBody: navigationShell,
     tabDestinations: [
       for (final tab in RootTab.values)
         TabDestination(
