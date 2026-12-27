@@ -108,6 +108,24 @@ void main() {
         variant: iosOnly,
       );
 
+  // Both lists share the section that draws it.
+  Bdd(feature)
+      .scenario("shows the section's card behind its rows on iOS")
+      .runWidgets((tester) async {
+        await _pumpInSection(tester, const _Single());
+        final pixels = await pixelsOf(tester, find.byType(PlatformApp));
+        final card = tester.getRect(_cards());
+        // Clear of the text and the checkmark.
+        Color colourBehind(Finder row) => colourAt(
+          pixels,
+          Offset(card.center.dx, tester.getRect(row).bottom - 2) * tester.view.devicePixelRatio,
+        );
+
+        final listColour = colourBehind(_rowOf(_Speed.express.name));
+        final fieldColour = colourBehind(find.byType(PlatformTextFormField));
+        check(listColour).equals(fieldColour);
+      }, variant: iosOnly);
+
   Bdd(feature)
       .scenario('makes the header a row drawn like its options on iOS')
       .runOutlineWidgets(

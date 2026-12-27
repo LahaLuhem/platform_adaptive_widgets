@@ -58,9 +58,6 @@ const _ownPicks = {
 /// Names a copy of an upstream default.
 final _defaultName = RegExp('_?kDefault');
 
-/// Each `DesignLanguage` look's upstream package.
-const _upstreamPackages = {'material': 'material_ui', 'cupertino': 'cupertino_ui'};
-
 void upstreamDefaultsGuard() {
   final listed = _ownPicks.keys.toSet();
   late final List<_Offender> offenders;
@@ -113,7 +110,7 @@ typedef _RecordParameter = ({String location, FormalParameter node, InterfaceTyp
 /// Every parameter that takes one of the package's records.
 List<_RecordParameter> _recordParameters(List<ResolvedUnitResult> units) => units
     .expand(
-      (unit) => _nodesUnder(unit.unit).whereType<FormalParameter>().map(
+      (unit) => nodesUnder(unit.unit).whereType<FormalParameter>().map(
         (node) => switch (node.declaredFragment?.element.type) {
           final InterfaceType type when isLookRecord(type) => (
             location: pathLine(
@@ -162,19 +159,15 @@ final class _Tracer(
   factory of(List<ResolvedUnitResult> units) {
     final calls = units
         .expand(
-          (unit) => _nodesUnder(unit.unit).whereType<ArgumentList>().map((node) {
-            final callee = node.arguments
-                .map((argument) => argument.correspondingParameter?.baseElement.enclosingElement)
-                .whereType<ExecutableElement>()
-                .firstOrNull
-                ?.baseElement;
+          (unit) => nodesUnder(unit.unit).whereType<ArgumentList>().map((node) {
+            final callee = calleeOf(node);
 
             return callee == null ? null : (unit: unit, node: node, callee: callee);
           }),
         )
         .nonNulls
         .toList(growable: false);
-    final nodes = units.expand((unit) => _nodesUnder(unit.unit)).toList(growable: false);
+    final nodes = units.expand((unit) => nodesUnder(unit.unit)).toList(growable: false);
 
     return _Tracer(
       calls,
@@ -241,12 +234,12 @@ final class _Tracer(
           if (parameter == null || parameter.isRequired) return const <_Offender>[];
           final upstream = parameter.computeConstantValue();
           final expression = argument.argumentExpression;
-          final target = '${_nameOf(call.callee)}.${parameter.name}';
+          final target = '${callNameOf(call.callee)}.${parameter.name}';
           final location = pathLine(call.unit.path, call.unit.lineInfo, argument.offset);
 
           return _trace(expression)
               // A `designLanguage` arm only runs where its look draws.
-              .where((value) => value is! _InLook || value.package == _packageOf(call.callee))
+              .where((value) => value is! _InLook || value.package == packageOf(call.callee))
               .where((value) => !value.matches(upstream))
               .map(
                 (value) => (
@@ -391,7 +384,7 @@ final class _Tracer(
   Iterable<_Value> _handOver(Expression body, DartObject handOver) => switch (body) {
     FunctionExpressionInvocation(:final function) => _trace(function),
     SwitchExpression(:final cases) => cases.expand((arm) {
-      final package = _upstreamPackages[lookOf(arm.guardedPattern)];
+      final package = upstreamPackages[lookOf(arm.guardedPattern)];
 
       return package == null
           ? [_Value.of(handOver)]
@@ -413,12 +406,6 @@ final class _Tracer(
 
     return !executable.isPrivate && path != null && name != null && isExported(path, name);
   }
-}
-
-/// [node] and every node under it.
-Iterable<AstNode> _nodesUnder(AstNode node) sync* {
-  yield node;
-  yield* node.childEntities.whereType<AstNode>().expand(_nodesUnder);
 }
 
 /// What a left-out field can send: `null` or a constant.
@@ -484,13 +471,4 @@ bool _sameInsets(DartObject ours, DartObject upstream) {
       side(ours, 'bottom') == side(upstream, 'bottom');
 }
 
-String? _packageOf(Element element) => element.library?.uri.pathSegments.firstOrNull;
-
-bool _isUpstream(Element element) => _upstreamPackages.containsValue(_packageOf(element));
-
-String _nameOf(ExecutableElement callee) => switch (callee) {
-  ConstructorElement(:final enclosingElement, :final name) when name != 'new' =>
-    '${enclosingElement.name}.$name',
-  ConstructorElement(:final enclosingElement) => '${enclosingElement.name}',
-  _ => callee.displayName,
-};
+bool _isUpstream(Element element) => upstreamPackages.containsValue(packageOf(element));

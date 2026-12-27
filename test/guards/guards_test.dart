@@ -10,6 +10,7 @@ import 'aot_pruning.dart';
 import 'data_widget_parity.dart';
 import 'internal_lock.dart';
 import 'look_picking.dart';
+import 'lost_settings.dart';
 import 'upstream_defaults.dart';
 
 void main() {
@@ -17,5 +18,6 @@ void main() {
   dataWidgetParityGuard();
   internalLockGuard();
   lookPickingGuard();
+  lostSettingsGuard();
   upstreamDefaultsGuard();
 }

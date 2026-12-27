@@ -56,29 +56,6 @@ Future<Set<_Fruit>> _newSetAfterTapping(
 void main() {
   final feature = BddFeature('PlatformMultiSelectList');
 
-  Bdd(feature).scenario('puts widgetKey on the list it builds').runWidgets((tester) async {
-    const widgetKey = Key('inner');
-    await pumpInPlatformScaffold(
-      tester,
-      PlatformMultiSelectList<_Fruit>(
-        options: _Fruit.values.toSet(),
-        selected: const {},
-        label: (fruit) => fruit.name,
-        onChanged: noopValue,
-        widgetKey: widgetKey,
-      ),
-    );
-
-    check(
-      find
-          .descendant(
-            of: find.byType(PlatformMultiSelectList<_Fruit>),
-            matching: find.byKey(widgetKey),
-          )
-          .evaluate(),
-    ).length.equals(1);
-  });
-
   Bdd(feature)
       .scenario('adds or drops the tapped option')
       .runOutlineWidgets<({_Fruit tapped, Set<_Fruit> after})>(

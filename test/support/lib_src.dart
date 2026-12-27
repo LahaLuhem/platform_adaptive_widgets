@@ -23,6 +23,15 @@ typedef LibSrcUnit = ({String path, String basename, CompilationUnit ast});
 /// The 2 halves a `PlatformWidgetBase` builds its looks in.
 const lookHalves = (material: 'buildMaterial', cupertino: 'buildCupertino');
 
+/// The method each look builds in, a [lookHalves] one or a `PlatformAppBarData` builder.
+final halfNamesByLook = {
+  'material': {lookHalves.material, 'materialBuilder'},
+  'cupertino': {lookHalves.cupertino, 'cupertinoBuilder'},
+};
+
+/// Each `DesignLanguage` look's upstream package.
+const upstreamPackages = {'material': 'material_ui', 'cupertino': 'cupertino_ui'};
+
 /// Every Dart file under [root], a folder from the package root.
 Iterable<File> dartFilesUnder(String root) =>
     Directory(root)
@@ -116,7 +125,31 @@ bool isLookRecord(DartType? type) => switch (type) {
 };
 
 /// Whether [element] is the package's own, not a dependency's.
-bool isOurs(Element? element) => element?.library?.uri.pathSegments.firstOrNull == _package;
+bool isOurs(Element? element) => packageOf(element) == _package;
+
+/// The package [element] comes from.
+String? packageOf(Element? element) => element?.library?.uri.pathSegments.firstOrNull;
+
+/// How a call to [callee] reads: `Foo`, `Foo.bar` or `showFoo`.
+String callNameOf(ExecutableElement callee) => switch (callee) {
+  ConstructorElement(:final enclosingElement, :final name) when name != 'new' =>
+    '${enclosingElement.name}.$name',
+  ConstructorElement(:final enclosingElement) => '${enclosingElement.name}',
+  _ => callee.displayName,
+};
+
+/// The constructor or function that [argumentList] goes to.
+ExecutableElement? calleeOf(ArgumentList argumentList) => argumentList.arguments
+    .map((argument) => argument.correspondingParameter?.baseElement.enclosingElement)
+    .whereType<ExecutableElement>()
+    .firstOrNull
+    ?.baseElement;
+
+/// [node] and every node under it.
+Iterable<AstNode> nodesUnder(AstNode node) sync* {
+  yield node;
+  yield* node.childEntities.whereType<AstNode>().expand(nodesUnder);
+}
 
 /// A visitor that notes each thing it finds wrong, as one line.
 abstract interface class OffenderVisitor() implements AstVisitor<void> {

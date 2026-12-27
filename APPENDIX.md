@@ -506,13 +506,26 @@ each widget with a `_PlatformXxxData` base:
    drops the override.
 3. **Null by default**: a record leaves every base field null. A default there wins the merge, and
    the flat field does nothing.
-4. **Every record field is read** somewhere in `lib/src/`, for every record. An unread one drops
-   what the caller set. Deprecated fields are skipped.
-5. **Finds a base**, so an analyzer change or a file move can't leave 1 and 2 passing on nothing.
-6. **Finds fields on every base**, since a new way of declaring them can hide them all, as primary
+4. **Finds a base**, so an analyzer change or a file move can't leave 1 and 2 passing on nothing.
+5. **Finds fields on every base**, since a new way of declaring them can hide them all, as primary
    constructors did.
 
 They catch mechanical drift. Which bucket a field belongs in stays a judgement call.
+
+<a id="lost-settings-guard"></a>
+
+### Enforcement: the lost-settings guard
+
+A widget passes each setting on by hand. Upstream's parameters are optional, so a forgotten one
+compiles and does nothing, as a tab's `key` did on Android in 3.0.0.
+[`test/guards/lost_settings.dart`](./test/guards/lost_settings.dart) fails the PR when:
+
+1. **Nothing reads a setting.**
+2. **One look doesn't read it.**
+3. **An upstream parameter doesn't get the setting of its name.**
+
+So a widget that only passes settings on needs no suite. Values the package works out do, and so
+does a setting upstream takes but ignores.
 
 ---
 

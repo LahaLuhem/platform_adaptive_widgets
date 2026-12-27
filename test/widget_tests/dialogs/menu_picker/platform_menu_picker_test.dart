@@ -161,24 +161,6 @@ int _iconsInMenuRow(String label) => find
 void main() {
   final feature = BddFeature('PlatformMenuPicker');
 
-  Bdd(feature).scenario('puts widgetKey on the picker it builds').runWidgets((tester) async {
-    const widgetKey = Key('inner');
-    await pumpInPlatformScaffold(
-      tester,
-      PlatformMenuPicker<int>(
-        items: _items(2),
-        menuPickerItemTransformer: (item) => MenuPickerItem(label: _label(item)),
-        widgetKey: widgetKey,
-      ),
-    );
-
-    check(
-      find
-          .descendant(of: find.byType(PlatformMenuPicker<int>), matching: find.byKey(widgetKey))
-          .evaluate(),
-    ).length.equals(1);
-  });
-
   // Below the 3 items iOS menus are meant for.
   Bdd(feature).scenario('picks from a list of one').runWidgets((tester) async {
     final picked = <int>[];

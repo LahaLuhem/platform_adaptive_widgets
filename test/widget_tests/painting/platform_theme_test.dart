@@ -27,6 +27,35 @@ void main() {
       }, variant: androidOnly);
 
   Bdd(feature)
+      .scenario('gives the colour the bar is drawn in')
+      .runOutlineWidgets<Color?>(
+        examples: {'left to the theme': null, 'set on part of the page': const Color(0xFFCC3366)},
+        outline: (tester, barColour) async {
+          late Color givenColour;
+          await pumpPlatformWidget(
+            tester,
+            AppBarTheme(
+              data: AppBarThemeData(backgroundColor: barColour),
+              child: Builder(
+                builder: (context) {
+                  givenColour = PlatformTheme.of(context).barBackgroundColor;
+
+                  return const PlatformScaffold(appBarData: PlatformAppBar(), body: SizedBox());
+                },
+              ),
+            ),
+          );
+
+          final paintedColour = colourAt(
+            await pixelsOf(tester, find.byType(AppBar)),
+            tester.getSize(find.byType(AppBar)).center(.zero),
+          );
+          check(paintedColour).equals(Color(givenColour.toARGB32()));
+        },
+        variant: androidOnly,
+      );
+
+  Bdd(feature)
       .scenario('gives the colour the text handles are drawn in')
       .runOutlineWidgets<Color?>(
         examples: {'left to the theme': null, 'set on part of the page': const Color(0xFFCC3366)},
