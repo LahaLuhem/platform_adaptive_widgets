@@ -13,9 +13,6 @@ final class const SectionHeader({
   final bool isInSection = false,
   super.key,
 }) extends StatelessWidget {
-  /// Creates a section's header.
-  this;
-
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,

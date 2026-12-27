@@ -589,7 +589,8 @@ upstream one. Where the 2 platforms' defaults disagree (`cursorRadius`), the fie
 Where upstream's default is a private function, like a text field's menu builder, the field defaults
 to a hand-over that calls the plain widget's own, `const TextField().contextMenuBuilder!(…)`, so
 `null` still turns the menu off. It switches on `designLanguage`, so the other look's builder
-[drops out](#aot-pruning-rules).
+[drops out](#aot-pruning-rules). Where `null` has no meaning of its own, the field stays nullable
+and the call fills it in, `heroTag ?? const CupertinoNavigationBar().heroTag`.
 
 A record defaults to its `const` empty one, never `null`, so a left-out record and a left-out field
 send the same thing.
@@ -601,7 +602,8 @@ own, with its reason on the guard's list.
 value sent to an optional material_ui or cupertino_ui parameter back to the field's default, and
 fails where it isn't upstream's, unless it's on the list of the package's own picks with its reason.
 CI resolves the newest upstream, so a copy goes red as soon as upstream moves. Values built in code,
-like a closure or a widget, aren't checked. It also fails a record parameter that can be null.
+like a closure or a widget that isn't `const`, aren't checked. It also fails a record parameter that
+can be null.
 
 ---
 
@@ -665,8 +667,8 @@ Whether the other arm drops out depends on the shape you write.
 
 ### Internal rules the package follows
 
-1. **`showPlatformXxx` functions switch on `designLanguage` first**, and each arm calls an internal
-   helper for one look, so the other helper is unreachable.
+1. **`showPlatformXxx` functions switch on `designLanguage` first**, and each arm calls only its own
+   look's code.
 2. **Widgets dispatch through [`PlatformWidgetBase`](#platform-widget-base-hierarchy).**
 3. **`static const` defaults naming Cupertino types don't leak.** AOT keeps them as metadata and
    drops them when unused ([measured](./doc/costs.md#cupertino-const-defaults)).

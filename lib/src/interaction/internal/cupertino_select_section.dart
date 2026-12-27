@@ -1,7 +1,8 @@
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListSection, CupertinoListTile;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoColors, CupertinoListSection, CupertinoListTile;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,9 +19,6 @@ final class const CupertinoSelectSection({
   required final List<Widget> rows,
   super.key,
 }) extends StatelessWidget {
-  /// Creates a select list's section.
-  this;
-
   @override
   Widget build(BuildContext context) {
     final header = this.header;
@@ -41,7 +39,7 @@ final class const CupertinoSelectSection({
               // No card of its own, only cupertino_ui's dividers.
               margin: .zero,
               decoration: const BoxDecoration(),
-              backgroundColor: const Color(0x00000000),
+              backgroundColor: CupertinoColors.transparent,
               // The section's card clips it.
               clipBehavior: .none,
               hasLeading: false,

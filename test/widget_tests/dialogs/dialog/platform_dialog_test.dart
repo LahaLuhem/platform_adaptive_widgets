@@ -87,4 +87,25 @@ void main() {
     check(find.byWidget(_body).evaluate()).isEmpty;
     check(await result).equals(_saved);
   });
+
+  // With the opposite of each platform's default.
+  Bdd(BddFeature('openPlatformRawDialog'))
+      .scenario('closes on a tap outside only when barrierDismissible allows it')
+      .runWidgets((tester) async {
+        final barrierDismissible = designLanguage == .cupertino;
+        unawaited(
+          openPlatformRawDialog<void>(
+            context: await pumpForContext(tester),
+            builder: (_) => const Center(child: Text(_save)),
+            barrierDismissible: barrierDismissible,
+          ),
+        );
+        await pumpTransition(tester);
+        check(find.text(_save).evaluate()).isNotEmpty;
+
+        await tester.tapAt(const Offset(4, 4));
+        await pumpTransition(tester);
+
+        check(find.text(_save).evaluate().isEmpty).equals(barrierDismissible);
+      });
 }

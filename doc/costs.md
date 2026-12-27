@@ -233,3 +233,17 @@ app that has neither. **The arm goes, but a closure in it stays,** with all it r
 
 The 2nd is one careless edit from the 1st, so the package uses the 3rd. *Bar, pinned buttons and 3
 plain ones, per-function sizes, 2026-12-25.*
+
+<a id="button-parts"></a>
+
+### Picking a button's icon or constructor before the call
+
+What an app without icon buttons pays over `icon: _label == null ? null : child` at each button:
+
+| Shape                                                           | Android | iOS     |
+|-----------------------------------------------------------------|---------|---------|
+| The icon and the label picked once, before the `switch`         | +3.9 KB | 0 B     |
+| The constructor picked as a value, `.high => FilledButton.icon` | +32 KB  | +7.6 KB |
+
+At the call, the compiler sees the icon is always null and drops its code. A constructor used as a
+value stays whole. *Size harness, 2026-12-27.*

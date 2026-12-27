@@ -1,4 +1,4 @@
-// Multiple data classes in one file. Private base + per-platform records.
+// 2 records and their base.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
@@ -37,9 +37,7 @@ const kDefaultCupertinoNotchedListTileLeadingSize = 30.0;
 /// Mirrors Flutter's private `_kNotchedLeadingToTitle`. Recheck on SDK bumps.
 const kDefaultCupertinoNotchedListTileLeadingToTitle = 12.0;
 
-/// Shared-visual fields for [PlatformListTile], forwarded into both records via `super.x`. Private,
-/// never exported. The names diverge across platforms, so see `APPENDIX.md#field-classification` and
-/// `APPENDIX.md#cross-platform-field-mappings`.
+/// What both records take, by `APPENDIX.md#field-classification` and `#cross-platform-field-mappings`.
 abstract class const _PlatformListTileData({
   /// [ListTile.minLeadingWidth] on Material, [CupertinoListTile.leadingSize] on Cupertino, where it
   /// can't be null and the default depends on the variant.
@@ -52,9 +50,7 @@ abstract class const _PlatformListTileData({
   final EdgeInsetsGeometry? padding,
 });
 
-/// Material-side settings for [PlatformListTile], passed as `materialListTileData`. The inherited shared-visual
-/// fields override the widget's flat ones on this branch, and everything declared here has no Cupertino
-/// counterpart at all.
+/// [PlatformListTile]'s settings for Material only. They win over the widget's own.
 final class const MaterialListTileData({
   super.leadingWidth,
   super.color,
@@ -144,12 +140,7 @@ final class const MaterialListTileData({
   this;
 }
 
-/// Cupertino-side settings for [PlatformListTile], passed as `cupertinoListTileData`. The inherited
-/// shared-visual fields override the widget's flat ones on this branch, and everything declared here
-/// has no Material counterpart at all.
-///
-/// [isNotched] lives here rather than as a `.notched()` constructor on the widget, since Material renders
-/// the same either way and a named constructor would imply the choice means something on both platforms.
+/// [PlatformListTile]'s settings for Cupertino only. They win over the widget's own.
 final class const CupertinoListTileData({
   super.leadingWidth,
   super.color,

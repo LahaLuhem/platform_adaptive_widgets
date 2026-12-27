@@ -196,16 +196,13 @@ class const _UnsavedChangesScope(
           );
   }
 
-  static Future<void> _close(BuildContext context, PlatformUnsavedChanges unsavedChanges) async {
-    if (unsavedChanges.hasChanges() &&
-        !await showPlatformDestructiveConfirm(
-          context: context,
-          message: unsavedChanges.message,
-          confirmLabel: unsavedChanges.discardLabel,
-        )) {
-      return;
-    }
-
-    if (context.mounted) Navigator.pop(context);
-  }
+  static Future<void> _close(BuildContext context, PlatformUnsavedChanges unsavedChanges) =>
+      runAfterConfirm(
+        context: context,
+        confirmMessage: unsavedChanges.hasChanges() ? unsavedChanges.message : null,
+        confirmLabel: unsavedChanges.discardLabel,
+        onConfirmed: () {
+          if (context.mounted) Navigator.pop(context);
+        },
+      );
 }

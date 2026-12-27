@@ -32,8 +32,6 @@ import '/src/utils/internal/noop.dart';
 /// [PlatformButton.new] takes any `child`, [PlatformButton.icon] an icon and a label, and
 /// [PlatformButton.iconOnly] only an icon.
 ///
-/// Per-platform tuning lives in [materialButtonData] / [cupertinoButtonData]. See `APPENDIX.md#field-classification`.
-///
 /// {@template platform_adaptive_widgets.disabled_focus_gaps}
 /// Known Flutter gaps: with a remote ([NavigationMode.directional]), a disabled one on Material doesn't show the
 /// focus ([flutter/flutter#199416](https://github.com/flutter/flutter/issues/199416)), and still draws a ripple
@@ -75,10 +73,10 @@ class PlatformButton extends PlatformWidgetKeyedBase {
   /// nothing to run.
   final bool isBusy;
 
-  /// Focus node for the button.
+  /// {@macro flutter.widgets.Focus.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether the button grabs focus when mounted.
+  /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
 
   /// Fires on focus gained and lost. An icon-only button has none, since Material's takes none.
@@ -209,7 +207,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
           statesController: materialButtonData.statesController,
           style: style,
           builder: (statesController, style) => switch ((emphasis, _shape)) {
-            (.high, .child) => FilledButton(
+            (.high, .child || .iconAndLabel) => FilledButton.icon(
               key: widgetKey,
               onPressed: pressCallback,
               onLongPress: longPressCallback,
@@ -220,21 +218,9 @@ class PlatformButton extends PlatformWidgetKeyedBase {
               autofocus: autofocus,
               clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
               statesController: statesController,
-              child: child,
-            ),
-            (.high, .iconAndLabel) => FilledButton.icon(
-              key: widgetKey,
-              onPressed: pressCallback,
-              onLongPress: longPressCallback,
-              onHover: onHover,
-              onFocusChange: onFocusChange,
-              style: style,
-              focusNode: focusNode,
-              autofocus: autofocus,
-              clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
-              statesController: statesController,
-              icon: child,
-              label: _label!,
+              // Without an icon, it's the plain button.
+              icon: _label == null ? null : child,
+              label: _label ?? child,
             ),
             (.high, .iconOnly) => IconButton.filled(
               key: widgetKey,
@@ -247,7 +233,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
               tooltip: _iconOnlyLabel,
               icon: child,
             ),
-            (.medium, .child) => FilledButton.tonal(
+            (.medium, .child || .iconAndLabel) => FilledButton.tonalIcon(
               key: widgetKey,
               onPressed: pressCallback,
               onLongPress: longPressCallback,
@@ -258,21 +244,8 @@ class PlatformButton extends PlatformWidgetKeyedBase {
               autofocus: autofocus,
               clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
               statesController: statesController,
-              child: child,
-            ),
-            (.medium, .iconAndLabel) => FilledButton.tonalIcon(
-              key: widgetKey,
-              onPressed: pressCallback,
-              onLongPress: longPressCallback,
-              onHover: onHover,
-              onFocusChange: onFocusChange,
-              style: style,
-              focusNode: focusNode,
-              autofocus: autofocus,
-              clipBehavior: materialButtonData.clipBehavior ?? kDefaultMaterialButtonClipBehavior,
-              statesController: statesController,
-              icon: child,
-              label: _label!,
+              icon: _label == null ? null : child,
+              label: _label ?? child,
             ),
             (.medium, .iconOnly) => IconButton.filledTonal(
               key: widgetKey,
@@ -285,7 +258,7 @@ class PlatformButton extends PlatformWidgetKeyedBase {
               tooltip: _iconOnlyLabel,
               icon: child,
             ),
-            (.mediumNeutral, .child) => OutlinedButton(
+            (.mediumNeutral, .child || .iconAndLabel) => OutlinedButton.icon(
               key: widgetKey,
               onPressed: pressCallback,
               onLongPress: longPressCallback,
@@ -296,21 +269,8 @@ class PlatformButton extends PlatformWidgetKeyedBase {
               autofocus: autofocus,
               clipBehavior: materialButtonData.clipBehavior,
               statesController: statesController,
-              child: child,
-            ),
-            (.mediumNeutral, .iconAndLabel) => OutlinedButton.icon(
-              key: widgetKey,
-              onPressed: pressCallback,
-              onLongPress: longPressCallback,
-              onHover: onHover,
-              onFocusChange: onFocusChange,
-              style: style,
-              focusNode: focusNode,
-              autofocus: autofocus,
-              clipBehavior: materialButtonData.clipBehavior,
-              statesController: statesController,
-              icon: child,
-              label: _label!,
+              icon: _label == null ? null : child,
+              label: _label ?? child,
             ),
             (.mediumNeutral, .iconOnly) => IconButton.outlined(
               key: widgetKey,

@@ -319,6 +319,28 @@ void main() {
         check(_drawn(tester)).equals(harmless);
       }, variant: androidOnly);
 
+  // Each emphasis is its own Material button. iOS builds the parts once, for all.
+  Bdd(feature)
+      .scenario('shows the parts it was given once each on Android')
+      .runOutlineWidgets<PlatformButtonEmphasis>(
+        examples: _emphases,
+        outline: (tester, emphasis) async {
+          for (final shape in _Shape.values) {
+            await _pump(tester, _Button(emphasis, shape: shape));
+
+            check(because: shape.name, (
+              icons: find.byIcon(_icon).evaluate().length,
+              labels: find.text(_label).evaluate().length,
+            )).equals(switch (shape) {
+              .child => (icons: 0, labels: 1),
+              .iconAndLabel => (icons: 1, labels: 1),
+              .iconOnly => (icons: 1, labels: 0),
+            });
+          }
+        },
+        variant: androidOnly,
+      );
+
   Bdd(feature)
       .scenario('names an icon-only button for screen readers on both platforms')
       .runOutlineWidgets<PlatformButtonEmphasis>(

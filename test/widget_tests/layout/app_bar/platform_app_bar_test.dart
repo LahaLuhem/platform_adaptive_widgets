@@ -550,4 +550,31 @@ void main() {
 
         check(because: 'a 2nd tap runs nothing', work.starts).equals(1);
       });
+
+  final untilUpstream = BddFeature('PlatformAppBar, until upstream');
+
+  Bdd(untilUpstream)
+      .scenario('cupertino_ui refuses a heroTag on a bar that animates between routes')
+      .runOutlineWidgets(
+        examples: {'a small bar': false, 'a large one': true},
+        outline: (tester, isLarge) async {
+          await _pump(
+            tester,
+            PlatformAppBar(
+              cupertinoNavigationBarData: CupertinoNavigationBarData(
+                large: isLarge,
+                heroTag: 'own',
+              ),
+            ),
+          );
+
+          check(
+            because:
+                'Upstream takes it now (https://github.com/flutter/flutter/issues/199456). Drop the '
+                'known gap from its doc, and check 2 tagged bars on 1 page instead.',
+            tester.takeException(),
+          ).isA<AssertionError>();
+        },
+        variant: iosOnly,
+      );
 }

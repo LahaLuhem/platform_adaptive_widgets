@@ -1,3 +1,6 @@
+/// Widgets that draw Cupertino on iOS and macOS and Material everywhere else.
+library;
+
 // Re-exported so callers need no direct minted_chronology dep, as with the old built-in `Date`.
 export 'package:minted_chronology/minted_chronology.dart' show Date, Month, Weekday;
 

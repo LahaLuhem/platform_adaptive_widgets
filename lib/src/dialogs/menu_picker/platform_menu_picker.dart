@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show DropdownMenu, DropdownMenuEntry;
 
+import '/src/dialogs/internal/cupertino_wheel_panel.dart';
 import '/src/dialogs/menu_picker/platform_menu_picker_data.dart';
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_checkmark_row.dart';
@@ -35,8 +36,9 @@ const kCupertinoMenuPickerSmallItemCountThreshold = 5;
 /// ([HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices)).
 const kCupertinoMenuPickerLargeItemCountThreshold = 250;
 
-/// iOS's own wheel height.
-const _kCupertinoPickerModalHeight = 216.0;
+const _kCupertinoFieldPadding = EdgeInsetsDirectional.only(start: 8, end: 12);
+const _kCupertinoIconGap = 8.0;
+const _kCupertinoChevronSize = 12.0;
 
 /// iOS's own row height on a wheel.
 const _kCupertinoPickerModalItemExtent = 32.0;
@@ -486,33 +488,25 @@ final class _CupertinoWheelPopupState() extends State<_CupertinoWheelPopup> {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: _kCupertinoPickerModalHeight,
-    padding: const .only(top: 6),
-    // Keeps the wheel above the keyboard, if one's up.
-    margin: .only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    color: CupertinoColors.systemBackground.resolveFrom(context),
-    child: SafeArea(
-      top: false,
-      child: NotificationListener<ScrollEndNotification>(
-        onNotification: (notification) {
-          _onStopped(notification);
+  Widget build(BuildContext context) => CupertinoWheelPanel(
+    child: NotificationListener<ScrollEndNotification>(
+      onNotification: (notification) {
+        _onStopped(notification);
 
-          return false;
-        },
-        child: CupertinoPicker(
-          itemExtent: _kCupertinoPickerModalItemExtent,
-          scrollController: _wheelScrollController,
-          onSelectedItemChanged: null,
-          children: [
-            for (final item in widget.snapshot.menuPickerItems)
-              Row(
-                mainAxisSize: .min,
-                spacing: 8,
-                children: [?item._drawnIcon, Text(item.label ?? '')],
-              ),
-          ],
-        ),
+        return false;
+      },
+      child: CupertinoPicker(
+        itemExtent: _kCupertinoPickerModalItemExtent,
+        scrollController: _wheelScrollController,
+        onSelectedItemChanged: null,
+        children: [
+          for (final item in widget.snapshot.menuPickerItems)
+            Row(
+              mainAxisSize: .min,
+              spacing: _kCupertinoIconGap,
+              children: [?item._drawnIcon, Text(item.label ?? '')],
+            ),
+        ],
       ),
     ),
   );
@@ -552,16 +546,16 @@ final class const _CupertinoPickerField({
       child: CupertinoListTile(
         onTap: !isEnabled ? null : onTap,
         title: Text(labelText ?? ''),
-        padding: const EdgeInsetsDirectional.only(start: 8, end: 12),
-        leadingToTitle: 8,
+        padding: _kCupertinoFieldPadding,
+        leadingToTitle: _kCupertinoIconGap,
         additionalInfo: selectedLabel == null ? null : Text(selectedLabel),
         trailing: IconTheme(
           data: IconThemeData(color: isEnabled ? null : CupertinoColors.inactiveGray),
           child: const Column(
             mainAxisSize: .min,
             children: [
-              Icon(CupertinoIcons.chevron_up, size: 12),
-              Icon(CupertinoIcons.chevron_down, size: 12),
+              Icon(CupertinoIcons.chevron_up, size: _kCupertinoChevronSize),
+              Icon(CupertinoIcons.chevron_down, size: _kCupertinoChevronSize),
             ],
           ),
         ),

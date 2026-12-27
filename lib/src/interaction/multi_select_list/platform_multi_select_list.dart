@@ -10,9 +10,7 @@ import 'package:material_ui/material_ui.dart' show CheckboxListTile;
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/internal/cupertino_checkmark_row.dart';
 import '/src/interaction/internal/cupertino_select_section.dart';
-import '/src/interaction/internal/form_section_scope.dart';
-import '/src/interaction/internal/material_section.dart';
-import '/src/interaction/internal/section_header.dart';
+import '/src/interaction/internal/material_select_section.dart';
 
 const _kNoOptionsMessage = 'Pass at least 1 option, or leave the list out.';
 
@@ -63,18 +61,12 @@ class const PlatformMultiSelectList<T extends Object>({
     assert(options.isNotEmpty, _kNoOptionsMessage);
     assert(options.containsAll(selected), _kSelectedOutsideMessage);
 
-    final header = this.header;
-    final isInSection = FormSectionScope.contains(context);
-
     // The list's node, named by the header, as the single list's radio group is.
     return Semantics(
       container: true,
-      child: MaterialSection(
+      child: MaterialSelectSection(
         key: widgetKey,
-        textInset: !isInSection ? kSelectListTextInset : kFormSectionInset,
-        header: header == null
-            ? null
-            : SectionHeader(isInSection: isInSection, child: Text(header)),
+        header: header,
         rows: [
           for (final option in options)
             CheckboxListTile(

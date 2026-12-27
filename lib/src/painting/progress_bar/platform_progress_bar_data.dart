@@ -1,4 +1,4 @@
-// Multiple data classes in one file. Private base + per-platform records.
+// 2 records and their base.
 // ignore_for_file: prefer-match-file-name
 
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
@@ -12,10 +12,11 @@ import 'package:flutter/widgets.dart';
 /// `CupertinoLinearActivityIndicator`'s default.
 const kDefaultCupertinoProgressBarHeight = 4.5;
 
-/// Shared-visual fields for [PlatformProgressBar], forwarded into both records via `super.x`.
-/// Private, never exported. See `APPENDIX.md#field-classification` and
-/// `APPENDIX.md#cross-platform-field-mappings`.
+/// What both records take, by `APPENDIX.md#field-classification` and `#cross-platform-field-mappings`.
 abstract class const _PlatformProgressBarData({
+  /// {@macro material_ui.progress_indicator.ProgressIndicator.color}
+  ///
+  /// On Cupertino, forwards to [CupertinoLinearActivityIndicator.color].
   final Color? color,
 
   /// [LinearProgressIndicator.minHeight] on Material, [CupertinoLinearActivityIndicator.height] on
@@ -23,9 +24,7 @@ abstract class const _PlatformProgressBarData({
   final double? height,
 });
 
-/// Material-side settings for [PlatformProgressBar], passed as `materialProgressBarData`. The inherited
-/// [color] and [height] override the widget's flat ones on this branch. The rest has no Cupertino
-/// counterpart.
+/// [PlatformProgressBar]'s settings for Material only. They win over the widget's own.
 final class const MaterialProgressBarData({
   super.color,
   super.height,
@@ -52,8 +51,7 @@ final class const MaterialProgressBarData({
   this;
 }
 
-/// Cupertino-side settings for [PlatformProgressBar], passed as `cupertinoProgressBarData`. The inherited
-/// [color] and [height] override the widget's flat ones on this branch.
+/// [PlatformProgressBar]'s settings for Cupertino only. They win over the widget's own.
 final class const CupertinoProgressBarData({super.color, super.height})
     extends _PlatformProgressBarData {
   /// Creates Cupertino-side settings for [PlatformProgressBar].

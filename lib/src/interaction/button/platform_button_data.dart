@@ -31,12 +31,8 @@ const kDefaultButtonIconLabelGap = 8.0;
 /// buttons. Matches upstream.
 const kDefaultMaterialButtonClipBehavior = Clip.none;
 
-/// Material-side settings for [PlatformButton], passed as `materialButtonData`. Everything declared
-/// here has no Cupertino counterpart at all.
-///
-/// Thin on purpose. Material funnels almost every visual through [ButtonStyle], where Cupertino spreads
-/// the same ground over separate colour / border / padding fields on [CupertinoButtonData]. The mouse
-/// cursor is the one that catches people out: it's `style.mouseCursor` here, a plain field there.
+/// [PlatformButton]'s settings for Material only. The look is all in [style], the mouse cursor
+/// included.
 final class const MaterialButtonData({
   /// Forwards to [ButtonStyleButton.onHover], or [IconButton.onHover] on an icon button.
   final ValueChanged<bool>? onHover,
@@ -59,11 +55,8 @@ final class const MaterialButtonData({
   this;
 }
 
-/// Cupertino-side settings for [PlatformButton], passed as `cupertinoButtonData`. Everything declared
-/// here has no Material counterpart at all, which on Material's side is all folded into [ButtonStyle].
-///
-/// Leave any of the nullable ones out and Cupertino falls back to whatever its size style or the
-/// button's emphasis says.
+/// [PlatformButton]'s settings for Cupertino only. What's left out follows [sizeStyle] and the button's
+/// emphasis.
 final class const CupertinoButtonData({
   /// Medium by default, the size UIKit and SwiftUI give a button. `.large` brings back upstream's
   /// classic look.

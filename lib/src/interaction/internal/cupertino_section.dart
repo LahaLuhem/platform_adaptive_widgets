@@ -30,15 +30,12 @@ final class const CupertinoSection({
   final Color? backgroundColor,
   super.key,
 }) extends StatelessWidget {
-  /// Creates a Cupertino section.
-  this;
-
   @override
   Widget build(BuildContext context) => CupertinoFormSection.insetGrouped(
     header: header,
     footer: footer,
     // cupertino_ui's own grey ends where the section does, as a band across the page.
-    backgroundColor: backgroundColor ?? const Color(0x00000000),
+    backgroundColor: backgroundColor ?? CupertinoColors.transparent,
     decoration: BoxDecoration(
       color: CupertinoDynamicColor.maybeResolve(cardColor, context) ?? _defaultCardColour(context),
       borderRadius: _kCardRadius,

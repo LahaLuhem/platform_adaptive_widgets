@@ -24,11 +24,15 @@ const _formFieldMenu =
 /// The package's own picks, which stay.
 const _ownPicks = {
   'cupertino_picker_popup.dart: showCupertinoModalPopup.semanticsDismissible': _screenReaderDismiss,
+  'cupertino_section.dart: CupertinoFormSection.insetGrouped.backgroundColor':
+      "Clear, so the page shows around the card. Upstream's grey ends where the section does.",
   'platform_alert_dialog.dart: AlertDialog.actionsOverflowDirection':
       'Up, so a stack puts the confirming action on top as M3 asks.',
   'platform_alert_dialog.dart: AlertDialog.contentPadding':
       "M3's 24 around an untitled message, where upstream leaves 16 "
       '(https://github.com/flutter/flutter/issues/195096).',
+  'platform_app_bar.dart: AppBar.leading':
+      'A close button in a sheet, where upstream only gives a full-screen dialog one.',
   'platform_button.dart: CupertinoButton.color': _grayButton,
   'platform_button.dart: CupertinoButton.filled.color': _grayButton,
   'platform_button.dart: CupertinoButton.tinted.color': _grayButton,
@@ -50,6 +54,9 @@ const _ownPicks = {
   'platform_text_form_field.dart: TextFormField.contextMenuBuilder': _formFieldMenu,
   'platform_text_form_field.dart: TextFormField.enabled': _ownBool,
 };
+
+/// Names a copy of an upstream default.
+final _defaultName = RegExp('_?kDefault');
 
 /// Each `DesignLanguage` look's upstream package.
 const _upstreamPackages = {'material': 'material_ui', 'cupertino': 'cupertino_ui'};
@@ -240,13 +247,6 @@ final class _Tracer(
           return _trace(expression)
               // A `designLanguage` arm only runs where its look draws.
               .where((value) => value is! _InLook || value.package == _packageOf(call.callee))
-              // A branch where the type already rules null out, like a `heroTag` promoted after a
-              // check.
-              .where(
-                (value) =>
-                    !value.isNull ||
-                    expression.staticType?.nullabilitySuffix != NullabilitySuffix.none,
-              )
               .where((value) => !value.matches(upstream))
               .map(
                 (value) => (
@@ -266,11 +266,6 @@ final class _Tracer(
     Expression expression, {
     bool fillIn = false,
   }) => switch (expression.unParenthesized) {
-    NullLiteral() => [if (fillIn) const _Null()],
-    BooleanLiteral(:final value) => [if (fillIn) _Literal(value)],
-    IntegerLiteral(:final value?) => [if (fillIn) _Literal(value)],
-    DoubleLiteral(:final value) => [if (fillIn) _Literal(value)],
-    SimpleStringLiteral(:final value) => [if (fillIn) _Literal(value)],
     BinaryExpression(:final operator, :final leftOperand, :final rightOperand)
         when operator.type == TokenType.QUESTION_QUESTION =>
       _ifNull(leftOperand, rightOperand, fillIn: fillIn),
@@ -306,6 +301,8 @@ final class _Tracer(
       if (isNullAware && _trace(target, fillIn: fillIn).any((value) => value.isNull)) const _Null(),
       ..._ofElement(propertyName.element, target.staticType, fillIn: fillIn),
     ],
+    // A literal or a `const` value, like `Color(0x00000000)`.
+    final constant when fillIn => [?constant.computeConstantValue()?.value].map(_Value.of),
     _ => const [],
   };
 
@@ -322,7 +319,7 @@ final class _Tracer(
     switch (variable) {
       case VariableElement(isConst: true):
         final value = variable.computeConstantValue();
-        final isCopy = variable.name?.startsWith('kDefault') ?? false;
+        final isCopy = variable.name?.startsWith(_defaultName) ?? false;
 
         return value != null && (fillIn || isCopy) ? [_Value.of(value)] : const [];
       case FieldElement():
@@ -424,7 +421,7 @@ Iterable<AstNode> _nodesUnder(AstNode node) sync* {
   yield* node.childEntities.whereType<AstNode>().expand(_nodesUnder);
 }
 
-/// What a left-out field can send: `null`, a constant, or a literal filled in after `??`.
+/// What a left-out field can send: `null` or a constant.
 sealed class const _Value() {
   factory of(DartObject? object) =>
       object == null || object.isNull ? const _Null() : _Constant(object);
@@ -455,21 +452,6 @@ final class const _Constant(final DartObject _object) extends _Value {
     final function? => '${function.name}',
     null => '$_object',
   };
-}
-
-final class const _Literal(final Object _value) extends _Value {
-  @override
-  bool matches(DartObject? upstream) =>
-      upstream != null &&
-      [
-        upstream.toBoolValue(),
-        upstream.toIntValue(),
-        upstream.toDoubleValue(),
-        upstream.toStringValue(),
-      ].contains(_value);
-
-  @override
-  String toString() => '$_value';
 }
 
 /// A value sent only where [package] draws, from its look's `designLanguage` arm.

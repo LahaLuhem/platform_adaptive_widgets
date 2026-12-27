@@ -5,9 +5,6 @@ import 'package:flutter/widgets.dart';
 @internal
 class const BodySafeArea({required final bool isOn, required final Widget child, super.key})
     extends StatelessWidget {
-  /// Keeps [child] clear of the bars when [isOn].
-  this;
-
   /// How far this already keeps [context] off the bottom, so pinned buttons don't add it again.
   static double clearedBelow(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ClearedBelow>()?.height ?? 0;

@@ -1,14 +1,13 @@
 // The alert's own action button lives with the alert.
 // ignore_for_file: prefer-match-file-name
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoAlertDialog, CupertinoDialogAction;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoAlertDialog, CupertinoDialogAction, showCupertinoDialog;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, TextButton, Theme;
+import 'package:material_ui/material_ui.dart' show AlertDialog, TextButton, Theme, showDialog;
 
-import '/src/dialogs/dialog/platform_dialog_data.dart';
 import '/src/dialogs/internal/const_values.dart';
-import '/src/dialogs/internal/dialog_routes.dart';
 import '/src/dialogs/platform_action_kind.dart';
 import '/src/dialogs/platform_alert_dialog_data.dart';
 import '/src/foundation/platform_widget_base.dart';
@@ -38,9 +37,8 @@ Future<T?> showPlatformAlertDialog<T>({
   MaterialAlertDialogData materialAlertDialogData = const MaterialAlertDialogData(),
   CupertinoAlertDialogData cupertinoAlertDialogData = const CupertinoAlertDialogData(),
 }) => switch (designLanguage) {
-  .material => showMaterialDialogRoute(
+  .material => showDialog(
     context: context,
-    // AlertDialog is itself a Dialog under the hood, no wrapping needed.
     builder: (_) => AlertDialog(
       // M3 needs text but not a headline, so a lone title becomes the text.
       title: content == null ? null : title,
@@ -76,19 +74,15 @@ Future<T?> showPlatformAlertDialog<T>({
       constraints: materialAlertDialogData.constraints,
       scrollable: materialAlertDialogData.scrollable,
     ),
-    isFullscreenRoute: false,
     anchorPoint: anchorPoint,
     barrierColor: barrierColor,
-    barrierDismissible: barrierDismissible,
+    barrierDismissible: barrierDismissible ?? kMaterialBarrierDismissible,
     barrierLabel: barrierLabel,
     routeSettings: routeSettings,
     useRootNavigator: useRootNavigator,
     requestFocus: requestFocus,
-    animationStyle: null,
-    traversalEdgeBehavior: null,
-    useSafeArea: kDefaultMaterialDialogUseSafeArea,
   ),
-  .cupertino => showCupertinoDialogRoute(
+  .cupertino => showCupertinoDialog(
     context: context,
     builder: (_) => CupertinoAlertDialog(
       title: title,
@@ -101,7 +95,7 @@ Future<T?> showPlatformAlertDialog<T>({
     ),
     anchorPoint: anchorPoint,
     barrierColor: barrierColor,
-    barrierDismissible: barrierDismissible,
+    barrierDismissible: barrierDismissible ?? kCupertinoBarrierDismissible,
     barrierLabel: barrierLabel,
     routeSettings: routeSettings,
     useRootNavigator: useRootNavigator,
@@ -115,17 +109,13 @@ Future<T?> showPlatformAlertDialog<T>({
 class const PlatformDialogAction({
   required super.child,
 
-  /// Gets the *dialog's* context, not the screen's, so `Navigator.maybeOf(context)?.pop(value)` inside
-  /// it dismisses the dialog and hands back a result.
+  /// Gets the dialog's own context, so a pop in it closes the dialog.
   final ValueChanged<BuildContext>? onPressed,
 
   /// What pressing it does, which picks its look on each platform. Null for Cancel.
   final PlatformActionKind? actionKind,
   super.key,
 }) extends PlatformWidgetBuilderBase {
-  /// Creates a platform-adaptive dialog action.
-  this;
-
   @override
   @protected
   @visibleForOverriding

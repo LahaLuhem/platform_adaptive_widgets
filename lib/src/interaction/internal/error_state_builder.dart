@@ -14,18 +14,19 @@ final class const ErrorStateBuilder({
   final WidgetStatesController? statesController,
   super.key,
 }) extends StatefulWidget {
-  /// Creates a builder that follows a field's error.
-  this;
-
   @override
   State<ErrorStateBuilder> createState() => _ErrorStateBuilderState();
 }
 
 class _ErrorStateBuilderState() extends State<ErrorStateBuilder> {
-  WidgetStatesController? _ownStatesController;
-  late var _statesController = _pickStatesController();
-  var _hasError = false;
-  var _isRedrawScheduled = false;
+  final _ownStatesController = WidgetStatesController();
+  final _hasErrorNotifier = ValueNotifier(false);
+  late var _statesController = _currentStatesController;
+
+  WidgetStatesController get _currentStatesController =>
+      widget.statesController ?? _ownStatesController;
+
+  bool get _hasError => _statesController.value.contains(WidgetState.error);
 
   @override
   void initState() {
@@ -38,38 +39,34 @@ class _ErrorStateBuilderState() extends State<ErrorStateBuilder> {
   void didUpdateWidget(ErrorStateBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.statesController == oldWidget.statesController) return;
+    if (_currentStatesController == _statesController) return;
 
     _statesController.removeListener(_onStatesChanged);
-    _ownStatesController?.dispose();
-    _ownStatesController = null;
-    _statesController = _pickStatesController()..addListener(_onStatesChanged);
+    _statesController = _currentStatesController;
+    _statesController.addListener(_onStatesChanged);
   }
-
-  WidgetStatesController _pickStatesController() =>
-      widget.statesController ?? (_ownStatesController = WidgetStatesController());
 
   @override
   void dispose() {
     _statesController.removeListener(_onStatesChanged);
-    _ownStatesController?.dispose();
+    _ownStatesController.dispose();
+    _hasErrorNotifier.dispose();
 
     super.dispose();
   }
 
   void _onStatesChanged() {
-    if (_isRedrawScheduled || _statesController.value.contains(WidgetState.error) == _hasError) {
-      return;
-    }
+    if (_hasError == _hasErrorNotifier.value) return;
 
-    _isRedrawScheduled = true;
     // The field reports mid-build, too late to redraw in this frame.
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      _isRedrawScheduled = false;
-      if (mounted) setState(() => _hasError = _statesController.value.contains(WidgetState.error));
+      if (mounted) _hasErrorNotifier.value = _hasError;
     });
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(_statesController, _hasError);
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _hasErrorNotifier,
+    builder: (_, hasError, _) => widget.builder(_statesController, hasError),
+  );
 }

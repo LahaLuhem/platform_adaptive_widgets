@@ -20,7 +20,7 @@ const _backgroundColor = CupertinoDynamicColor.withBrightness(
 /// Opens the time picker over a home bar. The date picker shares its popup.
 Future<void> _pumpTimePicker(
   WidgetTester tester, {
-  required Color backgroundColor,
+  Color? backgroundColor,
   TransitionBuilder? builder,
 }) async {
   tester.view.padding = FakeViewPadding(bottom: _homeBarHeight * tester.view.devicePixelRatio);
@@ -86,6 +86,18 @@ void main() {
 
         check(await _popupColours(tester)).contains(_backgroundColor.color);
       }, variant: iosOnly);
+
+  Bdd(feature).scenario('keeps the wheel above the keyboard').runWidgets((tester) async {
+    const keyboardHeight = 300.0;
+    await _pumpTimePicker(tester);
+    double wheelBottom() => tester.getRect(find.byType(CupertinoDatePicker)).bottom;
+    final restingBottom = wheelBottom();
+
+    tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight * tester.view.devicePixelRatio);
+    await tester.pump();
+
+    check(wheelBottom()).equals(restingBottom - keyboardHeight);
+  }, variant: iosOnly);
 
   // The time picker shares this popup.
   Bdd(feature)

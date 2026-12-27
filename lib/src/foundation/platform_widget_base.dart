@@ -38,19 +38,24 @@ extension type MaterialBuildContext._(BuildContext _context) implements BuildCon
 /// What [PlatformWidgetBase.buildCupertino] gets, for the same reason.
 extension type CupertinoBuildContext._(BuildContext _context) implements BuildContext;
 
-/// A [PlatformWidgetBase] whose [widgetKey] goes on the platform widget inside, leaving [key] for the
-/// outer one.
+/// A [PlatformWidgetBase] that takes a key for the platform's own widget too.
 @internal
-abstract class const PlatformWidgetKeyedBase({final Key? widgetKey, super.key})
-    extends PlatformWidgetBase {
+abstract class const PlatformWidgetKeyedBase({
+  /// The key of the platform's own widget inside.
+  final Key? widgetKey,
+  super.key,
+}) extends PlatformWidgetBase {
   /// Creates a keyed platform-adaptive widget.
   this;
 }
 
 /// A [PlatformWidgetBase] that wraps a required [child].
 @internal
-abstract class const PlatformWidgetBuilderBase({required final Widget child, super.key})
-    extends PlatformWidgetBase {
+abstract class const PlatformWidgetBuilderBase({
+  /// The widget inside.
+  required final Widget child,
+  super.key,
+}) extends PlatformWidgetBase {
   /// Creates a platform-adaptive builder widget with a required [child].
   this;
 }
@@ -58,6 +63,7 @@ abstract class const PlatformWidgetBuilderBase({required final Widget child, sup
 /// Both of the above at once.
 @internal
 abstract class const PlatformWidgetKeyedBuilderBase({
+  /// The widget inside.
   required final Widget child,
   super.widgetKey,
   super.key,

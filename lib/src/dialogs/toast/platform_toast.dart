@@ -21,13 +21,12 @@ import '/src/utils/design_language.dart';
 /// ([HIG accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility#Cognitive)).
 ///
 /// **On Cupertino, prefer showing the change itself**, like a row that goes away or a label that updates.
-/// iOS has no toast, so the banner is a convenience the package draws, styled through [cupertinoToastData]
+/// iOS has no toast, so the package draws this one
 /// ([HIG feedback](https://developer.apple.com/design/human-interface-guidelines/feedback#Best-practices)).
 ///
-/// Anything that must be acknowledged first wants `showPlatformAcknowledge` and a real dialog.
+/// What people have to acknowledge wants `showPlatformAcknowledge`.
 ///
-/// Material's `SnackBarClosedReason` is dropped on the way out. Reach for `ScaffoldMessenger` directly
-/// if you need it.
+/// For Material's `SnackBarClosedReason`, use `ScaffoldMessenger` itself.
 ///
 /// Guidelines: [M3 snackbar](https://m3.material.io/components/snackbar/guidelines),
 /// [HIG feedback](https://developer.apple.com/design/human-interface-guidelines/feedback#Best-practices).
@@ -108,7 +107,14 @@ Future<void> _showCupertinoToast({
   return completer.future;
 }
 
-/// Stateful for the slide-and-fade animation and the timer that closes a toast without an action.
+/// iOS's Subhead, with the letter spacing Flutter leaves out.
+const _kSubheadTextStyle = TextStyle(fontSize: 15, letterSpacing: -0.23);
+
+const _kBackdropBlurSigma = 20.0;
+
+/// Between the message and the action.
+const _kActionGap = 16.0;
+
 class const _CupertinoToastOverlay({
   required final String message,
   required final Duration duration,
@@ -138,11 +144,9 @@ class _CupertinoToastOverlayState()
     );
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _controller.forward();
-    // One with an action waits until someone acts on it or dismisses it.
     if (widget.action == null) _dismissTimer = Timer(widget.duration, _startDismiss);
   }
 
-  /// Runs the animation backwards first, then pulls the overlay entry.
   Future<void> _startDismiss() async {
     _dismissTimer?.cancel();
     if (!mounted) return;
@@ -189,9 +193,12 @@ class _CupertinoToastOverlayState()
                     behavior: HitTestBehavior.opaque,
                     child: ClipRRect(
                       borderRadius: widget.data.borderRadius,
-                      // Blur first, then tint through the translucent background, for the frosted glass look.
+                      // iOS's frosted glass.
                       child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                        filter: ImageFilter.blur(
+                          sigmaX: _kBackdropBlurSigma,
+                          sigmaY: _kBackdropBlurSigma,
+                        ),
                         child: DecoratedBox(
                           decoration: BoxDecoration(color: resolvedBackground),
                           child: Padding(
@@ -202,12 +209,8 @@ class _CupertinoToastOverlayState()
                                 : padding.copyWith(top: 0, bottom: 0),
                             child: DefaultTextStyle(
                               style: textTheme.textStyle
-                                  // iOS's 15pt Subhead, with SF's tracking at that size, which Flutter doesn't apply itself.
-                                  .copyWith(
-                                    color: resolvedForeground,
-                                    fontSize: 15,
-                                    letterSpacing: -0.23,
-                                  )
+                                  .merge(_kSubheadTextStyle)
+                                  .copyWith(color: resolvedForeground)
                                   .merge(widget.data.textStyle),
                               textAlign: widget.action == null ? .center : .start,
                               child: widget.action == null
@@ -231,12 +234,12 @@ class _CupertinoToastOverlayState()
                                           ),
                                           CupertinoButton(
                                             padding: EdgeInsetsDirectional.only(
-                                              start: 16,
+                                              start: _kActionGap,
                                               top: padding.top,
                                               bottom: padding.bottom,
                                             ),
                                             onPressed: () {
-                                              // Already sliding away, so a second tap can't run the action twice.
+                                              // Already sliding away, so a 2nd tap can't run the action twice.
                                               if (!_controller.isForwardOrCompleted) return;
                                               widget.action!.onPressed();
                                               unawaited(_startDismiss());

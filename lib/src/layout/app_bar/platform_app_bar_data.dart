@@ -8,8 +8,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show ObstructingPreferredSizeWid
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Anything that can build an app bar for either platform. [PlatformAppBar] is the one that ships, and
-/// [PlatformScaffold] takes any of these in its `appBarData` slot and calls the right builder.
+/// Builds a [PlatformScaffold]'s bar for either platform. [PlatformAppBar] is the ready-made one.
 abstract class PlatformAppBarData {
   /// Builds the Material bar.
   PreferredSizeWidget materialBuilder(BuildContext context);
@@ -18,16 +17,14 @@ abstract class PlatformAppBarData {
   ObstructingPreferredSizeWidget cupertinoBuilder(BuildContext context);
 }
 
-/// Shared-visual base for the 2 app-bar records, holding the one property worth varying per platform.
-/// Cupertino nav bars lean translucent and Material app bars opaque, so a single colour rarely suits
-/// both.
-///
-/// Everything else (title, actions, bottom, `automaticallyImplyLeading`, widgetKey) stays flat on `PlatformAppBar`.
-/// Private, never exported.
-abstract final class const _PlatformAppBarData({final Color? backgroundColor});
+/// Cupertino bars lean translucent and Material's opaque, so 1 colour rarely suits both.
+abstract final class const _PlatformAppBarData({
+  /// Forwards to [AppBar.backgroundColor] on Material and [CupertinoNavigationBar.backgroundColor] on
+  /// Cupertino.
+  final Color? backgroundColor,
+});
 
-/// Material-side settings for a platform app bar, mapping onto `AppBar`. The content itself stays flat
-/// on `PlatformAppBar`.
+/// [PlatformAppBar]'s settings for Material only. They win over its own.
 final class const MaterialAppBarData({
   super.backgroundColor,
 
@@ -117,7 +114,7 @@ final class const MaterialAppBarData({
   /// {@macro material_ui.appbar.actionsPadding}
   final EdgeInsetsGeometry? actionsPadding,
 
-  /// Tweens [backgroundColor] changes instead of cutting straight to the new one.
+  /// Fades between [backgroundColor]s.
   final bool animateColor = kAnimateColor,
 }) extends _PlatformAppBarData {
   /// Default value for [notificationPredicate].
@@ -151,14 +148,12 @@ final class const MaterialAppBarData({
   this;
 }
 
-/// Cupertino-side settings for a platform nav bar, mapping onto `CupertinoNavigationBar`. The content
-/// itself stays flat on `PlatformAppBar`.
+/// [PlatformAppBar]'s settings for Cupertino only. They win over its own.
 final class const CupertinoNavigationBarData({
   super.backgroundColor,
 
-  /// Swaps the centred bar for Cupertino's tall left-aligned one. Material has no such thing and ignores
-  /// it. Turn it on and `PlatformAppBar.title` becomes the large title, with [automaticallyImplyMiddle]
-  /// driving the small one that appears on scroll.
+  /// iOS's large title, which shrinks into the bar on scroll. [PlatformAppBar.title] fills it, and
+  /// [automaticallyImplyMiddle] the small one.
   final bool large = false,
 
   /// Forwards to [CupertinoNavigationBar.automaticallyImplyMiddle].
@@ -193,8 +188,11 @@ final class const CupertinoNavigationBarData({
   /// Animates the bar between routes rather than cutting.
   final bool transitionBetweenRoutes = kTransitionBetweenRoutes,
 
-  /// Only worth setting when one route puts up 2 nav bars, since they then need different tags to animate
-  /// properly. Left out, Cupertino picks its own.
+  /// Tells 2 bars on 1 page apart as they animate.
+  ///
+  /// Known Flutter gap: it asserts, or does nothing with [transitionBetweenRoutes] off
+  /// ([flutter/flutter#199456](https://github.com/flutter/flutter/issues/199456)). Turn that off on 1 of
+  /// the 2 bars instead.
   final Object? heroTag,
 }) extends _PlatformAppBarData {
   /// Default value for [automaticallyImplyMiddle].

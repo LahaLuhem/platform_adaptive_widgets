@@ -130,17 +130,10 @@ class PlatformActionTile extends PlatformWidgetKeyedBase {
     );
   }
 
-  Future<void> _run(BuildContext context) async {
-    final confirmMessage = this.confirmMessage;
-    if (confirmMessage != null &&
-        !await showPlatformDestructiveConfirm(
-          context: context,
-          message: confirmMessage,
-          confirmLabel: label,
-        )) {
-      return;
-    }
-
-    onPressed();
-  }
+  Future<void> _run(BuildContext context) => runAfterConfirm(
+    context: context,
+    confirmMessage: confirmMessage,
+    confirmLabel: label,
+    onConfirmed: onPressed,
+  );
 }

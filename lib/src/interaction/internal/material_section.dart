@@ -4,10 +4,6 @@ import 'package:material_ui/material_ui.dart' show Theme;
 
 import '/src/interaction/internal/section_header.dart';
 
-/// Lines a select list's header up with its rows' titles, which start past their leading control.
-@internal
-const kSelectListTextInset = EdgeInsetsDirectional.only(start: 72, end: 24);
-
 /// M3's compact margin, shared by a form section's fields and header.
 @internal
 const kFormSectionInset = EdgeInsets.symmetric(horizontal: 16);
@@ -31,9 +27,6 @@ final class const MaterialSection({
   final Widget? footer,
   super.key,
 }) extends StatelessWidget {
-  /// Creates a Material section.
-  this;
-
   @override
   Widget build(BuildContext context) {
     final header = this.header;
