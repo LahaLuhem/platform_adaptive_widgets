@@ -221,8 +221,8 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
 
 - **A number, size, colour or duration in code gets a name that says what it means,** even if only 1
   place reads it. Curves and named colours have one already.
-- **A public field's default stays in place,** like `maxWidth = 480`. The field names it, and the API
-  docs show it as written.
+- **A public field's default stays in place,** like `maxWidth = 480`. The field names it, and the
+  API docs show it as written.
 - **The name is private, next to what reads it,** like `_kCupertinoCloseButtonDiameter`. Files in a
   category share theirs through `internal/const_values.dart`, like
   [the dialogs](./lib/src/dialogs/internal/const_values.dart).
@@ -661,7 +661,8 @@ Keep a widget's changing state in a `ValueNotifier`, named `_xxxNotifier`, read 
 Tests split by kind, a folder each under `test/`. The unit and widget tests mirror `lib/src/`.
 
 - **One test file per library,** `part`s included. A file with no behaviour (a typedef, an enum, a
-  plain value) gets none, and neither does a helper whose callers' suites already cover it.
+  plain value) gets none. Neither does a helper whose callers' suites already cover it, or a widget
+  that only passes its settings on, which [a guard](./APPENDIX.md#lost-settings-guard) checks.
 - **A scenario lives with the library that owns its rule.**
 - **A library too big for one file gets a folder of its name,** one file per behaviour.
 - **A rule every widget shares gets its own file** at its kind's root, like

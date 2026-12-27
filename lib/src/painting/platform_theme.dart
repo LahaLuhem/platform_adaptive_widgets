@@ -11,9 +11,9 @@ final class const PlatformTheme.of(
   /// Creates a [PlatformTheme] with the given [context].
   this;
 
-  /// Clear on Material where the theme leaves it unset.
+  /// The bar's own colour, before anything scrolls under it.
   Color get barBackgroundColor => switch (designLanguage) {
-    .material => Theme.of(context).appBarTheme.backgroundColor ?? Colors.transparent,
+    .material => AppBarTheme.of(context).backgroundColor ?? Theme.of(context).colorScheme.surface,
     .cupertino => CupertinoTheme.of(context).barBackgroundColor,
   };
 

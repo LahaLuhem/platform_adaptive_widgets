@@ -279,7 +279,7 @@ The 2 builder widgets keep the other look in release builds, so they're deprecat
 
 | Property                  | Material                                                                          | Cupertino                                            |
 |---------------------------|-----------------------------------------------------------------------------------|------------------------------------------------------|
-| `barBackgroundColor`      | `Theme.of(context).appBarTheme.backgroundColor`                                   | `CupertinoTheme.of(context).barBackgroundColor`      |
+| `barBackgroundColor`      | `AppBarTheme.of(context).backgroundColor`, else `colorScheme.surface`             | `CupertinoTheme.of(context).barBackgroundColor`      |
 | `primaryColor`            | `Theme.of(context).colorScheme.primary`                                           | `CupertinoTheme.of(context).primaryColor`            |
 | `primaryContrastingColor` | `Theme.of(context).colorScheme.onPrimary`                                         | `CupertinoTheme.of(context).primaryContrastingColor` |
 | `scaffoldBackgroundColor` | `Theme.of(context).scaffoldBackgroundColor`                                       | `CupertinoTheme.of(context).scaffoldBackgroundColor` |

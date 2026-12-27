@@ -184,7 +184,7 @@ class const _HeldButton(
     requiredInput: action.requiredInput,
     onPressed: tapFor(action, onPressed),
     child: Text(action.label),
-    builder: (onPressed, childWidget) => PlatformButton(
+    builder: (onPressed, child) => PlatformButton(
       emphasis: emphasis,
       isBusy: isBusy,
       // Its work can clear its input. Off, a busy one would turn grey and lose the keyboard's focus.
@@ -192,7 +192,7 @@ class const _HeldButton(
       onPressed: () => onPressed?.call(),
       // As SwiftUI's own full-width buttons.
       cupertinoButtonData: const CupertinoButtonData(sizeStyle: .large),
-      child: childWidget,
+      child: child,
     ),
   );
 }

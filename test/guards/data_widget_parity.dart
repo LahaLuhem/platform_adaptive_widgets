@@ -11,12 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/lib_src.dart';
 
-/// The method each look builds in, a `PlatformWidgetBase` half or a `PlatformAppBarData` builder.
-final _halfNames = {
-  'material': {lookHalves.material, 'materialBuilder'},
-  'cupertino': {lookHalves.cupertino, 'cupertinoBuilder'},
-};
-
 void dataWidgetParityGuard() {
   late final List<LibSrcUnit> units;
   late final List<_Base> bases;
@@ -124,23 +118,6 @@ void dataWidgetParityGuard() {
             .map((formal) => '${formal.enclosingElement?.enclosingElement?.name}.${formal.name}'),
       ).isEmpty;
     });
-
-    test('every per-look record field is read somewhere in lib/src', () {
-      // A deprecated field can do nothing until it goes.
-      final fields = _recordFields(units).where((field) => !field.metadata.hasDeprecated).toSet();
-      check(
-        because: 'Found no record field at all, so the check below passes on nothing.',
-        fields,
-      ).isNotEmpty;
-      final read = visitAll(
-        units,
-        (_) => _FieldReadVisitor(),
-      ).expand((visitor) => visitor.read).toSet();
-      check(
-        because: 'A field nothing reads drops what the caller set. Pass it on, or remove it.',
-        fields.difference(read).map((field) => '${field.enclosingElement.name}.${field.name}'),
-      ).isEmpty;
-    });
   });
 }
 
@@ -156,20 +133,6 @@ bool _isShared(SuperFormalParameterElement formal) =>
       '_Platform',
     ) ??
     false;
-
-/// The instance fields of every per-look record, and of the bases it shares them from.
-Set<FieldElement> _recordFields(List<LibSrcUnit> units) {
-  final owners = <InterfaceElement>{};
-  for (final record in _records(units)) {
-    InterfaceElement? owner = record;
-    // Up the superclass chain, stopping at a base another record already took in.
-    while (owner != null && isOurs(owner) && owners.add(owner)) {
-      owner = owner.supertype?.element;
-    }
-  }
-
-  return owners.expand((owner) => owner.fields).where((field) => !field.isStatic).toSet();
-}
 
 Iterable<_Base> _collectBases(List<LibSrcUnit> units) => units.expand(
   (unit) => unit.ast.declarations
@@ -197,7 +160,7 @@ Map<String, _Widget> _collectWidgetClasses(List<LibSrcUnit> units) => Map.fromEn
           location: unit.locate(declaration),
           fieldNames: instanceFieldNames(declaration),
           halves: [
-            for (final MapEntry(key: look, value: names) in _halfNames.entries)
+            for (final MapEntry(key: look, value: names) in halfNamesByLook.entries)
               _half(declaration, look, names),
           ],
         ),
@@ -216,20 +179,6 @@ _Half _half(ClassDeclaration node, String look, Set<String> names) {
   method?.body.accept(visitor);
 
   return _Half(name: method?.name.lexeme ?? names.first, look: look, merged: visitor.merged);
-}
-
-class _FieldReadVisitor() extends RecursiveAstVisitor<void> {
-  final Set<FieldElement> read = {};
-
-  @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    // A doc comment's `[Record.field]` resolves too, but reads nothing.
-    if (node.element case GetterElement(variable: final FieldElement field)
-        when node.thisOrAncestorOfType<Comment>() == null) {
-      read.add(field.baseElement);
-    }
-    super.visitSimpleIdentifier(node);
-  }
 }
 
 class _MergeVisitor(final String _accessorPrefix) extends RecursiveAstVisitor<void> {
