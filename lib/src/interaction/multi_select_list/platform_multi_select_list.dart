@@ -14,6 +14,8 @@ import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/section_header.dart';
 
+const _kNoOptionsMessage = 'Pass at least 1 option, or leave the list out.';
+
 const _kSelectedOutsideMessage =
     'Pass only options as selected. The rest never shows, and drops out on the next tap.';
 
@@ -30,7 +32,7 @@ const _kSelectedOutsideMessage =
 /// Example:
 /// {@example /example/lib/snippets/interaction/multi_select_list/platform_multi_select_list.dart#platform_multi_select_list}
 class const PlatformMultiSelectList<T extends Object>({
-  /// Shown top to bottom in the set's order.
+  /// Shown top to bottom in the set's order. At least 1.
   required final Set<T> options,
 
   /// Any of [options], or none.
@@ -58,7 +60,9 @@ class const PlatformMultiSelectList<T extends Object>({
   @protected
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
+    assert(options.isNotEmpty, _kNoOptionsMessage);
     assert(options.containsAll(selected), _kSelectedOutsideMessage);
+
     final header = this.header;
     final isInSection = FormSectionScope.contains(context);
 
@@ -90,6 +94,7 @@ class const PlatformMultiSelectList<T extends Object>({
   @protected
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) {
+    assert(options.isNotEmpty, _kNoOptionsMessage);
     assert(options.containsAll(selected), _kSelectedOutsideMessage);
 
     return CupertinoSelectSection(

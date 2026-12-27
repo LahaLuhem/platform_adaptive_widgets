@@ -487,10 +487,12 @@ each widget with a `_PlatformXxxData` base:
 2. **Build wiring**: every base field merges as `materialXxxData.field ?? field` in `buildMaterial`
    and `cupertinoXxxData.field ?? field` in `buildCupertino`. A missed one compiles and silently
    drops the override.
-3. **Every record field is read** somewhere in `lib/src/`, for every record. An unread one drops
+3. **Null by default**: a record leaves every base field null. A default there wins the merge, and
+   the flat field does nothing.
+4. **Every record field is read** somewhere in `lib/src/`, for every record. An unread one drops
    what the caller set. Deprecated fields are skipped.
-4. **Finds a base**, so an analyzer change or a file move can't leave 1 and 2 passing on nothing.
-5. **Finds fields on every base**, since a new way of declaring them can hide them all, as primary
+5. **Finds a base**, so an analyzer change or a file move can't leave 1 and 2 passing on nothing.
+6. **Finds fields on every base**, since a new way of declaring them can hide them all, as primary
    constructors did.
 
 They catch mechanical drift. Which bucket a field belongs in stays a judgement call.
@@ -501,13 +503,14 @@ They catch mechanical drift. Which bucket a field belongs in stays a judgement c
 
 ## Cross-platform field mappings
 
-Fields whose name or type differs from the upstream parameter they feed, like `activeThumbColor` ↔
-`thumbColor`, or a `Color?` fed to Cupertino's non-null `Color`.
+Fields whose name, type or meaning differs from the upstream parameter they feed, like
+`activeThumbColor` ↔ `thumbColor`, or a `Color?` fed to Cupertino's non-null `Color`.
 
 | Widget                  | Package field                | Material maps to                                                       | Cupertino maps to                                                                                  | Notes                                                                                                                                                                      |
 |-------------------------|------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `PlatformApp`           | `shortcuts`, `actions`       | `MaterialApp.shortcuts`, `.actions`                                    | `CupertinoApp.shortcuts`, `.actions`                                                               | Go on top of Flutter's own, where upstream replaces them and an app with 1 shortcut loses Tab.                                                                             |
 | `PlatformSwitch`        | `activeThumbColor`           | `Switch.activeThumbColor`                                              | `CupertinoSwitch.thumbColor`                                                                       | Cupertino's is the active colour too, so the package's name says so.                                                                                                       |
-| `PlatformSwitch`        | `mouseCursor`                | `Switch.mouseCursor` (`MouseCursor?`)                                  | `CupertinoSwitch.mouseCursor` (`WidgetStateProperty<MouseCursor>?`)                                | Takes the `WidgetStateProperty`, and resolves it on Material.                                                                                                              |
+| `PlatformSwitch`        | `mouseCursor`                | `Switch.mouseCursor` (`MouseCursor?`)                                  | `CupertinoSwitch.mouseCursor` (`WidgetStateProperty<MouseCursor>?`)                                | Takes the `WidgetStateProperty`. Material gets it as a `WidgetStateMouseCursor`.                                                                                           |
 | `PlatformSlider`        | `thumbColor`                 | `Slider.thumbColor` (`Color?`)                                         | `CupertinoSlider.thumbColor` (`Color`, non-null, default `CupertinoColors.white`)                  | `Color?`. Material passes it through, keeping the theme's. Cupertino falls back to `kDefaultCupertinoSliderThumbColor`.                                                    |
 | `PlatformProgressBar`   | `height`                     | `LinearProgressIndicator.minHeight` (`double?`)                        | `CupertinoLinearActivityIndicator.height` (`double`, non-null, default `4.5`)                      | `double?`. Material passes it through. Cupertino falls back to `kDefaultCupertinoProgressBarHeight`.                                                                       |
 | `PlatformListTile`      | `title`                      | `ListTile.title` (`Widget?`)                                           | `CupertinoListTile.title` (`Widget`, required non-null)                                            | Required, as Cupertino needs one.                                                                                                                                          |
@@ -536,8 +539,8 @@ Fields whose name or type differs from the upstream parameter they feed, like `a
 
 ### When to add an entry
 
-Every field whose name or type differs from upstream's gets a row, and its dartdoc says what it maps
-to, naming the conversion where the type differs.
+Every field whose name, type or meaning differs from upstream's gets a row, and its dartdoc says
+what it maps to, naming the conversion where the type differs.
 
 ### Choosing the unified surface
 
@@ -548,7 +551,7 @@ When the 2 underlying parameters diverge:
 - **Types differ:** take the looser one, so neither side loses anything. Material `Color?` and
   Cupertino `Color` make `Color?`, Cupertino filling in its own default
   ([left-out fields](#left-out-fields)). `MouseCursor?` and `WidgetStateProperty<MouseCursor>?` make
-  the latter, resolved on Material.
+  the latter, a `WidgetStateMouseCursor` on Material.
 - A third name only when both are bad.
 
 ### Why centralise
@@ -626,19 +629,21 @@ like a closure or a widget, aren't checked. It also fails a record parameter tha
 Release builds should carry only the look they show. `designLanguage` has the same
 `@pragma('vm:platform-const-if', !kDebugMode)` as `defaultTargetPlatform`, so AOT folds it to a
 constant before working out what the app can reach. It's a getter, since a field would keep its
-first read and debug builds would stop following `debugDefaultTargetPlatformOverride`. Whether the
-other arm drops out depends on the dispatch's shape:
+first read and debug builds would stop following `debugDefaultTargetPlatformOverride`.
 
-| Pattern                                                                            | Prunes? | Why                                                                                                                                                                                                                                            |
-|------------------------------------------------------------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Inline `switch (designLanguage)`, one look per case                                | ✓       | The other arm goes, and so does everything only it builds ([cost](./doc/costs.md#design-language-pragma) if it didn't fold).                                                                                                                   |
-| A `_` arm, `\|\|`, `when`, `==` or `if-case` on `designLanguage`                   | ✗       | AOT can't fold that shape early, so what the other arm builds stays. The AST lint fails it in `lib/src/`.                                                                                                                                      |
-| `isMaterial` / `isCupertino`, read right in an `if`                                | ✓       | They carry the same pragma, so the `if` folds ([cost](./doc/costs.md#one-look-getters)). A getter on the value, like `designLanguage.isMaterial`, can't take the pragma, so the package ships none.                                            |
-| `PlatformWidgetBase.build` calling `buildMaterial` / `buildCupertino`              | ✓       | The base's switch folds, and the other half goes, name and all ([cost](./doc/costs.md#base-dispatch)).                                                                                                                                         |
-| Value selectors (`platformValue` and co)                                           | ✗       | Both values are built at the call site, before the selector picks one ([cost](./doc/costs.md#both-looks-in-one-call)).                                                                                                                         |
-| A closure or tear-off passed as an argument (`PlatformWidget`, the lazy selectors) | ✗       | The tree-shaker counts every closure and tear-off as run, even one nothing calls ([source](https://github.com/dart-lang/sdk/blob/fa8c1270c374c1346931583a17c3b7f278d3822d/pkg/vm/lib/transformations/type_flow/summary_collector.dart#L1897)). |
-| A function in a `*Data` record's default                                           | ✗       | The record's constant keeps it, and all it builds, though only one look reads the field. Its body switches on `designLanguage` ([cost](./doc/costs.md#plain-widget-read)).                                                                     |
-| A one-look field on an item that can be `const`                                    | ✗       | One const instance of the class keeps the field, and all it holds, on every instance ([cost](./doc/costs.md#const-item-field)).                                                                                                                |
+Whether the other arm drops out depends on the shape you write.
+[`doc/design_language.md`](./doc/design_language.md) says which to use, and
+[`doc/costs.md`](./doc/costs.md#patterns) what each one keeps. Why the rest leak:
+
+- **A `_` arm, `||`, `when`, `==` or `if-case` on `designLanguage`:** AOT can't fold it early enough,
+  so what the other arm builds stays.
+- **A getter on the value,** like `designLanguage.isMaterial`: it can't take the pragma, so the
+  package ships none.
+- **A value selector** (`platformValue` and co): both values are built at the call site, before it
+  picks one.
+- **A closure or tear-off passed as an argument** (`PlatformWidget`, the lazy selectors): the
+  tree-shaker counts every one as run, even one nothing calls
+  ([source](https://github.com/dart-lang/sdk/blob/fa8c1270c374c1346931583a17c3b7f278d3822d/pkg/vm/lib/transformations/type_flow/summary_collector.dart#L1897)).
 
 ### Internal rules the package follows
 

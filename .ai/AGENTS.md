@@ -55,7 +55,7 @@ people's apps, and pub.dev never unpublishes one.
    parameter it feeds. A record defaults to its `const` empty one, never `null`
    ([why](../APPENDIX.md#left-out-fields)).
 
-Guards fail the PR on 2, 3 and 4.
+Guards fail the PR on 2, 3 and 4, except a field's type.
 
 ## Hard rules
 

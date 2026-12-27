@@ -277,13 +277,13 @@ The 2 builder widgets keep the other look in release builds, so they're deprecat
 
 `PlatformTheme.of(context)` reads these on either platform:
 
-| Property                  | Material                                        | Cupertino                                            |
-|---------------------------|-------------------------------------------------|------------------------------------------------------|
-| `barBackgroundColor`      | `Theme.of(context).appBarTheme.backgroundColor` | `CupertinoTheme.of(context).barBackgroundColor`      |
-| `primaryColor`            | `Theme.of(context).primaryColor`                | `CupertinoTheme.of(context).primaryColor`            |
-| `primaryContrastingColor` | `Theme.of(context).colorScheme.onPrimary`       | `CupertinoTheme.of(context).primaryContrastingColor` |
-| `scaffoldBackgroundColor` | `Theme.of(context).scaffoldBackgroundColor`     | `CupertinoTheme.of(context).scaffoldBackgroundColor` |
-| `selectionHandleColor`    | `Theme.of(context).colorScheme.onSurface`       | `CupertinoTheme.of(context).selectionHandleColor`    |
+| Property                  | Material                                                                          | Cupertino                                            |
+|---------------------------|-----------------------------------------------------------------------------------|------------------------------------------------------|
+| `barBackgroundColor`      | `Theme.of(context).appBarTheme.backgroundColor`                                   | `CupertinoTheme.of(context).barBackgroundColor`      |
+| `primaryColor`            | `Theme.of(context).colorScheme.primary`                                           | `CupertinoTheme.of(context).primaryColor`            |
+| `primaryContrastingColor` | `Theme.of(context).colorScheme.onPrimary`                                         | `CupertinoTheme.of(context).primaryContrastingColor` |
+| `scaffoldBackgroundColor` | `Theme.of(context).scaffoldBackgroundColor`                                       | `CupertinoTheme.of(context).scaffoldBackgroundColor` |
+| `selectionHandleColor`    | `TextSelectionTheme.of(context).selectionHandleColor`, else `colorScheme.primary` | `CupertinoTheme.of(context).selectionHandleColor`    |
 
 #### Platform value selectors
 

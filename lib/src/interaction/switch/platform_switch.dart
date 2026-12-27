@@ -79,8 +79,7 @@ class const PlatformSwitch({
   /// Forwards to [Switch.thumbIcon] on Material and [CupertinoSwitch.thumbIcon] on Cupertino.
   final WidgetStateProperty<Icon?>? thumbIcon,
 
-  /// Cupertino takes the property as-is. Material wants one [MouseCursor] and gets a resolved copy.
-  /// See `APPENDIX.md#cross-platform-field-mappings`.
+  /// Forwards to [Switch.mouseCursor] on Material and [CupertinoSwitch.mouseCursor] on Cupertino.
   final WidgetStateProperty<MouseCursor>? mouseCursor,
 
   /// Material-branch overrides, plus the knobs Cupertino has no answer for.
@@ -97,41 +96,43 @@ class const PlatformSwitch({
   @override
   @protected
   @visibleForOverriding
-  Widget buildMaterial(BuildContext context) => Switch(
-    key: widgetKey,
-    value: value,
-    onChanged: !isEnabled ? null : onChanged,
-    activeThumbColor: materialSwitchData.activeThumbColor ?? activeThumbColor,
-    activeTrackColor: materialSwitchData.activeTrackColor ?? activeTrackColor,
-    inactiveThumbColor: materialSwitchData.inactiveThumbColor ?? inactiveThumbColor,
-    inactiveTrackColor: materialSwitchData.inactiveTrackColor ?? inactiveTrackColor,
-    focusColor: materialSwitchData.focusColor ?? focusColor,
-    activeThumbImage: materialSwitchData.activeThumbImage ?? activeThumbImage,
-    onActiveThumbImageError: materialSwitchData.onActiveThumbImageError ?? onActiveThumbImageError,
-    inactiveThumbImage: materialSwitchData.inactiveThumbImage ?? inactiveThumbImage,
-    onInactiveThumbImageError:
-        materialSwitchData.onInactiveThumbImageError ?? onInactiveThumbImageError,
-    trackOutlineColor: materialSwitchData.trackOutlineColor ?? trackOutlineColor,
-    trackOutlineWidth: materialSwitchData.trackOutlineWidth ?? trackOutlineWidth,
-    thumbIcon: materialSwitchData.thumbIcon ?? thumbIcon,
-    mouseCursor: (materialSwitchData.mouseCursor ?? mouseCursor)?.resolve({
-      .selected,
-      .hovered,
-      .focused,
-      .disabled,
-    }),
-    dragStartBehavior: dragStartBehavior,
-    focusNode: focusNode,
-    onFocusChange: onFocusChange,
-    autofocus: autofocus,
-    thumbColor: materialSwitchData.thumbColor,
-    trackColor: materialSwitchData.trackColor,
-    overlayColor: materialSwitchData.overlayColor,
-    materialTapTargetSize: materialSwitchData.materialTapTargetSize,
-    hoverColor: materialSwitchData.hoverColor,
-    splashRadius: materialSwitchData.splashRadius,
-    padding: materialSwitchData.padding,
-  );
+  Widget buildMaterial(BuildContext context) {
+    final cursorProperty = materialSwitchData.mouseCursor ?? mouseCursor;
+
+    return Switch(
+      key: widgetKey,
+      value: value,
+      onChanged: !isEnabled ? null : onChanged,
+      activeThumbColor: materialSwitchData.activeThumbColor ?? activeThumbColor,
+      activeTrackColor: materialSwitchData.activeTrackColor ?? activeTrackColor,
+      inactiveThumbColor: materialSwitchData.inactiveThumbColor ?? inactiveThumbColor,
+      inactiveTrackColor: materialSwitchData.inactiveTrackColor ?? inactiveTrackColor,
+      focusColor: materialSwitchData.focusColor ?? focusColor,
+      activeThumbImage: materialSwitchData.activeThumbImage ?? activeThumbImage,
+      onActiveThumbImageError:
+          materialSwitchData.onActiveThumbImageError ?? onActiveThumbImageError,
+      inactiveThumbImage: materialSwitchData.inactiveThumbImage ?? inactiveThumbImage,
+      onInactiveThumbImageError:
+          materialSwitchData.onInactiveThumbImageError ?? onInactiveThumbImageError,
+      trackOutlineColor: materialSwitchData.trackOutlineColor ?? trackOutlineColor,
+      trackOutlineWidth: materialSwitchData.trackOutlineWidth ?? trackOutlineWidth,
+      thumbIcon: materialSwitchData.thumbIcon ?? thumbIcon,
+      mouseCursor: cursorProperty == null
+          ? null
+          : WidgetStateMouseCursor.resolveWith(cursorProperty.resolve),
+      dragStartBehavior: dragStartBehavior,
+      focusNode: focusNode,
+      onFocusChange: onFocusChange,
+      autofocus: autofocus,
+      thumbColor: materialSwitchData.thumbColor,
+      trackColor: materialSwitchData.trackColor,
+      overlayColor: materialSwitchData.overlayColor,
+      materialTapTargetSize: materialSwitchData.materialTapTargetSize,
+      hoverColor: materialSwitchData.hoverColor,
+      splashRadius: materialSwitchData.splashRadius,
+      padding: materialSwitchData.padding,
+    );
+  }
 
   @override
   @protected

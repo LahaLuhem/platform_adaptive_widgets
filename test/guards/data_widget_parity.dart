@@ -105,6 +105,26 @@ void dataWidgetParityGuard() {
       ).isEmpty;
     });
 
+    test('a record leaves every shared-visual field null by default', () {
+      final sharedFormals = _records(units)
+          .expand((record) => record.constructors)
+          .expand((constructor) => constructor.formalParameters)
+          .whereType<SuperFormalParameterElement>()
+          .where(_isShared);
+      check(
+        because: 'Found no shared field on a record, so the check below passes on nothing.',
+        sharedFormals,
+      ).isNotEmpty;
+      check(
+        because:
+            'A default here wins the `data.field ?? field` merge, so the flat field does nothing. '
+            'Fill it in after the merge.',
+        sharedFormals
+            .where((formal) => formal.hasDefaultValue)
+            .map((formal) => '${formal.enclosingElement?.enclosingElement?.name}.${formal.name}'),
+      ).isEmpty;
+    });
+
     test('every per-look record field is read somewhere in lib/src', () {
       // A deprecated field can do nothing until it goes.
       final fields = _recordFields(units).where((field) => !field.metadata.hasDeprecated).toSet();
@@ -124,14 +144,23 @@ void dataWidgetParityGuard() {
   });
 }
 
+/// Every per-look record.
+Iterable<ClassElement> _records(List<LibSrcUnit> units) => units
+    .expand((unit) => unit.ast.declaredFragment!.classes)
+    .map((fragment) => fragment.element)
+    .where((element) => isLookRecord(element.thisType));
+
+/// Whether [formal] fills a `_PlatformXxxData` base's field.
+bool _isShared(SuperFormalParameterElement formal) =>
+    formal.superConstructorParameter?.enclosingElement?.enclosingElement?.name?.startsWith(
+      '_Platform',
+    ) ??
+    false;
+
 /// The instance fields of every per-look record, and of the bases it shares them from.
 Set<FieldElement> _recordFields(List<LibSrcUnit> units) {
-  final records = units
-      .expand((unit) => unit.ast.declaredFragment!.classes)
-      .map((fragment) => fragment.element)
-      .where((element) => isLookRecord(element.thisType));
   final owners = <InterfaceElement>{};
-  for (final record in records) {
+  for (final record in _records(units)) {
     InterfaceElement? owner = record;
     // Up the superclass chain, stopping at a base another record already took in.
     while (owner != null && isOurs(owner) && owners.add(owner)) {

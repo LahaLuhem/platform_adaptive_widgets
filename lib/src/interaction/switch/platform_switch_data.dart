@@ -38,9 +38,6 @@ abstract class const _PlatformSwitchData({
 
   final WidgetStateProperty<Icon?>? thumbIcon,
 
-  /// Cupertino takes the property as-is. Material wants one [MouseCursor], so it gets
-  /// `.resolve({.selected, .hovered, .focused, .disabled})` first. See
-  /// `APPENDIX.md#cross-platform-field-mappings`.
   final WidgetStateProperty<MouseCursor>? mouseCursor,
 });
 

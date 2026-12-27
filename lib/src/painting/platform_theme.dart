@@ -20,7 +20,8 @@ final class const PlatformTheme.of(
 
   /// The theme's primary colour.
   Color get primaryColor => switch (designLanguage) {
-    .material => Theme.of(context).primaryColor,
+    // Not `ThemeData.primaryColor`, which is the page's colour in a dark theme.
+    .material => Theme.of(context).colorScheme.primary,
     .cupertino => CupertinoTheme.of(context).primaryColor,
   };
 
@@ -38,7 +39,8 @@ final class const PlatformTheme.of(
 
   /// The color of the selection handles.
   Color get selectionHandleColor => switch (designLanguage) {
-    .material => Theme.of(context).colorScheme.onSurface,
+    .material =>
+      TextSelectionTheme.of(context).selectionHandleColor ?? Theme.of(context).colorScheme.primary,
     .cupertino => CupertinoTheme.of(context).selectionHandleColor,
   };
 }

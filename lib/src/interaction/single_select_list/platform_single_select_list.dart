@@ -61,6 +61,7 @@ class const PlatformSingleSelectList<T extends Object>({
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) {
     assert(options.contains(selected), _kSelectedMissingMessage);
+
     final header = this.header;
     final isInSection = FormSectionScope.contains(context);
 

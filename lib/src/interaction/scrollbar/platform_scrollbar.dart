@@ -27,7 +27,8 @@ class const PlatformScrollbar({
   /// Which scroll notifications the bar reacts to. Left out, each platform brings its own rule.
   final ScrollNotificationPredicate? notificationPredicate,
 
-  /// Forwards to [Scrollbar.thickness] on Material and [RawScrollbar.thickness] on Cupertino.
+  /// Forwards to [Scrollbar.thickness] on Material and [RawScrollbar.thickness] on Cupertino, where a
+  /// drag takes [CupertinoScrollbarData.thicknessWhileDragging] instead.
   final double? thickness,
 
   /// Rounds the thumb's ends.
