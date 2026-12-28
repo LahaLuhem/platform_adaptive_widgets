@@ -5,8 +5,7 @@ library;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoScrollbar;
 import 'package:flutter/widgets.dart';
 
-/// Fallback for [CupertinoScrollbarData.mainAxisMargin], the one Cupertino default with no public constant
-/// upstream. The rest point at `CupertinoScrollbar.defaultX` so they track it themselves.
+/// The default for [CupertinoScrollbarData.mainAxisMargin], copied since upstream keeps this one private.
 const kDefaultCupertinoScrollbarMainAxisMargin = 3.0;
 
 /// What both records take, by `APPENDIX.md#field-classification`.
@@ -15,7 +14,8 @@ abstract class const _PlatformScrollbarData({
   /// drag takes [CupertinoScrollbarData.thicknessWhileDragging] instead.
   final double? thickness,
 
-  /// Rounds the thumb's ends.
+  /// Forwards to [Scrollbar.radius] on Material and [RawScrollbar.radius] on Cupertino, where a drag
+  /// takes [CupertinoScrollbarData.radiusWhileDragging] instead.
   final Radius? radius,
 
   /// {@macro flutter.widgets.Scrollbar.scrollbarOrientation}
@@ -30,10 +30,10 @@ final class const MaterialScrollbarData({
   super.radius,
   super.scrollbarOrientation,
 
-  /// Shows the groove the thumb runs in.
+  /// {@macro flutter.widgets.Scrollbar.trackVisibility}
   final bool? trackVisibility,
 
-  /// Lets the user drag the thumb, rather than only watch it.
+  /// {@macro flutter.widgets.Scrollbar.interactive}
   final bool? interactive,
 }) extends _PlatformScrollbarData {
   /// Creates Material-side settings for [PlatformScrollbar].
@@ -52,7 +52,7 @@ final class const CupertinoScrollbarData({
   /// Forwards to [CupertinoScrollbar.radiusWhileDragging].
   final Radius radiusWhileDragging = CupertinoScrollbar.defaultRadiusWhileDragging,
 
-  /// Keeps the bar clear of the scroll view's ends.
+  /// Forwards to [RawScrollbar.mainAxisMargin].
   final double mainAxisMargin = kDefaultCupertinoScrollbarMainAxisMargin,
 }) extends _PlatformScrollbarData {
   /// Creates Cupertino-side settings for [PlatformScrollbar].
