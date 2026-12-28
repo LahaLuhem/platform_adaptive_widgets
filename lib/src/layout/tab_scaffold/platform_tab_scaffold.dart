@@ -9,6 +9,11 @@ import 'package:material_ui/material_ui.dart' show NavigationBar, NavigationDest
 import '/src/foundation/platform_widget_base.dart';
 import '/src/layout/scaffold/platform_scaffold_data.dart';
 import '/src/layout/tab_scaffold/platform_tab_scaffold_data.dart';
+import '/src/utils/design_language.dart';
+import '/src/utils/internal/less_motion.dart';
+
+/// The time cupertino_ui gives a tap on the status bar.
+const _kScrollToTopDuration = Duration(milliseconds: 500);
 
 /// `Scaffold` and `NavigationBar` on Material, `CupertinoTabScaffold` and `CupertinoTabBar`
 /// on Cupertino.
@@ -16,12 +21,15 @@ import '/src/layout/tab_scaffold/platform_tab_scaffold_data.dart';
 /// The body you give it says who switches tabs. Pass exactly 1 of these:
 ///
 /// - **A `view` on every [TabDestination]:** the scaffold switches. On Cupertino each tab also gets
-///   its own navigator, and a 2nd tap on the open tab goes back to its first page.
+///   its own navigator.
 /// - **[tabBody]:** the app switches, and the body keeps the tabs.
 /// - **[tabBodyBuilder]:** the app switches, and the scaffold keeps the tabs.
 ///
 /// When the app switches, a tap only asks. Nothing moves until [selectedIndex] does, so the app can
 /// ask for a login first.
+///
+/// A 2nd tap on the open tab scrolls its page to the top. On Cupertino it closes pushed pages instead, if
+/// there are any.
 ///
 /// A tab can't be off. The HIG wants it open, with the page saying why it's empty
 /// ([HIG tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars#Best-practices)).
@@ -29,12 +37,8 @@ import '/src/layout/tab_scaffold/platform_tab_scaffold_data.dart';
 /// Each tab brings its own app bar, like a `PlatformScaffold`'s. Material also takes a single bar above
 /// all the tabs, through [MaterialTabScaffoldData.appBar].
 ///
-/// Known Flutter gaps, on Cupertino:
-///
-/// - A 2nd tap on the open tab doesn't scroll it to the top
-///   ([flutter/flutter#62327](https://github.com/flutter/flutter/issues/62327)).
-/// - Coming back to a tab with a focused field opens the keyboard again
-///   ([flutter/flutter#199509](https://github.com/flutter/flutter/issues/199509)).
+/// Known Flutter gap: on Cupertino, coming back to a tab with a focused field opens the keyboard again
+/// ([flutter/flutter#199509](https://github.com/flutter/flutter/issues/199509)).
 ///
 /// Guidelines: [M3 navigation bar](https://m3.material.io/components/navigation-bar/guidelines),
 /// [HIG tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars).
@@ -232,25 +236,32 @@ class _SelectedTabBuilderState() extends State<_SelectedTabBuilder> with Restora
 
   @override
   Widget build(BuildContext context) {
-    final platformTabScaffold = widget.platformTabScaffold.._debugAssertUsage();
+    widget.platformTabScaffold._debugAssertUsage();
 
     return ListenableBuilder(
       listenable: _restorableIndex,
-      builder: (_, _) => widget.builder(
-        platformTabScaffold._isSwitchedByApp
-            ? platformTabScaffold.selectedIndex
-            // The open tab may be gone. Then it's the last one, as in cupertino_ui.
-            : min(_restorableIndex.value, platformTabScaffold.tabDestinations.length - 1),
-        _onTabDestinationTap,
-      ),
+      builder: (_, _) => widget.builder(_selectedIndex, _onTabDestinationTap),
     );
+  }
+
+  int get _selectedIndex {
+    final platformTabScaffold = widget.platformTabScaffold;
+
+    return platformTabScaffold._isSwitchedByApp
+        ? platformTabScaffold.selectedIndex
+        // The open tab may be gone. Then it's the last one, as in cupertino_ui.
+        : min(_restorableIndex.value, platformTabScaffold.tabDestinations.length - 1);
   }
 
   void _onTabDestinationTap(int index) {
     final platformTabScaffold = widget.platformTabScaffold;
+    final isOpenTab = index == _selectedIndex;
 
     if (!platformTabScaffold._isSwitchedByApp) _restorableIndex.value = index;
     platformTabScaffold.onTabDestinationTap?.call(index);
+
+    // After the app's turn, or go_router's goBranch puts the old address back.
+    if (isOpenTab) _OpenPage.find(context).onTabTap();
   }
 }
 
@@ -267,7 +278,6 @@ class const _CupertinoTabScaffold({
 class _CupertinoTabScaffoldState() extends State<_CupertinoTabScaffold> {
   late final _controller = CupertinoTabController(initialIndex: widget.selectedIndex);
   final _tabBodyKey = GlobalKey();
-  final _navigatorKeys = <int, GlobalKey<NavigatorState>>{};
 
   @override
   void didUpdateWidget(_CupertinoTabScaffold oldWidget) {
@@ -313,12 +323,15 @@ class _CupertinoTabScaffoldState() extends State<_CupertinoTabScaffold> {
               : KeyedSubtree(key: _tabBodyKey, child: tabBody);
         }
 
-        return widget.platformTabScaffold.tabBodyBuilder?.call(context, index) ??
-            CupertinoTabView(
-              navigatorKey: _navigatorKeys.putIfAbsent(index, GlobalKey.new),
-              // Reads the widget late, since the navigator keeps its 1st builder.
-              builder: (_) => widget.platformTabScaffold.tabDestinations[index].view!,
-            );
+        final tabBodyBuilder = widget.platformTabScaffold.tabBodyBuilder;
+        if (tabBodyBuilder != null) {
+          return _TabPage(builder: (context) => tabBodyBuilder(context, index));
+        }
+
+        return CupertinoTabView(
+          // Reads the widget late, since the navigator keeps its 1st builder.
+          builder: (_) => widget.platformTabScaffold.tabDestinations[index].view!,
+        );
       },
     );
   }
@@ -326,14 +339,6 @@ class _CupertinoTabScaffoldState() extends State<_CupertinoTabScaffold> {
   void _onTap(int index) {
     // cupertino_ui has moved already, before anyone could say no.
     _controller.index = widget.selectedIndex;
-
-    if (index == widget.selectedIndex) {
-      // As on iOS, until cupertino_ui does: https://github.com/flutter/flutter/issues/62325
-      _navigatorKeys[index]?.currentState?.popUntil(
-        // A page that won't close stays, along with what was typed in it.
-        (route) => route.isFirst || route.popDisposition == .doNotPop,
-      );
-    }
     widget.onTabDestinationTap(index);
   }
 }
@@ -361,7 +366,104 @@ class _MaterialTabState() extends State<_MaterialTab> {
     enabled: widget.isOpen,
     child: TickerMode(
       enabled: widget.isOpen,
-      child: !_wasOpened ? const SizedBox.shrink() : widget.builder(context),
+      child: !_wasOpened ? const SizedBox.shrink() : _TabPage(builder: widget.builder),
     ),
   );
+}
+
+/// Gives a tab without a route a scroll controller of its own, as a route would. Tabs share one otherwise.
+class const _TabPage({required final WidgetBuilder builder}) extends StatefulWidget {
+  @override
+  State<_TabPage> createState() => _TabPageState();
+}
+
+class _TabPageState() extends State<_TabPage> {
+  final _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PrimaryScrollController(
+    controller: _scrollController,
+    child: Builder(builder: widget.builder),
+  );
+}
+
+/// The page on screen in the open tab.
+class const _OpenPage({
+  /// What it scrolls with, if it scrolls.
+  required final ScrollController? scrollController,
+
+  /// The tab's navigator, unless this is its 1st page.
+  required final NavigatorState? navigatorToGoBackIn,
+}) {
+  /// Has to look for it, since go_router's shell brings navigators of its own.
+  factory find(BuildContext context) {
+    ScrollController? scrollController;
+    NavigatorState? navigatorState;
+
+    void visit(Element element) {
+      final widget = element.widget;
+      // Hidden tabs and covered pages have their animations off.
+      if (scrollController != null || widget is TickerMode && !widget.enabled) return;
+
+      final foundScrollController = switch (widget) {
+        PrimaryScrollController(:final controller?) when controller.hasClients => controller,
+        // A list that brought its own. A picker's wheel is neither, so it keeps its value.
+        ScrollView(scrollDirection: .vertical, :final controller) => controller,
+        SingleChildScrollView(scrollDirection: .vertical, :final controller) => controller,
+        _ => null,
+      };
+      // An IndexedStack only marks what it hides.
+      if (foundScrollController != null && Visibility.of(element)) {
+        scrollController = foundScrollController;
+
+        return;
+      }
+      if (element case StatefulElement(:final NavigatorState state) when Visibility.of(element)) {
+        navigatorState ??= state;
+      }
+      element.visitChildElements(visit);
+    }
+
+    context.visitChildElements(visit);
+
+    return _OpenPage(
+      scrollController: scrollController,
+      navigatorToGoBackIn: navigatorState?.canPop() ?? false ? navigatorState : null,
+    );
+  }
+
+  /// The platforms differ on a pushed page. See `APPENDIX.md#tap-on-the-open-tab`.
+  void onTabTap() {
+    switch (designLanguage) {
+      case .material:
+        _scrollToTop();
+      case .cupertino:
+        navigatorToGoBackIn == null ? _scrollToTop() : _goBack();
+    }
+  }
+
+  void _scrollToTop() => asksForLessMotion
+      ? scrollController?.jumpTo(0)
+      : scrollController
+            ?.animateTo(0, duration: _kScrollToTopDuration, curve: Curves.linearToEaseOut)
+            .ignore();
+
+  void _goBack() {
+    Route<Object?>? lastRoute;
+    navigatorToGoBackIn?.popUntil((route) {
+      // A page that won't close stays, along with what was typed in it. The same one twice is go_router's
+      // onExit, which answers later. Asking on would hang the app.
+      final isStaying = route.popDisposition == .doNotPop || route == lastRoute;
+      lastRoute = route;
+
+      return route.isFirst || isStaying;
+    });
+  }
 }

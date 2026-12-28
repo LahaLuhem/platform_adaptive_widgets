@@ -1,5 +1,6 @@
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
@@ -18,6 +19,11 @@ const _fieldTabs = [
   ),
   TabDestination(inactiveIcon: SizedBox(), label: 'Tab 1', view: SizedBox()),
 ];
+const _longContent = SizedBox(height: 5000);
+const _scrolledDown = 500.0;
+
+/// The [_LongList] pushed over a tab. The tabs' own go by their index.
+const _pushedList = 2;
 
 void main() {
   final setup = BddFeature('PlatformTabScaffold setup');
@@ -200,20 +206,167 @@ void main() {
     check(find.text('Pushed').evaluate()).isNotEmpty;
   }, variant: iosOnly);
 
-  Bdd(tabPages).scenario('close on a 2nd tap on the open tab').runWidgets((tester) async {
-    await _pumpPushedPage(tester, const Text('Pushed'));
+  final openTabTap = BddFeature('A 2nd tap on the open tab');
+
+  Bdd(openTabTap)
+      .scenario('scrolls its page to the top, and no other')
+      .runOutlineWidgets(
+        examples: {
+          'a view per tab': PlatformTabScaffold(
+            tabDestinations: _tabs(2, viewBuilder: _LongList.new),
+          ),
+          'a tabBodyBuilder': const _ListTabs(),
+          'a tabBody': const _ListTabs(hasTabBody: true),
+        },
+        outline: (tester, tabScaffold) async {
+          await pumpPlatformWidget(tester, tabScaffold);
+          _scrollDown(tester, 0);
+          await _tapTab(tester, 1);
+          _scrollDown(tester, 1);
+          await _tapTab(tester, 1);
+          await pumpTransition(tester);
+          check(_position(tester, 1).pixels).equals(0);
+
+          // Hidden, it wouldn't have moved yet.
+          await _tapTab(tester, 0);
+          await pumpTransition(tester);
+          check(_position(tester, 0).pixels).equals(_scrolledDown);
+        },
+      );
+
+  Bdd(openTabTap)
+      .scenario('scrolls a list that brought its own controller')
+      .runOutlineWidgets<Widget Function(ScrollController scrollController)>(
+        examples: {
+          'a ListView': (scrollController) =>
+              ListView(controller: scrollController, children: const [_longContent]),
+          'a SingleChildScrollView': (scrollController) =>
+              SingleChildScrollView(controller: scrollController, child: _longContent),
+        },
+        outline: (tester, build) async {
+          final scrollController = ScrollController(initialScrollOffset: _scrolledDown);
+          addTearDown(scrollController.dispose);
+          await pumpPlatformWidget(
+            tester,
+            PlatformTabScaffold(
+              tabDestinations: _tabs(
+                2,
+                viewBuilder: (index) => index == 0 ? build(scrollController) : const SizedBox(),
+              ),
+            ),
+          );
+          await _tapTab(tester, 0);
+          await pumpTransition(tester);
+
+          check(scrollController.offset).equals(0);
+        },
+        variant: androidOnly,
+      );
+
+  Bdd(openTabTap)
+      .scenario('jumps to the top for someone who asked for less motion')
+      .runWidgets((tester) async {
+        askForLessMotion(tester);
+        await pumpPlatformWidget(
+          tester,
+          PlatformTabScaffold(tabDestinations: _tabs(2, viewBuilder: _LongList.new)),
+        );
+        _scrollDown(tester, 0);
+        await _tapTab(tester, 0);
+
+        check(_position(tester, 0).pixels).equals(0);
+      }, variant: androidOnly);
+
+  Bdd(openTabTap)
+      .scenario('scrolls a pushed page on Material, and stays on it')
+      .runWidgets((tester) async {
+        await _pumpPushedList(tester, const _ListTabs(hasTabBody: true));
+        await _tapTab(tester, 0);
+        await pumpTransition(tester);
+
+        check(_position(tester, _pushedList).pixels).equals(0);
+        check(_position(tester, 0).pixels).equals(_scrolledDown);
+      }, variant: androidOnly);
+
+  Bdd(openTabTap)
+      .scenario("goes back to the tab's 1st page on Cupertino, and leaves it where it was")
+      .runOutlineWidgets(
+        examples: {
+          'a view per tab': PlatformTabScaffold(
+            tabDestinations: _tabs(2, viewBuilder: _LongList.new),
+          ),
+          'a tabBody': const _ListTabs(hasTabBody: true),
+        },
+        outline: (tester, tabScaffold) async {
+          await _pumpPushedList(tester, tabScaffold);
+          await _tapTab(tester, 0);
+          await pumpTransition(tester);
+
+          check(find.byKey(const ValueKey(_pushedList)).evaluate()).isEmpty;
+          check(_position(tester, 0).pixels).equals(_scrolledDown);
+        },
+        variant: iosOnly,
+      );
+
+  Bdd(openTabTap).scenario('goes back in no other tab').runWidgets((tester) async {
+    await _pumpPushedList(tester, const _ListTabs(hasTabBody: true));
+    await _tapTab(tester, 1);
+    await _tapTab(tester, 1);
     await _tapTab(tester, 0);
     await pumpTransition(tester);
 
-    check(find.text('Body 0').evaluate()).isNotEmpty;
+    check(find.byKey(const ValueKey(_pushedList)).evaluate()).isNotEmpty;
   }, variant: iosOnly);
 
-  Bdd(tabPages).scenario('stay on a 2nd tap when they refuse to close').runWidgets((tester) async {
+  Bdd(openTabTap).scenario('leaves a page that refuses to close').runWidgets((tester) async {
     await _pumpPushedPage(tester, const PopScope(canPop: false, child: Text('Unsaved')));
     await _tapTab(tester, 0);
     await pumpTransition(tester);
 
     check(find.text('Unsaved').evaluate()).isNotEmpty;
+  }, variant: iosOnly);
+
+  Bdd(openTabTap).scenario('asks a page that answers later only once').runWidgets((tester) async {
+    var askedCount = 0;
+    await pumpPlatformWidget(
+      tester,
+      _AppSwitchedTabs(
+        selectedIndex: 0,
+        tabBody: Navigator(
+          pages: const [
+            CupertinoPage<void>(child: Text('Body 0')),
+            CupertinoPage<void>(child: Text('Asks first')),
+          ],
+          // How go_router runs its `onExit`, which may open a dialog.
+          // ignore: deprecated_member_use
+          onPopPage: (_, _) {
+            // Asked over and over, the app would hang.
+            if (++askedCount > 1) throw StateError('Asked again');
+
+            return false;
+          },
+        ),
+      ),
+    );
+    await _tapTab(tester, 0);
+
+    check(tester.takeException()).isNull;
+    check(askedCount).equals(1);
+  }, variant: iosOnly);
+
+  // Or go_router's goBranch puts the old address back.
+  Bdd(openTabTap).scenario('tells the app before it goes back').runWidgets((tester) async {
+    bool? wasPushed;
+    await _pumpPushedList(
+      tester,
+      _ListTabs(
+        hasTabBody: true,
+        onOpenTabTap: (navigatorState) => wasPushed = navigatorState.canPop(),
+      ),
+    );
+    await _tapTab(tester, 0);
+
+    check(wasPushed).isNotNull().isTrue;
   }, variant: iosOnly);
 
   final appTabs = BddFeature('PlatformTabScaffold follows the app');
@@ -351,30 +504,6 @@ void main() {
       tester.testTextInput.isVisible,
     ).isTrue;
   }, variant: iosOnly);
-
-  Bdd(untilUpstream).scenario('a 2nd tap on the open tab leaves its list scrolled').runWidgets((
-    tester,
-  ) async {
-    await pumpPlatformWidget(
-      tester,
-      PlatformTabScaffold(
-        tabDestinations: _tabs(
-          2,
-          viewBuilder: (_) => ListView(children: const [SizedBox(height: 5000)]),
-        ),
-      ),
-    );
-    final position = tester.state<ScrollableState>(find.byType(Scrollable)).position..jumpTo(500);
-    await _tapTab(tester, 0);
-    await pumpTransition(tester);
-
-    check(
-      because:
-          'cupertino_ui may have fixed flutter/flutter#62327. Drop the known gap from the docs, '
-          'and this scenario.',
-      position.pixels,
-    ).equals(500);
-  }, variant: iosOnly);
 }
 
 List<TabDestination> _tabs(int tabCount, {Widget Function(int index)? viewBuilder}) => [
@@ -416,6 +545,27 @@ Future<void> _pushPage(WidgetTester tester, {required Finder from, required Widg
   return pumpTransition(tester);
 }
 
+void _scrollDown(WidgetTester tester, int index) => _position(tester, index).jumpTo(_scrolledDown);
+
+/// Where the [_LongList] of [index] is, its tab hidden or not.
+ScrollPosition _position(WidgetTester tester, int index) => tester
+    .state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(ValueKey(index), skipOffstage: false),
+        matching: find.byType(Scrollable, skipOffstage: false),
+        skipOffstage: false,
+      ),
+    )
+    .position;
+
+/// Opens a scrolled [_pushedList] over the scrolled 1st page of [tabScaffold].
+Future<void> _pumpPushedList(WidgetTester tester, Widget tabScaffold) async {
+  await pumpPlatformWidget(tester, tabScaffold);
+  _scrollDown(tester, 0);
+  await _pushPage(tester, from: find.byKey(const ValueKey(0)), page: const _LongList(_pushedList));
+  _scrollDown(tester, _pushedList);
+}
+
 /// Pumps [home] in an app that saves its state, for [WidgetTester.restartAndRestore].
 Future<void> _pumpRestorable(WidgetTester tester, Widget home) => tester.pumpWidget(
   RootRestorationScope(
@@ -429,6 +579,7 @@ class const _AppSwitchedTabs({
   required final int selectedIndex,
   final ValueChanged<int> onTabDestinationTap = noopValue,
   final Widget? tabBody,
+  final Widget Function(int index)? viewBuilder,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PlatformTabScaffold(
@@ -440,8 +591,57 @@ class const _AppSwitchedTabs({
     ],
     onTabDestinationTap: onTabDestinationTap,
     tabBody: tabBody,
-    tabBodyBuilder: tabBody == null ? (_, index) => Text('Body $index') : null,
+    tabBodyBuilder: tabBody == null
+        ? (_, index) => viewBuilder?.call(index) ?? Text('Body $index')
+        : null,
   );
+}
+
+/// 2 tabs with a [_LongList] each, in an app that opens every tab you tap.
+class const _ListTabs({
+  /// A navigator per tab, as go_router's `.indexedStack` shell has it.
+  final bool hasTabBody = false,
+  final ValueChanged<NavigatorState>? onOpenTabTap,
+}) extends StatefulWidget {
+  @override
+  State<_ListTabs> createState() => _ListTabsState();
+}
+
+class _ListTabsState() extends State<_ListTabs> {
+  final _navigatorKeys = [GlobalKey<NavigatorState>(), GlobalKey<NavigatorState>()];
+  var _selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) => _AppSwitchedTabs(
+    selectedIndex: _selectedIndex,
+    onTabDestinationTap: (index) {
+      if (index == _selectedIndex) {
+        widget.onOpenTabTap?.call(_navigatorKeys[index].currentState!);
+      }
+      setState(() => _selectedIndex = index);
+    },
+    viewBuilder: _LongList.new,
+    tabBody: widget.hasTabBody
+        ? IndexedStack(
+            index: _selectedIndex,
+            children: [
+              for (final (index, navigatorKey) in _navigatorKeys.indexed)
+                Navigator(
+                  key: navigatorKey,
+                  onGenerateRoute: (_) =>
+                      PageRouteBuilder<void>(pageBuilder: (_, _, _) => _LongList(index)),
+                ),
+            ],
+          )
+        : null,
+  );
+}
+
+/// A list far longer than the screen, found by its [index].
+class const _LongList(final int index) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      ListView(key: ValueKey(index), children: const [_longContent]);
 }
 
 class const _StartReporter({required final VoidCallback onStart}) extends StatefulWidget {
