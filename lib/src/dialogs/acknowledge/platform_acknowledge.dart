@@ -7,8 +7,10 @@ import 'package:flutter/widgets.dart';
 import '/src/dialogs/internal/const_values.dart';
 import '/src/dialogs/internal/platform_alert_dialog.dart';
 import '/src/dialogs/platform_alert_dialog_data.dart';
+import '/src/utils/internal/material_localizations_or_english.dart';
 
-/// Default value for [showPlatformAcknowledge]'s `okLabel`. Override it to localise.
+/// The English default [showPlatformAcknowledge]'s `okLabel` had.
+@Deprecated("It's in the app's language now.")
 const kDefaultPlatformAcknowledgeOkLabel = 'OK';
 
 /// Shows an alert with one OK button, [AlertDialog] on Material and [CupertinoAlertDialog] on Cupertino.
@@ -29,7 +31,7 @@ Future<void> showPlatformAcknowledge({
   required BuildContext context,
   required String title,
   String? message,
-  String okLabel = kDefaultPlatformAcknowledgeOkLabel,
+  String? okLabel,
   Offset? anchorPoint,
   Color? barrierColor,
   bool? barrierDismissible,
@@ -39,24 +41,35 @@ Future<void> showPlatformAcknowledge({
   bool? requestFocus,
   MaterialAlertDialogData materialAlertDialogData = const MaterialAlertDialogData(),
   CupertinoAlertDialogData cupertinoAlertDialogData = const CupertinoAlertDialogData(),
-}) => showPlatformAlertDialog(
-  context: context,
-  title: Text(title),
-  content: message == null ? null : Text(message),
-  actions: [
-    PlatformDialogAction(
-      actionKind: .normal,
-      onPressed: (context) => Navigator.maybeOf(context)?.pop(),
-      child: Text(okLabel),
-    ),
-  ],
-  anchorPoint: anchorPoint,
-  barrierColor: barrierColor,
-  barrierDismissible: barrierDismissible,
-  barrierLabel: barrierLabel,
-  routeSettings: routeSettings,
-  useRootNavigator: useRootNavigator,
-  requestFocus: requestFocus,
-  materialAlertDialogData: materialAlertDialogData,
-  cupertinoAlertDialogData: cupertinoAlertDialogData,
-);
+}) {
+  final upstreamOkLabel = materialLocalizationsOrEnglish(context).okButtonLabel;
+  // Spanish and 7 more have it in capitals upstream, like ACEPTAR, which M3 and the HIG rule out:
+  // https://github.com/flutter/flutter/issues/199514
+  final isInCapitals =
+      upstreamOkLabel.length > 'OK'.length && upstreamOkLabel == upstreamOkLabel.toUpperCase();
+  final translatedLabel = !isInCapitals
+      ? upstreamOkLabel
+      : upstreamOkLabel.toLowerCase().replaceRange(0, 1, upstreamOkLabel[0]);
+
+  return showPlatformAlertDialog(
+    context: context,
+    title: Text(title),
+    content: message == null ? null : Text(message),
+    anchorPoint: anchorPoint,
+    barrierColor: barrierColor,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: barrierLabel,
+    routeSettings: routeSettings,
+    useRootNavigator: useRootNavigator,
+    requestFocus: requestFocus,
+    materialAlertDialogData: materialAlertDialogData,
+    cupertinoAlertDialogData: cupertinoAlertDialogData,
+    actions: [
+      PlatformDialogAction(
+        actionKind: .normal,
+        onPressed: (context) => Navigator.maybeOf(context)?.pop(),
+        child: Text(okLabel ?? translatedLabel),
+      ),
+    ],
+  );
+}

@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show CloseButton;
 
 import '/src/foundation/platform_widget_base.dart';
+import '/src/utils/internal/material_localizations_or_english.dart';
 
 /// UIKit's iOS 18 close button.
 const _kCupertinoCloseButtonDiameter = 30.0;
@@ -16,17 +17,14 @@ const _kCupertinoCloseButtonDiameter = 30.0;
 /// As wide as UIKit's X. cupertino_icons has no bold, so it reads lighter.
 const _kCupertinoCloseButtonXmarkSize = 17.7;
 
-/// cupertino_ui's coming `closeButtonLabel`, English in every language until its translations land.
-const _kCupertinoCloseButtonLabel = 'Close';
-
 /// A round X that closes its route: M3's [CloseButton] on Material, UIKit's iOS 18 close button on Cupertino.
 ///
 /// For content with no bar, like an [openPlatformRawModalBottomSheet] or [openPlatformRawDialog]. Put
 /// it top-leading, where the HIG puts Close. It pops through [Navigator.maybePop], so a [PopScope] can
 /// ask first.
 ///
-/// Known gap: cupertino_ui has no Close string yet, so this copies the one
-/// [flutter/packages#13589](https://github.com/flutter/packages/pull/13589) adds.
+/// Known gap: cupertino_ui has no Close string until
+/// [flutter/packages#13589](https://github.com/flutter/packages/pull/13589), so this reads Material's.
 ///
 /// Guidelines: [M3 bottom sheets](https://m3.material.io/components/bottom-sheets/guidelines),
 /// [HIG sheets](https://developer.apple.com/design/human-interface-guidelines/sheets#Best-practices).
@@ -34,8 +32,8 @@ const _kCupertinoCloseButtonLabel = 'Close';
 /// Example:
 /// {@example /example/lib/snippets/interaction/close_button/platform_close_button.dart#platform_close_button}
 class const PlatformCloseButton({
-  /// Its screen-reader name on Cupertino, for an app that translates it. Left out, it's Close. Material's
-  /// [CloseButton] names itself.
+  /// Its screen-reader name on Cupertino. Left out, it's Close in the app's language, from Material's
+  /// translations. Material's [CloseButton] names itself.
   final String? label,
   super.widgetKey,
   super.key,
@@ -52,13 +50,14 @@ class const PlatformCloseButton({
   @protected
   @visibleForOverriding
   Widget buildCupertino(BuildContext context) => CupertinoButton(
-    // Left at large: its 44pt minimum is UIKit's close-button tap area, probed and verified.
+    // Left at large: its 44pt minimum is UIKit's close-button tap area.
     key: widgetKey,
     // Unpadded, so taps land a little past the circle, as on UIKit.
     padding: .zero,
     onPressed: () => Navigator.maybePop(context),
     child: Semantics(
-      label: label ?? _kCupertinoCloseButtonLabel,
+      // Only Material's word, which cupertino_ui lacks. None of its widgets come along.
+      label: label ?? materialLocalizationsOrEnglish(context).closeButtonLabel,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: CupertinoDynamicColor.resolve(CupertinoColors.tertiarySystemFill, context),

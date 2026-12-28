@@ -29,7 +29,8 @@ Finder get _errorIcon => find.byIcon(Icons.error);
 Future<void> _pump(
   WidgetTester tester,
   Widget field, {
-  InputDecorationThemeData theme = const InputDecorationThemeData(),
+  InputDecorationThemeData inputDecorationThemeData = const InputDecorationThemeData(),
+  Locale? locale,
 }) => pumpInPlatformScaffold(
   tester,
   Form(
@@ -39,7 +40,8 @@ Future<void> _pump(
       child: SizedBox(width: 200, child: field),
     ),
   ),
-  materialTheme: ThemeData(inputDecorationTheme: theme),
+  materialTheme: ThemeData(inputDecorationTheme: inputDecorationThemeData),
+  locale: locale,
 );
 
 Future<void> _validate(WidgetTester tester) async {
@@ -88,6 +90,30 @@ void main() {
         check(because: 'failing', whileFailing).equals(1);
         check(because: 'reset', _errorIcon.evaluate()).isEmpty;
       }, variant: androidOnly);
+
+  Bdd(feature)
+      .scenario("names the error icon in the app's language, as M3 asks")
+      .runOutlineWidgets<({Locale locale, String word})>(
+        examples: {
+          'a language': (locale: const Locale('nl'), word: 'Fout'),
+          'a script that writes it differently': (
+            locale: const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+            word: '錯誤',
+          ),
+          'a region that writes it differently': (locale: const Locale('zh', 'TW'), word: '錯誤'),
+          'a language with no word here': (locale: const Locale('cy'), word: 'Error'),
+        },
+        outline: (tester, row) async {
+          await _pump(
+            tester,
+            const PlatformTextField(label: _label, validity: .invalid(_message)),
+            locale: row.locale,
+          );
+
+          check(readNodes().map((data) => data.label)).contains(row.word);
+        },
+        variant: androidOnly,
+      );
 
   Bdd(feature)
       .scenario("still tells the caller's own statesController a form field's states")
@@ -247,18 +273,22 @@ void main() {
         examples: {
           'errors': (
             field: const PlatformTextField(label: _label, validity: .invalid(_long)),
-            theme: const InputDecorationThemeData(errorMaxLines: 2),
+            inputDecorationThemeData: const InputDecorationThemeData(errorMaxLines: 2),
           ),
           'supporting text': (
             field: const PlatformTextField(
               label: _label,
               materialTextFieldData: MaterialTextFieldData(helperText: _long),
             ),
-            theme: const InputDecorationThemeData(helperMaxLines: 2),
+            inputDecorationThemeData: const InputDecorationThemeData(helperMaxLines: 2),
           ),
         },
         outline: (tester, example) async {
-          await _pump(tester, example.field, theme: example.theme);
+          await _pump(
+            tester,
+            example.field,
+            inputDecorationThemeData: example.inputDecorationThemeData,
+          );
 
           check(_lines(tester, _long).count).equals(2);
         },

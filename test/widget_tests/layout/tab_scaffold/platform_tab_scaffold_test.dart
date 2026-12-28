@@ -17,7 +17,7 @@ const _fieldTabs = [
   TabDestination(
     inactiveIcon: SizedBox(),
     label: 'Tab 0',
-    view: Center(child: PlatformTextField()),
+    view: Center(child: PlatformTextField(label: 'Test TextField')),
   ),
   TabDestination(inactiveIcon: SizedBox(), label: 'Tab 1', view: SizedBox()),
 ];

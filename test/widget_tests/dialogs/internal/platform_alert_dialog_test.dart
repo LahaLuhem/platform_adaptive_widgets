@@ -12,6 +12,7 @@ import '../../../support/support.dart';
 
 const _title = 'Saved';
 const _message = 'Saved to your library.';
+const _okLabel = 'Got it';
 const _icon = Icons.check_circle;
 
 typedef _Look = ({double? size, FontWeight? weight, int argb});
@@ -28,10 +29,12 @@ Future<({_Look title, _Look message})> _fullAlertLooks(
   WidgetTester tester,
   BuildContext context,
 ) async {
-  unawaited(showPlatformAcknowledge(context: context, title: _title, message: _message));
+  unawaited(
+    showPlatformAcknowledge(context: context, title: _title, message: _message, okLabel: _okLabel),
+  );
   await pumpTransition(tester);
   final looks = (title: _lookOf(tester, _title), message: _lookOf(tester, _message));
-  await tester.tap(find.text(kDefaultPlatformAcknowledgeOkLabel));
+  await tester.tap(find.text(_okLabel));
   await pumpTransition(tester);
 
   return looks;
