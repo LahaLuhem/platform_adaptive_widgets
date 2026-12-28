@@ -6,13 +6,21 @@ import 'package:checks/checks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show CircularProgressIndicator, FloatingActionButton, NavigationDestination;
+    show AppBar, CircularProgressIndicator, FloatingActionButton, NavigationDestination;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
 
 const _tab = TabDestination(inactiveIcon: SizedBox(), view: SizedBox());
 const _viewlessTab = TabDestination(inactiveIcon: SizedBox());
+const _fieldTabs = [
+  TabDestination(
+    inactiveIcon: SizedBox(),
+    label: 'Tab 0',
+    view: Center(child: PlatformTextField()),
+  ),
+  TabDestination(inactiveIcon: SizedBox(), label: 'Tab 1', view: SizedBox()),
+];
 
 void main() {
   final setup = BddFeature('PlatformTabScaffold setup');
@@ -82,6 +90,7 @@ void main() {
     );
     await _tapTab(tester, 1);
 
+    check(find.text('Body 0').evaluate()).isEmpty;
     check(find.text('Body 1').evaluate()).isNotEmpty;
     check(_isPicked(tester, 1)).isTrue;
     check(tappedIndexes).deepEquals([1]);
@@ -116,6 +125,71 @@ void main() {
 
     check(find.text('After').evaluate()).isNotEmpty;
   }, variant: iosOnly);
+
+  Bdd(ownTabs).scenario('a tab fills the page').runWidgets((tester) async {
+    await pumpPlatformWidget(tester, PlatformTabScaffold(tabDestinations: _tabs(2)));
+
+    check(tester.getSize(find.text('Body 0')).width).equals(phoneSize.width);
+  }, variant: androidOnly);
+
+  final tabFocus = BddFeature("PlatformTabScaffold's focus");
+
+  // Cupertino's opens it again, see "until upstream" below.
+  Bdd(tabFocus)
+      .scenario('coming back to a tab leaves the keyboard closed')
+      .runWidgets((tester) async {
+        await _pumpFieldInTab(tester);
+        await _tapTab(tester, 1);
+        await _tapTab(tester, 0);
+        await pumpTransition(tester);
+
+        check(tester.testTextInput.isVisible).isFalse;
+      }, variant: androidOnly);
+
+  // The HIG leaves an iOS bar to Full Keyboard Access, which doesn't use Flutter's focus.
+  Bdd(tabFocus).scenario('the Tab key goes from a tab to the bar').runWidgets((tester) async {
+    await pumpPlatformWidget(
+      tester,
+      PlatformTabScaffold(
+        tabDestinations: _tabs(
+          2,
+          viewBuilder: (_) => const Focus(autofocus: true, child: SizedBox()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await pressKey(tester, .tab);
+
+    check(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<NavigationDestination>(),
+    ).isNotNull();
+  }, variant: androidOnly);
+
+  // Only Material has a bar above the tabs.
+  Bdd(tabFocus)
+      .scenario('a field above the tabs keeps its focus while the app rebuilds')
+      .runWidgets((tester) async {
+        final focusNode = FocusNode();
+        addTearDown(focusNode.dispose);
+        for (final label in ['Before', 'After']) {
+          await pumpPlatformWidget(
+            tester,
+            PlatformTabScaffold(
+              tabDestinations: _tabs(2, viewBuilder: (_) => Text(label)),
+              materialTabScaffoldData: MaterialTabScaffoldData(
+                appBar: AppBar(
+                  title: Focus(focusNode: focusNode, child: const SizedBox()),
+                ),
+              ),
+            ),
+          );
+          if (label == 'Before') focusNode.requestFocus();
+          await tester.pump();
+        }
+
+        check(focusNode.hasFocus).isTrue;
+      }, variant: androidOnly);
 
   // Only Cupertino gives each tab a navigator.
   final tabPages = BddFeature("PlatformTabScaffold's pages in a tab");
@@ -265,6 +339,22 @@ void main() {
 
   final untilUpstream = BddFeature('PlatformTabScaffold, until upstream');
 
+  Bdd(untilUpstream).scenario('coming back to a tab opens the keyboard again').runWidgets((
+    tester,
+  ) async {
+    await _pumpFieldInTab(tester);
+    await _tapTab(tester, 1);
+    await _tapTab(tester, 0);
+    await pumpTransition(tester);
+
+    check(
+      because:
+          'cupertino_ui may have fixed flutter/flutter#199509. Drop the known gap from the docs, '
+          'and this scenario.',
+      tester.testTextInput.isVisible,
+    ).isTrue;
+  }, variant: iosOnly);
+
   Bdd(untilUpstream).scenario('a 2nd tap on the open tab leaves its list scrolled').runWidgets((
     tester,
   ) async {
@@ -306,6 +396,14 @@ Future<void> _tapTab(WidgetTester tester, int index) async {
 
 bool _isPicked(WidgetTester tester, int index) =>
     tester.getSemantics(find.text('Tab $index')).flagsCollection.isSelected == .isTrue;
+
+/// Focuses the field in [_fieldTabs].
+Future<void> _pumpFieldInTab(WidgetTester tester) async {
+  await pumpPlatformWidget(tester, const PlatformTabScaffold(tabDestinations: _fieldTabs));
+  await tester.tap(find.byType(PlatformTextField));
+  await tester.pump();
+  check(tester.testTextInput.isVisible).isTrue;
+}
 
 /// Opens [page] in the 1st of 2 tabs.
 Future<void> _pumpPushedPage(WidgetTester tester, Widget page) async {
