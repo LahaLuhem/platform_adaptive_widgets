@@ -1,14 +1,17 @@
 // Named after its function, not the private banner below.
 // ignore_for_file: prefer-match-file-name
 
-import 'dart:async' show Completer, Timer, unawaited;
-import 'dart:ui' show ImageFilter;
+/// @docImport '/src/layout/app/platform_app.dart';
+library;
+
+import 'dart:async' show Timer, unawaited;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoDynamicColor, CupertinoTheme;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show ScaffoldMessenger, SnackBar, SnackBarAction;
 
+import '/src/dialogs/internal/cupertino_toast_messenger.dart';
 import '/src/dialogs/toast/platform_toast_data.dart';
 import '/src/utils/design_language.dart';
 
@@ -20,11 +23,14 @@ import '/src/utils/design_language.dart';
 /// dismisses the toast, since a timer could take the action away before they get to it
 /// ([HIG accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility#Cognitive)).
 ///
+/// Needs a [PlatformApp] above [context]. The next toast waits until this one is gone
+/// ([M3 snackbar](https://m3.material.io/components/snackbar/guidelines)).
+///
 /// **On Cupertino, prefer showing the change itself**, like a row that goes away or a label that updates.
 /// iOS has no toast, so the package draws this one
 /// ([HIG feedback](https://developer.apple.com/design/human-interface-guidelines/feedback#Best-practices)).
 ///
-/// What people have to acknowledge wants `showPlatformAcknowledge`.
+/// For something people have to acknowledge, use `showPlatformAcknowledge`.
 ///
 /// For Material's `SnackBarClosedReason`, use `ScaffoldMessenger` itself.
 ///
@@ -65,99 +71,64 @@ Future<void> showPlatformToast({
           ),
         )
         .closed,
-  .cupertino => _showCupertinoToast(
-    context: context,
-    message: message,
-    duration: duration,
-    action: action,
-    data: cupertinoToastData,
-  ),
-};
-
-/// Completes when the banner goes away: its timer ran out, someone tapped it, or its action ran.
-Future<void> _showCupertinoToast({
-  required BuildContext context,
-  required String message,
-  required Duration duration,
-  required PlatformToastAction? action,
-  required CupertinoToastData data,
-}) {
-  final overlay = Overlay.of(context, rootOverlay: true);
-  final completer = Completer<void>();
-  late final OverlayEntry entry;
-
-  void dismiss() {
-    if (completer.isCompleted) return;
-    completer.complete();
-    entry.remove();
-  }
-
-  entry = OverlayEntry(
-    builder: (_) => _CupertinoToastOverlay(
+  .cupertino => CupertinoToastMessenger.of(context).show(
+    (onGone) => _CupertinoToastBanner(
       message: message,
       duration: duration,
       action: action,
-      data: data,
-      onDismiss: dismiss,
+      data: cupertinoToastData,
+      onGone: onGone,
     ),
-  );
+  ),
+};
 
-  overlay.insert(entry);
-
-  return completer.future;
-}
-
-/// iOS's Subhead, with the letter spacing Flutter leaves out.
-const _kSubheadTextStyle = TextStyle(fontSize: 15, letterSpacing: -0.23);
-
-const _kBackdropBlurSigma = 20.0;
-
-/// Between the message and the action.
-const _kActionGap = 16.0;
-
-class const _CupertinoToastOverlay({
+class const _CupertinoToastBanner({
   required final String message,
   required final Duration duration,
   required final PlatformToastAction? action,
   required final CupertinoToastData data,
-  required final VoidCallback onDismiss,
+  required final VoidCallback onGone,
 }) extends StatefulWidget {
   @override
-  State<_CupertinoToastOverlay> createState() => _CupertinoToastOverlayState();
+  State<_CupertinoToastBanner> createState() => _CupertinoToastBannerState();
 }
 
-class _CupertinoToastOverlayState()
-    extends State<_CupertinoToastOverlay>
+class _CupertinoToastBannerState()
+    extends State<_CupertinoToastBanner>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<Offset> _slideAnimation;
-  late final Animation<double> _fadeAnimation;
+  late final CurvedAnimation _slideAnimation;
+  late final CurvedAnimation _fadeAnimation;
   Timer? _dismissTimer;
+
+  /// iOS's Subhead, with the letter spacing Flutter leaves out.
+  static const _kSubheadTextStyle = TextStyle(fontSize: 15, letterSpacing: -0.23);
+  static const _kBackdropBlurSigma = 20.0;
+  static final _slideTween = Tween<Offset>(begin: const Offset(0, -1), end: .zero);
+
+  /// Between the message and the action.
+  static const _kActionGap = 16.0;
 
   @override
   void initState() {
     super.initState();
 
     _controller = AnimationController(vsync: this, duration: widget.data.transitionDuration);
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, -1), end: Offset.zero).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic, reverseCurve: Curves.easeIn),
+    _slideAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeIn,
     );
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _controller.forward();
     if (widget.action == null) _dismissTimer = Timer(widget.duration, _startDismiss);
   }
 
-  Future<void> _startDismiss() async {
-    _dismissTimer?.cancel();
-    if (!mounted) return;
-
-    await _controller.reverse();
-    widget.onDismiss();
-  }
-
   @override
   void dispose() {
     _dismissTimer?.cancel();
+    _slideAnimation.dispose();
+    _fadeAnimation.dispose();
     _controller.dispose();
 
     super.dispose();
@@ -179,7 +150,7 @@ class _CupertinoToastOverlayState()
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: widget.data.maxWidth),
             child: SlideTransition(
-              position: _slideAnimation,
+              position: _slideAnimation.drive(_slideTween),
               child: FadeTransition(
                 opacity: _fadeAnimation,
                 child: Semantics(
@@ -189,16 +160,17 @@ class _CupertinoToastOverlayState()
                   onDismiss: () => unawaited(_startDismiss()),
                   child: GestureDetector(
                     onTap: () => unawaited(_startDismiss()),
+                    // Up, like iOS's own banners.
+                    onVerticalDragEnd: (details) {
+                      if (details.velocity.pixelsPerSecond.dy < 0) unawaited(_startDismiss());
+                    },
                     // Opaque, so a tap anywhere on the banner counts, not just on the glyphs.
-                    behavior: HitTestBehavior.opaque,
+                    behavior: .opaque,
                     child: ClipRRect(
                       borderRadius: widget.data.borderRadius,
                       // iOS's frosted glass.
                       child: BackdropFilter(
-                        filter: ImageFilter.blur(
-                          sigmaX: _kBackdropBlurSigma,
-                          sigmaY: _kBackdropBlurSigma,
-                        ),
+                        filter: .blur(sigmaX: _kBackdropBlurSigma, sigmaY: _kBackdropBlurSigma),
                         child: DecoratedBox(
                           decoration: BoxDecoration(color: resolvedBackground),
                           child: Padding(
@@ -271,5 +243,13 @@ class _CupertinoToastOverlayState()
         ),
       ),
     );
+  }
+
+  Future<void> _startDismiss() async {
+    _dismissTimer?.cancel();
+    if (!mounted) return;
+
+    await _controller.reverse();
+    widget.onGone();
   }
 }

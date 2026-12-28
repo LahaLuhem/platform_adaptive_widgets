@@ -13,6 +13,9 @@ import '/src/interaction/slider/platform_slider_data.dart';
 /// and `APPENDIX.md#cross-platform-field-mappings` where the type underneath diverges, [thumbColor]
 /// most of all.
 ///
+/// Guidelines: [M3 sliders](https://m3.material.io/components/sliders/guidelines),
+/// [HIG sliders](https://developer.apple.com/design/human-interface-guidelines/sliders#Best-practices).
+///
 /// Example:
 /// {@example /example/lib/snippets/interaction/slider/platform_slider.dart#platform_slider}
 class const PlatformSlider({

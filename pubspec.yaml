@@ -58,6 +58,7 @@ dev_dependencies:
       ref: main
   flutter_test:
     sdk: flutter
+  leak_tracker_flutter_testing: ^3.0.10
   monolib_dart: ^0.1.5
   record_use: ^1.1.1
 

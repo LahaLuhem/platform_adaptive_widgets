@@ -12,6 +12,9 @@ import '/src/interaction/switch/platform_switch_data.dart';
 /// Per-platform tuning lives in [materialSwitchData] / [cupertinoSwitchData]. See `APPENDIX.md#field-classification`,
 /// and `APPENDIX.md#cross-platform-field-mappings` where a field's name here doesn't match the one underneath.
 ///
+/// Guidelines: [M3 switch](https://m3.material.io/components/switch/guidelines),
+/// [HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles#Best-practices).
+///
 /// Example:
 /// {@example /example/lib/snippets/interaction/switch/platform_switch.dart#platform_switch}
 class const PlatformSwitch({

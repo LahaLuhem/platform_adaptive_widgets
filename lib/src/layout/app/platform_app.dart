@@ -7,17 +7,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+import '/src/dialogs/internal/cupertino_toast_messenger.dart';
 import '/src/foundation/platform_widget_base.dart';
 import '/src/layout/app/platform_app_data.dart';
 
 /// [MaterialApp] on Material, [CupertinoApp] on Cupertino.
 ///
-/// Almost everything an app takes is the same on both platforms, so it all sits flat here. The theme
-/// is the exception, [ThemeData] and [CupertinoThemeData] having nothing in common, and lives on [materialAppData]
-/// / [cupertinoAppData].
+/// What both take sits flat here. The rest is on [materialAppData] and [cupertinoAppData], like the
+/// themes, since [ThemeData] and [CupertinoThemeData] have nothing in common.
 ///
-/// The default constructor is for navigator routing, [PlatformApp.router] for the declarative router
-/// API. They expose different fields on purpose, so the type system stops you mixing the 2.
+/// For a router, like go_router's, use [PlatformApp.router].
 ///
 /// Example:
 /// {@example /example/lib/snippets/layout/app/platform_app.dart#platform_app}
@@ -306,7 +305,7 @@ class PlatformApp extends PlatformWidgetKeyedBase {
           routerConfig: routerConfig,
           backButtonDispatcher: backButtonDispatcher,
           onNavigationNotification: onNavigationNotification,
-          builder: builder,
+          builder: _buildWithToasts,
           title: title,
           onGenerateTitle: onGenerateTitle,
           color: color,
@@ -337,7 +336,7 @@ class PlatformApp extends PlatformWidgetKeyedBase {
           onUnknownRoute: onUnknownRoute,
           navigatorObservers: navigatorObservers,
           onNavigationNotification: onNavigationNotification,
-          builder: builder,
+          builder: _buildWithToasts,
           title: title,
           onGenerateTitle: onGenerateTitle,
           color: color,
@@ -357,6 +356,9 @@ class PlatformApp extends PlatformWidgetKeyedBase {
           scrollBehavior: scrollBehavior,
           theme: cupertinoAppData.theme,
         );
+
+  Widget _buildWithToasts(BuildContext _, Widget? child) =>
+      CupertinoToastMessenger(appBuilder: builder, child: child);
 
   // Passed on alone, an app's own would replace Flutter's, and Tab would stop working. Spread first to
   // be tried first, and last to win a key Flutter spells the same.

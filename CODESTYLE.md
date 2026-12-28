@@ -692,6 +692,10 @@ Cover the failure paths too.
 **Widget tests share one harness,** the `test/support/support.dart` barrel. Check it before writing
 a helper. A suite's `_pump*` wrapper only adds that suite's setup.
 
+**Flutter's leak tracker runs on every widget test,** from
+[`flutter_test_config.dart`](./test/widget_tests/flutter_test_config.dart). When only a file's
+`(tearDownAll)` fails, something was left undisposed. The error names it, and the test that made it.
+
 <a id="test-conventions"></a>
 
 ### Conventions
@@ -875,6 +879,7 @@ does not fire when a docImport is present.
 
 - **Say a fact once, and link to it.** Versions, lint lists, folder contents and counts have a home
   already, and nothing fails when a copy of one goes stale.
+- **No dates.** Git has them.
 - **Link a file, don't only name it.** rumdl fails on a link to a file or a heading that's gone.
 - **Rules go in AGENTS, their reasons in [`APPENDIX.md`](./APPENDIX.md).**
 - **An `<a id="…">` goes above a heading that code comments link to,** so a rename doesn't break

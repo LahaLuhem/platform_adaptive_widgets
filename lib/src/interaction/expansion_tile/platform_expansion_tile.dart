@@ -16,6 +16,9 @@ import '/src/interaction/expansion_tile/platform_expansion_tile_data.dart';
 /// sits on [MaterialExpansionTileData], and on Cupertino an [IgnorePointer] does the job, with an [Opacity]
 /// if you want it to look the part too.
 ///
+/// Guidelines: [M3 lists](https://m3.material.io/components/lists/specs),
+/// [HIG disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls#Best-practices).
+///
 /// Example:
 /// {@example /example/lib/snippets/interaction/expansion_tile/platform_expansion_tile.dart#platform_expansion_tile}
 class const PlatformExpansionTile({

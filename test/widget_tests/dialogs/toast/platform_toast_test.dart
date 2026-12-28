@@ -5,6 +5,7 @@ import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
+        CupertinoApp,
         CupertinoButton,
         CupertinoDynamicColor,
         CupertinoTextThemeData,
@@ -43,7 +44,7 @@ void _show(
   ),
 );
 
-bool _isShowing() => find.text(_message).evaluate().isNotEmpty;
+bool _isShowing([String message = _message]) => find.text(message).evaluate().isNotEmpty;
 
 double _bannerHeight(WidgetTester tester, String message) => tester
     .getSize(find.ancestor(of: find.text(message), matching: find.byType(BackdropFilter)).first)
@@ -73,6 +74,90 @@ void main() {
     await pumpTransition(tester);
 
     check(tester.getRect(find.byType(BackdropFilter)).top).isGreaterOrEqual(statusBarHeight);
+  }, variant: iosOnly);
+
+  // Material's ScaffoldMessenger queues by itself.
+  Bdd(feature).scenario('waits for the one before it to go').runWidgets((tester) async {
+    const nextMessage = 'Shared';
+    final context = await _pumpPage(tester);
+
+    _show(context, onUndo: noop);
+    _show(context, message: nextMessage);
+    await pumpTransition(tester);
+    check(_isShowing(nextMessage)).isFalse;
+
+    await tester.tap(find.text('Undo'));
+    await pumpTransition(tester);
+    check(find.text(nextMessage).hitTestable().evaluate()).isNotEmpty;
+  }, variant: iosOnly);
+
+  // Material's ScaffoldMessenger sits around the app's builder by itself.
+  Bdd(feature).scenario("shows when the app's own builder sends it").runWidgets((tester) async {
+    late BuildContext builderContext;
+    await tester.pumpWidget(
+      PlatformApp(
+        builder: (context, child) {
+          builderContext = context;
+
+          return child!;
+        },
+        home: _page,
+      ),
+    );
+
+    _show(builderContext);
+    await pumpTransition(tester);
+
+    check(_isShowing()).isTrue;
+  }, variant: iosOnly);
+
+  // Material's Scaffold draws its snackbar inside the app's builder by itself.
+  Bdd(feature).scenario("follows the text size the app's builder sets").runWidgets((tester) async {
+    const textScaler = TextScaler.linear(2);
+    await tester.pumpWidget(
+      PlatformApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child!,
+        ),
+        home: _page,
+      ),
+    );
+
+    _show(tester.element(find.byWidget(_page)));
+    await pumpTransition(tester);
+
+    check(MediaQuery.textScalerOf(tester.element(find.text(_message)))).equals(textScaler);
+  }, variant: iosOnly);
+
+  // Material's ScaffoldMessenger asserts by itself.
+  Bdd(feature)
+      .scenario('says so when it has nowhere to show')
+      .runOutlineWidgets<Widget>(
+        examples: {
+          'no PlatformApp': const CupertinoApp(home: _page),
+          'a PlatformApp with no navigator': PlatformApp(builder: (_, _) => _page),
+        },
+        outline: (tester, app) async {
+          await tester.pumpWidget(app);
+
+          check(() => _show(tester.element(find.byWidget(_page)))).throws<AssertionError>();
+        },
+        variant: iosOnly,
+      );
+
+  // Material's SnackBar leaves on a swipe down by itself.
+  Bdd(feature).scenario('leaves on a swipe up, and only up').runWidgets((tester) async {
+    _show(await _pumpPage(tester), onUndo: noop);
+    await pumpTransition(tester);
+
+    await tester.fling(find.text(_message), const Offset(0, 100), 1000);
+    await pumpTransition(tester);
+    check(_isShowing()).isTrue;
+
+    await tester.fling(find.text(_message), const Offset(0, -100), 1000);
+    await pumpTransition(tester);
+    check(_isShowing()).isFalse;
   }, variant: iosOnly);
 
   // Material's SnackBarAction takes only the first tap by itself.
