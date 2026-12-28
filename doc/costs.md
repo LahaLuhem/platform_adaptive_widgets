@@ -1,8 +1,7 @@
 # Costs
 
-What a widget or a pattern adds to an app's release build. The table holds for the versions its
-stamp's commit pins, so a rerun replaces it whole. A pattern's date says when it was measured, and
-git has the versions.
+What a widget or a pattern adds to an app's release build. Git knows when each number was measured,
+and on which versions. Rerun the table as a whole, so its rows stay comparable.
 
 ## How to measure
 
@@ -44,9 +43,6 @@ the base.
 The iOS base is material_ui's bundled shaders and icon font, and the `TimeOfDay` the time picker
 takes.
 
-*Measured 2026-12-23, the loading indicator and `.debounced` a day later and `isBusy` on 2026-12-26,
-on the versions this line's commit pins.*
-
 ## Patterns
 
 <a id="both-looks-in-one-call"></a>
@@ -65,7 +61,7 @@ platform doesn't draw:
 | `platformLazyValue`                     | +480 B                  | 101 KB             |
 | `PlatformWidget`, closures or tear-offs | +480 B                  | 101 KB             |
 
-A closure nobody calls keeps the same 101 KB on iOS. *Probe app, per-function sizes, 2026-12-01.*
+A closure nobody calls keeps the same 101 KB on iOS. *Probe app, per-function sizes.*
 
 <a id="one-look-getters"></a>
 
@@ -81,8 +77,7 @@ A Material date picker as a list element, and what iOS keeps of it:
 | `if (designLanguage == .material)` or `case .material`, `else` or not | 101 KB of Material, and the app grows 450 to 540 KB |
 | A getter on the value, like `designLanguage.isMaterial`               | 101 KB of Material, and the app grows 538 KB        |
 
-On Android, `if (isCupertino)` keeps no Cupertino at all. *Probe app, per-function sizes,
-2026-12-08.*
+On Android, `if (isCupertino)` keeps no Cupertino at all. *Probe app, per-function sizes.*
 
 <a id="icon-per-look"></a>
 
@@ -100,7 +95,7 @@ Each shape keeps only the platform's own icons. What it adds over a bare switch:
 
 The other look's `IconData` reaches the compiler's type analysis before it's dropped. A switch drops
 it first. The `context` rows are Android only, the rest both platforms. *Probe app, per-function
-sizes, 2026-12-10 and 2026-12-11.*
+sizes.*
 
 <a id="design-language-pragma"></a>
 
@@ -108,15 +103,14 @@ sizes, 2026-12-10 and 2026-12-11.*
 
 A switch on it still drops the losing arm's own code, but not what that arm builds.
 
-- **Android:** 29.8 KB more of the app on the size harness, 6.1 KB of it Cupertino. *2026-10-31.*
-- **iOS:** 885 KB more of the app, 395 KB of it Material. *2026-10-31.*
+- **Android:** 29.8 KB more of the app on the size harness, 6.1 KB of it Cupertino.
+- **iOS:** 885 KB more of the app, 395 KB of it Material.
 
 <a id="runtime-override"></a>
 
 ### A look the app could switch at runtime
 
 - **Android:** both looks stay in every release build, 42 KB more Cupertino on the size harness.
-  *2026-10-20.*
 - **iOS:** not measured.
 
 <a id="base-dispatch"></a>
@@ -128,20 +122,20 @@ code of the other look as a bare switch, and neither snapshot holds the other ha
 harness agrees across all 11 package widgets. Halves taking `MaterialBuildContext` /
 `CupertinoBuildContext` change no code either, since those types are gone after compiling.
 
-Android and iOS alike. *Probe app and size harness, 2026-12-03.*
+Android and iOS alike. *Probe app and size harness.*
 
 <a id="cupertino-const-defaults"></a>
 
 ### `static const` defaults in `*Data` classes that name Cupertino types
 
-- **Android:** no code. AOT keeps them as metadata, and drops them when unused. *2026-10-20.*
+- **Android:** no code. AOT keeps them as metadata, and drops them when unused.
 - **iOS:** not measured.
 
 <a id="target-platform-shim"></a>
 
 ### `defaultTargetPlatform` through a re-exporting shim
 
-- **Android:** nothing. Importing it directly built a byte-identical `libapp.so`. *2026-05-30.*
+- **Android:** nothing. Importing it directly built a byte-identical `libapp.so`.
 - **iOS:** not measured.
 
 <a id="plain-widget-read"></a>
@@ -158,16 +152,12 @@ from copy to read in the harness, with a text field, search bar and slider added
 - **iOS:** +320 B, where 2 builds of the same code came out 8 B apart. The slider is about 350 B
   here too, and the rest nets out.
 
-*2026-10-30.*
-
 In a `*Data` record's default, such a function stays in the other look's build with everything it
 builds, though only its own look reads the field. **Switch its body on `designLanguage`.**
 
 - **iOS:** the search bar's menu default took the Material kept from 7,634 to 247,724 B: `SearchBar`
   and the whole theme. Inside a switch it was back to 7,634 B. *Size harness.*
 - **Android:** not measured.
-
-*2026-11-02.*
 
 <a id="const-item-field"></a>
 
@@ -184,7 +174,7 @@ which can't be const.
   set at runtime.
 - **Android:** draws it, so nothing to drop.
 
-*Probe app and a toy copy of the class, 2026-12-18.*
+*Probe app and a toy copy of the class.*
 
 <a id="value-getter"></a>
 
@@ -202,8 +192,7 @@ Read twice in one `build`, against the same switch written at both reads.
 | A getter returning `platformValue(...)`                                                  | A call per read, `build` +28 B and 68 B per getter |
 
 Android and iOS alike. The losing value was gone wherever it built, and a shape that changed the
-kernel also moved unrelated framework functions by up to 4 B. *Probe app, per-function sizes,
-2026-12-01.*
+kernel also moved unrelated framework functions by up to 4 B. *Probe app, per-function sizes.*
 
 <a id="getter-picking-code"></a>
 
@@ -216,7 +205,7 @@ An enum getter built on `designLanguage`, switched on to pick a widget per look.
   still came out 24 to 28 B bigger than with the pragma.
 - **With `@pragma('vm:platform-const-if', !kDebugMode)`:** gone either way.
 
-Android and iOS alike. *Probe app, 2026-12-01.*
+Android and iOS alike. *Probe app.*
 
 <a id="closure-in-an-arm"></a>
 
@@ -232,7 +221,7 @@ app that has neither. **The arm goes, but a closure in it stays,** with all it r
 | In a widget of its own, taking a `DebouncedBarAction` | the base  | the base |
 
 The 2nd is one careless edit from the 1st, so the package uses the 3rd. *Bar, pinned buttons and 3
-plain ones, per-function sizes, 2026-12-25.*
+plain ones, per-function sizes.*
 
 <a id="button-parts"></a>
 
@@ -246,4 +235,15 @@ What an app without icon buttons pays over `icon: _label == null ? null : child`
 | The constructor picked as a value, `.high => FilledButton.icon` | +32 KB  | +7.6 KB |
 
 At the call, the compiler sees the icon is always null and drops its code. A constructor used as a
-value stays whole. *Size harness, 2026-12-27.*
+value stays whole. *Size harness.*
+
+<a id="toasts-in-the-app"></a>
+
+### The toasts' place in `PlatformApp`
+
+An app that never shows a toast still pays for it:
+
+- **iOS:** 3.8 KB.
+- **Android:** nothing.
+
+*Size harness.*

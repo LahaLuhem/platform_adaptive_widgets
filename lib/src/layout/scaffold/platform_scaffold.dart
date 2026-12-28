@@ -13,6 +13,9 @@ import '/src/layout/scaffold/platform_scaffold_data.dart';
 
 /// `Scaffold` on Material, `CupertinoPageScaffold` on Cupertino.
 ///
+/// Guidelines: [M3 scaffold](https://m3.material.io/foundations/layout/scaffold/overview),
+/// [HIG layout](https://developer.apple.com/design/human-interface-guidelines/layout#Guides-and-safe-areas).
+///
 /// Example:
 /// {@example /example/lib/snippets/layout/scaffold/platform_scaffold.dart#platform_scaffold}
 class const PlatformScaffold({

@@ -17,6 +17,9 @@ import '/src/utils/internal/deprecation_messages.dart';
 /// ([flutter/flutter#199385](https://github.com/flutter/flutter/issues/199385)) and Cupertino
 /// ([flutter/flutter#199383](https://github.com/flutter/flutter/issues/199383)).
 ///
+/// Guidelines: [M3 search](https://m3.material.io/components/search/guidelines),
+/// [HIG search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields#Best-practices).
+///
 /// Example:
 /// {@example /example/lib/snippets/interaction/search_bar/platform_search_bar.dart#platform_search_bar}
 class const PlatformSearchBar({

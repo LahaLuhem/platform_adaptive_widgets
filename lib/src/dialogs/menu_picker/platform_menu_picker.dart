@@ -330,61 +330,19 @@ final class _CupertinoMenuPickerState() extends State<_CupertinoMenuPicker> {
     ),
   );
 
-  Future<void> _openPage() async {
-    final listScrollController = ScrollController();
-    final firstRow = GlobalKey();
-    // Opens on the current row once the page has laid out. Every row is as tall as the first, which
-    // says where the current one sits, and stopping at the list's end keeps it from bouncing back.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final rowHeight = firstRow.currentContext?.size?.height;
-      if (rowHeight != null && listScrollController.hasClients) {
-        listScrollController.jumpTo(
-          min(
-            (widget.pickerSnapshot.selectedIndex ?? 0) * rowHeight,
-            listScrollController.position.maxScrollExtent,
-          ),
-        );
-      }
-    });
-
-    await Navigator.of(context).push(
-      CupertinoPageRoute<void>(
-        builder: (context) => CupertinoPageScaffold(
-          navigationBar: CupertinoNavigationBar(
-            middle: widget.labelText == null ? null : Text(widget.labelText!),
-          ),
-          child: _PickerSnapshotBuilder(
-            pickerSnapshotListenable: _pickerSnapshotNotifier,
-            builder: (snapshot, _) => ListView.builder(
-              controller: listScrollController,
-              itemCount: snapshot.menuPickerItems.length,
-              itemBuilder: (context, index) => DecoratedBox(
-                key: index != 0 ? null : firstRow,
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: CupertinoColors.separator.resolveFrom(context),
-                      width: 0,
-                    ),
-                  ),
-                ),
-                child: CupertinoCheckmarkRow(
-                  label: snapshot.menuPickerItems[index].label ?? '',
-                  icon: snapshot.menuPickerItems[index]._drawnIcon,
-                  isPicked: index == snapshot.selectedIndex,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    if (index != snapshot.selectedIndex) snapshot.onPicked(index);
-                  },
-                ),
-              ),
-            ),
-          ),
+  Future<void> _openPage() => Navigator.of(context).push(
+    CupertinoPageRoute<void>(
+      builder: (_) => CupertinoPageScaffold(
+        navigationBar: CupertinoNavigationBar(
+          middle: widget.labelText == null ? null : Text(widget.labelText!),
+        ),
+        child: _PickerSnapshotBuilder(
+          pickerSnapshotListenable: _pickerSnapshotNotifier,
+          builder: (snapshot, _) => _CupertinoPageList(snapshot: snapshot),
         ),
       ),
-    );
-    listScrollController.dispose();
-  }
+    ),
+  );
 }
 
 /// Builds an open wheel or page from the picker's latest snapshot. The picker can't rebuild another
@@ -507,6 +465,69 @@ final class _CupertinoWheelPopupState() extends State<_CupertinoWheelPopup> {
               children: [?item._drawnIcon, Text(item.label ?? '')],
             ),
         ],
+      ),
+    ),
+  );
+}
+
+/// Opens on the current row.
+final class const _CupertinoPageList({required final _PickerSnapshot snapshot})
+    extends StatefulWidget {
+  @override
+  State<_CupertinoPageList> createState() => _CupertinoPageListState();
+}
+
+final class _CupertinoPageListState() extends State<_CupertinoPageList> {
+  final _listScrollController = ScrollController();
+  final _firstRowKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToPicked());
+  }
+
+  @override
+  void dispose() {
+    _listScrollController.dispose();
+
+    super.dispose();
+  }
+
+  // Every row is as tall as the first, which says where the current one sits. Stopping at the list's
+  // end keeps it from bouncing back.
+  void _jumpToPicked() {
+    final rowHeight = _firstRowKey.currentContext?.size?.height;
+    if (rowHeight == null || !_listScrollController.hasClients) return;
+
+    _listScrollController.jumpTo(
+      min(
+        (widget.snapshot.selectedIndex ?? 0) * rowHeight,
+        _listScrollController.position.maxScrollExtent,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    controller: _listScrollController,
+    itemCount: widget.snapshot.menuPickerItems.length,
+    itemBuilder: (context, index) => DecoratedBox(
+      key: index != 0 ? null : _firstRowKey,
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: CupertinoColors.separator.resolveFrom(context), width: 0),
+        ),
+      ),
+      child: CupertinoCheckmarkRow(
+        label: widget.snapshot.menuPickerItems[index].label ?? '',
+        icon: widget.snapshot.menuPickerItems[index]._drawnIcon,
+        isPicked: index == widget.snapshot.selectedIndex,
+        onTap: () {
+          Navigator.of(context).pop();
+          if (index != widget.snapshot.selectedIndex) widget.snapshot.onPicked(index);
+        },
       ),
     ),
   );
