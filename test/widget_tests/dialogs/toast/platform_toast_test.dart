@@ -23,12 +23,7 @@ const _duration = Duration(seconds: 2);
 const _family = 'AppFont';
 
 Future<BuildContext> _pumpPage(WidgetTester tester, {CupertinoThemeData? cupertinoTheme}) async {
-  await tester.pumpWidget(
-    PlatformApp(
-      cupertinoAppData: CupertinoAppData(theme: cupertinoTheme),
-      home: const PlatformScaffold(body: _page),
-    ),
-  );
+  await pumpInPlatformScaffold(tester, _page, cupertinoTheme: cupertinoTheme);
 
   return tester.element(find.byWidget(_page));
 }
@@ -71,6 +66,14 @@ void main() {
         check(isUndone).isTrue;
         check(_isShowing()).isFalse;
       });
+
+  // Material's scaffold places its snackbar.
+  Bdd(feature).scenario('keeps clear of the status bar').runWidgets((tester) async {
+    _show(await _pumpPage(tester));
+    await pumpTransition(tester);
+
+    check(tester.getRect(find.byType(BackdropFilter)).top).isGreaterOrEqual(statusBarHeight);
+  }, variant: iosOnly);
 
   // Material's SnackBarAction takes only the first tap by itself.
   Bdd(feature)

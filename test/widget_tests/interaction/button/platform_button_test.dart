@@ -114,12 +114,11 @@ Future<void> _pump(
   ThemeData? materialTheme,
   CupertinoThemeData? cupertinoTheme,
 }) async {
-  await tester.pumpWidget(
-    PlatformApp(
-      materialAppData: MaterialAppData(theme: materialTheme),
-      cupertinoAppData: CupertinoAppData(theme: cupertinoTheme),
-      home: PlatformScaffold(body: Center(child: button)),
-    ),
+  await pumpInPlatformScaffold(
+    tester,
+    Center(child: button),
+    materialTheme: materialTheme,
+    cupertinoTheme: cupertinoTheme,
   );
   // Material eases a label into its new color.
   await pumpTransition(tester);

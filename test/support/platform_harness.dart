@@ -1,6 +1,7 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ThemeData;
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations, ThemeData;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 /// Runs a scenario twice, once as Android and once as iOS. The default for every scenario, because
@@ -16,13 +17,22 @@ const iosOnly = TargetPlatformVariant({TargetPlatform.iOS});
 
 /// Pumps [child] inside a [PlatformApp], which is the smallest ancestor that gives a `PlatformXxx`
 /// widget its theme, directionality and media query. Call it again to drive a rebuild.
-Future<void> pumpPlatformWidget(WidgetTester tester, Widget child, {ThemeData? materialTheme}) =>
-    tester.pumpWidget(
-      PlatformApp(
-        materialAppData: MaterialAppData(theme: materialTheme),
-        home: child,
-      ),
-    );
+Future<void> pumpPlatformWidget(
+  WidgetTester tester,
+  Widget child, {
+  ThemeData? materialTheme,
+  CupertinoThemeData? cupertinoTheme,
+  Locale? locale,
+}) => tester.pumpWidget(
+  PlatformApp(
+    materialAppData: MaterialAppData(theme: materialTheme),
+    cupertinoAppData: CupertinoAppData(theme: cupertinoTheme),
+    supportedLocales: locale == null ? kDefaultSupportedLocales : [locale],
+    // Only with a locale. A plain iOS app has no Material labels, and a test has to notice.
+    localizationsDelegates: locale == null ? null : GlobalMaterialLocalizations.delegates,
+    home: child,
+  ),
+);
 
 /// Pumps [child] inside a [PlatformScaffold], which most widgets need because the Material branch
 /// looks for a Material ancestor. Use [pumpPlatformWidget] instead for a widget that is itself a
@@ -31,7 +41,13 @@ Future<void> pumpInPlatformScaffold(
   WidgetTester tester,
   Widget child, {
   ThemeData? materialTheme,
-}) => pumpPlatformWidget(tester, PlatformScaffold(body: child), materialTheme: materialTheme);
+  CupertinoThemeData? cupertinoTheme,
+}) => pumpPlatformWidget(
+  tester,
+  PlatformScaffold(body: child),
+  materialTheme: materialTheme,
+  cupertinoTheme: cupertinoTheme,
+);
 
 /// Pumps frame by frame through [duration], so timers fire and animations run on the way.
 Future<void> pumpThrough(WidgetTester tester, Duration duration) async {
@@ -46,8 +62,12 @@ Future<void> pumpTransition(WidgetTester tester) => pumpThrough(tester, const Du
 
 /// Pumps a bare [PlatformApp] and hands back a context beneath it, for guards that sit on a
 /// `showPlatformXxx` function rather than on a widget.
-Future<BuildContext> pumpForContext(WidgetTester tester, {ThemeData? materialTheme}) async {
-  await pumpPlatformWidget(tester, const SizedBox(), materialTheme: materialTheme);
+Future<BuildContext> pumpForContext(
+  WidgetTester tester, {
+  ThemeData? materialTheme,
+  Locale? locale,
+}) async {
+  await pumpPlatformWidget(tester, const SizedBox(), materialTheme: materialTheme, locale: locale);
 
   return tester.element(find.byType(SizedBox));
 }

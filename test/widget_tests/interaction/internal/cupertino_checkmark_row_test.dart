@@ -47,7 +47,6 @@ void main() {
         await _pumpRows(tester, onOtherTap: () => taps++);
 
         await tester.tapAt(tester.getRect(_row(_other)).centerRight - const Offset(8, 0));
-        await tester.pump();
 
         check(taps).equals(1);
       }, variant: iosOnly);

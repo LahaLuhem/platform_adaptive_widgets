@@ -10,7 +10,6 @@ import '../../../support/support.dart';
 
 const _bar = PlatformAppBar(title: Text('New event'));
 const _body = SizedBox.expand(key: Key('body'));
-const _statusBarHeight = 24.0;
 const _save = 'Save';
 const _saved = 'saved';
 
@@ -21,7 +20,7 @@ Future<String?> _open(BuildContext context) => openPlatformFullscreenDialog<Stri
 );
 
 Future<int> _seeThroughPixels(WidgetTester tester) async {
-  final rgba = (await pixelsOf(tester, find.byType(PlatformApp))).rgba;
+  final rgba = (await screenPixels(tester)).rgba;
 
   var seeThrough = 0;
   // Raw RGBA, so alpha is every 4th byte.
@@ -36,8 +35,6 @@ void main() {
   final feature = BddFeature('openPlatformFullscreenDialog');
 
   Bdd(feature).scenario('covers the whole screen, status bar included').runWidgets((tester) async {
-    tester.view.padding = FakeViewPadding(top: _statusBarHeight * tester.view.devicePixelRatio);
-    addTearDown(tester.view.reset);
     final context = await pumpForContext(tester);
     // The bare app paints nothing, so any spot the dialog misses stays see-through.
     check(await _seeThroughPixels(tester)).isGreaterThan(0);
@@ -103,8 +100,7 @@ void main() {
         await pumpTransition(tester);
         check(find.text(_save).evaluate()).isNotEmpty;
 
-        await tester.tapAt(const Offset(4, 4));
-        await pumpTransition(tester);
+        await tapOutside(tester);
 
         check(find.text(_save).evaluate().isEmpty).equals(barrierDismissible);
       });

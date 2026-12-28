@@ -59,8 +59,7 @@ void main() {
           await pumpTransition(tester);
           check(_isUp()).isTrue;
 
-          await tester.tapAt(const Offset(4, 4));
-          await pumpTransition(tester);
+          await tapOutside(tester);
 
           check(_isUp()).equals(!barrierDismissible);
         },
@@ -92,9 +91,7 @@ void main() {
             await _pumpPage(tester),
             content: PopScope<void>(
               canPop: false,
-              onPopInvokedWithResult: (didPop, _) {
-                if (!didPop) attempts++;
-              },
+              onPopInvokedWithResult: (_, _) => attempts++,
               child: _content,
             ),
           ),
@@ -111,10 +108,7 @@ void main() {
     unawaited(_open(await _pumpPage(tester)));
     await pumpTransition(tester);
 
-    tester.semantics.performAction(
-      find.semantics.byAction(SemanticsAction.dismiss),
-      SemanticsAction.dismiss,
-    );
+    tester.semantics.dismiss(find.semantics.byAction(SemanticsAction.dismiss));
     await pumpTransition(tester);
 
     check(_isUp()).isFalse;

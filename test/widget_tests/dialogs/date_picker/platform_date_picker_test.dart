@@ -48,11 +48,6 @@ Future<void> _turnToNextDate(WidgetTester tester) async {
   await pumpTransition(tester);
 }
 
-Future<void> _tapOutside(WidgetTester tester) async {
-  await tester.tapAt(const Offset(4, 4));
-  await pumpTransition(tester);
-}
-
 /// Goes for [_nextDate] and closes the picker, as each look has people do it.
 Future<void> _tryNextDate(WidgetTester tester) async {
   switch (designLanguage) {
@@ -63,7 +58,7 @@ Future<void> _tryNextDate(WidgetTester tester) async {
       await pumpTransition(tester);
     case .cupertino:
       await _turnToNextDate(tester);
-      await _tapOutside(tester);
+      await tapOutside(tester);
   }
 }
 
@@ -108,7 +103,7 @@ void main() {
         },
         outline: (tester, row) async {
           final answers = await _open(tester, firstDate: row.firstDate, lastDate: row.lastDate);
-          await _tapOutside(tester);
+          await tapOutside(tester);
 
           check(answers).deepEquals([row.startDate]);
         },

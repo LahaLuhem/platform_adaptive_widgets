@@ -11,20 +11,17 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
 
-const _homeBarHeight = 34.0;
 const _backgroundColor = CupertinoDynamicColor.withBrightness(
   color: Color(0xFFD0E8FF),
   darkColor: Color(0xFF102040),
 );
 
-/// Opens the time picker over a home bar. The date picker shares its popup.
+/// The date picker shares its popup.
 Future<void> _pumpTimePicker(
   WidgetTester tester, {
   Color? backgroundColor,
   TransitionBuilder? builder,
 }) async {
-  tester.view.padding = FakeViewPadding(bottom: _homeBarHeight * tester.view.devicePixelRatio);
-  addTearDown(tester.view.reset);
   unawaited(
     showPlatformTimePicker(
       context: await pumpForContext(tester),
@@ -42,14 +39,14 @@ Future<Set<Color>> _popupColours(WidgetTester tester) async {
   final popupRect = tester.getRect(
     find.ancestor(of: find.byType(CupertinoDatePicker), matching: find.byType(Container)),
   );
-  final pixels = await pixelsOf(tester, find.byType(PlatformApp));
+  final pixels = await screenPixels(tester);
 
   return [
     popupRect.topLeft.translate(1, 1),
     wheelRect.centerLeft.translate(1, 0),
     wheelRect.topCenter.translate(0, 1),
     popupRect.bottomRight.translate(-2, -2),
-  ].map((point) => colourAt(pixels, point * tester.view.devicePixelRatio)).toSet();
+  ].map((point) => colourAt(pixels, point)).toSet();
 }
 
 void main() {
@@ -87,17 +84,24 @@ void main() {
         check(await _popupColours(tester)).contains(_backgroundColor.color);
       }, variant: iosOnly);
 
-  Bdd(feature).scenario('keeps the wheel above the keyboard').runWidgets((tester) async {
-    const keyboardHeight = 300.0;
-    await _pumpTimePicker(tester);
-    double wheelBottom() => tester.getRect(find.byType(CupertinoDatePicker)).bottom;
-    final restingBottom = wheelBottom();
+  Bdd(feature)
+      .scenario('keeps the wheel clear of what covers the bottom')
+      .runOutlineWidgets<({void Function(WidgetTester tester) cover, double height})>(
+        examples: {
+          'the home bar': (cover: noopValue, height: homeBarHeight),
+          'the keyboard': (cover: openKeyboard, height: keyboardHeight),
+        },
+        outline: (tester, row) async {
+          await _pumpTimePicker(tester);
 
-    tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight * tester.view.devicePixelRatio);
-    await tester.pump();
+          row.cover(tester);
+          await tester.pump();
 
-    check(wheelBottom()).equals(restingBottom - keyboardHeight);
-  }, variant: iosOnly);
+          check(tester.getRect(find.byType(CupertinoDatePicker)).bottom)
+              .equals(phoneSize.height - row.height);
+        },
+        variant: iosOnly,
+      );
 
   // The time picker shares this popup.
   Bdd(feature)

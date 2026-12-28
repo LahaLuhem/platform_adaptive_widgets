@@ -30,6 +30,7 @@ void main() {
           case .material:
             await tester.enterText(find.text('41'), '42');
             await tester.tap(find.text('OK'));
+            await pumpTransition(tester);
           case .cupertino:
             await tester.drag(
               find.text('41'),
@@ -37,9 +38,8 @@ void main() {
               warnIfMissed: false,
             );
             await pumpTransition(tester);
-            await tester.tapAt(const Offset(4, 4));
+            await tapOutside(tester);
         }
-        await pumpTransition(tester);
 
         check(answers).deepEquals([const TimeOfDay(hour: 9, minute: 42)]);
       });

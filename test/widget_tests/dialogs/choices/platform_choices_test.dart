@@ -5,7 +5,7 @@ import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations, Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
@@ -74,8 +74,7 @@ void main() {
     await pumpTransition(tester);
     check(_isShowing()).isTrue;
 
-    await tester.tapAt(const Offset(4, 4));
-    await pumpTransition(tester);
+    await tapOutside(tester);
 
     check(_isShowing()).isFalse;
     check(await answerFuture).isNull;
@@ -87,10 +86,7 @@ void main() {
     final answerFuture = _show(context);
     await pumpTransition(tester);
 
-    tester.semantics.performAction(
-      find.semantics.byAction(SemanticsAction.dismiss),
-      SemanticsAction.dismiss,
-    );
+    tester.semantics.dismiss(find.semantics.byAction(SemanticsAction.dismiss));
     await pumpTransition(tester);
 
     check(_isShowing()).isFalse;
@@ -128,16 +124,7 @@ void main() {
 
   // German, so a hard-coded English Cancel can't pass.
   Bdd(feature).scenario("labels Cancel in the app's language").runWidgets((tester) async {
-    await tester.pumpWidget(
-      const PlatformApp(
-        locale: Locale('de'),
-        supportedLocales: [Locale('de')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: SizedBox(),
-      ),
-    );
-
-    final context = tester.element(find.byType(SizedBox));
+    final context = await pumpForContext(tester, locale: const Locale('de'));
     unawaited(_show(context));
     await pumpTransition(tester);
 

@@ -8,12 +8,10 @@ import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoColors;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations, ThemeData;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
 
-const _page = SizedBox.expand(key: Key('page'));
 const _title = 'Discard changes?';
 const _confirm = 'Discard';
 
@@ -21,12 +19,6 @@ enum _Look() {
   plain,
   red,
   primary,
-}
-
-Future<BuildContext> _pumpPage(WidgetTester tester, {ThemeData? materialTheme}) async {
-  await pumpInPlatformScaffold(tester, _page, materialTheme: materialTheme);
-
-  return tester.element(find.byWidget(_page));
 }
 
 Future<bool> _show(
@@ -56,7 +48,7 @@ void main() {
           'when cancelled': (button: 'Cancel', answer: false),
         },
         outline: (tester, row) async {
-          final context = await _pumpPage(tester);
+          final context = await pumpForContext(tester);
           final answerFuture = _show(context);
           await pumpTransition(tester);
 
@@ -69,19 +61,18 @@ void main() {
       );
 
   Bdd(feature).scenario('answers no when closed from outside').runWidgets((tester) async {
-    final context = await _pumpPage(tester);
+    final context = await pumpForContext(tester);
     final answerFuture = _show(context);
     await pumpTransition(tester);
 
-    await tester.tapAt(const Offset(4, 4));
-    await pumpTransition(tester);
+    await tapOutside(tester);
 
     check(_isShowing()).isFalse;
     check(await answerFuture).isFalse;
   }, variant: androidOnly);
 
   Bdd(feature).scenario('puts Cancel before the confirming button').runWidgets((tester) async {
-    final context = await _pumpPage(tester);
+    final context = await pumpForContext(tester);
     unawaited(_show(context));
     await pumpTransition(tester);
 
@@ -94,13 +85,9 @@ void main() {
       .scenario('puts the confirming button above Cancel when they stack')
       .runWidgets((tester) async {
         const longConfirm = 'Discard All Unsaved Changes';
-        tester.view
-          ..physicalSize = const Size(390 * 3, 844 * 3)
-          ..devicePixelRatio = 3;
         tester.platformDispatcher.textScaleFactorTestValue = 1.5;
-        addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        final context = await _pumpPage(tester);
+        final context = await pumpForContext(tester);
 
         unawaited(_show(context, confirmLabel: longConfirm));
         await pumpTransition(tester);
@@ -110,16 +97,7 @@ void main() {
 
   // German, so a hard-coded English Cancel can't pass.
   Bdd(feature).scenario("labels Cancel in the app's language").runWidgets((tester) async {
-    await tester.pumpWidget(
-      const PlatformApp(
-        locale: Locale('de'),
-        supportedLocales: [Locale('de')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: PlatformScaffold(body: _page),
-      ),
-    );
-
-    final context = tester.element(find.byWidget(_page));
+    final context = await pumpForContext(tester, locale: const Locale('de'));
     unawaited(_show(context));
     await pumpTransition(tester);
 
@@ -136,7 +114,7 @@ void main() {
           'a delete turns red': (actionKind: .delete, isRed: true),
         },
         outline: (tester, row) async {
-          final context = await _pumpPage(tester, materialTheme: pinnedColoursTheme());
+          final context = await pumpForContext(tester, materialTheme: pinnedColoursTheme());
           unawaited(_show(context, actionKind: row.actionKind));
           await pumpTransition(tester);
 
@@ -151,7 +129,7 @@ void main() {
   Bdd(feature)
       .scenario('leaves the confirming action unbolded on Material')
       .runWidgets((tester) async {
-        final context = await _pumpPage(tester);
+        final context = await pumpForContext(tester);
         unawaited(_show(context, actionKind: .normal));
         await pumpTransition(tester);
 
@@ -168,7 +146,7 @@ void main() {
           "a loss they didn't ask for turns red": (actionKind: .discard, look: .red),
         },
         outline: (tester, row) async {
-          final context = await _pumpPage(tester);
+          final context = await pumpForContext(tester);
           unawaited(_show(context, actionKind: row.actionKind));
           await pumpTransition(tester);
 

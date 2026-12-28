@@ -120,18 +120,11 @@ void main() {
         outline: (tester, placement) async {
           await pumpInPlatformScaffold(tester, placement);
 
-          final screenPixels = await pixelsOf(tester, find.byType(PlatformApp));
-          final devicePixelRatio = tester.view.devicePixelRatio;
+          final pixels = await screenPixels(tester);
           // Clear of the placeholder.
           final fieldBottomOffset = tester.getRect(find.byType(CupertinoTextField)).bottomCenter;
-          final insideFieldColour = colourAt(
-            screenPixels,
-            fieldBottomOffset.translate(0, -2) * devicePixelRatio,
-          );
-          final belowFieldColour = colourAt(
-            screenPixels,
-            fieldBottomOffset.translate(0, 2) * devicePixelRatio,
-          );
+          final insideFieldColour = colourAt(pixels, fieldBottomOffset.translate(0, -2));
+          final belowFieldColour = colourAt(pixels, fieldBottomOffset.translate(0, 2));
 
           check(insideFieldColour).equals(belowFieldColour);
         },
@@ -179,11 +172,11 @@ void main() {
           await _pumpFieldWith(tester, suffixWidget, isEnabled: true);
           await _pumpFieldWith(tester, suffixWidget, isEnabled: false);
           await pumpTransition(tester);
-          final disabledByFieldPixels = await pixelsOf(tester, find.byType(PlatformApp));
+          final disabledByFieldPixels = await screenPixels(tester);
 
           await _pumpFieldWith(tester, suffixBuilder(isEnabled: false), isEnabled: false);
           await pumpTransition(tester);
-          final disabledByItselfPixels = await pixelsOf(tester, find.byType(PlatformApp));
+          final disabledByItselfPixels = await screenPixels(tester);
 
           check(listEquals(disabledByFieldPixels.rgba, disabledByItselfPixels.rgba)).isTrue;
         },

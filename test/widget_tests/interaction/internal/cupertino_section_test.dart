@@ -21,25 +21,9 @@ const _barePageKey = Key('bare page');
 const _rows = [SizedBox(height: 44), SizedBox(height: 44)];
 const _formSection = PlatformFormSection(children: _rows);
 
-enum _Fruit() {
-  apple,
-  pear,
-}
-
 final _sections = {
   'form section': _formSection,
-  'single select list': PlatformSingleSelectList<_Fruit>(
-    options: _Fruit.values.toSet(),
-    selected: .apple,
-    label: (fruit) => fruit.name,
-    onChanged: noopValue,
-  ),
-  'multi select list': PlatformMultiSelectList<_Fruit>(
-    options: _Fruit.values.toSet(),
-    selected: const {},
-    label: (fruit) => fruit.name,
-    onChanged: noopValue,
-  ),
+  for (final MapEntry(key: name, value: selectList) in selectLists.entries) name: selectList(),
 };
 
 /// Each settles the card's colour its own way.
@@ -96,23 +80,22 @@ Future<void> _pumpOnDarkPage(
 );
 
 Future<({Color page, Color besideCard, Color card})> _drawnColours(WidgetTester tester) async {
-  final pixels = await pixelsOf(tester, find.byType(PlatformApp));
+  final pixels = await screenPixels(tester);
   // The card's rounding.
   final cardRect = tester.getRect(find.byType(ClipRSuperellipse));
-  final devicePixelRatio = tester.view.devicePixelRatio;
 
   return (
-    page: colourAt(pixels, tester.getCenter(find.byKey(_barePageKey)) * devicePixelRatio),
-    besideCard: colourAt(pixels, cardRect.centerLeft.translate(-4, 0) * devicePixelRatio),
+    page: colourAt(pixels, tester.getCenter(find.byKey(_barePageKey))),
+    besideCard: colourAt(pixels, cardRect.centerLeft.translate(-4, 0)),
     // Above the first row's text.
-    card: colourAt(pixels, cardRect.topCenter.translate(0, 6) * devicePixelRatio),
+    card: colourAt(pixels, cardRect.topCenter.translate(0, 6)),
   );
 }
 
 Future<Uint8List> _rgbaOnDarkPage(WidgetTester tester, Widget section) async {
   await _pumpOnDarkPage(tester, section);
 
-  return (await pixelsOf(tester, find.byType(PlatformApp))).rgba;
+  return (await screenPixels(tester)).rgba;
 }
 
 void main() {

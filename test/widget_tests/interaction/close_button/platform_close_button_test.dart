@@ -45,9 +45,7 @@ void main() {
         await pumpForContext(tester),
         page: PopScope<String>(
           canPop: false,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) attempts++;
-          },
+          onPopInvokedWithResult: (_, _) => attempts++,
           child: _page,
         ),
       ),

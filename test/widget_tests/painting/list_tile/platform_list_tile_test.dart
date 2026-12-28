@@ -23,7 +23,6 @@ void main() {
           ),
         );
         await tester.tap(find.byType(PlatformSwitch));
-        await tester.pump();
 
         check(toggles).equals(1);
       }, variant: iosOnly);

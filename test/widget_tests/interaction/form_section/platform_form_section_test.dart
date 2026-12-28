@@ -73,13 +73,12 @@ void main() {
           ),
         );
 
-        final pixels = await pixelsOf(tester, find.byType(PlatformApp));
-        final ratio = tester.view.devicePixelRatio;
+        final pixels = await screenPixels(tester);
         final row = tester.getRect(find.byKey(_rowKey));
 
         // In the margin beside the card.
-        check(rgbaAt(pixels, row.centerLeft.translate(-4, 0) * ratio))
-            .equals(rgbaAt(pixels, tester.getCenter(find.byKey(_swatchKey)) * ratio));
+        check(rgbaAt(pixels, row.centerLeft.translate(-4, 0)))
+            .equals(rgbaAt(pixels, tester.getCenter(find.byKey(_swatchKey))));
       }, variant: iosOnly);
 
   Bdd(feature).scenario('flags a section with no rows').runWidgets(
@@ -99,24 +98,23 @@ void main() {
     await _pumpRows(tester, const [_shown, _added]);
     await tester.pump(_partway);
     final partway = _bottomOfRows(tester);
-    final ratio = tester.view.devicePixelRatio;
     final inTheRow = Offset(tester.getCenter(find.byKey(_shownKey)).dx, (without + partway) / 2);
-    final partwayPixels = await pixelsOf(tester, find.byType(PlatformApp));
-    final background = rgbaAt(partwayPixels, tester.getCenter(find.byKey(_belowKey)) * ratio);
+    final partwayPixels = await screenPixels(tester);
+    final background = rgbaAt(partwayPixels, tester.getCenter(find.byKey(_belowKey)));
     await pumpTransition(tester);
-    final settledPixels = await pixelsOf(tester, find.byType(PlatformApp));
+    final settledPixels = await screenPixels(tester);
 
     check(because: 'it makes room gradually', partway)
       ..isGreaterThan(without)
       ..isLessThan(_bottomOfRows(tester));
-    check(because: 'it shows through partly', rgbaAt(partwayPixels, inTheRow * ratio))
-      ..not(.it()..equals(rgbaAt(settledPixels, inTheRow * ratio)))
+    check(because: 'it shows through partly', rgbaAt(partwayPixels, inTheRow))
+      ..not(.it()..equals(rgbaAt(settledPixels, inTheRow)))
       ..not(.it()..equals(background));
     final inTheRowAbove = Offset(inTheRow.dx, without - 2);
     check(
       because: 'it grows from under the row above',
-      rgbaAt(partwayPixels, inTheRowAbove * ratio),
-    ).equals(rgbaAt(settledPixels, inTheRowAbove * ratio));
+      rgbaAt(partwayPixels, inTheRowAbove),
+    ).equals(rgbaAt(settledPixels, inTheRowAbove));
   }, variant: androidOnly);
 
   Bdd(feature).scenario('shrinks away a removed row before dropping it').runWidgets((tester) async {
@@ -157,14 +155,13 @@ void main() {
     await _pumpRows(tester, const [_shown]);
 
     await _pumpRows(tester, const [_shown, _added]);
-    final ratio = tester.view.devicePixelRatio;
-    final inTheRow = tester.getCenter(find.byKey(_addedKey)) * ratio;
-    final firstFrame = rgbaAt(await pixelsOf(tester, find.byType(PlatformApp)), inTheRow);
+    final inTheRow = tester.getCenter(find.byKey(_addedKey));
+    final firstFrame = rgbaAt(await screenPixels(tester), inTheRow);
     await tester.pump(_partway);
     final partway = _bottomOfRows(tester);
-    final partwayPixel = rgbaAt(await pixelsOf(tester, find.byType(PlatformApp)), inTheRow);
+    final partwayPixel = rgbaAt(await screenPixels(tester), inTheRow);
     await pumpTransition(tester);
-    final settledPixel = rgbaAt(await pixelsOf(tester, find.byType(PlatformApp)), inTheRow);
+    final settledPixel = rgbaAt(await screenPixels(tester), inTheRow);
 
     check(because: 'at full height from the start', partway).equals(_bottomOfRows(tester));
     check(because: 'it shows through partly', partwayPixel)
@@ -210,13 +207,12 @@ void main() {
           await tester.pump(_frame);
         }
         final label = tester.getRect(find.text('Name'));
-        final ratio = tester.view.devicePixelRatio;
-        final pixels = await pixelsOf(tester, find.byType(PlatformApp));
+        final pixels = await screenPixels(tester);
         // The left end of the row above, clear of the label and the debug banner.
-        final behind = rgbaAt(pixels, Offset(4, rowTop - 1) * ratio);
+        final behind = rgbaAt(pixels, Offset(4, rowTop - 1));
         final aboveTheRow = [
           for (var y = label.top.ceilToDouble(); y < rowTop; y++)
-            for (var x = label.left; x < label.right; x++) rgbaAt(pixels, Offset(x, y) * ratio),
+            for (var x = label.left; x < label.right; x++) rgbaAt(pixels, Offset(x, y)),
         ];
 
         check(because: 'it stops moving', gap()).isLessThan(0.5);

@@ -56,7 +56,8 @@ Future<void> _pump(WidgetTester tester, PlatformAppBar bar) =>
 
 // Each platform's own sheet, so these tests don't lean on openPlatformSheet.
 Future<void> _openInSheet(WidgetTester tester, Widget page) async {
-  final context = await pumpForContext(tester);
+  // German, so a hard-coded English Cancel can't pass.
+  final context = await pumpForContext(tester, locale: const Locale('de'));
   unawaited(switch (designLanguage) {
     .material => showModalBottomSheet<void>(context: context, builder: (_) => page),
     .cupertino => Navigator.of(

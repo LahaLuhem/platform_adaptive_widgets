@@ -348,9 +348,9 @@ Future<int> _usesOf(WidgetTester tester, _Path path, {required bool isEnabled}) 
 /// Whether disabling [path] changes how the screen looks.
 Future<bool> _disablingShows(WidgetTester tester, _Path path) async {
   await _pump(tester, path, isEnabled: true);
-  final enabled = await pixelsOf(tester, find.byType(PlatformApp));
+  final enabled = await screenPixels(tester);
   await _pump(tester, path, isEnabled: false);
-  final disabled = await pixelsOf(tester, find.byType(PlatformApp));
+  final disabled = await screenPixels(tester);
 
   return !listEquals(enabled.rgba, disabled.rgba);
 }

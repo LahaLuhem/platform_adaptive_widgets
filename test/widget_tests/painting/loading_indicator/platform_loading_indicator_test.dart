@@ -27,7 +27,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {ThemeData? materialTheme}
 
 /// How big what's painted is. Empty while nothing is, even with the widget in the tree.
 Future<Size> _paintedSize(WidgetTester tester) async {
-  final (:rgba, :width) = await pixelsOf(tester, find.byKey(_shotKey));
+  final (:rgba, :width, perPoint: _) = await pixelsOf(tester, find.byKey(_shotKey));
   final paintedPixels = Iterable<int>.generate(rgba.length ~/ 4)
       .where((pixel) => rgba[pixel * 4 + 3] > 0)
       .toList(growable: false);

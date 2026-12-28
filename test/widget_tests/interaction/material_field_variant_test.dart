@@ -44,12 +44,7 @@ Iterable<_Look> _looks(WidgetTester tester) => _decorations(tester).map(
 );
 
 Future<void> _pump(WidgetTester tester, InputDecorationThemeData theme, Widget child) =>
-    tester.pumpWidget(
-      PlatformApp(
-        materialAppData: MaterialAppData(theme: ThemeData(inputDecorationTheme: theme)),
-        home: PlatformScaffold(body: child),
-      ),
-    );
+    pumpInPlatformScaffold(tester, child, materialTheme: ThemeData(inputDecorationTheme: theme));
 
 void main() {
   final feature = BddFeature('Material field variant');
