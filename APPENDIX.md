@@ -358,6 +358,30 @@ survey.
 
 ---
 
+<a id="tap-on-the-open-tab"></a>
+
+## A 2nd tap on the open tab
+
+It scrolls the page up. [M3](https://m3.material.io/components/navigation-bar/guidelines) asks for
+that, the HIG is silent, and SwiftUI's `TabView` does it by itself.
+
+On a pushed page the platforms differ:
+
+| iOS                                                            | Android                                                                                                                                                  |
+|----------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Goes back to the tab's 1st page. The next tap scrolls that one | Scrolls the pushed page, like [Google's sample](https://github.com/android/nav3-recipes/tree/main/app/src/main/java/com/example/nav3recipes/multiplestacks) |
+
+- **The scaffold looks for the open page,** since go_router's shell brings navigators it can't know.
+- **Rejected:** remembering what got scrolled, which spins a picker wheel and changes its value.
+  Listening in `PlatformScaffold`, which misses pages without one.
+- **A swipeable `PageView` may scroll the wrong tab.** M3 says not to swipe between tabs.
+- **Each tab gets its own scroll controller.** With a shared one, a scroll bar in a 2nd tab never
+  showed, and iOS's tap on the status bar moved hidden tabs too.
+- **Upstream:** cupertino_ui doesn't [go back](https://github.com/flutter/flutter/issues/62325) or
+  [scroll](https://github.com/flutter/flutter/issues/62327) yet.
+
+---
+
 <a id="motion-on-flutter"></a>
 
 ## Motion runs on Flutter's own animation API
