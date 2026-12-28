@@ -8,8 +8,7 @@ import '/src/interaction/scrollbar/platform_scrollbar_data.dart';
 
 /// [Scrollbar] on Material, [CupertinoScrollbar] on Cupertino.
 ///
-/// Wraps a [child] scroll view and rides its [ScrollController]. Per-platform tuning lives in [materialScrollbarData]
-/// / [cupertinoScrollbarData]. See `APPENDIX.md#field-classification`.
+/// On desktop it replaces the bar Flutter adds there itself, for the lists inside [child] too.
 ///
 /// Guidelines: [HIG scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views#Best-practices).
 ///
@@ -19,21 +18,20 @@ class const PlatformScrollbar({
   required super.child,
 
   /// {@macro flutter.widgets.Scrollbar.controller}
-  ///
-  /// On Material, forwards to [Scrollbar.controller].
   final ScrollController? controller,
 
-  /// Pins the thumb on screen. Left out, it fades away like the platform normally does.
+  /// {@macro flutter.widgets.Scrollbar.thumbVisibility}
   final bool? thumbVisibility,
 
-  /// Which scroll notifications the bar reacts to. Left out, each platform brings its own rule.
+  /// {@macro flutter.widgets.Scrollbar.notificationPredicate}
   final ScrollNotificationPredicate? notificationPredicate,
 
   /// Forwards to [Scrollbar.thickness] on Material and [RawScrollbar.thickness] on Cupertino, where a
   /// drag takes [CupertinoScrollbarData.thicknessWhileDragging] instead.
   final double? thickness,
 
-  /// Rounds the thumb's ends.
+  /// Forwards to [Scrollbar.radius] on Material and [RawScrollbar.radius] on Cupertino, where a drag
+  /// takes [CupertinoScrollbarData.radiusWhileDragging] instead.
   final Radius? radius,
 
   /// {@macro flutter.widgets.Scrollbar.scrollbarOrientation}
@@ -63,7 +61,7 @@ class const PlatformScrollbar({
     scrollbarOrientation: materialScrollbarData.scrollbarOrientation ?? scrollbarOrientation,
     trackVisibility: materialScrollbarData.trackVisibility,
     interactive: materialScrollbarData.interactive,
-    child: child,
+    child: _WithoutAutomaticBar(child: child),
   );
 
   @override
@@ -80,6 +78,15 @@ class const PlatformScrollbar({
     thicknessWhileDragging: cupertinoScrollbarData.thicknessWhileDragging,
     radiusWhileDragging: cupertinoScrollbarData.radiusWhileDragging,
     mainAxisMargin: cupertinoScrollbarData.mainAxisMargin,
+    child: _WithoutAutomaticBar(child: child),
+  );
+}
+
+/// Desktop lists come with a bar of Flutter's, which can't know about ours.
+class const _WithoutAutomaticBar({required final Widget child}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ScrollConfiguration(
+    behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
     child: child,
   );
 }

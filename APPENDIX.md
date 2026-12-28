@@ -652,6 +652,7 @@ can be null.
   `debugDefaultTargetPlatformOverride` for previews.
 - **No `platforms:` block** in `pubspec.yaml`, so pub.dev reads support off the code, which is every
   platform. A block would only take some away.
+- **Phones are the target, for now.** Desktop only has to work, in one of the 2 looks.
 - **A third look** (`macos_ui`, `fluent_ui`) is a new enum value, and the compiler lists every
   switch that needs an arm.
 
