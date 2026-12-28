@@ -29,8 +29,12 @@ import '/src/layout/tab_scaffold/platform_tab_scaffold_data.dart';
 /// Each tab brings its own app bar, like a `PlatformScaffold`'s. Material also takes a single bar above
 /// all the tabs, through [MaterialTabScaffoldData.appBar].
 ///
-/// Known Flutter gap: on Cupertino, a 2nd tap on the open tab doesn't scroll it to the top
-/// ([flutter/flutter#62327](https://github.com/flutter/flutter/issues/62327)).
+/// Known Flutter gaps, on Cupertino:
+///
+/// - A 2nd tap on the open tab doesn't scroll it to the top
+///   ([flutter/flutter#62327](https://github.com/flutter/flutter/issues/62327)).
+/// - Coming back to a tab with a focused field opens the keyboard again
+///   ([flutter/flutter#199509](https://github.com/flutter/flutter/issues/199509)).
 ///
 /// Guidelines: [M3 navigation bar](https://m3.material.io/components/navigation-bar/guidelines),
 /// [HIG tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars).
@@ -47,6 +51,8 @@ class const PlatformTabScaffold({
 
   /// Forwards to [NavigationBar.onDestinationSelected] on Material and [CupertinoTabBar.onTap] on Cupertino,
   /// the open tab included. A [tabBody] or [tabBodyBuilder] needs one.
+  ///
+  /// To focus a field in the tab it opens, wait a frame. A hidden tab can't take the focus yet.
   final ValueChanged<int>? onTabDestinationTap,
 
   /// Builds a tab on its first visit. 1 widget for every tab goes in [tabBody] instead.
@@ -127,10 +133,17 @@ class const PlatformTabScaffold({
       ),
       body:
           tabBody ??
-          _TabSwitchingView(
-            currentTabIndex: selectedIndex,
-            tabCount: tabDestinations.length,
-            tabBuilder: tabBodyBuilder ?? (_, index) => tabDestinations[index].view!,
+          IndexedStack(
+            index: selectedIndex,
+            sizing: .expand,
+            children: [
+              for (final (index, tabDestination) in tabDestinations.indexed)
+                _MaterialTab(
+                  isOpen: index == selectedIndex,
+                  builder: (context) =>
+                      tabBodyBuilder?.call(context, index) ?? tabDestination.view!,
+                ),
+            ],
           ),
     ),
   );
@@ -159,7 +172,7 @@ class const PlatformTabScaffold({
             tabDestinations.every((destination) => destination.view != null),
             tabBody != null,
             tabBodyBuilder != null,
-          ].where((isGiven) => isGiven).length ==
+          ].where((isPassedIn) => isPassedIn).length ==
           1,
       'Pass a view on every tab destination, a tabBody or a tabBodyBuilder, and only 1 of them.',
     );
@@ -272,25 +285,18 @@ class _CupertinoTabScaffoldState() extends State<_CupertinoTabScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final PlatformTabScaffold(
-      :tabDestinations,
-      :tabBody,
-      :tabBodyBuilder,
-      :backgroundColor,
-      :resizeToAvoidBottomInset,
-      :widgetKey,
-    ) = widget.platformTabScaffold;
+    final tabBody = widget.platformTabScaffold.tabBody;
 
     return CupertinoTabScaffold(
-      key: widgetKey,
+      key: widget.platformTabScaffold.widgetKey,
       controller: _controller,
-      backgroundColor: backgroundColor,
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      backgroundColor: widget.platformTabScaffold.backgroundColor,
+      resizeToAvoidBottomInset: widget.platformTabScaffold.resizeToAvoidBottomInset,
       tabBar: CupertinoTabBar(
         currentIndex: widget.selectedIndex,
         onTap: _onTap,
         items: [
-          for (final tabDestination in tabDestinations)
+          for (final tabDestination in widget.platformTabScaffold.tabDestinations)
             BottomNavigationBarItem(
               icon: tabDestination.inactiveIcon,
               activeIcon: tabDestination.activeIcon,
@@ -302,12 +308,12 @@ class _CupertinoTabScaffoldState() extends State<_CupertinoTabScaffold> {
       tabBuilder: (context, index) {
         if (tabBody != null) {
           // Moves along to the open tab, since cupertino_ui builds a body for each.
-          return index == widget.selectedIndex
-              ? KeyedSubtree(key: _tabBodyKey, child: tabBody)
-              : const SizedBox.shrink();
+          return index != widget.selectedIndex
+              ? const SizedBox.shrink()
+              : KeyedSubtree(key: _tabBodyKey, child: tabBody);
         }
 
-        return tabBodyBuilder?.call(context, index) ??
+        return widget.platformTabScaffold.tabBodyBuilder?.call(context, index) ??
             CupertinoTabView(
               navigatorKey: _navigatorKeys.putIfAbsent(index, GlobalKey.new),
               // Reads the widget late, since the navigator keeps its 1st builder.
@@ -332,116 +338,30 @@ class _CupertinoTabScaffoldState() extends State<_CupertinoTabScaffold> {
   }
 }
 
-/// Ripped from Cupertino's `_TabSwitchingView`.
-///
-/// A widget laying out multiple tabs with only one active tab being built at a time and on stage. Off
-/// stage tabs' animations are stopped.
-class const _TabSwitchingView({
-  required final int currentTabIndex,
-  required final int tabCount,
-  required final IndexedWidgetBuilder tabBuilder,
-}) extends StatefulWidget {
-  this : assert(tabCount > 0, 'Tab count must be greater than 0');
-
+/// Builds on its 1st visit and stays, so it keeps its scroll position and what was typed.
+class const _MaterialTab({required final bool isOpen, required final WidgetBuilder builder})
+    extends StatefulWidget {
   @override
-  _TabSwitchingViewState createState() => _TabSwitchingViewState();
+  State<_MaterialTab> createState() => _MaterialTabState();
 }
 
-class _TabSwitchingViewState() extends State<_TabSwitchingView> {
-  final shouldBuildTab = <bool>[];
-  final tabFocusNodes = <FocusScopeNode>[];
-
-  // When focus nodes are no longer needed, we need to dispose of them, but we
-  // can't be sure that nothing else is listening to them until this widget is
-  // disposed of, so when they are no longer needed, we move them to this list,
-  // and dispose of them when we dispose of this widget.
-  final discardedNodes = <FocusScopeNode>[];
+class _MaterialTabState() extends State<_MaterialTab> {
+  late var _wasOpened = widget.isOpen;
 
   @override
-  void initState() {
-    super.initState();
-
-    shouldBuildTab.addAll(List<bool>.filled(widget.tabCount, false));
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    _focusActiveTab();
-  }
-
-  @override
-  void didUpdateWidget(_TabSwitchingView oldWidget) {
+  void didUpdateWidget(_MaterialTab oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // Only partially invalidate the tabs cache to avoid breaking the current
-    // behavior. We assume that the only possible change is either:
-    // - new tabs are appended to the tab list, or
-    // - some trailing tabs are removed.
-    // If the above assumption is not true, some tabs may lose their state.
-    final lengthDiff = widget.tabCount - shouldBuildTab.length;
-    if (lengthDiff > 0) {
-      shouldBuildTab.addAll(List<bool>.filled(lengthDiff, false));
-    } else if (lengthDiff < 0) {
-      shouldBuildTab.removeRange(widget.tabCount, shouldBuildTab.length);
-    }
-    _focusActiveTab();
+    if (widget.isOpen) _wasOpened = true;
   }
 
-  // Will focus the active tab if the FocusScope above it has focus already.
-  // If not, then it will just mark it as the preferred focus for that scope.
-  void _focusActiveTab() {
-    if (tabFocusNodes.length != widget.tabCount) {
-      if (tabFocusNodes.length > widget.tabCount) {
-        discardedNodes.addAll(tabFocusNodes.sublist(widget.tabCount));
-        tabFocusNodes.removeRange(widget.tabCount, tabFocusNodes.length);
-      } else {
-        tabFocusNodes.addAll(
-          List<FocusScopeNode>.generate(
-            widget.tabCount - tabFocusNodes.length,
-            (index) => FocusScopeNode(debugLabel: '$Scaffold Tab ${index + tabFocusNodes.length}'),
-          ),
-        );
-      }
-    }
-    FocusScope.of(context).setFirstFocus(tabFocusNodes[widget.currentTabIndex]);
-  }
-
+  // IndexedStack hides a tab, but leaves its animations and heroes on.
   @override
-  void dispose() {
-    for (final focusScopeNode in tabFocusNodes) {
-      focusScopeNode.dispose();
-    }
-    for (final focusScopeNode in discardedNodes) {
-      focusScopeNode.dispose();
-    }
-
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: List<Widget>.generate(widget.tabCount, (index) {
-      final active = index == widget.currentTabIndex;
-      shouldBuildTab[index] = active || shouldBuildTab[index];
-
-      return HeroMode(
-        enabled: active,
-        child: Offstage(
-          offstage: !active,
-          child: TickerMode(
-            enabled: active,
-            child: FocusScope(
-              node: tabFocusNodes[index],
-              child: !shouldBuildTab[index]
-                  ? const SizedBox.shrink()
-                  : widget.tabBuilder(context, index),
-            ),
-          ),
-        ),
-      );
-    }),
+  Widget build(BuildContext context) => HeroMode(
+    enabled: widget.isOpen,
+    child: TickerMode(
+      enabled: widget.isOpen,
+      child: !_wasOpened ? const SizedBox.shrink() : widget.builder(context),
+    ),
   );
 }
