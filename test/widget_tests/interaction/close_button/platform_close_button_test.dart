@@ -18,6 +18,8 @@ const _page = Center(
   child: PlatformCloseButton(label: _label),
 );
 
+const _pageWithoutLabel = Center(key: _pageKey, child: PlatformCloseButton());
+
 Future<String?> _open(BuildContext context, {Widget page = _page}) =>
     Navigator.of(context).push(PageRouteBuilder<String>(pageBuilder: (_, _, _) => page));
 
@@ -76,12 +78,7 @@ void main() {
   Bdd(feature)
       .scenario('names itself for screen readers without a label')
       .runWidgets((tester) async {
-        unawaited(
-          _open(
-            await pumpForContext(tester),
-            page: const Center(key: _pageKey, child: PlatformCloseButton()),
-          ),
-        );
+        unawaited(_open(await pumpForContext(tester), page: _pageWithoutLabel));
         await pumpTransition(tester);
 
         check(
@@ -91,5 +88,17 @@ void main() {
             return data.flagsCollection.isButton && data.label.isNotEmpty;
           }).evaluate(),
         ).isNotEmpty;
+      }, variant: iosOnly);
+
+  // Turkish, so a hard-coded English Close can't pass. Material's CloseButton translates itself.
+  Bdd(feature)
+      .scenario("names itself in the app's language without a label")
+      .runWidgets((tester) async {
+        final context = await pumpForContext(tester, locale: const Locale('tr'));
+        unawaited(_open(context, page: _pageWithoutLabel));
+        await pumpTransition(tester);
+
+        final translatedLabel = MaterialLocalizations.of(context).closeButtonLabel;
+        check(buttonsNamed(translatedLabel).evaluate()).isNotEmpty;
       }, variant: iosOnly);
 }

@@ -74,7 +74,7 @@ class const PlatformFormSection({
     assert(children.isNotEmpty, _kNoRowsMessage);
 
     final header = this.header;
-    final section = FormSectionScope(
+    final formSectionScope = FormSectionScope(
       // Or the header gets read with whatever's beside it.
       child: Semantics(
         explicitChildNodes: true,
@@ -92,26 +92,29 @@ class const PlatformFormSection({
       ),
     );
     final fieldVariant = materialFormSectionData.fieldVariant;
-    if (fieldVariant == null) return section;
-    final theme = InputDecorationTheme.of(context);
+    if (fieldVariant == null) return formSectionScope;
+
+    final inputDecorationThemeData = InputDecorationTheme.of(context);
     final isAppOwned = switch (fieldVariant) {
-      .filled => theme.filled,
+      .filled => inputDecorationThemeData.filled,
       .outlined =>
-        (!theme.filled && theme.border is OutlineInputBorder) || leavesVariantOpen(theme),
+        (!inputDecorationThemeData.filled &&
+                inputDecorationThemeData.border is OutlineInputBorder) ||
+            leavesVariantOpen(inputDecorationThemeData),
     };
     // Left alone, so the app's own radius and the like stay.
-    if (isAppOwned) return section;
+    if (isAppOwned) return formSectionScope;
 
     return InputDecorationTheme(
       // Scoped like the app's own theme, so every field inside takes it.
-      data: theme.copyWith(
+      data: inputDecorationThemeData.copyWith(
         filled: fieldVariant == .filled,
         border: switch (fieldVariant) {
           .filled => const UnderlineInputBorder(),
           .outlined => const OutlineInputBorder(),
         },
       ),
-      child: section,
+      child: formSectionScope,
     );
   }
 

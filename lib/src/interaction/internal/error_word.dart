@@ -1,0 +1,90 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+/// M3's name for a field's error icon, in the app's language. material_ui has neither the icon nor the
+/// word ([flutter/flutter#52746](https://github.com/flutter/flutter/issues/52746)).
+@internal
+String errorWord(BuildContext context) {
+  final locale = Localizations.localeOf(context);
+
+  return _errorWords['${locale.languageCode}_${locale.scriptCode ?? locale.countryCode}'] ??
+      _errorWords[locale.languageCode] ??
+      'Error';
+}
+
+/// From [Google's Android library](https://github.com/material-components/material-components-android/tree/master/lib/java/com/google/android/material/textfield/res),
+/// its `error_icon_content_description`. Languages that say "Error" there are left out.
+const _errorWords = {
+  'af': 'Fout',
+  'am': 'ስህተት',
+  'ar': 'خطأ',
+  'az': 'Xəta',
+  'be': 'Памылка',
+  'bg': 'Грешка',
+  'bn': 'সমস্যা',
+  'bs': 'Greška',
+  'cs': 'Chyba',
+  'da': 'Fejl',
+  'de': 'Fehler',
+  'el': 'Σφάλμα',
+  'et': 'Viga',
+  'eu': 'Errorea',
+  'fa': 'خطا',
+  'fi': 'Virhe',
+  'fr': 'Erreur',
+  'gl': 'Produciuse un erro',
+  'gu': 'ભૂલ',
+  'he': 'שגיאה',
+  'hi': 'गड़बड़ी',
+  'hr': 'Pogreška',
+  'hu': 'Hiba',
+  'hy': 'Սխալ',
+  'is': 'Villa',
+  'it': 'Errore',
+  'ja': 'エラー',
+  'ka': 'შეცდომა',
+  'kk': 'Қате',
+  'km': 'បញ្ហា',
+  'kn': 'ದೋಷ',
+  'ko': '오류',
+  'ky': 'Ката',
+  'lo': 'ຜິດພາດ',
+  'lt': 'Klaida',
+  'lv': 'Kļūda',
+  'mk': 'Грешка',
+  'ml': 'പിശക്',
+  'mn': 'Алдаа',
+  'mr': 'एरर',
+  'ms': 'Ralat',
+  'my': 'အမှား',
+  'nb': 'Feil',
+  'ne': 'त्रुटि',
+  'nl': 'Fout',
+  'no': 'Feil',
+  'pa': 'ਗੜਬੜ',
+  'pl': 'Błąd',
+  'pt': 'Erro',
+  'ro': 'Eroare',
+  'ru': 'Ошибка',
+  'si': 'දෝෂය',
+  'sk': 'Chyba',
+  'sl': 'Napaka',
+  'sq': 'Gabim',
+  'sr': 'Грешка',
+  'sr_Latn': 'Greška',
+  'sv': 'Fel',
+  'sw': 'Hitilafu',
+  'ta': 'பிழை',
+  'te': 'ఎర్రర్',
+  'th': 'ข้อผิดพลาด',
+  'tr': 'Hata',
+  'uk': 'Помилка',
+  'ur': 'خرابی',
+  'uz': 'Xato',
+  'vi': 'Lỗi',
+  'zh': '错误',
+  'zh_Hant': '錯誤',
+  'zh_HK': '錯誤',
+  'zh_TW': '錯誤',
+  'zu': 'Iphutha',
+};

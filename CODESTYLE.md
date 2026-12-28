@@ -48,7 +48,7 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
 - **Nullability is explicit.** Use `T?` everywhere a value can be missing.
   `cast_nullable_to_non_nullable` is on, `as T` on a `T?` will fail lint.
 - **Constrain generic type parameters to `<T extends Object>` by default.** Unbounded `<T>` lets
-  `null` and `dynamic` satisfy `T`: the same failure modes the explicit- nullability rule and the
+  `null` and `dynamic` satisfy `T`: the same failure modes the explicit-nullability rule and the
   [`dynamic`-escape-hatch ban](./.ai/AGENTS.md#hard-rules) guard against elsewhere. Bind to `Object`
   so the type system enforces "some real value, not null". If a particular call site needs `null`,
   the call site spells it as `T?` and the binding stays put.
@@ -226,8 +226,8 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
 - **The name is private, next to what reads it,** like `_kCupertinoCloseButtonDiameter`. Files in a
   category share theirs through `internal/const_values.dart`, like
   [the dialogs](./lib/src/dialogs/internal/const_values.dart).
-- **It's public only when callers need it,** like the default label they translate. In the next
-  major, the public `kDefault…` names that only 1 file reads go back in place.
+- **It's public only when callers need it,** like the default locales an app adds its own to. In the
+  next major, the public `kDefault…` names that only 1 file reads go back in place.
 - **The [upstream-default guard](./test/guards/upstream_defaults.dart) checks a field's default by
   its value,** named or not.
 - **A value that belongs to an enum's case lives on the enum**
@@ -513,7 +513,7 @@ as a pipeline that happens to produce data.
 ```dart
 // Prefer:
 children: [
-for (final dir in AxisDirection.values) DirectionTile(dir),
+  for (final dir in AxisDirection.values) DirectionTile(dir),
 ]
 
 // Over:
@@ -543,18 +543,18 @@ final missingFields = baseFields.difference(widgetFields);
 // Over, a loop that re-derives `difference` by hand:
 final missingFields = <String>{};
 for (final field in baseFields) {
-if (!widgetFields.contains(field)) missingFields.add(field);
+  if (!widgetFields.contains(field)) missingFields.add(field);
 }
 ```
 
 ```dart
 // Prefer, whereType + where + expand + map + toSet:
 Set<String> fieldNames(ClassDeclaration node) => node.body.members
-        .whereType<FieldDeclaration>()
-        .where((member) => !member.isStatic)
-        .expand((member) => member.fields.variables)
-        .map((variable) => variable.name.lexeme)
-        .toSet();
+    .whereType<FieldDeclaration>()
+    .where((member) => !member.isStatic)
+    .expand((member) => member.fields.variables)
+    .map((variable) => variable.name.lexeme)
+    .toSet();
 ```
 
 When a symmetric check repeats per case (e.g. the Material vs Cupertino build branches), key the
@@ -618,12 +618,12 @@ A switch reads nicer than a chain of `if` / `else if` on one value. A single eit
 ```dart
 // Prefer:
 final label = switch (actionKind) {
-          .normal => 'Save',
-          .delete => 'Delete',
-          .discard => 'Discard',
+  .normal => 'Save',
+  .delete => 'Delete',
+  .discard => 'Discard',
 };
 DesignLanguage get designLanguage =>
-        defaultTargetPlatform == .iOS || defaultTargetPlatform == .macOS ? .cupertino : .material;
+    defaultTargetPlatform == .iOS || defaultTargetPlatform == .macOS ? .cupertino : .material;
 
 // Over:
 final label = actionKind == .normal ? 'Save' : actionKind == .delete ? 'Delete' : 'Discard';
@@ -654,7 +654,7 @@ Keep a widget's changing state in a `ValueNotifier`, named `_xxxNotifier`, read 
 
 ---
 
-<a id="platform_form_section.dart"></a>
+<a id="test-style"></a>
 
 ## Test style
 

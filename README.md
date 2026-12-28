@@ -52,6 +52,9 @@ Where one platform needs something special, there's a typed setting for it.
 
 ## Why you'd want it
 
+It closes the gap between what M3 and Apple's HIG ask for and what Flutter's SDK gives you today, so
+your app doesn't have to.
+
 Flutter ships Material and Cupertino but leaves the choice to you, so apps end up all-Material (a
 bit off on iOS) or full of `if (Platform.isIOS)` branches. Each `PlatformXxx` makes that call and
 builds the native widget, so the branching lives in one tested place.

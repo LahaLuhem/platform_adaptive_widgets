@@ -247,3 +247,12 @@ An app that never shows a toast still pays for it:
 - **Android:** nothing.
 
 *Size harness.*
+
+<a id="material-words-on-ios"></a>
+
+### Material's words on iOS
+
+`materialLocalizationsOrEnglish`, for a word cupertino_ui lacks, in an app without translations:
+0.7 KB, for the 2 classes it names. No widgets, no translations.
+
+*Size harness.*

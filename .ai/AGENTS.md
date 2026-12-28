@@ -8,6 +8,7 @@ people's apps, and pub.dev never unpublishes one.
 
 | Read                                                  | For                                                                                               |
 |-------------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| [`README.md`](../README.md#why-youd-want-it)          | What the package is for                                                                           |
 | [`CODESTYLE.md`](../CODESTYLE.md)                     | Code, tests and prose. Before you write any                                                       |
 | [`APPENDIX.md`](../APPENDIX.md)                       | Why things are the way they are                                                                   |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md)               | Branch, commit and PR rules                                                                       |
