@@ -1,15 +1,13 @@
 // Checks only the shapes APPENDIX.md#aot-pruning-rules names. tool/check_size_regression.dart checks
 // what a release build really keeps.
 
-// ignore_for_file: prefer-match-file-name
-
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:checks/checks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/lib_src.dart';
+import '../support/lib_src/lib_src.dart';
 
 const _helperHomeBasename = 'platform_value.dart';
 

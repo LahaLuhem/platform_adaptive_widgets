@@ -30,7 +30,7 @@ const _kCupertinoCloseButtonXmarkSize = 17.7;
 /// [HIG sheets](https://developer.apple.com/design/human-interface-guidelines/sheets#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/close_button/platform_close_button.dart#platform_close_button}
+/// {@example /example/lib/snippets/interaction/close_button/platform_close_button_snippet.dart#platform_close_button}
 class const PlatformCloseButton({
   /// Its screen-reader name on Cupertino. Left out, it's Close in the app's language, from Material's
   /// translations. Material's [CloseButton] names itself.

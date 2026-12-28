@@ -44,7 +44,7 @@ const _kCupertinoActionGap = 8.0;
 /// [HIG toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars).
 ///
 /// Example:
-/// {@example /example/lib/snippets/layout/app_bar/platform_app_bar.dart#platform_app_bar}
+/// {@example /example/lib/snippets/layout/app_bar/platform_app_bar_snippet.dart#platform_app_bar}
 class const PlatformAppBar({
   /// The bar's own key, since this isn't a widget.
   final Key? widgetKey,

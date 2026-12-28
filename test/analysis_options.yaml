@@ -1,0 +1,6 @@
+include: ../analysis_options.yaml
+
+# A test is named after what it tests, not after its helpers. DCM's docs say to leave tests out too.
+dart_code_metrics:
+  rules:
+    - prefer-match-file-name: false

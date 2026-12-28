@@ -22,7 +22,7 @@ import '/src/painting/progress_bar/platform_progress_bar_data.dart';
 /// [HIG progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators).
 ///
 /// Example:
-/// {@example /example/lib/snippets/painting/progress_bar/platform_progress_bar.dart#platform_progress_bar}
+/// {@example /example/lib/snippets/painting/progress_bar/platform_progress_bar_snippet.dart#platform_progress_bar}
 class const PlatformProgressBar({
   /// How far along, from 0 to 1.
   required final double value,

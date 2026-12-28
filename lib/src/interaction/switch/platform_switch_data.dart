@@ -1,6 +1,3 @@
-// 2 records and their base.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/interaction/switch/platform_switch.dart';
@@ -55,6 +52,8 @@ abstract class const _PlatformSwitchData({
 });
 
 /// [PlatformSwitch]'s settings for Material only. They win over the widget's own.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialSwitchData({
   super.activeThumbColor,
   super.activeTrackColor,

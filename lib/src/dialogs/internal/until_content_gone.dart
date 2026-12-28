@@ -1,6 +1,3 @@
-// Named after its function, not the private widget below.
-// ignore_for_file: prefer-match-file-name
-
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -40,6 +37,8 @@ Future<T?> untilContentGone<T>(
 }
 
 // Upstream's show functions hand back the pop's future but not the route, so the content looks it up.
+// Named after its function, not after this widget.
+// ignore: prefer-match-file-name
 class const _RouteReader({
   required final ValueSetter<ModalRoute<Object?>> onRoute,
   required final Widget child,

@@ -14,7 +14,7 @@ import '/src/interaction/scrollbar/platform_scrollbar_data.dart';
 /// Guidelines: [HIG scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/scrollbar/platform_scrollbar.dart#platform_scrollbar}
+/// {@example /example/lib/snippets/interaction/scrollbar/platform_scrollbar_snippet.dart#platform_scrollbar}
 class const PlatformScrollbar({
   required super.child,
 

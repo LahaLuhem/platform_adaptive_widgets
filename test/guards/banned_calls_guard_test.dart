@@ -4,7 +4,7 @@ library;
 import 'package:checks/checks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/lib_src.dart';
+import '../support/lib_src/lib_src.dart';
 
 /// What no test calls, with what to do instead.
 const _bannedCalls = {

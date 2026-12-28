@@ -36,7 +36,7 @@ import '/src/utils/design_language.dart';
 /// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/date_picker/platform_date_picker.dart#platform_date_picker}
+/// {@example /example/lib/snippets/dialogs/date_picker/platform_date_picker_snippet.dart#platform_date_picker}
 Future<Date?> showPlatformDatePicker({
   required BuildContext context,
   required Date firstDate,

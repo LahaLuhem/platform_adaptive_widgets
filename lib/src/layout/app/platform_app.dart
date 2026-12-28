@@ -19,7 +19,7 @@ import '/src/layout/app/platform_app_data.dart';
 /// For a router, like go_router's, use [PlatformApp.router].
 ///
 /// Example:
-/// {@example /example/lib/snippets/layout/app/platform_app.dart#platform_app}
+/// {@example /example/lib/snippets/layout/app/platform_app_snippet.dart#platform_app}
 class PlatformApp extends PlatformWidgetKeyedBase {
   /// A one-liner for the OS to show in the task switcher.
   final String? title;

@@ -187,8 +187,9 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
   the rule targets *type ambiguity*, not all short names.
 
 - **Widget files mirror class names.** `PlatformButton` lives in `platform_button.dart`, its
-  records in `platform_button_data.dart`, both in `lib/src/interaction/button/`. The linter enforces
-  `file_names`, and the folder follows [`APPENDIX.md#src-layout`](./APPENDIX.md#src-layout).
+  records in `platform_button_data.dart`, both in `lib/src/interaction/button/`. DCM checks the
+  first, [the parity guard](./APPENDIX.md#parity-guard) the second, and the folder follows
+  [`APPENDIX.md#src-layout`](./APPENDIX.md#src-layout).
 
 ---
 
@@ -680,8 +681,9 @@ The 3 kinds:
   does. Code no look owns, like an assert that runs before the look is picked, runs once as
   `androidOnly`, since its iOS row would only ever go red with the Android one.
 - **`guards/`**: rules over the code itself, a file each. The AST guards run from
-  `guards_test.dart`, so they share one analysis of `lib/` from `test/support/lib_src.dart`. A guard
-  that reads only lines, like `doc_example_guard_test.dart`, runs on its own.
+  `guards_test.dart`, so they share one analysis of `lib/` from `test/support/lib_src/`. A guard
+  that reads only lines, like `doc_example_guard_test.dart`, runs on its own. A guard says what's
+  wrong. What finds it goes in `guards/readers/`, once it's more than a small visitor.
 
 Assert with `checks`, evaluating finders: `check(find.text(...).evaluate()).length.equals(1)`.
 Pump a fixed number of frames, never `pumpAndSettle`, which hides in-between states like a sheet
@@ -690,7 +692,8 @@ halfway up: `pumpTransition` for a route or menu, `pumpThrough` for anything lon
 Cover the failure paths too.
 
 **Widget tests share one harness,** the `test/support/support.dart` barrel. Check it before writing
-a helper. A suite's `_pump*` wrapper only adds that suite's setup.
+a helper. A suite's `_pump*` wrapper only adds that suite's setup, and a helper stays in its suite
+until a 2nd one needs it.
 
 **Flutter's leak tracker runs on every widget test,** from
 [`flutter_test_config.dart`](./test/widget_tests/flutter_test_config.dart). When only a file's
@@ -847,6 +850,10 @@ does not fire when a docImport is present.
 `dcm analyze` checks these, `dart analyze` and CI don't. What each one means is at
 [dcm.dev/docs/rules](https://dcm.dev/docs/rules), this is only what we do about it.
 
+**We're on DCM's Free plan, which skips a rule's options without a word,** `exclude` and `severity`
+included. On and off do work, for one folder too, through an `analysis_options.yaml` in it like
+[the tests'](./test/analysis_options.yaml).
+
 - **`no-empty-block`**: call [`noop`](./lib/src/utils/internal/noop.dart), or its
   [test twin](./test/support/noop.dart), instead of adding another ignore.
 - **`newline-before-return`**: applies to a block-final `return` whose previous sibling is some
@@ -855,8 +862,10 @@ does not fire when a docImport is present.
   Dartdoc above the line does not count, the rule wants a plain comment.
   **Keep the reason to one line**, saying why the lint is wrong here and nothing else. A
   `// ignore:` binds to the next line only, so a diagnostic on an argument inside a multi-line call
-  needs one `// ignore_for_file:` rather than a directive per argument. DCM flags a directive that
-  suppresses nothing, so a misplaced one does not go unnoticed.
+  needs one `// ignore_for_file:` rather than a directive per argument. Use that only then: DCM
+  flags an `// ignore:` that suppresses nothing, but never an `// ignore_for_file:`.
+- **`prefer-match-file-name`**: ignored on the class in a data file, which holds a record per look,
+  and in a file named after its function.
 - **`avoid-returning-widgets`**: allowed, but each occurrence needs an `// ignore:` with a reason.
   If the helper is reused or appears twice, make it a `StatelessWidget` instead.
 - **`prefer-correct-edge-insets-constructor`**: take the simplest valid constructor, even when

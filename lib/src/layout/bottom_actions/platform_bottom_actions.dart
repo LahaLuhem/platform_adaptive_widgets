@@ -38,7 +38,7 @@ import '/src/layout/internal/held_input.dart';
 /// [HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/layout/bottom_actions/platform_bottom_actions.dart#platform_bottom_actions}
+/// {@example /example/lib/snippets/layout/bottom_actions/platform_bottom_actions_snippet.dart#platform_bottom_actions}
 class const PlatformBottomActions({
   /// The way on, filled on both. On top on Cupertino, at the end on Material.
   required final PlatformBottomAction primaryAction,

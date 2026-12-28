@@ -1,9 +1,3 @@
-// Per-platform records for PlatformButton (no shared private base. Material
-// concentrates its visual surface in a single `ButtonStyle` blob while
-// Cupertino exposes individual color/border/padding/etc. fields, so nothing
-// overlaps in type).
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/interaction/button/platform_button.dart';
@@ -33,6 +27,8 @@ const kDefaultMaterialButtonClipBehavior = Clip.none;
 
 /// [PlatformButton]'s settings for Material only. The look is all in [style], the mouse cursor
 /// included.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialButtonData({
   /// Forwards to [ButtonStyleButton.onHover], or [IconButton.onHover] on an icon button.
   final ValueChanged<bool>? onHover,

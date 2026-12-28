@@ -1,6 +1,3 @@
-// Named after its function, not the private guard below.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport '/src/dialogs/dialog/platform_dialog.dart';
 /// @docImport '/src/layout/bottom_actions/platform_bottom_actions.dart';
 /// @docImport '/src/layout/platform_required_input.dart';
@@ -57,7 +54,7 @@ import '/src/utils/design_language.dart';
 /// [HIG sheets](https://developer.apple.com/design/human-interface-guidelines/sheets).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/sheet/platform_sheet.dart#platform_sheet}
+/// {@example /example/lib/snippets/dialogs/sheet/platform_sheet_snippet.dart#platform_sheet}
 Future<T?> openPlatformSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -177,6 +174,8 @@ Future<T?> _showSheet<T>({
   ),
 };
 
+// Named after its function, not after this guard.
+// ignore: prefer-match-file-name
 class const _UnsavedChangesScope(
   final PlatformUnsavedChanges? unsavedChanges, {
   required final Widget child,

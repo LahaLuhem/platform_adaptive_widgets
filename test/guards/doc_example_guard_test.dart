@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:checks/checks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/lib_src.dart';
+import '../support/lib_src/lib_src.dart';
 
 /// A doc comment's ``` fence, with its language as the group.
 final _docFence = RegExp(r'^\s*///\s*```(\w*)\s*$');
@@ -17,7 +17,7 @@ void main() {
       check(
         because:
             'Fence code is never compiled, so it rots silently. Move the example to '
-            'example/lib/snippets/ (mirroring its lib/src/ path) and reference '
+            'example/lib/snippets/ (its lib/src/ path, ending in _snippet.dart) and reference '
             'it with {@example <path>#<region>}.',
         dartFilesUnder('lib').expand(_dartFences),
       ).isEmpty;

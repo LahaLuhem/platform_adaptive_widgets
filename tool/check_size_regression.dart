@@ -1,13 +1,13 @@
-// ignore_for_file: prefer-match-file-name
-
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:record_use/record_use.dart';
 
-import 'size_report.dart';
+import 'size_node.dart';
 
 /// A harness build, and the look its platform doesn't draw, which the check counts.
+// A script, named after what it does.
+// ignore: prefer-match-file-name
 enum _Build({
   /// The report's `type`, which also starts its file name.
   required final String reportType,

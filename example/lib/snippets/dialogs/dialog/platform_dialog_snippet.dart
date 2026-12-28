@@ -1,0 +1,29 @@
+import 'package:flutter/widgets.dart';
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+class const PlatformDialogSnippet({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => PlatformButton(
+    onPressed: () => _openPressed(context),
+    emphasis: .medium,
+    child: const Text('Open'),
+  );
+
+  Future<void> _openPressed(BuildContext context) async {
+    // #region fullscreen_dialog
+    final choice = await openPlatformFullscreenDialog<String>(
+      context: context,
+      // The bar brings the close button. Its context is the dialog's, so Done closes this dialog.
+      appBarBuilder: (context) => PlatformAppBar(
+        title: const Text('Pick one'),
+        primaryAction: PlatformBarAction(
+          label: 'Done',
+          onPressed: () => Navigator.maybeOf(context)?.pop('chosen'),
+        ),
+      ),
+      builder: (_) => const Center(child: Text('The choices go here.')),
+    );
+    // #endregion
+    debugPrint('$choice'); // #hide
+  }
+}

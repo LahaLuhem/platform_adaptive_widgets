@@ -1,8 +1,6 @@
-// ignore_for_file: prefer-match-file-name
-
 import 'dart:io';
 
-import 'size_report.dart';
+import 'size_node.dart';
 
 const _usage = 'Usage: dart tool/diff_size_reports.dart <before.json> <after.json> [path filter]';
 

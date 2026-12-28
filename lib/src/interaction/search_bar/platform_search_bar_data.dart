@@ -1,8 +1,3 @@
-// Per-platform records for PlatformSearchBar (no shared private base, every
-// visual-overlap field has a divergent type per platform, e.g. Material's
-// WidgetStateProperty<…> vs Cupertino's direct value).
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/interaction/search_bar/platform_search_bar.dart';
@@ -84,6 +79,8 @@ const kDefaultCupertinoSearchBarCursorOpacityAnimates = true;
 /// Nothing here is shared, because even where Cupertino has the same idea it has a different type. Material
 /// keys these off [WidgetState] and Cupertino takes a plain value, and flattening one into the other
 /// would throw away the hover, pressed and focused tints. See `APPENDIX.md#cross-platform-field-mappings`.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialSearchBarData({
   /// Usually action icons, at the far end of the bar.
   final Iterable<Widget>? trailing,

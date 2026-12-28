@@ -17,7 +17,7 @@ import '/src/layout/scaffold/platform_scaffold_data.dart';
 /// [HIG layout](https://developer.apple.com/design/human-interface-guidelines/layout#Guides-and-safe-areas).
 ///
 /// Example:
-/// {@example /example/lib/snippets/layout/scaffold/platform_scaffold.dart#platform_scaffold}
+/// {@example /example/lib/snippets/layout/scaffold/platform_scaffold_snippet.dart#platform_scaffold}
 class const PlatformScaffold({
   /// On iOS it runs under the bar, which a scroll view pads for itself. Anything else wants [useSafeArea].
   required final Widget body,

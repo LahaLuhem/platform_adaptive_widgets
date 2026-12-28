@@ -1,6 +1,3 @@
-// Named after the widget it serves, not after its first declaration.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 ///
 /// @docImport '/src/interaction/form_section/platform_form_section.dart';
@@ -9,6 +6,8 @@ library;
 import 'package:flutter/widgets.dart';
 
 /// M3's 2 text field variants. A form shouldn't mix them.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 enum MaterialTextFieldVariant() {
   /// A tinted box with a line under it.
   filled,

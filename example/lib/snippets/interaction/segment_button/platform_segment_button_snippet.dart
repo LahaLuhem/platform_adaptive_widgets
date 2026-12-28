@@ -1,0 +1,22 @@
+import 'package:flutter/widgets.dart';
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+class const PlatformSegmentButtonSnippet({super.key}) extends StatefulWidget {
+  @override
+  State<PlatformSegmentButtonSnippet> createState() => _PlatformSegmentButtonSnippetState();
+}
+
+class _PlatformSegmentButtonSnippetState() extends State<PlatformSegmentButtonSnippet> {
+  String? _selectedView = 'Day';
+
+  @override
+  Widget build(BuildContext context) =>
+      // #region platform_segment_button
+      PlatformSegmentButton<String>(
+        choices: const {'Day', 'Week', 'Month'},
+        segmentBuilder: Text.new,
+        selectedChoice: _selectedView,
+        onSelectionChanged: (choice) => setState(() => _selectedView = choice),
+      );
+  // #endregion
+}

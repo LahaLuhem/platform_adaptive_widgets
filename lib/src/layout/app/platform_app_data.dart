@@ -1,10 +1,3 @@
-// The ~26 fields shared by MaterialApp and CupertinoApp are functional
-// (identity, routing, localization, callbacks), per APPENDIX#field-classification
-// they live flat on the PlatformApp widget, single source of truth. Only the
-// platform-divergent theme surface lives here: ThemeData and CupertinoThemeData
-// are disjoint types, so theme is platform-only, not shared-visual.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/layout/app/platform_app.dart';
@@ -51,6 +44,8 @@ const kDebugShowMaterialGrid = false;
 /// Thin, because almost nothing about an app is platform-specific. What's left is the theme, where [ThemeData]
 /// and [CupertinoThemeData] share no ground at all, plus [scaffoldMessengerKey], which Cupertino has
 /// no use for.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialAppData({
   /// Forwards to [MaterialApp.scaffoldMessengerKey].
   final GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,

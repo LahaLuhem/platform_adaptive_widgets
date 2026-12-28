@@ -10,6 +10,7 @@ import '../../tool/icons/entries.dart';
 import '../../tool/icons/getters.dart';
 import '../../tool/icons/icon_data.dart';
 import '../../tool/icons/table.dart';
+import '../../tool/icons/table_reader.dart';
 
 void main() {
   group('Icons guard', () {

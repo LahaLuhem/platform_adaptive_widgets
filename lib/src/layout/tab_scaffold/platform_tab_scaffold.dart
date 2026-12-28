@@ -40,7 +40,7 @@ import '/src/layout/tab_scaffold/platform_tab_scaffold_data.dart';
 /// [HIG tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars).
 ///
 /// Example, with go_router:
-/// {@example /example/lib/snippets/layout/tab_scaffold/platform_tab_scaffold.dart#platform_tab_scaffold}
+/// {@example /example/lib/snippets/layout/tab_scaffold/platform_tab_scaffold_snippet.dart#platform_tab_scaffold}
 class const PlatformTabScaffold({
   /// 2 or more, since Material's bar refuses fewer.
   required final List<TabDestination> tabDestinations,

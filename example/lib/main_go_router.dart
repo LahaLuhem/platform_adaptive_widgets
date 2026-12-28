@@ -1,5 +1,3 @@
-// ignore_for_file: prefer-match-file-name
-
 import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
@@ -9,6 +7,8 @@ import 'app/router/app_router.dart';
 void main() => runApp(const _ExampleGoRouterApp());
 
 /// The go_router entry point: `PlatformApp.router`, with tabs [AppRouter] manages.
+// An entry point, named after main.dart.
+// ignore: prefer-match-file-name
 class const _ExampleGoRouterApp() extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppView(

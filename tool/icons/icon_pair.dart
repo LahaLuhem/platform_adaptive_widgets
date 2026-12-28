@@ -14,7 +14,7 @@ final class const IconPair(
   final (IconData, IconData)? fill,
 
   /// Other names people search for, like `cancel` for `close`.
-  final Set<String> aliases = const {},
+  final aliases = const <String>{},
 
   /// What decided it, where the pairing rules didn't.
   final String? note,

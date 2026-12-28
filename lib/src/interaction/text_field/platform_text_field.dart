@@ -51,7 +51,7 @@ import '/src/utils/internal/deprecation_messages.dart';
 /// [HIG text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/text_field/platform_text_field.dart#platform_text_field}
+/// {@example /example/lib/snippets/interaction/text_field/platform_text_field_snippet.dart#platform_text_field}
 class const PlatformTextField({
   // ---- Common content slots (flat shared) ----------------------------------
   /// Shown while the field is empty, in the label's place on Cupertino.

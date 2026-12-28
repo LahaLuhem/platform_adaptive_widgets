@@ -1,6 +1,3 @@
-// Both looks' records, named after their function.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 ///
@@ -62,6 +59,8 @@ const kDefaultCupertinoDatePickerShowTimeSeparator = false;
 const kDefaultCupertinoDatePickerUse24hFormat = false;
 
 /// Material-side settings for `showPlatformDatePicker`, for its [showDatePicker].
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialDatePickerData({
   /// Which day gets the "today" highlight, separately from which one is selected.
   final DateTime? currentDate,

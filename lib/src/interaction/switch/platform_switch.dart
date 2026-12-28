@@ -16,7 +16,7 @@ import '/src/interaction/switch/platform_switch_data.dart';
 /// [HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/switch/platform_switch.dart#platform_switch}
+/// {@example /example/lib/snippets/interaction/switch/platform_switch_snippet.dart#platform_switch}
 class const PlatformSwitch({
   /// Forwards to [Switch.value] on Material and [CupertinoSwitch.value] on Cupertino.
   required final bool value,

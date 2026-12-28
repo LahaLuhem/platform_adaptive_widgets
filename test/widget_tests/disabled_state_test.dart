@@ -1,6 +1,3 @@
-// Named after what it tests, not after its helper class.
-// ignore_for_file: prefer-match-file-name
-
 @TestOn('vm')
 library;
 
@@ -15,7 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-import '../support/lib_src.dart';
+import '../support/lib_src/barrel_exports.dart';
+import '../support/lib_src/lib_src.dart';
 import '../support/support.dart';
 
 const _label = 'Target';

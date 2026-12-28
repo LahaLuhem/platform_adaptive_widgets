@@ -44,7 +44,7 @@ import '/src/interaction/text_form_field/platform_text_form_field_data.dart';
 /// [HIG text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/text_form_field/platform_text_form_field.dart#platform_text_form_field}
+/// {@example /example/lib/snippets/interaction/text_form_field/platform_text_form_field_snippet.dart#platform_text_form_field}
 class const PlatformTextFormField({
   /// Names the field. In it, Material floats it and Cupertino shows it as the placeholder unless there's
   /// a [hintText]. Screen readers read it wherever [labelPosition] puts it.

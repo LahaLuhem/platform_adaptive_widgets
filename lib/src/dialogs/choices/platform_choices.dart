@@ -38,7 +38,7 @@ const _kMaterialChoicesHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 24
 /// [HIG action sheets](https://developer.apple.com/design/human-interface-guidelines/action-sheets#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/choices/platform_choices.dart#platform_choices}
+/// {@example /example/lib/snippets/dialogs/choices/platform_choices_snippet.dart#platform_choices}
 Future<T?> showPlatformChoices<T extends Object>({
   required BuildContext context,
   required Set<PlatformChoice<T>> choices,

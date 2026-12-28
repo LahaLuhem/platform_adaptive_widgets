@@ -1,5 +1,3 @@
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 library;
 
@@ -24,6 +22,8 @@ base class const _PlatformScaffoldData({
 });
 
 /// `PlatformScaffold`'s settings for Material only. They win over the widget's own.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 base class const MaterialScaffoldData({
   super.backgroundColor,
 

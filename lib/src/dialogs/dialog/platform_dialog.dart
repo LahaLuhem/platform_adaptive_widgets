@@ -8,7 +8,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute, showCup
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Dialog, showDialog;
 
-import '/src/dialogs/dialog/platform_dialog_data.dart';
+import '/src/dialogs/dialog/platform_fullscreen_dialog_data.dart';
 import '/src/dialogs/internal/builder_invariant.dart';
 import '/src/dialogs/internal/const_values.dart';
 import '/src/dialogs/internal/optional_listenable_builder.dart';
@@ -40,7 +40,7 @@ import '/src/utils/design_language.dart';
 /// [HIG full-screen modals](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/dialog/platform_dialog.dart#fullscreen_dialog}
+/// {@example /example/lib/snippets/dialogs/dialog/platform_dialog_snippet.dart#fullscreen_dialog}
 Future<T?> openPlatformFullscreenDialog<T>({
   required BuildContext context,
   required PlatformAppBarData Function(BuildContext context) appBarBuilder,

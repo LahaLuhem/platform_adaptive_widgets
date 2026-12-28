@@ -33,7 +33,7 @@ import '/src/interaction/internal/material_action_row.dart';
 /// [SwiftUI Button](https://developer.apple.com/documentation/swiftui/button).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/action_tile/platform_action_tile.dart#platform_action_tile}
+/// {@example /example/lib/snippets/interaction/action_tile/platform_action_tile_snippet.dart#platform_action_tile}
 class PlatformActionTile extends PlatformWidgetKeyedBase {
   /// Names the action, here and on the confirm's button.
   final String label;

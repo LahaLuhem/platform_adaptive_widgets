@@ -1,6 +1,3 @@
-// Named after what they share, not after 1 of them.
-// ignore_for_file: prefer-match-file-name
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';

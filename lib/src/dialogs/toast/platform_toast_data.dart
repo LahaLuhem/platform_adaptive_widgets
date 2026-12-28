@@ -1,6 +1,3 @@
-// The shared action and the per-platform records for showPlatformToast.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 ///
@@ -17,6 +14,8 @@ const kDefaultPlatformToastDuration = Duration(seconds: 4);
 /// The toast's one action, like Undo ([M3 snackbar](https://m3.material.io/components/snackbar/guidelines)).
 /// A [SnackBarAction] on Material, a text button in the banner on Cupertino. Tapping it runs [onPressed]
 /// and closes the toast.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const PlatformToastAction({
   /// The button's text, [SnackBarAction.label] on Material.
   required final String label,

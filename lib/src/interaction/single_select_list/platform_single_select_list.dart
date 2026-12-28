@@ -28,7 +28,7 @@ const _kSelectedMissingMessage = 'Pass one of the options as selected, or nothin
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/single_select_list/platform_single_select_list.dart#platform_single_select_list}
+/// {@example /example/lib/snippets/interaction/single_select_list/platform_single_select_list_snippet.dart#platform_single_select_list}
 class const PlatformSingleSelectList<T extends Object>({
   /// Shown top to bottom in the set's order.
   required final Set<T> options,

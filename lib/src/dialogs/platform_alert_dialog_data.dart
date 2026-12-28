@@ -1,8 +1,3 @@
-// Per-platform records for showPlatformAcknowledge and showPlatformConfirm (no shared private base,
-// the title and message are flat on the show function. The Material and Cupertino visual surfaces
-// don't overlap in type).
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 library;
@@ -23,6 +18,8 @@ const kDefaultCupertinoAlertDialogInsetAnimationCurve = Curves.decelerate;
 
 /// Material-side settings for `showPlatformAcknowledge` and `showPlatformConfirm`, passed as
 /// `materialAlertDialogData`.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialAlertDialogData({
   /// Sits above the title.
   final Widget? icon,

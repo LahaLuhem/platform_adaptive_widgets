@@ -1,17 +1,10 @@
-// The alert's own action button lives with the alert.
-// ignore_for_file: prefer-match-file-name
-
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoAlertDialog, CupertinoDialogAction, showCupertinoDialog;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoAlertDialog, showCupertinoDialog;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, TextButton, Theme, showDialog;
+import 'package:material_ui/material_ui.dart' show AlertDialog, showDialog;
 
 import '/src/dialogs/internal/const_values.dart';
-import '/src/dialogs/platform_action_kind.dart';
 import '/src/dialogs/platform_alert_dialog_data.dart';
-import '/src/foundation/platform_widget_base.dart';
-import '/src/interaction/internal/material_destructive_tier.dart';
 import '/src/utils/design_language.dart';
 
 /// M3 pads a dialog 24 on every side, where Flutter leaves only its under-title gap of 16 above an
@@ -102,39 +95,3 @@ Future<T?> showPlatformAlertDialog<T>({
     requestFocus: requestFocus,
   ),
 };
-
-/// A button for [showPlatformAlertDialog]'s `actions` list. [TextButton] on Material, [CupertinoDialogAction]
-/// on Cupertino.
-@internal
-class const PlatformDialogAction({
-  required super.child,
-
-  /// Gets the dialog's own context, so a pop in it closes the dialog.
-  final ValueChanged<BuildContext>? onPressed,
-
-  /// What pressing it does, which picks its look on each platform. Null for Cancel.
-  final PlatformActionKind? actionKind,
-  super.key,
-}) extends PlatformWidgetBuilderBase {
-  @override
-  @protected
-  @visibleForOverriding
-  Widget buildMaterial(BuildContext context) => TextButton(
-    onPressed: onPressed == null ? null : () => onPressed!(context),
-    style: actionKind != .delete && actionKind != .discard
-        ? null
-        : MaterialDestructiveTier.plain.buttonStyleOf(Theme.of(context).colorScheme),
-    child: child,
-  );
-
-  @override
-  @protected
-  @visibleForOverriding
-  Widget buildCupertino(BuildContext context) => CupertinoDialogAction(
-    onPressed: onPressed == null ? null : () => onPressed!(context),
-    // The HIG's alert table: the person asked for a delete, so only a discard warns.
-    isDestructiveAction: actionKind == .discard,
-    isDefaultAction: actionKind == .normal,
-    child: child,
-  );
-}

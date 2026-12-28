@@ -4,7 +4,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:checks/checks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/lib_src.dart';
+import '../support/lib_src/barrel_exports.dart';
+import '../support/lib_src/lib_src.dart';
 
 void internalLockGuard() {
   late final List<LibSrcUnit> units;

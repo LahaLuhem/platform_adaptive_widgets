@@ -1,4 +1,6 @@
+import '../../../../tool/icons/catalog.dart';
 import '../../../../tool/icons/table.dart';
+import '../../../../tool/icons/table_reader.dart';
 
 // Stand-ins, so a catalog update can't move the tests. `delete` comes in 2 styles, and
 // `bookmark_outline` and `plus` are other names for `bookmark_border` and `add`.

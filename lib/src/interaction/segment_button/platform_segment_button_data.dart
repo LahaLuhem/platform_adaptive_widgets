@@ -1,7 +1,3 @@
-// Per-platform records for PlatformSegmentButton (no shared private base, the
-// Material and Cupertino visual surfaces don't overlap).
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/interaction/segment_button/platform_segment_button.dart';
@@ -51,6 +47,8 @@ const kDefaultCupertinoSegmentButtonIsMomentary = false;
 /// Not generic, even though the widget is. None of these depend on the segment value type, so write
 /// `MaterialSegmentButtonData(direction: .vertical)` and leave the type parameter out. Multi-select
 /// is deliberately missing, and [PlatformSegmentButton]'s own dartdoc says why.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialSegmentButtonData({
   /// Applied to every segment.
   final ButtonStyle? style,

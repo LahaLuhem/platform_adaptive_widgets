@@ -1,6 +1,3 @@
-// Named after what it tests, not after its helper enum.
-// ignore_for_file: prefer-match-file-name
-
 import 'dart:math' as math;
 
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
