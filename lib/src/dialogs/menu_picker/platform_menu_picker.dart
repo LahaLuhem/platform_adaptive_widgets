@@ -58,7 +58,7 @@ const _kCupertinoPickerFollowDuration = Duration(milliseconds: 300);
 /// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/menu_picker/platform_menu_picker.dart#platform_menu_picker}
+/// {@example /example/lib/snippets/dialogs/menu_picker/platform_menu_picker_snippet.dart#platform_menu_picker}
 class const PlatformMenuPicker<T extends Object>({
   /// Shown in the set's order. An empty one shows the picker disabled.
   required final Set<T> items,

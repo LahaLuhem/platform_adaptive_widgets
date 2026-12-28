@@ -1,0 +1,24 @@
+import 'package:flutter/widgets.dart';
+import 'package:minted_chronology/minted_chronology.dart' show DateConstants;
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+class const PlatformDatePickerSnippet({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => PlatformButton(
+    onPressed: () => _pickPressed(context),
+    emphasis: .medium,
+    child: const Text('Pick a date'),
+  );
+
+  Future<void> _pickPressed(BuildContext context) async {
+    // #region platform_date_picker
+    final picked = await showPlatformDatePicker(
+      context: context,
+      firstDate: DateConstants.min,
+      lastDate: Date.now().tryAddDays(365)!,
+      initialDate: Date.now(),
+    );
+    // #endregion
+    debugPrint('$picked'); // #hide
+  }
+}

@@ -1,6 +1,3 @@
-// Both looks' records, named after their widget.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:flutter/services.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
@@ -67,6 +64,8 @@ const kDefaultCupertinoTextFieldSuffixMode = OverlayVisibilityMode.always;
 
 /// A Cupertino text field's look outside a [PlatformFormSection], from SwiftUI's own text field styles.
 /// Inside one, the section's row wins.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 enum CupertinoTextFieldStyle({
   /// Forwards to [CupertinoTextField.decoration].
   @internal required final BoxDecoration decoration,

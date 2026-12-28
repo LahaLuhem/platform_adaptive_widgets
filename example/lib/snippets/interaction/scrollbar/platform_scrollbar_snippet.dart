@@ -1,0 +1,30 @@
+import 'package:flutter/widgets.dart';
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+class const PlatformScrollbarSnippet({super.key}) extends StatefulWidget {
+  @override
+  State<PlatformScrollbarSnippet> createState() => _PlatformScrollbarSnippetState();
+}
+
+class _PlatformScrollbarSnippetState() extends State<PlatformScrollbarSnippet> {
+  final _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      // #region platform_scrollbar
+      PlatformScrollbar(
+        controller: _scrollController,
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          child: const Text('Scrollable content'),
+        ),
+      );
+  // #endregion
+}

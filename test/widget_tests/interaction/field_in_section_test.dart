@@ -1,6 +1,3 @@
-// Named after what it tests, across both fields.
-// ignore_for_file: prefer-match-file-name
-
 import 'package:bdd_framework/flutter_widget_test.dart';
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;

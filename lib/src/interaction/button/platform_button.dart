@@ -42,16 +42,16 @@ import '/src/utils/internal/noop.dart';
 /// [HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/button/platform_button.dart#platform_button}
+/// {@example /example/lib/snippets/interaction/button/platform_button_snippet.dart#platform_button}
 ///
 /// With an icon:
-/// {@example /example/lib/snippets/interaction/button/platform_button.dart#platform_button_icon}
+/// {@example /example/lib/snippets/interaction/button/platform_button_snippet.dart#platform_button_icon}
 ///
 /// Icon only:
-/// {@example /example/lib/snippets/interaction/button/platform_button.dart#platform_button_icon_only}
+/// {@example /example/lib/snippets/interaction/button/platform_button_snippet.dart#platform_button_icon_only}
 ///
 /// With slow work:
-/// {@example /example/lib/snippets/interaction/button/platform_button.dart#platform_button_busy}
+/// {@example /example/lib/snippets/interaction/button/platform_button_snippet.dart#platform_button_busy}
 class PlatformButton extends PlatformWidgetKeyedBase {
   /// Required even when disabled, which is [isEnabled]'s job. See `APPENDIX.md#callback-nullability`.
   final VoidCallback onPressed;

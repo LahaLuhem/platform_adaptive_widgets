@@ -2,6 +2,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:bdd_framework/bdd_framework.dart';
 import 'package:checks/checks.dart';
 
+import '../../../../tool/icons/catalog.dart';
 import '../../../../tool/icons/getters.dart';
 import '../../../../tool/icons/rtl.dart';
 import '../../../../tool/icons/table.dart';

@@ -20,7 +20,7 @@ import '/src/interaction/expansion_tile/platform_expansion_tile_data.dart';
 /// [HIG disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/expansion_tile/platform_expansion_tile.dart#platform_expansion_tile}
+/// {@example /example/lib/snippets/interaction/expansion_tile/platform_expansion_tile_snippet.dart#platform_expansion_tile}
 class const PlatformExpansionTile({
   /// The always-visible header.
   required final Widget title,

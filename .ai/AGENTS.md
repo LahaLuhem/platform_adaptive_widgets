@@ -34,7 +34,8 @@ people's apps, and pub.dev never unpublishes one.
 - **A folder per widget:** `lib/src/<category>/<widget>/` has the widget, its `*Data` records and
   the types only its API takes. A public type several widgets take sits at the category's root.
 - **`internal/` for what the barrel doesn't export,** one per category. A guard checks.
-- **Tests and snippets mirror these paths** ([why](../APPENDIX.md#src-layout)).
+- **Tests and snippets mirror these paths,** ending in `_test.dart` and `_snippet.dart`
+  ([why](../APPENDIX.md#src-layout)).
 - **`.pubignore` lists what ships.** A new file consumers need goes in it.
 
 ## The widget pattern

@@ -21,7 +21,7 @@ import '/src/dialogs/platform_alert_dialog_data.dart';
 /// [HIG alerts](https://developer.apple.com/design/human-interface-guidelines/alerts).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/confirm/platform_confirm.dart#platform_confirm}
+/// {@example /example/lib/snippets/dialogs/confirm/platform_confirm_snippet.dart#platform_confirm}
 Future<bool> showPlatformConfirm({
   required BuildContext context,
   required String title,

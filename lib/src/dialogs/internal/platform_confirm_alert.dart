@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '/src/dialogs/internal/const_values.dart';
 import '/src/dialogs/internal/platform_alert_dialog.dart';
+import '/src/dialogs/internal/platform_dialog_action.dart';
 import '/src/dialogs/platform_action_kind.dart';
 import '/src/dialogs/platform_alert_dialog_data.dart';
 import '/src/utils/design_language.dart';

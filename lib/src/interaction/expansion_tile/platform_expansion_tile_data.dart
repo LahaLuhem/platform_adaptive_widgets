@@ -1,8 +1,3 @@
-// Per-platform records for PlatformExpansionTile (no shared private base, the
-// Material and Cupertino visual surfaces don't overlap. The shared functional fields
-// title / child / controller are flat on the widget).
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/interaction/expansion_tile/platform_expansion_tile.dart';
@@ -35,6 +30,8 @@ const kDefaultCupertinoExpansionTileTransitionMode = ExpansionTileTransitionMode
 
 /// Material-side settings for [PlatformExpansionTile], passed as `materialExpansionTileData`. Everything
 /// declared here has no Cupertino counterpart at all.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialExpansionTileData({
   /// [CupertinoExpansionTile] fires nothing like it. Watch the shared [ExpansibleController] instead.
   final ValueChanged<bool>? onExpansionChanged,

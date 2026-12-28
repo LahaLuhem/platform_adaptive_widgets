@@ -26,7 +26,7 @@ const _kSelectedMissingMessage = 'Pass one of the choices as selectedChoice, or 
 /// [HIG segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/segment_button/platform_segment_button.dart#platform_segment_button}
+/// {@example /example/lib/snippets/interaction/segment_button/platform_segment_button_snippet.dart#platform_segment_button}
 class const PlatformSegmentButton<T extends Object>({
   /// Shown in the set's order. Needs at least 2.
   required final Set<T> choices,

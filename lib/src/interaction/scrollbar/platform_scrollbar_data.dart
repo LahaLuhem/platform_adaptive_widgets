@@ -1,6 +1,3 @@
-// 2 records and their base.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/interaction/scrollbar/platform_scrollbar.dart';
 library;
@@ -26,6 +23,8 @@ abstract class const _PlatformScrollbarData({
 });
 
 /// [PlatformScrollbar]'s settings for Material only. They win over the widget's own.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialScrollbarData({
   super.thickness,
   super.radius,

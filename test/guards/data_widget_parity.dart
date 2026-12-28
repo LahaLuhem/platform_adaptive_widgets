@@ -1,15 +1,12 @@
 // Parity guard, its checks listed in APPENDIX.md#parity-guard.
 
-// This guard declares several private visitor / record classes in one file.
-// ignore_for_file: prefer-match-file-name
-
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:checks/checks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/lib_src.dart';
+import '../support/lib_src/lib_src.dart';
 
 void dataWidgetParityGuard() {
   late final List<LibSrcUnit> units;
@@ -96,6 +93,26 @@ void dataWidgetParityGuard() {
             'compiles, but silently drops the per-platform override (or the flat default). Wire the '
             'field in both halves. See APPENDIX.md#field-classification.',
         offenders,
+      ).isEmpty;
+    });
+
+    // DCM's file name rule can't, since most of these files hold a record per look.
+    test('a data file is named after a record', () {
+      final recordBasenames = _records(units)
+          .map((record) => record.name!.replaceFirst(RegExp('Material|Cupertino'), 'Platform'))
+          .map((name) => '${name.toLowerCase()}.dart')
+          .toSet();
+      check(
+        because:
+            'No `MaterialXxxData` or `CupertinoXxxData` goes with the name of a '
+            '`platform_xxx_data.dart`. Rename whichever is off.',
+        units
+            .map((unit) => unit.basename)
+            .where(
+              (basename) =>
+                  basename.endsWith('_data.dart') &&
+                  !recordBasenames.contains(basename.replaceAll('_', '')),
+            ),
       ).isEmpty;
     });
 

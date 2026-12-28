@@ -509,6 +509,8 @@ each widget with a `_PlatformXxxData` base:
 4. **Finds a base**, so an analyzer change or a file move can't leave 1 and 2 passing on nothing.
 5. **Finds fields on every base**, since a new way of declaring them can hide them all, as primary
    constructors did.
+6. **A data file is named after a record**, base or not. DCM's own rule only fits a file named after
+   its 1st class.
 
 They catch mechanical drift. Which bucket a field belongs in stays a judgement call.
 
@@ -629,7 +631,7 @@ can be null.
   A public type several widgets take sits at the category's root, like
   `dialogs/platform_action_kind.dart`. Every file the barrel doesn't export sits in its category's
   `internal/`, one per category even for a helper one widget uses. The base classes sit in
-  `foundation/`. Tests and snippets mirror these paths exactly.
+  `foundation/`. Tests and snippets mirror these paths, ending in `_test.dart` and `_snippet.dart`.
 - **Why?** A record ships and breaks with its widget, so they share a folder, and a file's folder
   says whether it's public. The internal-lock guard fails a file whose folder and export disagree.
 - **Rules out:** a new category for a one-off widget. Pick the closest one, or ask first.

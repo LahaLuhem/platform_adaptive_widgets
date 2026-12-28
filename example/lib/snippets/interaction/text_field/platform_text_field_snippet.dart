@@ -1,0 +1,30 @@
+import 'package:flutter/widgets.dart';
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+class const PlatformTextFieldSnippet({super.key}) extends StatefulWidget {
+  @override
+  State<PlatformTextFieldSnippet> createState() => _PlatformTextFieldSnippetState();
+}
+
+class _PlatformTextFieldSnippetState() extends State<PlatformTextFieldSnippet> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      // #region platform_text_field
+      PlatformTextField(
+        controller: _controller,
+        label: 'Search',
+        prefix: Icon(PlatformIcons.search),
+        onSubmitted: _runSearch,
+      );
+  // #endregion
+
+  void _runSearch(String query) => debugPrint(query);
+}

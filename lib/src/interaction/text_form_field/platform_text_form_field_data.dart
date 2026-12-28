@@ -1,6 +1,3 @@
-// Both looks' records, named after their widget.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/interaction/text_form_field/platform_text_form_field.dart';
@@ -23,6 +20,8 @@ const kDefaultCupertinoTextFormFieldPlaceholderStyle = TextStyle(
 /// [InputDecorationTheme], outlined where that picks no variant, its messages wrapping unless that caps
 /// their lines. So this holds only what the package doesn't draw, and what iOS's row lacks or only
 /// Android reads.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialTextFormFieldData({
   /// M3's supporting text. Forwards to [InputDecoration.helperText].
   final String? helperText,

@@ -1,0 +1,20 @@
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+class const PlatformTimePickerSnippet({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => PlatformButton(
+    onPressed: () => _pickPressed(context),
+    emphasis: .medium,
+    child: const Text('Pick a time'),
+  );
+
+  Future<void> _pickPressed(BuildContext context) async {
+    // #region platform_time_picker
+    // TimeOfDay here is material_ui's, not the one in flutter/material.
+    final picked = await showPlatformTimePicker(context: context, initialTime: TimeOfDay.now());
+    // #endregion
+    debugPrint('$picked'); // #hide
+  }
+}

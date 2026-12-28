@@ -8,6 +8,8 @@ import 'icons/entries.dart';
 import 'icons/getters.dart';
 import 'icons/icon_data.dart';
 import 'icons/table.dart';
+import 'icons/table_problem.dart';
+import 'icons/table_reader.dart';
 
 Future<void> main() async {
   final IconTable iconTable;

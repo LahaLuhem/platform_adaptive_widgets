@@ -1,6 +1,3 @@
-// Named after the widget it serves, not after its first record.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport '/src/dialogs/menu_picker/platform_menu_picker.dart';
 library;
 
@@ -13,6 +10,8 @@ import '/src/utils/internal/deprecation_messages.dart';
 const kDefaultMaterialMenuPickerShowTrailingIcon = true;
 
 /// Material-only settings for [PlatformMenuPicker]'s `DropdownMenu`.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class MaterialMenuPickerData {
   /// Only read when the dropdown lays out full-width.
   final EdgeInsetsGeometry? expandedInsets;

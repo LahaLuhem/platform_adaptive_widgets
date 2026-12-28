@@ -1,16 +1,13 @@
 // Look-picking guard for APPENDIX.md#platform-widget-base-hierarchy: every look is picked through
 // `designLanguage`, and no half can be built from outside.
 
-// Named for the guard, not for its visitor classes.
-// ignore_for_file: prefer-match-file-name
-
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:checks/checks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/lib_src.dart';
+import '../support/lib_src/lib_src.dart';
 
 const _designLanguageHomeBasename = 'design_language.dart';
 

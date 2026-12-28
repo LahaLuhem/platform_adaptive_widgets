@@ -1,6 +1,3 @@
-// Named after its function, not the private route below.
-// ignore_for_file: prefer-match-file-name
-
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -18,6 +15,8 @@ Future<T?> showAskingCupertinoSheet<T>({
   rootNavigator: true,
 ).push(_AskingSheetRoute(scrollableBuilder: scrollableBuilder, settings: settings));
 
+// Named after its function, not after this route.
+// ignore: prefer-match-file-name
 class _AskingSheetRoute<T>({required super.scrollableBuilder, required super.settings})
     extends CupertinoSheetRoute<T> {
   // cupertino_ui's own.

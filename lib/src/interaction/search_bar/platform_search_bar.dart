@@ -21,7 +21,7 @@ import '/src/utils/internal/deprecation_messages.dart';
 /// [HIG search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/search_bar/platform_search_bar.dart#platform_search_bar}
+/// {@example /example/lib/snippets/interaction/search_bar/platform_search_bar_snippet.dart#platform_search_bar}
 class const PlatformSearchBar({
   /// Required even when disabled, which is [isEnabled]'s job. See `APPENDIX.md#callback-nullability`.
   required final ValueChanged<String> onChanged,

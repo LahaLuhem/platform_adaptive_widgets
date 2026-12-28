@@ -24,7 +24,7 @@ import '/src/interaction/internal/material_destructive_tier.dart';
 /// [HIG pull-down buttons](https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/actions_menu/platform_actions_menu.dart#platform_actions_menu}
+/// {@example /example/lib/snippets/dialogs/actions_menu/platform_actions_menu_snippet.dart#platform_actions_menu}
 class const PlatformActionsMenu({
   /// Builds the button. Give it the `onPressed` passed in, which opens the menu or closes an open one.
   required final Widget Function(BuildContext context, VoidCallback onPressed) builder,

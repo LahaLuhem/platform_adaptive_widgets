@@ -1,6 +1,7 @@
 /// Writes `PlatformIcons` and `PlatformGlyphs` from a checked table, a library each.
 library;
 
+import 'catalog.dart';
 import 'table.dart';
 
 /// Where the generated `PlatformIcons` goes.

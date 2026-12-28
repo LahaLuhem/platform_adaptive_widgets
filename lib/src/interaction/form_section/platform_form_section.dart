@@ -45,7 +45,7 @@ const _kNoRowsMessage = 'Pass at least 1 row, or leave the section out.';
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/form_section/platform_form_section.dart#platform_form_section}
+/// {@example /example/lib/snippets/interaction/form_section/platform_form_section_snippet.dart#platform_form_section}
 class const PlatformFormSection({
   /// Rows that pad themselves, like a [PlatformListTile]. At least 1.
   required final List<Widget> children,

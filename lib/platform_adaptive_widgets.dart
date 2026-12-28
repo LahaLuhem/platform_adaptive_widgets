@@ -13,7 +13,7 @@ export 'src/dialogs/confirm/platform_confirm.dart';
 export 'src/dialogs/date_picker/platform_date_picker.dart';
 export 'src/dialogs/date_picker/platform_date_picker_data.dart';
 export 'src/dialogs/dialog/platform_dialog.dart';
-export 'src/dialogs/dialog/platform_dialog_data.dart';
+export 'src/dialogs/dialog/platform_fullscreen_dialog_data.dart';
 export 'src/dialogs/menu_picker/platform_menu_picker.dart';
 export 'src/dialogs/menu_picker/platform_menu_picker_data.dart';
 export 'src/dialogs/modal_bottom_sheet/platform_modal_bottom_sheet.dart';

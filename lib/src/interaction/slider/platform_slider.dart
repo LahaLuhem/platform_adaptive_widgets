@@ -17,7 +17,7 @@ import '/src/interaction/slider/platform_slider_data.dart';
 /// [HIG sliders](https://developer.apple.com/design/human-interface-guidelines/sliders#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/interaction/slider/platform_slider.dart#platform_slider}
+/// {@example /example/lib/snippets/interaction/slider/platform_slider_snippet.dart#platform_slider}
 class const PlatformSlider({
   /// Forwards to [Slider.value] on Material and [CupertinoSlider.value] on Cupertino.
   required final double value,

@@ -1,8 +1,3 @@
-// Per-platform records for openPlatformRawModalBottomSheet and showPlatformChoices (no shared private
-// base. Material's showModalBottomSheet and Cupertino's showCupertinoModalPopup have only a small set
-// of overlapping show-function args that live as flat parameters. Everything else is platform-only).
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/dialogs/modal_bottom_sheet/platform_modal_bottom_sheet.dart';
@@ -35,6 +30,8 @@ const kDefaultCupertinoModalPopupSemanticsDismissible = false;
 
 /// Material-side settings for `openPlatformRawModalBottomSheet` and `showPlatformChoices`, passed as
 /// `materialModalBottomSheetData`. None of it reaches Cupertino.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialModalBottomSheetData({
   /// The sheet's fill, passed to [showModalBottomSheet].
   final Color? backgroundColor,

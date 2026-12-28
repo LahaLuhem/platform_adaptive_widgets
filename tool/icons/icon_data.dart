@@ -4,6 +4,7 @@ library;
 
 import 'package:monolib_dart/jsonl.dart' show JsonlCodec;
 
+import 'catalog.dart';
 import 'table.dart';
 
 /// One line per getter.

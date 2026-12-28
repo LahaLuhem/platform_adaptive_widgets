@@ -1,0 +1,27 @@
+import 'package:flutter/widgets.dart';
+import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
+
+class const PlatformAppBarSnippet({
+  required final VoidCallback onSharePressed,
+  required final VoidCallback onSavePressed,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      PlatformScaffold(appBarData: _appBar(), body: const SizedBox.shrink());
+
+  PlatformAppBar _appBar() =>
+      // #region platform_app_bar
+      PlatformAppBar(
+        title: const Text('Note'),
+        actions: [
+          PlatformBarAction(
+            label: 'Share',
+            icon: Icon(PlatformIcons.share),
+            onPressed: onSharePressed,
+          ),
+        ],
+        primaryAction: PlatformBarAction(label: 'Save', onPressed: onSavePressed),
+      );
+  // #endregion
+}

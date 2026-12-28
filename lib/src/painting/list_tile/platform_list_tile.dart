@@ -24,7 +24,7 @@ import '/src/painting/list_tile/platform_list_tile_data.dart';
 /// [HIG lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/painting/list_tile/platform_list_tile.dart#platform_list_tile}
+/// {@example /example/lib/snippets/painting/list_tile/platform_list_tile_snippet.dart#platform_list_tile}
 class const PlatformListTile({
   /// Required, because Cupertino's is.
   required final Widget title,

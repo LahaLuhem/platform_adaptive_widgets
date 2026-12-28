@@ -20,7 +20,7 @@ import '/src/painting/progress_indicator/platform_progress_indicator_data.dart';
 /// [HIG progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/painting/progress_indicator/platform_progress_indicator.dart#platform_progress_indicator}
+/// {@example /example/lib/snippets/painting/progress_indicator/platform_progress_indicator_snippet.dart#platform_progress_indicator}
 class const PlatformProgressIndicator({
   /// {@macro material_ui.progress_indicator.ProgressIndicator.color}
   ///

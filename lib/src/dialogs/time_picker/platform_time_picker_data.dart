@@ -1,6 +1,3 @@
-// Named after its function, like the date picker's.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 library;
@@ -16,6 +13,8 @@ const kDefaultMaterialTimePickerEmptyInitialInput = false;
 
 /// Material-side settings for `showPlatformTimePicker`. Cupertino's are in `CupertinoDatePickerData`,
 /// since it draws both pickers with one widget.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialTimePickerData({
   /// What screen readers call the barrier, passed to [showTimePicker].
   final String? barrierLabel,

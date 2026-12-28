@@ -31,13 +31,13 @@ import '/src/painting/internal/short_wait_spinner.dart';
 /// [HIG progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/painting/loading_indicator/platform_loading_indicator.dart#platform_loading_indicator}
+/// {@example /example/lib/snippets/painting/loading_indicator/platform_loading_indicator_snippet.dart#platform_loading_indicator}
 ///
 /// Next to text:
-/// {@example /example/lib/snippets/painting/loading_indicator/platform_loading_indicator.dart#platform_loading_indicator_beside_text}
+/// {@example /example/lib/snippets/painting/loading_indicator/platform_loading_indicator_snippet.dart#platform_loading_indicator_beside_text}
 ///
 /// Over a photo or other content:
-/// {@example /example/lib/snippets/painting/loading_indicator/platform_loading_indicator.dart#platform_loading_indicator_over_content}
+/// {@example /example/lib/snippets/painting/loading_indicator/platform_loading_indicator_snippet.dart#platform_loading_indicator_over_content}
 class const PlatformLoadingIndicator({
   required super.semanticsLabel,
   super.indicatorSize,

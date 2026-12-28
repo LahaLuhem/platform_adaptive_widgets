@@ -1,6 +1,3 @@
-// 2 records and their base.
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:cupertino_ui/cupertino_ui.dart';
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/painting/progress_bar/platform_progress_bar.dart';
@@ -25,6 +22,8 @@ abstract class const _PlatformProgressBarData({
 });
 
 /// [PlatformProgressBar]'s settings for Material only. They win over the widget's own.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const MaterialProgressBarData({
   super.color,
   super.height,

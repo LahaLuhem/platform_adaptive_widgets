@@ -1,5 +1,3 @@
-// ignore_for_file: prefer-match-file-name
-
 /// @docImport 'package:material_ui/material_ui.dart';
 /// @docImport '/src/layout/app_bar/platform_app_bar.dart';
 /// @docImport '/src/layout/scaffold/platform_scaffold.dart';
@@ -11,6 +9,8 @@ import 'package:flutter/widgets.dart';
 import '/src/layout/scaffold/platform_scaffold_data.dart';
 
 /// One tab: its icons, its label, and the content behind it.
+// Named after what it configures, like every data file.
+// ignore: prefer-match-file-name
 final class const TabDestination({
   /// Forwards to [NavigationDestination.icon] on Material and [BottomNavigationBarItem.icon] on Cupertino.
   required final Widget inactiveIcon,

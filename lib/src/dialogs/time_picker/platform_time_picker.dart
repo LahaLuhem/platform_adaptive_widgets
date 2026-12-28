@@ -31,7 +31,7 @@ import '/src/utils/design_language.dart';
 /// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/time_picker/platform_time_picker.dart#platform_time_picker}
+/// {@example /example/lib/snippets/dialogs/time_picker/platform_time_picker_snippet.dart#platform_time_picker}
 Future<TimeOfDay?> showPlatformTimePicker({
   required BuildContext context,
   required TimeOfDay initialTime,

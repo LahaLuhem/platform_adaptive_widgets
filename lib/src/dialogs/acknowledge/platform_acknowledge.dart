@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '/src/dialogs/internal/const_values.dart';
 import '/src/dialogs/internal/platform_alert_dialog.dart';
+import '/src/dialogs/internal/platform_dialog_action.dart';
 import '/src/dialogs/platform_alert_dialog_data.dart';
 import '/src/utils/internal/material_localizations_or_english.dart';
 
@@ -26,7 +27,7 @@ const kDefaultPlatformAcknowledgeOkLabel = 'OK';
 /// [HIG alerts](https://developer.apple.com/design/human-interface-guidelines/alerts#Best-practices).
 ///
 /// Example:
-/// {@example /example/lib/snippets/dialogs/acknowledge/platform_acknowledge.dart#platform_acknowledge}
+/// {@example /example/lib/snippets/dialogs/acknowledge/platform_acknowledge_snippet.dart#platform_acknowledge}
 Future<void> showPlatformAcknowledge({
   required BuildContext context,
   required String title,

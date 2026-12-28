@@ -1,6 +1,3 @@
-// Named after the widget it tests, not after its intent.
-// ignore_for_file: prefer-match-file-name
-
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:flutter/widgets.dart';
