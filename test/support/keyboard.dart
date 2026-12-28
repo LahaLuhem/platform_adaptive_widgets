@@ -18,7 +18,7 @@ Future<int> focusColourOf(WidgetTester tester, Finder button) async {
   };
 
   return rgbaAt(
-    await pixelsOf(tester, find.byType(PlatformApp)),
-    (tester.getRect(button).centerLeft + Offset(startInset, 0)) * tester.view.devicePixelRatio,
+    await screenPixels(tester),
+    tester.getRect(button).centerLeft + Offset(startInset, 0),
   );
 }

@@ -16,9 +16,6 @@ const _saved = 'saved';
 const _message = 'Discard this list?';
 const _discard = 'Discard List';
 const _tabBar = 'Tab bar';
-const _phone = Size(390, 844);
-const _keyboardHeight = 336.0;
-const _statusBarHeight = 47.0;
 
 // Too tall for the room above a keyboard, with the field at its foot.
 const _lowField = SizedBox(
@@ -34,21 +31,6 @@ final _longList = ListView(
   key: _bodyKey,
   children: [for (var row = 0; row < 20; row++) SizedBox(height: 48, child: Text('Row $row'))],
 );
-
-// The sheet, the keyboard and a long list share a phone's room.
-Future<BuildContext> _pumpPhone(
-  WidgetTester tester, {
-  Widget home = const SizedBox(),
-  double statusBarHeight = 0,
-}) async {
-  final view = tester.view;
-  view.physicalSize = _phone * view.devicePixelRatio;
-  view.padding = FakeViewPadding(top: statusBarHeight * view.devicePixelRatio);
-  addTearDown(view.reset);
-  await pumpPlatformWidget(tester, home);
-
-  return tester.element(find.byType(SizedBox).last);
-}
 
 PlatformAppBarData _titleBar(BuildContext _) => const PlatformAppBar(title: Text('New list'));
 
@@ -90,7 +72,7 @@ Finder _askCancel(WidgetTester tester) =>
 Future<double> _sheetHeightAround(WidgetTester tester, double bodyHeight) async {
   unawaited(
     _open(
-      await _pumpPhone(tester),
+      await pumpForContext(tester),
       body: SizedBox(key: _bodyKey, height: bodyHeight),
     ),
   );
@@ -106,13 +88,13 @@ void main() {
 
   Bdd(feature).scenario('closes with the value of a Save in its bar').runWidgets((tester) async {
     // Nested, like go_router's tab branches, while the sheet goes on the root.
-    final context = await _pumpPhone(
+    await pumpPlatformWidget(
       tester,
-      home: Navigator(
+      Navigator(
         onGenerateRoute: (_) => PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox()),
       ),
     );
-    final result = _open(context, appBarBuilder: _saveBar);
+    final result = _open(tester.element(find.byType(SizedBox)), appBarBuilder: _saveBar);
     await pumpTransition(tester);
 
     await tester.tap(find.text(_save));
@@ -126,9 +108,9 @@ void main() {
   Bdd(feature)
       .scenario("covers an app's tab bar when opened from a tab")
       .runWidgets((tester) async {
-        final context = await _pumpPhone(
+        await pumpPlatformWidget(
           tester,
-          home: Column(
+          Column(
             children: [
               Expanded(
                 child: Navigator(
@@ -140,22 +122,20 @@ void main() {
             ],
           ),
         );
-        unawaited(_open(context));
+        unawaited(_open(tester.element(find.byType(SizedBox))));
         await pumpTransition(tester);
 
         check(find.text(_tabBar).hitTestable().evaluate()).isEmpty;
       });
 
   Bdd(feature).scenario('keeps a low text field above the keyboard').runWidgets((tester) async {
-    unawaited(_open(await _pumpPhone(tester), body: _lowField));
+    unawaited(_open(await pumpForContext(tester), body: _lowField));
     await pumpTransition(tester);
-    final keyboardTop = _phone.height - _keyboardHeight;
+    final keyboardTop = phoneSize.height - keyboardHeight;
     // The keyboard would cover it, or the last check proves nothing.
     check(tester.getRect(find.byKey(_fieldKey)).bottom).isGreaterThan(keyboardTop);
 
-    tester.view.viewInsets = FakeViewPadding(
-      bottom: _keyboardHeight * tester.view.devicePixelRatio,
-    );
+    openKeyboard(tester);
     await pumpTransition(tester);
 
     check(tester.getRect(find.byKey(_fieldKey)).bottom).isLessOrEqual(keyboardTop);
@@ -171,17 +151,16 @@ void main() {
   Bdd(feature)
       .scenario("draws an Android sheet's bar on the sheet's own color")
       .runWidgets((tester) async {
-        unawaited(_open(await _pumpPhone(tester)));
+        unawaited(_open(await pumpForContext(tester)));
         await pumpTransition(tester);
         final bar = tester.getRect(find.byType(AppBar));
         final body = tester.getRect(find.byKey(_bodyKey));
 
-        final pixels = await pixelsOf(tester, find.byType(PlatformApp));
-        final ratio = tester.view.devicePixelRatio;
+        final pixels = await screenPixels(tester);
 
         // Past the title, where the bar draws nothing of its own.
-        final barColor = rgbaAt(pixels, Offset(bar.right - 16, bar.center.dy) * ratio);
-        final bodyColor = rgbaAt(pixels, body.center * ratio);
+        final barColor = rgbaAt(pixels, Offset(bar.right - 16, bar.center.dy));
+        final bodyColor = rgbaAt(pixels, body.center);
 
         check(barColor).equals(bodyColor);
       }, variant: androidOnly);
@@ -189,17 +168,17 @@ void main() {
   Bdd(feature)
       .scenario('opens a long Android sheet up to the status bar')
       .runWidgets((tester) async {
-        final context = await _pumpPhone(tester, statusBarHeight: _statusBarHeight);
+        final context = await pumpForContext(tester);
         unawaited(_open(context, body: _longList));
         await pumpTransition(tester);
 
-        check(tester.getRect(find.byType(BottomSheet)).top).equals(_statusBarHeight);
+        check(tester.getRect(find.byType(BottomSheet)).top).equals(statusBarHeight);
       }, variant: androidOnly);
 
   Bdd(feature)
       .scenario('still gives an iOS sheet without a bar its Cancel')
       .runWidgets((tester) async {
-        final result = _open(await _pumpPhone(tester), appBarBuilder: null);
+        final result = _open(await pumpForContext(tester), appBarBuilder: null);
         await pumpTransition(tester);
         check(find.text(cancelLabel(tester.element(find.byKey(_bodyKey)))).evaluate()).isNotEmpty;
 
@@ -213,7 +192,7 @@ void main() {
   Bdd(feature)
       .scenario("shows M3's plain sheet on Android without a bar")
       .runWidgets((tester) async {
-        unawaited(_open(await _pumpPhone(tester), appBarBuilder: null));
+        unawaited(_open(await pumpForContext(tester), appBarBuilder: null));
         await pumpTransition(tester);
 
         check(_isUp()).isTrue;
@@ -223,7 +202,7 @@ void main() {
   Bdd(feature)
       .scenario('asks before a swipe closes it with unsaved changes')
       .runWidgets((tester) async {
-        unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => true)));
+        unawaited(_open(await pumpForContext(tester), unsavedChanges: _guard(() => true)));
         await pumpTransition(tester);
 
         await tester.fling(find.byKey(_bodyKey), const Offset(0, 500), 2000);
@@ -233,7 +212,7 @@ void main() {
       });
 
   Bdd(feature).scenario('stays up when the person keeps their changes').runWidgets((tester) async {
-    unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => true)));
+    unawaited(_open(await pumpForContext(tester), unsavedChanges: _guard(() => true)));
     await pumpTransition(tester);
     await tester.tap(_wayOut(tester));
     await pumpTransition(tester);
@@ -248,7 +227,7 @@ void main() {
   Bdd(feature)
       .scenario('closes with null when the person discards their changes')
       .runWidgets((tester) async {
-        final result = _open(await _pumpPhone(tester), unsavedChanges: _guard(() => true));
+        final result = _open(await pumpForContext(tester), unsavedChanges: _guard(() => true));
         await pumpTransition(tester);
         await tester.tap(_wayOut(tester));
         await pumpTransition(tester);
@@ -262,7 +241,7 @@ void main() {
 
   Bdd(feature).scenario('asks about changes made after it opened').runWidgets((tester) async {
     var hasChanges = false;
-    unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => hasChanges)));
+    unawaited(_open(await pumpForContext(tester), unsavedChanges: _guard(() => hasChanges)));
     await pumpTransition(tester);
     hasChanges = true;
 
@@ -273,7 +252,7 @@ void main() {
   });
 
   Bdd(feature).scenario('closes at once when nothing is unsaved').runWidgets((tester) async {
-    unawaited(_open(await _pumpPhone(tester), unsavedChanges: _guard(() => false)));
+    unawaited(_open(await pumpForContext(tester), unsavedChanges: _guard(() => false)));
     await pumpTransition(tester);
 
     await tester.tap(_wayOut(tester));
@@ -285,7 +264,11 @@ void main() {
 
   Bdd(feature).scenario('closes at a Save without asking').runWidgets((tester) async {
     unawaited(
-      _open(await _pumpPhone(tester), appBarBuilder: _saveBar, unsavedChanges: _guard(() => true)),
+      _open(
+        await pumpForContext(tester),
+        appBarBuilder: _saveBar,
+        unsavedChanges: _guard(() => true),
+      ),
     );
     await pumpTransition(tester);
 
@@ -300,7 +283,7 @@ void main() {
   Bdd(feature)
       .scenario('refuses an appBarListenable without an appBarBuilder')
       .runWidgets((tester) async {
-        final context = await _pumpPhone(tester);
+        final context = await pumpForContext(tester);
         final notifier = ValueNotifier(0);
         addTearDown(notifier.dispose);
 

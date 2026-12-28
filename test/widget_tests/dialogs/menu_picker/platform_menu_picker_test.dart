@@ -85,17 +85,9 @@ Future<void> _open(WidgetTester tester) async {
   await pumpTransition(tester);
 }
 
-Future<void> _tapOutside(WidgetTester tester) async {
-  await tester.tapAt(const Offset(4, 4));
-  await pumpTransition(tester);
-}
-
 Future<void> _closeByScreenReader(WidgetTester tester) async {
   await tester.pump();
-  tester.semantics.performAction(
-    find.semantics.byAction(SemanticsAction.dismiss),
-    SemanticsAction.dismiss,
-  );
+  tester.semantics.dismiss(find.semantics.byAction(SemanticsAction.dismiss));
   await pumpTransition(tester);
 }
 
@@ -325,7 +317,7 @@ void main() {
       .scenario('reports nothing when closed without picking')
       .runOutlineWidgets<({int count, Future<void> Function(WidgetTester tester) leave})>(
         examples: {
-          'a wheel, by a tap outside': (count: 8, leave: _tapOutside),
+          'a wheel, by a tap outside': (count: 8, leave: tapOutside),
           'a wheel, by a screen reader': (count: 8, leave: _closeByScreenReader),
           'a page, by its back button': (count: 300, leave: _goBack),
         },

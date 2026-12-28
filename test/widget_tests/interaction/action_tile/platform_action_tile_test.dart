@@ -19,12 +19,11 @@ const _deleteIcon = Icons.delete;
 const _pastLabel = Offset(8, 0);
 
 /// In an app with its own colours, which the red has to beat.
-Future<void> _pump(WidgetTester tester, List<Widget> tiles) => tester.pumpWidget(
-  PlatformApp(
-    materialAppData: MaterialAppData(theme: pinnedColoursTheme()),
-    cupertinoAppData: const CupertinoAppData(theme: pinnedCupertinoTheme),
-    home: PlatformScaffold(body: ListView(children: tiles)),
-  ),
+Future<void> _pump(WidgetTester tester, List<Widget> tiles) => pumpInPlatformScaffold(
+  tester,
+  ListView(children: tiles),
+  materialTheme: pinnedColoursTheme(),
+  cupertinoTheme: pinnedCupertinoTheme,
 );
 
 BuildContext _context(WidgetTester tester) => tester.element(find.byType(ListView));
@@ -36,10 +35,9 @@ Future<void> _tap(WidgetTester tester, String label) async {
 
 /// Compares the 1st row's background with the idle row's.
 Future<bool> _isFirstRowGrey(WidgetTester tester) async {
-  final pixels = await pixelsOf(tester, find.byType(PlatformApp));
+  final pixels = await screenPixels(tester);
   final rows = find.byType(PlatformActionTile);
-  int backgroundOf(Finder row) =>
-      rgbaAt(pixels, (tester.getRect(row).centerRight - _pastLabel) * tester.view.devicePixelRatio);
+  int backgroundOf(Finder row) => rgbaAt(pixels, tester.getRect(row).centerRight - _pastLabel);
 
   return backgroundOf(rows.first) != backgroundOf(rows.last);
 }

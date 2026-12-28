@@ -16,16 +16,12 @@ import '../support/lib_src.dart';
 import '../support/support.dart';
 
 const _bodyKey = Key('body');
-const _homeKey = Key('home');
 const _barKey = Key('bar');
 const _body = SizedBox.expand(key: _bodyKey);
 const _pinnedButton = PlatformBottomActions(
   primaryAction: PlatformBottomAction(label: 'Continue', onPressed: noop),
   child: SizedBox(),
 );
-const _phone = Size(390, 844);
-const _statusBarHeight = 47.0;
-const _homeIndicatorHeight = 34.0;
 
 typedef _Open = Future<void> Function(
   WidgetTester tester, {
@@ -37,27 +33,12 @@ const _pageBar = PlatformAppBar(title: Text('Title'));
 
 PlatformAppBarData _bar(BuildContext _) => _pageBar;
 
-// A phone with a status bar and a home indicator, so the body has an inset to keep clear of at each end.
-Future<void> _pumpPhone(WidgetTester tester, Widget home) {
-  final view = tester.view;
-  view.physicalSize = _phone * view.devicePixelRatio;
-  view.padding = FakeViewPadding(
-    top: _statusBarHeight * view.devicePixelRatio,
-    bottom: _homeIndicatorHeight * view.devicePixelRatio,
-  );
-  addTearDown(view.reset);
-
-  return pumpPlatformWidget(tester, home);
-}
-
-Future<void> _openOver(WidgetTester tester, void Function(BuildContext context) open) async {
-  await _pumpPhone(tester, const SizedBox(key: _homeKey));
-  open(tester.element(find.byKey(_homeKey)));
-}
+Future<void> _openOver(WidgetTester tester, void Function(BuildContext context) open) async =>
+    open(await pumpForContext(tester));
 
 // Each entry point taking useSafeArea. The deprecated show* ones hand it to the same body as these.
 final _entryPoints = <String, _Open>{
-  'PlatformScaffold': (tester, {required useSafeArea, required body}) => _pumpPhone(
+  'PlatformScaffold': (tester, {required useSafeArea, required body}) => pumpPlatformWidget(
     tester,
     PlatformScaffold(appBarData: _pageBar, useSafeArea: useSafeArea, body: body),
   ),
@@ -128,7 +109,7 @@ void main() {
         outline: (tester, open) async {
           final rects = await _rectsAfter(tester, open, useSafeArea: true);
 
-          check(rects.body.bottom).isLessOrEqual(_phone.height - _homeIndicatorHeight);
+          check(rects.body.bottom).isLessOrEqual(phoneSize.height - homeBarHeight);
         },
       );
 
@@ -152,7 +133,7 @@ void main() {
         outline: (tester, open) async {
           final rects = await _rectsAfter(tester, open);
 
-          check(rects.body.bottom).equals(_phone.height);
+          check(rects.body.bottom).equals(phoneSize.height);
         },
       );
 
@@ -190,7 +171,7 @@ void main() {
   Bdd(feature)
       .scenario("keeps a nested page's pinned buttons off a bar below that page")
       .runWidgets((tester) async {
-        await _pumpPhone(
+        await pumpPlatformWidget(
           tester,
           const PlatformScaffold(
             useSafeArea: true,

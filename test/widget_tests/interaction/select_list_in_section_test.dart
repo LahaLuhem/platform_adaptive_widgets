@@ -14,44 +14,7 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../support/support.dart';
 
-const _header = 'Speed';
-
-enum _Speed() {
-  standard,
-  express,
-  overnight,
-}
-
-class const _Single({final bool isEnabled = true, final String? header = _header})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => PlatformSingleSelectList<_Speed>(
-    options: _Speed.values.toSet(),
-    selected: .standard,
-    label: (speed) => speed.name,
-    onChanged: noopValue,
-    isEnabled: isEnabled,
-    header: header,
-  );
-}
-
-class const _Multi({final bool isEnabled = true, final String? header = _header})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => PlatformMultiSelectList<_Speed>(
-    options: _Speed.values.toSet(),
-    selected: const {},
-    label: (speed) => speed.name,
-    onChanged: noopValue,
-    isEnabled: isEnabled,
-    header: header,
-  );
-}
-
-const Map<String, Widget Function({bool isEnabled, String? header})> _lists = {
-  'single select list': _Single.new,
-  'multi select list': _Multi.new,
-};
+const _header = 'Fruit';
 
 /// [list] last in a headed section under a field.
 class const _InSection(final Widget list) extends StatelessWidget {
@@ -82,28 +45,22 @@ List<Rect> _dividers(WidgetTester tester) => find
 Finder _rowOf(String text) =>
     find.ancestor(of: find.text(text), matching: find.byType(CupertinoListTile));
 
-TextStyle _styleOf(WidgetTester tester, String text) =>
-    (tester.renderObject<RenderParagraph>(find.text(text)).text as TextSpan).style!;
-
 void main() {
   final feature = BddFeature('Select list in a section');
 
   Bdd(feature)
       .scenario("joins the section's card on iOS, a divider between every 2 rows")
       .runOutlineWidgets(
-        examples: _lists,
-        outline: (tester, list) async {
-          await _pumpInSection(tester, list());
+        examples: selectLists,
+        outline: (tester, selectList) async {
+          await _pumpInSection(tester, selectList(header: _header));
 
           final card = tester.getRect(_cards());
-          final rows = [
-            _header,
-            ..._Speed.values.map((speed) => speed.name),
-          ].map((text) => tester.getRect(_rowOf(text)));
+          final rows = [_header, ...fruits].map((text) => tester.getRect(_rowOf(text)));
 
           check(rows.every((row) => row.left == card.left && row.right == card.right)).isTrue;
           // Between the field's row, the header's and the options'.
-          check(_dividers(tester)).length.equals(_Speed.values.length + 1);
+          check(_dividers(tester)).length.equals(fruits.length + 1);
         },
         variant: iosOnly,
       );
@@ -112,16 +69,14 @@ void main() {
   Bdd(feature)
       .scenario("shows the section's card behind its rows on iOS")
       .runWidgets((tester) async {
-        await _pumpInSection(tester, const _Single());
-        final pixels = await pixelsOf(tester, find.byType(PlatformApp));
+        await _pumpInSection(tester, const SingleFruitList(header: _header));
+        final pixels = await screenPixels(tester);
         final card = tester.getRect(_cards());
         // Clear of the text and the checkmark.
-        Color colourBehind(Finder row) => colourAt(
-          pixels,
-          Offset(card.center.dx, tester.getRect(row).bottom - 2) * tester.view.devicePixelRatio,
-        );
+        Color colourBehind(Finder row) =>
+            colourAt(pixels, Offset(card.center.dx, tester.getRect(row).bottom - 2));
 
-        final listColour = colourBehind(_rowOf(_Speed.express.name));
+        final listColour = colourBehind(_rowOf(pear));
         final fieldColour = colourBehind(find.byType(PlatformTextFormField));
         check(listColour).equals(fieldColour);
       }, variant: iosOnly);
@@ -129,17 +84,17 @@ void main() {
   Bdd(feature)
       .scenario('makes the header a row drawn like its options on iOS')
       .runOutlineWidgets(
-        examples: _lists,
-        outline: (tester, list) async {
-          await _pumpInSection(tester, list());
-          final option = _Speed.standard.name;
+        examples: selectLists,
+        outline: (tester, selectList) async {
+          await _pumpInSection(tester, selectList(header: _header));
 
           check(tester.getSize(_rowOf(_header)).height)
-              .equals(tester.getSize(_rowOf(option)).height);
+              .equals(tester.getSize(_rowOf(apple)).height);
           check(tester.getTopLeft(find.text(_header)).dx)
-              .equals(tester.getTopLeft(find.text(option)).dx);
-          check(_styleOf(tester, _header).fontSize).equals(_styleOf(tester, option).fontSize);
-          check(_styleOf(tester, _header).fontWeight).equals(_styleOf(tester, option).fontWeight);
+              .equals(tester.getTopLeft(find.text(apple)).dx);
+          check(labelStyle(tester, _header).fontSize).equals(labelStyle(tester, apple).fontSize);
+          check(labelStyle(tester, _header).fontWeight)
+              .equals(labelStyle(tester, apple).fontWeight);
         },
         variant: iosOnly,
       );
@@ -147,11 +102,11 @@ void main() {
   Bdd(feature)
       .scenario('adds no row without a header on iOS')
       .runOutlineWidgets(
-        examples: _lists,
-        outline: (tester, list) async {
-          await _pumpInSection(tester, list(header: null));
+        examples: selectLists,
+        outline: (tester, selectList) async {
+          await _pumpInSection(tester, selectList());
 
-          check(find.byType(CupertinoListTile).evaluate()).length.equals(_Speed.values.length);
+          check(find.byType(CupertinoListTile).evaluate()).length.equals(fruits.length);
         },
         variant: iosOnly,
       );
@@ -159,9 +114,9 @@ void main() {
   Bdd(feature)
       .scenario("lines the header up with the section's on Android")
       .runOutlineWidgets(
-        examples: _lists,
-        outline: (tester, list) async {
-          await _pumpInSection(tester, list());
+        examples: selectLists,
+        outline: (tester, selectList) async {
+          await _pumpInSection(tester, selectList(header: _header));
 
           check(tester.getTopLeft(find.text(_header)).dx)
               .equals(tester.getTopLeft(find.text('Delivery')).dx);
@@ -172,12 +127,12 @@ void main() {
   Bdd(feature)
       .scenario('lines the header up with its options off a section on Android')
       .runOutlineWidgets(
-        examples: _lists,
-        outline: (tester, list) async {
-          await pumpInPlatformScaffold(tester, list());
+        examples: selectLists,
+        outline: (tester, selectList) async {
+          await pumpInPlatformScaffold(tester, selectList(header: _header));
 
           check(tester.getTopLeft(find.text(_header)).dx)
-              .equals(tester.getTopLeft(find.text(_Speed.standard.name)).dx);
+              .equals(tester.getTopLeft(find.text(apple)).dx);
         },
         variant: androidOnly,
       );
@@ -185,9 +140,9 @@ void main() {
   Bdd(feature)
       .scenario("names the list by its header, a heading one level under the section's")
       .runOutlineWidgets(
-        examples: _lists,
-        outline: (tester, list) async {
-          await _pumpInSection(tester, list());
+        examples: selectLists,
+        outline: (tester, selectList) async {
+          await _pumpInSection(tester, selectList(header: _header));
 
           final section = tester.getSemantics(find.text('Delivery')).getSemanticsData();
           final title = tester.getSemantics(find.text(_header));
@@ -195,16 +150,16 @@ void main() {
           check(titleData.label).equals(_header);
           check(titleData.headingLevel).equals(section.headingLevel + 1);
           // The node it names holds the options.
-          check(title.childrenCount).equals(_Speed.values.length);
+          check(title.childrenCount).equals(fruits.length);
         },
       );
 
   Bdd(feature)
       .scenario('reads the header row as dimmed while the list is disabled, on iOS')
       .runOutlineWidgets(
-        examples: _lists,
-        outline: (tester, list) async {
-          await _pumpInSection(tester, list(isEnabled: false));
+        examples: selectLists,
+        outline: (tester, selectList) async {
+          await _pumpInSection(tester, selectList(isEnabled: false, header: _header));
 
           final title = tester.getSemantics(find.text(_header)).getSemanticsData();
           check(title.flagsCollection.isEnabled).equals(Tristate.isFalse);
@@ -217,7 +172,7 @@ void main() {
       .scenario('keeps a screen reader on the header as the list turns off and back on, on iOS')
       .runWidgets((tester) async {
         Future<SemanticsNode> headerNodeOnceTurned({required bool isEnabled}) async {
-          await _pumpInSection(tester, _Single(isEnabled: isEnabled));
+          await _pumpInSection(tester, SingleFruitList(isEnabled: isEnabled, header: _header));
 
           return tester.getSemantics(find.text(_header));
         }
@@ -232,13 +187,13 @@ void main() {
   Bdd(feature)
       .scenario('gives screen readers nothing nameless without a header on iOS')
       .runWidgets((tester) async {
-        await _pumpInSection(tester, const _Single(header: null));
+        await _pumpInSection(tester, const SingleFruitList());
 
         final labels = tester.semantics
             .simulatedAccessibilityTraversal()
             .map((node) => node.label)
             .toList(growable: false);
-        check(because: 'it reads the options', labels).contains(_Speed.express.name);
+        check(because: 'it reads the options', labels).contains(pear);
         check(labels).not(.it()..contains(''));
       }, variant: iosOnly);
 
@@ -249,7 +204,7 @@ void main() {
           'list tile in a section': const _InSection(
             PlatformListTile(title: Text('Tile'), onTap: noop),
           ),
-          'select list on its own': const _Single(),
+          'select list on its own': const SingleFruitList(header: _header),
         },
         outline: (tester, tree) async {
           await pumpInPlatformScaffold(tester, ListView(children: [tree]));
@@ -259,13 +214,12 @@ void main() {
           await tester.pump(kPressTimeout);
           await tester.pump();
 
-          final pixels = await pixelsOf(tester, find.byType(PlatformApp));
-          final ratio = tester.view.devicePixelRatio;
+          final pixels = await screenPixels(tester);
           await gesture.up();
 
           // The card's very corner is outside its rounding, like the margin beside it.
-          check(rgbaAt(pixels, card.bottomLeft.translate(0.5, -0.5) * ratio))
-              .equals(rgbaAt(pixels, card.bottomLeft.translate(-4, -0.5) * ratio));
+          check(rgbaAt(pixels, card.bottomLeft.translate(0.5, -0.5)))
+              .equals(rgbaAt(pixels, card.bottomLeft.translate(-4, -0.5)));
         },
         variant: iosOnly,
       );

@@ -12,9 +12,6 @@ import '../../../support/support.dart';
 
 const _continue = 'Continue';
 const _later = 'Not Now';
-const _phone = Size(390, 844);
-const _bottomBarHeight = 34.0;
-const _keyboardHeight = 336.0;
 const _rowHeight = 48.0;
 
 const _primary = PlatformBottomAction(label: _continue, onPressed: noop);
@@ -22,24 +19,11 @@ const _secondary = PlatformBottomAction(label: _later, onPressed: noop);
 
 String _row(int index) => 'Row $index';
 
-/// A phone with a home indicator or gesture bar, and a context to open sheets from.
-Future<BuildContext> _pumpPhone(WidgetTester tester, {Widget home = const SizedBox()}) async {
-  final view = tester.view;
-  view
-    ..physicalSize = _phone * view.devicePixelRatio
-    ..viewPadding = FakeViewPadding(bottom: _bottomBarHeight * view.devicePixelRatio)
-    ..padding = FakeViewPadding(bottom: _bottomBarHeight * view.devicePixelRatio);
-  addTearDown(view.reset);
-  await pumpPlatformWidget(tester, home);
-
-  return tester.element(find.byWidget(home));
-}
-
 Future<void> _pumpPage(WidgetTester tester, PlatformBottomActions body) =>
-    _pumpPhone(tester, home: PlatformScaffold(body: body));
+    pumpPlatformWidget(tester, PlatformScaffold(body: body));
 
 Future<void> _openSheet(WidgetTester tester, Widget body) async {
-  unawaited(openPlatformSheet<void>(context: await _pumpPhone(tester), builder: (_) => body));
+  unawaited(openPlatformSheet<void>(context: await pumpForContext(tester), builder: (_) => body));
   await pumpTransition(tester);
 }
 
@@ -54,10 +38,8 @@ Finder _buttonOf(String label) => find.ancestor(
 );
 
 /// The button's fill, just inside its start edge.
-Future<int> _fill(WidgetTester tester, String label) async => rgbaAt(
-  await pixelsOf(tester, find.byType(PlatformApp)),
-  (_button(tester, label).centerLeft + const Offset(8, 0)) * tester.view.devicePixelRatio,
-);
+Future<int> _fill(WidgetTester tester, String label) async =>
+    rgbaAt(await screenPixels(tester), _button(tester, label).centerLeft + const Offset(8, 0));
 
 void main() {
   final feature = BddFeature('PlatformBottomActions');
@@ -81,7 +63,7 @@ void main() {
             ),
           );
 
-          check(_button(tester, _continue).bottom).equals(_phone.height - _bottomBarHeight);
+          check(_button(tester, _continue).bottom).equals(phoneSize.height - homeBarHeight);
         },
       );
 
@@ -97,7 +79,7 @@ void main() {
           ),
         );
 
-        check(_button(tester, _continue).bottom).equals(_phone.height - _bottomBarHeight);
+        check(_button(tester, _continue).bottom).equals(phoneSize.height - homeBarHeight);
       }, variant: androidOnly);
 
   Bdd(feature)
@@ -107,7 +89,7 @@ void main() {
           await tester.pumpWidget(const SizedBox());
           unawaited(
             openPlatformRawModalBottomSheet<void>(
-              context: await _pumpPhone(tester),
+              context: await pumpForContext(tester),
               builder: (_) => PlatformBottomActions(
                 primaryAction: _primary,
                 child: SizedBox(height: contentHeight),
@@ -136,14 +118,12 @@ void main() {
           ),
         );
 
-        tester.view
-          ..padding = FakeViewPadding.zero
-          ..viewInsets = FakeViewPadding(bottom: _keyboardHeight * tester.view.devicePixelRatio);
+        openKeyboard(tester);
         await pumpTransition(tester);
 
-        final gap = _phone.height - _keyboardHeight - _button(tester, _continue).bottom;
+        final gap = phoneSize.height - keyboardHeight - _button(tester, _continue).bottom;
         check(gap).isGreaterOrEqual(0);
-        check(gap).isLessThan(_bottomBarHeight);
+        check(gap).isLessThan(homeBarHeight);
       });
 
   // Neither look decides it.
@@ -189,10 +169,10 @@ void main() {
         switch (designLanguage) {
           case .material:
             check(secondary.right).isLessThan(primary.left);
-            check(_phone.width - primary.right).isLessThan(secondary.left);
+            check(phoneSize.width - primary.right).isLessThan(secondary.left);
           case .cupertino:
             check(primary.bottom).isLessThan(secondary.top);
-            check(primary.left).equals(_phone.width - primary.right);
+            check(primary.left).equals(phoneSize.width - primary.right);
             check(secondary.width).equals(primary.width);
         }
       });

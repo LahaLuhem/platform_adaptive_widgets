@@ -144,8 +144,7 @@ void main() {
         await pumpTransition(tester);
         check(find.text(_title).evaluate()).isNotEmpty;
 
-        await tester.tapAt(const Offset(4, 4));
-        await pumpTransition(tester);
+        await tapOutside(tester);
 
         check(find.text(_title).evaluate().isEmpty).equals(barrierDismissible);
       });

@@ -4,7 +4,6 @@
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show IconButton, Icons, InputDecorator;
@@ -52,8 +51,7 @@ final _placements = {
   },
 };
 
-Color? _labelColor(WidgetTester tester) =>
-    tester.renderObject<RenderParagraph>(find.text(_label)).text.style?.color;
+Color _labelColour(WidgetTester tester) => labelStyle(tester, _label).color!;
 
 void main() {
   final feature = BddFeature('A label outside the field');
@@ -165,18 +163,18 @@ void main() {
       .runWidgets((tester) async {
         final field = _fields['text field']!;
         await pumpInPlatformScaffold(tester, field(_resting));
-        final resting = _labelColor(tester);
+        final resting = _labelColour(tester);
 
         await tester.tap(find.byType(EditableText));
         await pumpTransition(tester);
-        final focused = _labelColor(tester);
+        final focused = _labelColour(tester);
 
         await pumpInPlatformScaffold(
           tester,
           field((hintText: _hint, isEnabled: true, hasError: true, suffix: null)),
         );
         await pumpTransition(tester);
-        final inError = _labelColor(tester);
+        final inError = _labelColour(tester);
 
         check(because: 'an error shows', find.text(_message).evaluate()).isNotEmpty;
         check(focused).equals(resting);
@@ -189,7 +187,7 @@ void main() {
         examples: _fields,
         outline: (tester, field) async {
           await pumpInPlatformScaffold(tester, field(_resting));
-          final enabled = _labelColor(tester)!;
+          final enabled = _labelColour(tester);
 
           await pumpInPlatformScaffold(
             tester,
@@ -197,7 +195,7 @@ void main() {
           );
           await pumpTransition(tester);
 
-          check(_labelColor(tester)!.a).isLessThan(enabled.a);
+          check(_labelColour(tester).a).isLessThan(enabled.a);
         },
         variant: androidOnly,
       );

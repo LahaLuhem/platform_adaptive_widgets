@@ -5,6 +5,8 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import 'package:pmvvm/pmvvm.dart';
 
 import '/features/catalog/data/enums/alert_actions.dart';
+import '/features/catalog/widgets/grocery_list.dart';
+import '/features/catalog/widgets/required_text_form.dart';
 
 /// Triggers for the dialog, sheet and picker showcase, plus the args their knobs set. The toast, choices,
 /// date and time buttons keep the last result they got, so it can be shown on them.
@@ -79,44 +81,31 @@ final class DialogsDemoViewModel() extends ViewModel {
   }
 
   Future<void> onShowSheetPressed() async {
-    final listNameController = TextEditingController();
-    final listNameFormKey = GlobalKey<FormState>();
+    final nameRequiredText = RequiredText();
     final saved = await openPlatformSheet<String>(
       context: context,
       appBarBuilder: (context) => PlatformAppBar(
         title: const Text('New list'),
         primaryAction: PlatformBarAction(
           label: 'Save',
-          // iOS holds it until a name is in. Android keeps it on, and a tap shows the field's error.
-          requiredInput: PlatformRequiredInput(
-            listenable: listNameController,
-            isComplete: () => listNameController.text.isNotEmpty,
-            onIncomplete: () => listNameFormKey.currentState?.validate(),
-          ),
-          onPressed: () => Navigator.maybeOf(context)?.pop(listNameController.text),
+          requiredInput: nameRequiredText.requiredInput,
+          onPressed: () => Navigator.maybeOf(context)?.pop(nameRequiredText.text),
         ),
       ),
       unsavedChanges: PlatformUnsavedChanges(
-        hasChanges: () => listNameController.text.isNotEmpty,
+        hasChanges: () => nameRequiredText.isIn,
         message: 'Discard this list?',
         discardLabel: 'Discard List',
       ),
       useSafeArea: true,
-      builder: (_) => Padding(
-        padding: const .all(16),
-        child: Form(
-          key: listNameFormKey,
-          child: PlatformTextFormField(
-            controller: listNameController,
-            label: 'Name',
-            autofocus: true,
-            validator: (name) => (name ?? '').isEmpty ? 'Name the list' : null,
-          ),
-        ),
+      builder: (_) => RequiredTextForm(
+        requiredText: nameRequiredText,
+        label: 'Name',
+        errorText: 'Name the list',
       ),
     );
     // Safe right away: the sheet's widgets are gone by now.
-    listNameController.dispose();
+    nameRequiredText.dispose();
     // Every way out but Save returns null, so only Save gets a toast.
     if (saved == null || !context.mounted) return;
     await showPlatformToast(context: context, message: 'Saved: $saved');
@@ -127,38 +116,14 @@ final class DialogsDemoViewModel() extends ViewModel {
       context: context,
       appBarBuilder: (_) => const PlatformAppBar(title: Text('Groceries')),
       useSafeArea: true,
-      builder: (context) => Column(
-        mainAxisSize: .min,
-        children: [
-          const PlatformFormSection(
-            header: Text('To buy'),
-            children: [
-              PlatformListTile(title: Text('Bread')),
-              PlatformListTile(title: Text('Milk')),
-              PlatformListTile(title: Text('Eggs')),
-            ],
-          ),
-          PlatformFormSection(
-            children: [
-              PlatformActionTile.delete(
-                label: 'Delete List',
-                confirmMessage: 'This deletes the list and its reminders.',
-                icon: Icon(PlatformIcons.delete),
-                isEnabled: shouldEnable,
-                onPressed: () => Navigator.maybeOf(context)?.pop(true),
-              ),
-            ],
-          ),
-        ],
-      ),
+      builder: (_) => GroceryList(shouldEnableDelete: shouldEnable),
     );
     if (isDeleted == null || !context.mounted) return;
     await onDeleteListPressed();
   }
 
   Future<void> onShowSharingPressed() async {
-    final emailController = TextEditingController();
-    final emailFormKey = GlobalKey<FormState>();
+    final emailRequiredText = RequiredText();
     final email = await openPlatformSheet<String>(
       context: context,
       appBarBuilder: (_) => const PlatformAppBar(title: Text('Share list')),
@@ -166,44 +131,26 @@ final class DialogsDemoViewModel() extends ViewModel {
       builder: (context) => PlatformBottomActions(
         primaryAction: .debounced(
           label: 'Continue',
-          requiredInput: PlatformRequiredInput(
-            listenable: emailController,
-            isComplete: () => emailController.text.isNotEmpty,
-            onIncomplete: () => emailFormKey.currentState?.validate(),
-          ),
+          requiredInput: emailRequiredText.requiredInput,
           onPressed: () async {
             // A fake slow lookup, so the spinner shows.
             await Future<void>.delayed(const Duration(seconds: 2));
-            if (context.mounted) Navigator.maybeOf(context)?.pop(emailController.text);
+            if (context.mounted) Navigator.maybeOf(context)?.pop(emailRequiredText.text);
           },
         ),
         secondaryAction: PlatformBottomAction(
           label: 'Not Now',
           onPressed: () => Navigator.maybeOf(context)?.pop(),
         ),
-        child: Padding(
-          padding: const .all(16),
-          child: Form(
-            key: emailFormKey,
-            // Clears the error as soon as there's an email.
-            autovalidateMode: .onUserInteractionIfError,
-            child: Column(
-              mainAxisSize: .min,
-              children: [
-                PlatformTextFormField(
-                  controller: emailController,
-                  label: 'Email',
-                  keyboardType: .emailAddress,
-                  autofocus: true,
-                  validator: (email) => (email ?? '').isEmpty ? 'Enter an email' : null,
-                ),
-              ],
-            ),
-          ),
+        child: RequiredTextForm(
+          requiredText: emailRequiredText,
+          label: 'Email',
+          errorText: 'Enter an email',
+          keyboardType: .emailAddress,
         ),
       ),
     );
-    emailController.dispose();
+    emailRequiredText.dispose();
     if (email == null || !context.mounted) return;
     await showPlatformToast(context: context, message: 'Next step for $email');
   }
@@ -226,8 +173,7 @@ final class DialogsDemoViewModel() extends ViewModel {
   );
 
   Future<void> onShowFullscreenDialogPressed() async {
-    final titleController = TextEditingController();
-    final titleFormKey = GlobalKey<FormState>();
+    final titleRequiredText = RequiredText();
     final saved = await openPlatformFullscreenDialog<String>(
       context: context,
       appBarBuilder: (context) => PlatformAppBar(
@@ -235,35 +181,23 @@ final class DialogsDemoViewModel() extends ViewModel {
         primaryAction: PlatformBarAction.debounced(
           label: 'Save',
           transitionBuilder: AnimatedSwitcher.defaultTransitionBuilder,
-          // iOS holds it until a title is in. Android keeps it on, and a tap shows the field's error.
-          requiredInput: PlatformRequiredInput(
-            listenable: titleController,
-            isComplete: () => titleController.text.isNotEmpty,
-            onIncomplete: () => titleFormKey.currentState?.validate(),
-          ),
+          requiredInput: titleRequiredText.requiredInput,
           onPressed: () async {
             // A fake slow save, so the spinner shows.
             await Future<void>.delayed(const Duration(seconds: 2));
-            if (context.mounted) Navigator.maybeOf(context)?.pop(titleController.text);
+            if (context.mounted) Navigator.maybeOf(context)?.pop(titleRequiredText.text);
           },
         ),
       ),
       useSafeArea: true,
-      builder: (_) => Padding(
-        padding: const .all(16),
-        child: Form(
-          key: titleFormKey,
-          child: PlatformTextFormField(
-            controller: titleController,
-            label: 'Title',
-            autofocus: true,
-            validator: (title) => (title ?? '').isEmpty ? 'Give the event a title' : null,
-          ),
-        ),
+      builder: (_) => RequiredTextForm(
+        requiredText: titleRequiredText,
+        label: 'Title',
+        errorText: 'Give the event a title',
       ),
     );
     // Safe right away: the dialog's widgets are gone by now.
-    titleController.dispose();
+    titleRequiredText.dispose();
     // The bar's close button returns null, so only Save gets a toast.
     if (saved == null || !context.mounted) return;
     await showPlatformToast(context: context, message: 'Saved: $saved');

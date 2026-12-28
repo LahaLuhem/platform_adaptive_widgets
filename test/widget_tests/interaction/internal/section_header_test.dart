@@ -3,33 +3,17 @@
 
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
 
-enum _Fruit() {
-  apple,
-  pear,
-}
+const _fruit = 'Fruit';
 
 final _lists = {
-  'single select list': PlatformSingleSelectList<_Fruit>(
-    options: _Fruit.values.toSet(),
-    selected: .apple,
-    label: (fruit) => fruit.name,
-    onChanged: noopValue,
-    header: 'Fruit',
-  ),
-  'multi select list': PlatformMultiSelectList<_Fruit>(
-    options: _Fruit.values.toSet(),
-    selected: const {},
-    label: (fruit) => fruit.name,
-    onChanged: noopValue,
-    header: 'Fruit',
-  ),
+  for (final MapEntry(key: name, value: selectList) in selectLists.entries)
+    name: selectList(header: _fruit),
 };
 
 /// How [text] heads the card under [owner]: its look, and where it sits against the card.
@@ -38,7 +22,7 @@ final _lists = {
   String text, {
   required Finder owner,
 }) {
-  final style = (tester.renderObject<RenderParagraph>(find.text(text)).text as TextSpan).style!;
+  final style = labelStyle(tester, text);
   final header = tester.getRect(find.text(text));
   final card = tester.getRect(find.descendant(of: owner, matching: find.byType(ClipRSuperellipse)));
 
@@ -60,12 +44,12 @@ void main() {
         examples: {
           ..._lists,
           'form section with a footer': const PlatformFormSection(
-            header: Text('Fruit'),
+            header: Text(_fruit),
             footer: Text('Pick a few'),
             children: [Text('Apple')],
           ),
           'form section with one field': const PlatformFormSection(
-            header: Text('Fruit'),
+            header: Text(_fruit),
             children: [PlatformTextFormField(label: 'Favourite')],
           ),
         },
@@ -80,9 +64,9 @@ void main() {
             ),
           );
 
-          final header = tester.getSemantics(find.text('Fruit')).getSemanticsData();
+          final header = tester.getSemantics(find.text(_fruit)).getSemanticsData();
           // Nothing else in its node: no row, footer or text beside it.
-          check(header.label).equals('Fruit');
+          check(header.label).equals(_fruit);
           check(header.headingLevel).isGreaterThan(0);
         },
       );
@@ -105,7 +89,7 @@ void main() {
             ),
           );
 
-          check(_headerOf(tester, 'Fruit', owner: find.byWidget(list)))
+          check(_headerOf(tester, _fruit, owner: find.byWidget(list)))
               .equals(_headerOf(tester, 'Delivery', owner: find.byType(PlatformFormSection)));
         },
         variant: iosOnly,

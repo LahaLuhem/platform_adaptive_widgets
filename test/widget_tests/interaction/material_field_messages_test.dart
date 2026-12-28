@@ -30,19 +30,16 @@ Future<void> _pump(
   WidgetTester tester,
   Widget field, {
   InputDecorationThemeData theme = const InputDecorationThemeData(),
-}) => tester.pumpWidget(
-  PlatformApp(
-    materialAppData: MaterialAppData(theme: ThemeData(inputDecorationTheme: theme)),
-    home: PlatformScaffold(
-      body: Form(
-        key: _formKey,
-        child: Align(
-          alignment: .topCenter,
-          child: SizedBox(width: 200, child: field),
-        ),
-      ),
+}) => pumpInPlatformScaffold(
+  tester,
+  Form(
+    key: _formKey,
+    child: Align(
+      alignment: .topCenter,
+      child: SizedBox(width: 200, child: field),
     ),
   ),
+  materialTheme: ThemeData(inputDecorationTheme: theme),
 );
 
 Future<void> _validate(WidgetTester tester) async {

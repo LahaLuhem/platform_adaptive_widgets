@@ -665,7 +665,8 @@ Tests split by kind, a folder each under `test/`. The unit and widget tests mirr
   that only passes its settings on, which [a guard](./APPENDIX.md#lost-settings-guard) checks.
 - **A scenario lives with the library that owns its rule.**
 - **A library too big for one file gets a folder of its name,** one file per behaviour.
-- **A rule every widget shares gets its own file** at its kind's root, like
+- **A rule several widgets share gets its own file** in the folder over them, like
+  `interaction/select_lists_test.dart`. For every widget that's the kind's root, like
   `widget_tests/disabled_state_test.dart`, which finds its widgets by reading `lib/src`.
 
 The 3 kinds:
@@ -674,10 +675,10 @@ The 3 kinds:
   rows.
 - **`widget_tests/`**: `bdd_framework`'s widget runner, `Bdd(feature).scenario(...)` ended by
   `.runWidgets` or `.runOutlineWidgets` from `test/support/platform_scenario.dart`, which make an
-  example row per platform since the runner takes no `variant:`. Scenarios run as Android and iOS
-  (`bothPlatforms`). `androidOnly` and `iosOnly` are for what only one look's code does. Code no
-  look owns, like an assert that runs before the look is picked, runs once as `androidOnly`, since
-  its iOS row would only ever go red with the Android one.
+  example row per platform since the runner takes no `variant:`. Scenarios run on a phone, as
+  Android and iOS (`bothPlatforms`). `androidOnly` and `iosOnly` are for what only one look's code
+  does. Code no look owns, like an assert that runs before the look is picked, runs once as
+  `androidOnly`, since its iOS row would only ever go red with the Android one.
 - **`guards/`**: rules over the code itself, a file each. The AST guards run from
   `guards_test.dart`, so they share one analysis of `lib/` from `test/support/lib_src.dart`. A guard
   that reads only lines, like `doc_example_guard_test.dart`, runs on its own.
