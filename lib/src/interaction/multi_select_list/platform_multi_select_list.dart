@@ -12,11 +12,6 @@ import '/src/interaction/internal/cupertino_checkmark_row.dart';
 import '/src/interaction/internal/cupertino_select_section.dart';
 import '/src/interaction/internal/material_select_section.dart';
 
-const _kNoOptionsMessage = 'Pass at least 1 option, or leave the list out.';
-
-const _kSelectedOutsideMessage =
-    'Pass only options as selected. The rest never shows, and drops out on the next tap.';
-
 /// [CheckboxListTile]s on Material, checkmark rows in an inset-grouped [CupertinoFormSection] on Cupertino.
 /// In a [PlatformFormSection] the rows join the section's, the header a row above them on Cupertino.
 ///
@@ -51,6 +46,11 @@ class const PlatformMultiSelectList<T extends Object>({
   super.widgetKey,
   super.key,
 }) extends PlatformWidgetKeyedBase {
+  static const _kNoOptionsMessage = 'Pass at least 1 option, or leave the list out.';
+
+  static const _kSelectedOutsideMessage =
+      'Pass only options as selected. The rest never shows, and drops out on the next tap.';
+
   /// Creates a list that picks any of its options.
   this;
 

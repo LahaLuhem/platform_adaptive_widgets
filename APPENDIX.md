@@ -382,6 +382,31 @@ On a pushed page the platforms differ:
 
 ---
 
+<a id="picker-cancel-and-done"></a>
+
+## Cancel and Done on iOS's date and time popup
+
+| How it closes      | What it picks                                      |
+|--------------------|----------------------------------------------------|
+| Done               | What the wheel shows                               |
+| Cancel             | Nothing                                            |
+| A tap outside      | What the wheel was turned to, nothing if it wasn't |
+| The app closing it | Nothing                                            |
+
+- **Both buttons:** the HIG wants
+  [an obvious way out](https://developer.apple.com/design/human-interface-guidelines/modality#Best-practices),
+  and no Done
+  [without a Cancel](https://developer.apple.com/design/human-interface-guidelines/sheets#Best-practices).
+- **A tap outside** works as in
+  [Apple's own picker](https://developer.apple.com/design/human-interface-guidelines/pickers#iOS-iPadOS)
+  (SwiftUI, iOS 26.2).
+- **Rejected:** letting only Done pick, which drops a turn without a word. Leaving the buttons out,
+  since an empty field then never gets the day the wheel opens on.
+- **Done is UIKit's word,** as cupertino_ui and material_ui have none. A language iOS lacks gets OK.
+- **Plain buttons,** since a `PlatformAppBar` is a lot of code for an app without one.
+
+---
+
 <a id="motion-on-flutter"></a>
 
 ## Motion runs on Flutter's own animation API

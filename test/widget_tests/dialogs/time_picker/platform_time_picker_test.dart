@@ -38,7 +38,8 @@ void main() {
               warnIfMissed: false,
             );
             await pumpTransition(tester);
-            await tapOutside(tester);
+            await tester.tap(find.text('Done'));
+            await pumpTransition(tester);
         }
 
         check(answers).deepEquals([const TimeOfDay(hour: 9, minute: 42)]);

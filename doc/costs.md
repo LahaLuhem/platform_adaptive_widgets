@@ -252,7 +252,7 @@ An app that never shows a toast still pays for it:
 
 ### Material's words on iOS
 
-`materialLocalizationsOrEnglish`, for a word cupertino_ui lacks, in an app without translations:
-0.7 KB, for the 2 classes it names. No widgets, no translations.
+`okWord` or `closeWord`, in an app without translations: 0.7 KB, for the 2 classes behind them. No
+widgets, no translations.
 
 *Size harness.*

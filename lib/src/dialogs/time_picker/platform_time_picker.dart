@@ -17,9 +17,10 @@ import '/src/utils/design_language.dart';
 /// Shows a time picker. [showTimePicker] on Material, a [CupertinoDatePicker] in a bottom
 /// popup on Cupertino.
 ///
-/// Returns the picked time, or null if none was picked. On Cupertino, closing the popup picks the time
-/// its wheel last reported ([CupertinoDatePickerData.changeReportingBehavior]). It completes as soon as
-/// it closes, while the picker is still on its way out.
+/// Returns the picked time, or null if none was. On Cupertino a tap outside keeps what the wheel was turned
+/// to, and only Cancel drops it. It completes as it closes, while the picker is still on its way out.
+///
+/// [builder] wraps the whole picker, buttons included.
 ///
 /// Per-platform tuning lives in [materialTimePickerData] / [cupertinoTimePickerData], the latter shared
 /// with [showPlatformDatePicker] since Cupertino draws both with one widget.
@@ -78,5 +79,5 @@ Future<TimeOfDay?> showPlatformTimePicker({
     useRootNavigator: useRootNavigator,
     transitionBuilder: builder,
     cupertinoDatePickerData: cupertinoTimePickerData,
-  ).then(TimeOfDay.fromDateTime),
+  ).then((dateTime) => dateTime == null ? null : TimeOfDay.fromDateTime(dateTime)),
 };

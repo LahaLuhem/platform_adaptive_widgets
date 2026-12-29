@@ -13,8 +13,6 @@ import '/src/interaction/internal/cupertino_checkmark_row.dart';
 import '/src/interaction/internal/cupertino_select_section.dart';
 import '/src/interaction/internal/material_select_section.dart';
 
-const _kSelectedMissingMessage = 'Pass one of the options as selected, or nothing shows picked.';
-
 /// [RadioListTile]s on Material, checkmark rows in an inset-grouped [CupertinoFormSection] on Cupertino.
 /// In a [PlatformFormSection] the rows join the section's, the header a row above them on Cupertino,
 /// as in SwiftUI's inline picker.
@@ -51,6 +49,9 @@ class const PlatformSingleSelectList<T extends Object>({
   super.widgetKey,
   super.key,
 }) extends PlatformWidgetKeyedBase {
+  static const _kSelectedMissingMessage =
+      'Pass one of the options as selected, or nothing shows picked.';
+
   /// Creates a list that picks one of its options.
   this;
 

@@ -22,12 +22,6 @@ import '/src/layout/internal/action_base.dart';
 import '/src/layout/internal/debounced_work.dart';
 import '/src/layout/internal/held_input.dart';
 
-// Fixed, unlike _keyOf's, since its label can change while it runs.
-const _primaryActionKey = ValueKey(#primaryAction);
-
-/// UIKit's, between bar items.
-const _kCupertinoActionGap = 8.0;
-
 /// `AppBar` on Material, `CupertinoNavigationBar` on Cupertino.
 ///
 /// [materialAppBarData] and [cupertinoNavigationBarData] tune one side, [backgroundColor] included,
@@ -79,6 +73,12 @@ class const PlatformAppBar({
   /// Under the bar, usually tabs.
   final PreferredSizeWidget? bottom,
 }) implements PlatformAppBarData {
+  // Fixed, unlike _keyOf's, since its label can change while it runs.
+  static const _primaryActionKey = ValueKey(#primaryAction);
+
+  /// UIKit's, between bar items.
+  static const _kCupertinoActionGap = 8.0;
+
   /// Creates a platform-adaptive app bar.
   this;
 

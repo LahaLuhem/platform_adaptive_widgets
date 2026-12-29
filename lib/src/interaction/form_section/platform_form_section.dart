@@ -21,8 +21,6 @@ import '/src/interaction/internal/form_section_scope.dart';
 import '/src/interaction/internal/material_section.dart';
 import '/src/interaction/internal/section_header.dart';
 
-const _kNoRowsMessage = 'Pass at least 1 row, or leave the section out.';
-
 /// Groups a form's rows: an inset-grouped [CupertinoFormSection] on Cupertino, a headed column on
 /// Material. A [PlatformTextFormField] inside draws as a row. A row that does something, like Delete Contact,
 /// is a [PlatformActionTile].
@@ -64,6 +62,8 @@ class const PlatformFormSection({
   super.widgetKey,
   super.key,
 }) extends PlatformWidgetKeyedBase {
+  static const _kNoRowsMessage = 'Pass at least 1 row, or leave the section out.';
+
   /// Creates a section of form rows.
   this;
 

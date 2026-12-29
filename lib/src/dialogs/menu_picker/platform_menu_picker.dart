@@ -36,15 +36,7 @@ const kCupertinoMenuPickerSmallItemCountThreshold = 5;
 /// ([HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices)).
 const kCupertinoMenuPickerLargeItemCountThreshold = 250;
 
-const _kCupertinoFieldPadding = EdgeInsetsDirectional.only(start: 8, end: 12);
 const _kCupertinoIconGap = 8.0;
-const _kCupertinoChevronSize = 12.0;
-
-/// iOS's own row height on a wheel.
-const _kCupertinoPickerModalItemExtent = 32.0;
-
-/// As long as the wheel takes to scroll to a tapped row.
-const _kCupertinoPickerFollowDuration = Duration(milliseconds: 300);
 
 /// [DropdownMenu] on Material. On Cupertino it depends on how many items there are:
 ///
@@ -202,7 +194,7 @@ final class _MaterialMenuPickerState() extends State<_MaterialMenuPicker> {
     // Opens on the current row. The default matches labels, and two rows can share one.
     searchCallback: (_, _) => widget.selectedIndex,
     onSelected: _onSelected,
-    dropdownMenuEntries: List.generate(
+    dropdownMenuEntries: .generate(
       widget.menuPickerItems.length,
       (index) => DropdownMenuEntry(
         value: index,
@@ -391,6 +383,12 @@ final class const _CupertinoWheelPopup({
 }
 
 final class _CupertinoWheelPopupState() extends State<_CupertinoWheelPopup> {
+  /// iOS's own row height on a wheel.
+  static const _kCupertinoPickerModalItemExtent = 32.0;
+
+  /// As long as the wheel takes to scroll to a tapped row.
+  static const _kCupertinoPickerFollowDuration = Duration(milliseconds: 300);
+
   late final FixedExtentScrollController _wheelScrollController;
 
   // Moving to the app's value isn't a pick.
@@ -546,6 +544,9 @@ final class const _CupertinoPickerField({
   final Color? backgroundColor,
   final Widget? leadingIcon,
 }) extends StatelessWidget {
+  static const _kCupertinoFieldPadding = EdgeInsetsDirectional.only(start: 8, end: 12);
+  static const _kCupertinoChevronSize = 12.0;
+
   @override
   Widget build(BuildContext context) {
     final selectedLabel = selectedIndex == null ? null : menuPickerItems[selectedIndex!].label;

@@ -8,12 +8,6 @@ import '/src/interaction/internal/section_header.dart';
 @internal
 const kFormSectionInset = EdgeInsets.symmetric(horizontal: 16);
 
-/// What androidx Preference and Android Settings put around a group's header.
-const _kHeaderSpacing = EdgeInsets.only(top: 24, bottom: 8);
-
-/// Android has no group footer, so this borrows Settings' end-of-page one.
-const _kFooterSpacing = EdgeInsets.symmetric(vertical: 16);
-
 /// A section on Material. Its rows pad themselves, as Android's list rows do.
 @internal
 final class const MaterialSection({
@@ -27,6 +21,12 @@ final class const MaterialSection({
   final Widget? footer,
   super.key,
 }) extends StatelessWidget {
+  /// What androidx Preference and Android Settings put around a group's header.
+  static const _kHeaderSpacing = EdgeInsets.only(top: 24, bottom: 8);
+
+  /// Android has no group footer, so this borrows Settings' end-of-page one.
+  static const _kFooterSpacing = EdgeInsets.symmetric(vertical: 16);
+
   @override
   Widget build(BuildContext context) {
     final header = this.header;

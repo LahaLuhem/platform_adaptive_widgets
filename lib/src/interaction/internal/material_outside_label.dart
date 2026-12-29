@@ -5,12 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 
-/// M3's figure: 4dp in from the box's edge, 8dp under the label's line box.
-const _kInset = EdgeInsetsDirectional.only(start: 4, end: 4, bottom: 8);
-
-/// M3's opacity for disabled content.
-const _kDisabledOpacity = 0.38;
-
 /// A label above [field], as [PlatformLabelPosition.outside] puts it on Material. APPENDIX.md#outside-label
 /// has its sources.
 @internal
@@ -25,6 +19,12 @@ final class const MaterialOutsideLabel({
   required final Widget field,
   super.key,
 }) extends StatelessWidget {
+  /// M3's figure: 4dp in from the box's edge, 8dp under the label's line box.
+  static const _kInset = EdgeInsetsDirectional.only(start: 4, end: 4, bottom: 8);
+
+  /// M3's opacity for disabled content.
+  static const _kDisabledOpacity = 0.38;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

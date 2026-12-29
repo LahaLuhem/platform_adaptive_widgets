@@ -40,46 +40,26 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
 
 ## Type safety & nullability
 
-- **Type-annotate every public symbol.** Inference is fine on locals. Public surfaces are not the
-  place to rely on inference.
-- **`final` by default for fields and locals.** Parameters are *not* required to be `final`:
-  `avoid_final_parameters` allows mutation-shaped parameters, and `parameter_assignments` forbids
-  the actual bad behaviour (mutating a parameter inside the body).
-- **Nullability is explicit.** Use `T?` everywhere a value can be missing.
-  `cast_nullable_to_non_nullable` is on, `as T` on a `T?` will fail lint.
-- **Constrain generic type parameters to `<T extends Object>` by default.** Unbounded `<T>` lets
-  `null` and `dynamic` satisfy `T`: the same failure modes the explicit-nullability rule and the
-  [`dynamic`-escape-hatch ban](./.ai/AGENTS.md#hard-rules) guard against elsewhere. Bind to `Object`
-  so the type system enforces "some real value, not null". If a particular call site needs `null`,
-  the call site spells it as `T?` and the binding stays put.
-
-  Exception: when `T` flows directly into an external library API that itself uses unbounded `<T>`
-  *and* relies on `null` as a sentinel `T` value, e.g. a dialog helper that pops with
-  `context.pop()` (a `T = void` / null result for "dismissed without a value"). In those cases,
-  leave `<T>` raw so callers can instantiate it with `void` / a nullable type. Don't reach for the
-  exception speculatively, bind by default, loosen only when a real call site demands it.
+- **Type-annotate every public symbol.** Locals can be inferred.
+- **`final` by default for fields and locals.** Not for parameters, which a lint already keeps from
+  being reassigned.
+- **A value that can be missing is a `T?`.** `as T` on one fails lint.
+- **Bind generics with `<T extends Object>`.** A bare `<T>` lets in `null` and `dynamic`. A call
+  site that needs `null` writes `T?`. A bound widget can still wrap Flutter's bare ones, like
+  `RadioGroup<T>`.
 
   ```dart
-  // Prefer:
   class PlatformFoo<T extends Object> extends PlatformWidgetBase { … }
 
-  // Over:
-  class PlatformFoo<T> extends PlatformWidgetBase { … }
-
-  // Exception (a modal's result type may be null / void):
+  // The exception, a modal's result, which can be void or null:
   Future<T?> openPlatformSheet<T>(…) { … }
   ```
 
-  Bounded `T` is a subtype of unbounded `T` in parameter positions, so wrapping Flutter's raw-`<T>`
-  widgets (e.g. `RadioGroup<T>`, `RadioListTile<T>`) with a `<T extends Object>`-bound package
-  widget is type-safe, the bound narrows the accepted set. The upstream's looser slot still accepts
-  the narrower value.
 - **Options to pick from are a `Set<T>`.** The type says they can't repeat, and a set keeps its
   order, which is the order on screen.
-- **No Java ceremony.** No getter-only abstract base classes, no `AbstractFooFactory`, no
-  interface-per-class. Use mixins / sealed classes / records / extension types where they add
-  clarity, not weight. The `PlatformWidgetBase` hierarchy is the legitimate exception, it encodes
-  the dispatch invariant that defines the package.
+- **No Java ceremony.** No getter-only base classes, no factories, no interface per class. Mixins,
+  sealed classes, records and extension types are welcome where they make things clearer.
+  `PlatformWidgetBase` is the exception, since it holds the rule the package is built on.
 
 ---
 
@@ -87,91 +67,26 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
 
 ## Naming
 
-- **Prefer abbreviations over initialisms for domain terms.** In code, comments, dartdocs, and log
-  messages alike, expand. Widely-known protocol initialisms (HTTP, DNS, TCP, TLS, …) and
-  platform-name initialisms (iOS, OS) stay as-is. Novel project terms get spelt out. The
-  general-programming initialisms below also expand, shorthand that's "obvious" to the author is
-  opaque to the next reader and indistinguishable from a typo:
+- **Spell words out,** in code, comments, dartdoc and logs. What's obvious to you is a riddle to the
+  next reader:
 
-  | Don't write            | Write instead                                                                                                     |
-  |------------------------|-------------------------------------------------------------------------------------------------------------------|
-  | `cb`                   | `callback` (with the type-suffix rule below: `<context>Callback` if shared scope makes bare `callback` ambiguous) |
-  | `fn`                   | `function` / `handler` / spell out the semantic role                                                              |
-  | `cfg`                  | `config`                                                                                                          |
-  | `idx`                  | `index` (loop counters keep `i` / `j` per genre convention. See local-variable rule)                              |
-  | `tmp`                  | `temporary` / a name describing what it actually holds                                                            |
-  | `req` / `res` / `resp` | `request` / `response`                                                                                            |
-  | `ctx`                  | `context` (Flutter's `BuildContext` arg stays `context` by convention)                                            |
-  | `evt`                  | `event`                                                                                                           |
+  | Don't write            | Write instead                          |
+  |------------------------|----------------------------------------|
+  | `cb`                   | `callback`, or what it does            |
+  | `fn`                   | `function`, `handler`, or what it does |
+  | `cfg`                  | `config`                               |
+  | `idx`                  | `index`                                |
+  | `tmp`                  | what it holds                          |
+  | `req` / `res` / `resp` | `request` / `response`                 |
+  | `ctx`                  | `context`                              |
+  | `evt`                  | `event`                                |
 
-  This rule binds *every* identifier, fields, locals, parameters, pattern bindings
-  (`switch (x) { final cb => … }` is **out**, spell it). The only carve-outs are the genre
-  conventions: single-letter loop counters (`i`, `j`), `e` in `catch (e)`, `(a, b)` in symmetric
-  comparator pairs, `x`/`y` for coordinates.
+  Known protocols and platforms stay (HTTP, DNS, iOS). So do `i` and `j` in a loop, `e` in
+  `catch (e)`, `(a, b)` in a comparator, `x` and `y`, and `hh`/`mm` in a formatter.
 
-- **Local-variable names carry a concise type-suffix.** Dart is strongly typed, but a reader without
-  IDE inlay-hints can't see the inferred type, the *name* has to do that work. Suffix a local with
-  what it *is* so the next reader doesn't have to scroll back to the assignment (or install a
-  plugin) to recover the type. **Callback parameters** are exempt and stay single-word (`value`,
-  `direction`, `selectedDate`), since the enclosing call site already pins the type. Single-letter
-  callback params are out, *except* symmetric pair-wise params in comparators / reducers where
-  `(a, b)` is the genre convention. Regular method parameters follow the local-variable rule, not
-  the callback exemption. **When a domain type exists, the suffix is the type name**,
-  `cupertinoButtonData` (not `cupertinoData`), `designLanguage` (not `look`),
-  `tabDestinations` (not `destinations`). Generic suffixes (`Data`, `Info`, `Result`) lose the
-  disambiguation the rule is meant to provide.
-
-- **Unused closure parameters take the discard `_`, not a real name.** Don't declare an identifier
-  you don't reference, `_` makes the unused-ness immediate and removes a name the reader otherwise
-  has to mentally scan the body for.
-
-  ```dart
-  // Prefer:
-  builder: (_) => AlertDialog(...)
-  onPressed: (_) => doSomething()
-  builder: (_, value, _) => Text('$value')              // ValueListenableBuilder, two of three unused
-
-  // Over:
-  builder: (ctx) => AlertDialog(...)                    // ctx never referenced
-  builder: (context, value, child) => Text('$value')    // context + child never referenced
-  ```
-
-  Applies in dartdoc examples too, `(_)` is the idiomatic Dart form and users copy-pasting will
-  inherit it. If a reader needs the context they can rename `_` at the call site. Multiple discards
-  in one signature are written as `_` each (Dart permits the repetition for positional discards in
-  records and patterns. Same in parameter lists).
-
-  **Doesn't apply** to genre-conventional single-letter names that are intentionally short (`i`/`j`
-  in counters, `e` in `catch (e)`), those stay as their letter even when unused locally. The rule
-  targets *unused multi-letter declarations*.
-
-- **Don't rename callback params to disambiguate from a same-named outer-scope variable.** Dart's
-  lexical scoping always picks the innermost binding, there's no ambiguity for the *compiler*, and a
-  reader who knows the scoping rule sees the intent immediately. Renaming (`(dialogContext) => …`,
-  `(innerContext) => …`, `(buildContext) => …`) signals to the next reader that the new name carries
-  a distinction worth tracking, when in fact it carries none.
-
-  ```dart
-  // Prefer:
-  Widget build(BuildContext context) => Builder(
-    // The inner one shadows the outer one, which is fine.
-    builder: (context) => ColoredBox(color: PlatformTheme.of(context).primaryColor),
-  );
-
-  // Over:
-  Widget build(BuildContext context) => Builder(
-    builder: (innerContext) => ColoredBox(color: PlatformTheme.of(innerContext).primaryColor),
-  );
-  ```
-
-  **The legitimate exception** is when the closure body needs to reference *both* the inner and
-  outer same-named variable, e.g. the closure receives the dialog's context but also needs the
-  surrounding screen's context for a `ScaffoldMessenger` call. Then renaming the inner
-  (`(dialogContext) { … context …; … dialogContext …; }`) is the only way to keep both reachable. If
-  you only ever reference the closure's value, keep the canonical name.
-
-  Document the semantic distinction (which-context-is-which) in the **dartdoc on the callback**, not
-  in the parameter name, that's where future readers go looking for the answer anyway.
+- **A local's name ends in its type,** which Dart doesn't show outside an IDE. A value with a type
+  of its own takes that name: `designLanguage`, not `look`. A bare `Data`, `Info` or `Result` says
+  nothing. Method parameters do the same.
 
   ```dart
   // Prefer:
@@ -183,8 +98,22 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
   final selected = viewModel.directionalityListenable.value;
   ```
 
-  Strong format-string conventions (`hh`/`mm`/`ss` in a timestamp formatter, etc.) override this,
-  the rule targets *type ambiguity*, not all short names.
+  **Callback parameters don't,** since the call says their type. A single word does (`value`,
+  `direction`), a single letter doesn't.
+
+- **An unused closure parameter is `_`,** in dartdoc examples too: `builder: (_) => AlertDialog(…)`,
+  or `(_, value, _)` with 2 of 3 unused.
+
+- **Don't rename a callback parameter to avoid an outer one.** Dart takes the inner one, and a new
+  name hints at a difference that isn't there.
+
+  ```dart
+  Widget build(BuildContext context) => Builder(
+    builder: (context) => ColoredBox(color: PlatformTheme.of(context).primaryColor),
+  );
+  ```
+
+  Rename it only when the body needs both, like a dialog's context and the screen's.
 
 - **Widget files mirror class names.** `PlatformButton` lives in `platform_button.dart`, its
   records in `platform_button_data.dart`, both in `lib/src/interaction/button/`. DCM checks the
@@ -197,22 +126,13 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
 
 ## Formatting
 
-- **Wrap text-file content at 100 columns.** `formatter.page_width: 100` in the shared lints is
-  authoritative for Dart code. Markdown and **dartdoc comments** follow the same cap by hand, since
-  `dart format` does *not* reflow comment prose.
-- **Don't squash prose to fit the cap.** For dartdoc and comments the 100 is a guide, not a hard
-  stop: let the line run to the end of the word that crosses it, then break. Re-wrapping a paragraph
-  so every line lands just under 100 churns the diff and reads worse than one slightly-long line. A
-  `///` block hand-wrapped at 70 columns is the opposite problem and is invisible to the formatter,
-  so widen those opportunistically when you're already editing the block. Don't churn unrelated
-  files just to re-wrap them.
+- **100 columns,** from the shared lints. `dart format` doesn't wrap comments, so that's by hand:
+  [let the last word cross the line](#wrap-dartdoc-past-100-not-before-it). Don't touch other files
+  only to re-wrap them.
 - **Markdown stops at 100.** CI's rumdl fails any longer line, so there the word that would cross
   it moves down.
-- **Blank lines separate logical chunks within a method.** Group guard checks, setup, the main
-  action, and finalisation with one blank line between groups. Lets readers scan past chunks they
-  don't need without re-parsing them line-by-line.
-- **Prefer expression bodies** (single-statement methods write as `=>` returns) and
-  **single quotes** (`prefer_single_quotes`).
+- **Blank lines separate the steps in a method:** guards, setup, the action, the end.
+- **Prefer expression bodies** (`=>` for a single statement) and **single quotes**.
 
 ---
 
@@ -224,8 +144,11 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
   place reads it. Curves and named colours have one already.
 - **A public field's default stays in place,** like `maxWidth = 480`. The field names it, and the
   API docs show it as written.
-- **The name is private, next to what reads it,** like `_kCupertinoCloseButtonDiameter`. Files in a
-  category share theirs through `internal/const_values.dart`, like
+- **The name is private, and sits in the class that reads it,** as a `static const`, like
+  [the close button's](./lib/src/interaction/close_button/platform_close_button.dart). Above the
+  classes it says several of them share it, or a function reads it. Generated files keep theirs
+  there.
+- **Files in a category share theirs through `internal/const_values.dart`,** like
   [the dialogs](./lib/src/dialogs/internal/const_values.dart).
 - **It's public only when callers need it,** like the default locales an app adds its own to. In the
   next major, the public `kDefault…` names that only 1 file reads go back in place.
@@ -240,21 +163,12 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
 
 ## Class structure
 
-- **Any class with fields and constructors: fields → constructors → other members.** Lets a reader
-  scan the state shape first, then how to construct it, then how to use it. Within constructors,
-  unnamed first, then factories. Static helpers go after the methods. The same goes for widgets,
-  records and helper types.
-- **`assert` for dev-time errors, `throw` for runtime ones.** Constraints a caller can see violated
-  during development (negative number where non-negative is required, empty list where non-empty is
-  expected, etc.) belong in `assert`: stripped in release mode, zero runtime cost. Reserve `throw`
-  and `Exception` for genuine runtime conditions the caller cannot guarantee at compile/dev time,
-  like a missing platform channel. A state upstream asserts on gets an `assert` on both looks,
-  never a fallback of our own. If the other look supports it, upstream's own is enough.
-- **Enforce constructor invariants with `assert(condition, message)` in the initializer list, not by
-  silently accepting params and ignoring them downstream.** When 2 parameters are mutually exclusive
-  (only one of `child` / `icon`+`label` should be set), or one parameter is only meaningful when
-  another is set (`appBarListenable` only reruns an `appBarBuilder`), say so loudly at construction
-  time:
+- **Private constants, fields, constructors, then the rest.** Unnamed constructor first, then
+  factories. Static helpers go last. The same goes for widgets, records and helper types.
+- **`assert` for a caller's mistake, `throw` for what they can't know up front,** like a missing
+  platform channel. A state upstream asserts on gets an `assert` on both looks, never a fallback of
+  our own. If the other look supports it, upstream's own is enough.
+- **Parameters that don't go together get an `assert`.** One that's silently dropped is a trap.
 
   ```dart
   const PlatformFoo({
@@ -267,16 +181,7 @@ hard rules, [`APPENDIX.md`](./APPENDIX.md) the reasons, and
        );
   ```
 
-  **Why.** A param that gets silently dropped is a footgun: the user sets it, reads the dartdoc once
-  to confirm it's wired, and never realises the value isn't reaching the underlying widget. An
-  `assert` fires the first time the invalid combination runs in debug mode, with a message pointing
-  at the fix.
-
-  **Prefer compile-time exclusivity when feasible.** If the invariant can be encoded by splitting
-  into constructors (`PlatformButton(...)`, `PlatformButton.icon(...)`,
-  `PlatformButton.iconOnly(...)`), do that, the type system enforces it without any runtime check at
-  all. Reach for `assert` when the invariant can't be expressed in the constructor signature
-  (cross-parameter conditions, value-range checks, Iterable-length constraints, etc.).
+  Better still, split the constructor, like `PlatformButton.icon`, so the wrong mix doesn't compile.
 - **A value type gets a `toString` only when the package prints it,** in an error or a log.
 
 ---
@@ -341,51 +246,22 @@ from the rest ([why](./APPENDIX.md#platform-widget-base-hierarchy)).
 
 ### Static dot shorthands (Dart 3.10+)
 
-Use static dot shorthands wherever the context type is known. They resolve from the parameter /
-return / variable type, not from inference of arbitrary expressions. Drop the leading type name in
-*all* of these positions, not just the obvious enum case:
+Use them wherever a parameter, return or variable gives the type:
 
-- Enum values in patterns and arg slots: `case .android => buildMaterial(context)`,
-  `crossAxisAlignment: .start`, `mainAxisSize: .min`, `mainAxisAlignment: .center`.
-- Named constructors when the return / context type pins it: inside
-  `Widget buildMaterial(BuildContext context)`, write `return .center(child: …)` rather than
-  `return Center(child: …)` *only* when the static factory delegates through the param type. In
-  practice, prefer it on `EdgeInsets`-typed parameters (`padding: const .all(16)`,
-  `padding: const .symmetric(horizontal: 12, vertical: 4)`, `margin: .zero`), `Alignment` slots, and
-  similar value types.
-- This package's own enums and data records: `emphasis: .high`, `actionKind: .delete`,
-  `cupertinoButtonData: CupertinoButtonData(padding: .zero)`.
-- **Constructor field defaults**: when the field's declared type pins the context, the default
-  literal drops its prefix:
+- Enum values: `case .android`, `crossAxisAlignment: .start`, `emphasis: .high`.
+- Constructors of value types: `padding: const .all(16)`, `margin: .zero`.
+- A field's default: `this.direction = .horizontal`.
 
-  ```dart
-  final Axis direction;
-  final DragStartBehavior dragStartBehavior;
-  const Foo({
-    this.direction = .horizontal,            // not Axis.horizontal
-    this.dragStartBehavior = .start,         // not DragStartBehavior.start
-  });
-  ```
+A constant without a type can't: `const kDefaultDirection = Axis.horizontal`.
 
-  Top-level / `static const` initializations are the exception, without an explicit type annotation
-  on the LHS, Dart infers the constant's type from the RHS, so the prefix has to stay
-  (`const kDefaultDirection = Axis.horizontal;` cannot become `= .horizontal` without also writing
-  `const Axis kDefaultDirection`, which adds more noise than it removes).
-
-Skip when it hurts readability. `.new(…)` for unnamed constructors typically does, as do cases where
-the surrounding context type isn't obvious without re-reading.
-
-After dropping a fully-qualified prefix, the type name often disappears from the file entirely,
-remove it from any `show` clauses too. Re-running analyze surfaces `unused_shown_name` warnings for
-orphaned ones.
+Skip it where it hurts readability, as `.new(…)` mostly does. Then drop the type from the `show`
+clause too, or analyze flags it.
 
 <a id="drop-redundant-collection-literal-type-args"></a>
 
 ### Drop redundant `<Type>` on collection literals
 
-When the surrounding context already pins the element / key / value type of a list, set, or map
-literal, most often a parameter slot or assignment target, the explicit `<Type>` prefix is dead
-weight:
+When the slot gives the type, the prefix only repeats it:
 
 ```dart
 // Prefer:
@@ -395,25 +271,12 @@ set.resolve({WidgetState.selected, if (!isEnabled) WidgetState.disabled})
 set.resolve(<WidgetState>{WidgetState.selected, if (!isEnabled) WidgetState.disabled})
 ```
 
-The parameter slot here is `Set<WidgetState>`, so Dart infers the literal's element type. The
-explicit prefix duplicates information the call site already has. Combines well with
-[Static dot shorthands](#static-dot-shorthands-dart-310), once the literal's element type is
-inferred, the elements themselves often dot-shorthand: `{.selected, if (!isEnabled) .disabled}`.
-
-Keep `<Type>` when inference would otherwise fall back to `dynamic`:
-
-- **Empty literals without a slot.** `final xs = <Foo>[];`: the local has no context, so `[]` infers
-  `List<dynamic>`. The annotation is doing real work.
-- **Top-level / `static const` initialisers without a type annotation on the LHS.**
-  `const kDefault = <Never>{};` typed as `Set<Never>` (covariantly assignable to any `Set<T>`) needs
-  the explicit `<Never>`: `const kDefault = {}` infers `Map<dynamic, dynamic>` and breaks.
+Keep it where Dart would infer `dynamic`: an empty literal without a slot (`final xs = <Foo>[]`), or
+a constant without a type (`const kDefault = <Never>{}`).
 
 <a id="flex-spacing-over-sizedbox-gaps"></a>
 
 ### `Row.spacing` / `Column.spacing` / `Wrap.spacing` over interleaved `SizedBox` gaps
-
-Use the flex widgets' `spacing` parameter rather than interleaving `SizedBox` between every pair of
-children.
 
 ```dart
 // Prefer:
@@ -423,20 +286,16 @@ Row(mainAxisSize: .min, spacing: 8, children: [icon, label])
 Row(mainAxisSize: .min, children: [icon, SizedBox(width: 8), label])
 ```
 
-**Why.** `children` stays about content and the gap lives on the parent. The interleaved form ties
-each gap to a list position, so re-ordering children means re-positioning spacers, and it hides
-whether the spacing is uniform.
+**Why.** The gap has 1 place, and re-ordering children moves no spacers.
 
-**Doesn't apply.** Gaps that differ between pairs, or that depend on a sibling's resolved size. Use
-explicit `SizedBox` there, or group children into their own evenly-spaced `Row` / `Column`.
+**Doesn't apply** to gaps that differ, or that depend on a sibling's size.
+
 <a id="enhanced-enums-for-per-variant-config"></a>
 
 ### Enhanced enums for per-variant config
 
-When a variant enum's values each carry a piece of configuration that diverges *per value*, a
-default colour, a size, a layout-direction flag, attach the data to the enum via Dart 3's
-enhanced-enum syntax. Don't define parallel top-level `kDefault<Variant>Xxx` constants that the
-build site has to branch on.
+When each value of an enum has its own colour, size or flag, it goes on the enum, not in a
+`kDefault<Variant>Xxx` constant each:
 
 ```dart
 // Prefer:
@@ -448,40 +307,19 @@ enum ChipDensity {
   const ChipDensity({required this.padding});
 }
 
-// Build site:
 padding: padding ?? density.padding,
 
 // Over:
 const kDefaultCompactChipPadding = 4.0;
 const kDefaultRegularChipPadding = 8.0;
-
-enum ChipDensity { compact, regular }
-
-// Build site:
-        .compact => Chip(padding: padding ?? kDefaultCompactChipPadding, ...)
-        .regular => Chip(padding: padding ?? kDefaultRegularChipPadding, ...)
 ```
 
-**Why.** 3 real wins:
+**Why.** A new value can't leave it out, the IDE shows it with the value, and no arm can take the
+wrong constant.
 
-- **Locality.** The default lives on the variant it describes. Adding a new variant requires picking
-  a default, the const constructor parameter forces the choice at compile time. Top-level constants
-  are easy to add then forget to plumb through.
-- **Discoverability.** A user hovering `ChipDensity.compact` in the IDE sees `padding` in the same
-  hovercard. Separate `kDefault…` constants are reachable only by name.
-- **Build-site uniformity.** Every switch arm references the same expression (`density.padding`).
-  No per-arm constant lookup, no chance of pasting the wrong constant into a new arm.
-
-**When to reach for it.** The config is genuinely per-value *and* needed by the package's own code
-(build site, default-substitution, etc.). If the "default" is the same across every value, a single
-top-level constant suffices. If the config is purely external to the package (callers reach for it
-but the package never reads it), a constants module is fine.
-
-**Don't force it.** A discriminator-only enum (`PlatformActionKind`, which each component maps to
-its own look) stays plain. Adding empty enum fields for symmetry is ceremony. Nor does a shared enum
-carry one platform's config: `PlatformButtonEmphasis` holds nothing Cupertino-only, and
-`buildCupertino` picks Cupertino's default disabled colour with one exhaustive `switch` on it, so a
-new rank still has to choose one.
+**Only when it differs per value and the package reads it.** An enum that only names things, like
+`PlatformActionKind`, stays plain. A shared one carries nothing for 1 platform:
+`PlatformButtonEmphasis` leaves Cupertino's disabled colour to a `switch` in `buildCupertino`.
 
 <a id="navigator-maybeof-over-of"></a>
 
@@ -525,89 +363,50 @@ children: AxisDirection.values.map((dir) => DirectionTile(dir)).toList(),
 
 ### Library pipeline methods over hand-rolled loops (for data manipulation)
 
-The deliberate flip side of the
-[collection-for rule](#collection-for-collection-if-over-iterablemaptolist) above. That rule is
-about *constructing* a data / widget literal, there, `[for (…) …]` reads as data. This rule is about
-*transforming, filtering, flattening, or reducing* data, a genuine pipeline, where a stream-style
-chain reads as exactly what it is, and re-deriving it with an imperative loop plus a mutable
-accumulator obscures the intent (and re-implements a method the SDK already ships).
-
-Prefer the `dart:core` `Iterable` / `Set` / `Map` methods, `where`, `whereType<T>()`, `map`,
-`expand`, `Set.difference` / `intersection`, `Map.fromEntries`, `followedBy`, over a `for` loop that
-pushes into a growable collection, and over a `[for … if …]` comprehension when the work is
-filtering / flattening rather than literal construction:
+[Collection-for](#collection-for--collection-if-over-iterablemaptolist) builds a literal. Filtering,
+flattening or reducing data takes the SDK's own methods (`where`, `whereType`, `expand`,
+`Set.difference`, `Map.fromEntries`):
 
 ```dart
-// Prefer, set algebra states the intent directly:
+// Prefer:
 final missingFields = baseFields.difference(widgetFields);
 
-// Over, a loop that re-derives `difference` by hand:
+// Over:
 final missingFields = <String>{};
 for (final field in baseFields) {
   if (!widgetFields.contains(field)) missingFields.add(field);
 }
 ```
 
-```dart
-// Prefer, whereType + where + expand + map + toSet:
-Set<String> fieldNames(ClassDeclaration node) => node.body.members
-    .whereType<FieldDeclaration>()
-    .where((member) => !member.isStatic)
-    .expand((member) => member.fields.variables)
-    .map((variable) => variable.name.lexeme)
-    .toSet();
-```
+An empty collection that a loop fills is the tell.
 
-When a symmetric check repeats per case (e.g. the Material vs Cupertino build branches), key the
-variants in a `Map` and `.entries.expand(…)` over it rather than duplicating the loop body,
-data-as-a-map beats copy-pasted control flow. The worked example is
-[`test/guards/data_widget_parity.dart`](test/guards/data_widget_parity.dart).
-
-**Boundary:** building a widget `children:` list or any data literal → collection-for (the rule
-above). Running a filter / flatten / reduce / set-op pipeline → these methods. A tell: if you seed
-an empty collection and mutate it in a loop, that's usually a pipeline wearing a loop's clothes.
-
-**Stay lazy. Materialise deliberately.** Don't end a chain with a reflexive `.toList()`. Leave it an
-`Iterable` and let the terminal consumer drive evaluation, `check(…)`, a `for`-in loop,
-`Map.fromEntries(…)`, or another pipeline stage all accept an `Iterable` directly. Materialise only
-when (a) the result is iterated more than once, a lazy chain re-runs end to end on every pass,
-including any I/O such as `parseFile`, or (b) an API genuinely requires a `List`. When you do
-materialise a result that won't be mutated, use `.toList(growable: false)` to say so. In the parity
-guard `bases` is `.toList(growable: false)` (3 readers, never mutated) while each test's `offenders`
-stays a lazy `Iterable` (read once, by `check`).
+- **The same check for each case** goes over a `Map` of the cases, as in
+  [`data_widget_parity.dart`](test/guards/data_widget_parity.dart), not in a copied loop.
+- **Stay lazy.** No `.toList()` out of habit. Call it when an API wants a `List`, or when it's read
+  more than once, since each read runs the chain again. `growable: false` if nothing changes it.
 
 <a id="dartasync-wait-extensions-over-static-futurewait"></a>
 
 ### `dart:async` `wait` extensions over static `Future.wait(...)`
 
-Prefer the `wait` extensions over the static call: the record form `(f1, f2).wait` for a fixed
-number of differently-typed futures, `iterable.wait` for a dynamic number of same-typed ones. Both
-report failures as `ParallelWaitError`, which carries the per-slot values alongside the per-slot
-errors instead of throwing away the successes.
+`(f1, f2).wait` for a fixed number of futures, `iterable.wait` for any number. Their
+`ParallelWaitError` keeps the results of those that did work.
 
-Most of this package is synchronous UI code, so the opportunities are rare.
 <a id="listunmodifiable-over-unmodifiablelistview"></a>
 
 ### `List.unmodifiable(…)` over `UnmodifiableListView(…)`
 
-Default to `List.unmodifiable(…)`, and the `Set`/`Map` equivalents, for exposing an immutable
-collection. It *copies*, so you get a snapshot. The `…View` only *wraps*, so whoever still holds
-the original can mutate what the view shows, which is the point when you want a read-through view
-of private mutable state and a bug otherwise.
+For exposing a collection nobody should change, `Set` and `Map` included. It copies, where a view
+still shows every change its owner makes.
 
-Over data that never changes once built, a view just saves the copy:
-`UnmodifiableListView(pages.map((page) => page.items))`. Say at the call site why it can't change.
-Not over a filter, which the view walks again on every read, and not where the result is read
-several times, since each read runs the mapping again.
+A view only saves the copy when the data never changes and is read once. Say so at the call site.
 
 <a id="part-part-of-only-when-structurally-needed"></a>
 
 ### `part` / `part of` only when structurally needed
 
-Not a smell on its own. Legitimate uses: sealed-class cases across files (Dart 3 requires same
-library for sealed subtypes), code-generation outputs (`*.g.dart` from `freezed`,
-`json_serializable`, etc.). Avoid for general code organisation, imports/exports are explicit, parts
-hide dependencies and leak `_private` symbols across files within the library.
+For sealed cases across files, and for generated code. Not to organise files: a part hides its
+imports and shares private names.
 
 <a id="switch-over-if-else-chains"></a>
 
@@ -750,11 +549,9 @@ PR and issue bodies.
 
 Public symbols carry `///` dartdoc that explains *why*, not *what*, types already carry the *what*.
 
-**Aim for 1 or 2 lines.** A guideline, not a cap: an explanation that earns its length keeps it, and
-a decision a reader would otherwise question is worth the sentence. What doesn't earn it is
-restating the signature, or rationale that belongs in [`APPENDIX.md`](./APPENDIX.md) behind a
-one-line pointer. Surplus lines are noise the next reader pays for and they bury the comment that
-mattered, so trim the neighbours whenever you edit a file.
+**Aim for 1 or 2 lines.** A decision a reader would question is worth one more. Restating the
+signature isn't, and longer reasons go in [`APPENDIX.md`](./APPENDIX.md) behind a pointer. Extra
+lines bury the comment that matters, so trim the neighbours when you edit a file.
 
 ### Every field gets a doc, from upstream first
 
@@ -822,9 +619,8 @@ Markdown still renders it.
 
 ### `@docImport` for dartdoc-only references
 
-When a file needs a symbol *only* for `[Name]` references in dartdoc (not in code), do **not** add a
-regular `import`: that pulls the dependency into the runtime import graph and hides intent. Use
-Dart's dartdoc-only directive instead:
+A symbol that only a `[Name]` in dartdoc needs takes a `@docImport`, above `library;`. A plain
+`import` would make it a real dependency:
 
 ```dart
 /// @docImport '/src/layout/app/platform_app.dart';
@@ -832,16 +628,6 @@ library;
 
 import '/src/layout/scaffold/platform_scaffold_data.dart'; // Real code import.
 ```
-
-**Why.** A regular `import` declares a runtime dependency. If the only reason is
-`comment_references` resolution, the runtime graph lies, readers and tooling can't tell the import
-is documentation-only, and dead-code elimination has nothing to lean on. `@docImport` keeps
-`comment_references` satisfied without polluting the real import set.
-
-**How to apply.** Put the `@docImport` directive(s) as `///` comments directly above the file's
-`library;` directive. Code imports stay where they are (regular `import` lines). The `library;`
-directive is required for `@docImport` to attach to anything, but `unnecessary_library_directive`
-does not fire when a docImport is present.
 
 ---
 
@@ -868,17 +654,8 @@ included. On and off do work, for one folder too, through an `analysis_options.y
   and in a file named after its function.
 - **`avoid-returning-widgets`**: allowed, but each occurrence needs an `// ignore:` with a reason.
   If the helper is reused or appears twice, make it a `StatelessWidget` instead.
-- **`prefer-correct-edge-insets-constructor`**: take the simplest valid constructor, even when
-  mirroring an upstream Flutter constant verbatim. Flutter's source uses `.fromSTEB` defensively and
-  the rule fires anyway. When you keep the upstream form for traceability, record it in the
-  constant's dartdoc next to the simplified value:
-
-  ```dart
-  /// Matches upstream `CupertinoSearchTextField.padding`
-  /// (`EdgeInsetsDirectional.fromSTEB(5.5, 8, 5.5, 8)`, simplified here since
-  /// start == end makes the directional form redundant).
-  const kDefaultCupertinoSearchBarPadding = EdgeInsets.symmetric(horizontal: 5.5, vertical: 8);
-  ```
+- **`prefer-correct-edge-insets-constructor`**: take the simplest constructor that fits, even for a
+  value copied from upstream.
 
 ---
 

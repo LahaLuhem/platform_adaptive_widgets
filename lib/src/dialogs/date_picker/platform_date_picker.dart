@@ -16,18 +16,19 @@ import '/src/utils/design_language.dart';
 /// Shows a date picker. [showDatePicker] on Material, a [CupertinoDatePicker] in a bottom
 /// popup on Cupertino.
 ///
-/// Returns the picked date, or null if none was picked. On Cupertino, closing the popup picks the day
-/// its wheel last reported ([CupertinoDatePickerData.changeReportingBehavior]). It completes as soon as
-/// it closes, while the picker is still on its way out.
+/// Returns the picked date, or null if none was. On Cupertino a tap outside keeps what the wheel was turned
+/// to, and only Cancel drops it. It completes as it closes, while the picker is still on its way out.
 ///
 /// Without an [initialDate], Material opens with no day picked, and Cupertino on the one nearest today.
+///
+/// [builder] wraps the whole picker, buttons included.
 ///
 /// Per-platform tuning lives in [materialDatePickerData] / [cupertinoDatePickerData], the latter shared
 /// with [showPlatformTimePicker] since Cupertino draws both with one widget.
 ///
 /// Known Flutter gaps:
 ///
-/// - On Cupertino, the wheel stops on days [selectableDayPredicate] blocks. Closing on one returns null
+/// - On Cupertino, the wheel stops on days [selectableDayPredicate] blocks. Picking one returns null
 ///   ([flutter/flutter#199451](https://github.com/flutter/flutter/issues/199451)).
 /// - On Cupertino, nobody can type into the wheel
 ///   ([flutter/flutter#146868](https://github.com/flutter/flutter/issues/146868)).
@@ -106,7 +107,8 @@ Future<Date?> showPlatformDatePicker({
         cupertinoDatePickerData: cupertinoDatePickerData,
       ).then((dateTime) {
         // Its wheel can stop on one (https://github.com/flutter/flutter/issues/199451).
-        final isBlocked = selectableDayPredicate != null && !selectableDayPredicate(dateTime);
+        final isBlocked =
+            dateTime != null && selectableDayPredicate != null && !selectableDayPredicate(dateTime);
 
         return isBlocked ? null : _toDate(dateTime);
       }),

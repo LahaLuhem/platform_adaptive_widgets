@@ -13,16 +13,16 @@ import '/features/catalog/widgets/property_editor/string_knob.dart';
 import '/features/core/widgets/demo_card.dart';
 import 'containers_demo_view_model.dart';
 
-// Stands in for a photo.
-const _photoDecoration = BoxDecoration(
-  gradient: LinearGradient(
-    colors: [Color(0xFF335429), Color(0xFFC68E6F), Color(0xFF73ADE6), Color(0xFFFFFFFF)],
-  ),
-);
-
 /// The Catalog's Lists & containers section.
 class const ContainersDemoView({required final bool shouldEnable, super.key})
     extends StatelessWidget {
+  // Stands in for a photo.
+  static const _photoDecoration = BoxDecoration(
+    gradient: LinearGradient(
+      colors: [Color(0xFF335429), Color(0xFFC68E6F), Color(0xFF73ADE6), Color(0xFFFFFFFF)],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => MVVM.builder(
     viewModel: ContainersDemoViewModel(),
@@ -79,7 +79,7 @@ class const ContainersDemoView({required final bool shouldEnable, super.key})
               EnumKnob<ListTileTitleAlignment?>(
                 label: 'titleAlignment',
                 value: viewModel.listTileTitleAlignment,
-                // Center draws like threeLine on this two-line tile.
+                // Center draws like threeLine on this 2-line tile.
                 values: const {.threeLine, .titleHeight, .top, .bottom},
                 onChanged: viewModel.onListTileTitleAlignmentSelected,
               ),

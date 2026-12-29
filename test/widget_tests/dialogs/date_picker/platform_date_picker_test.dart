@@ -39,6 +39,12 @@ Future<List<Date?>> _open(
   return answers;
 }
 
+/// iOS's Done, or Material's OK.
+Future<void> _confirm(WidgetTester tester) async {
+  await tester.tap(find.text(designLanguage == .cupertino ? 'Done' : 'OK'));
+  await pumpTransition(tester);
+}
+
 Future<void> _turnToNextDate(WidgetTester tester) async {
   await tester.drag(
     find.text('${_shownDate.day}'),
@@ -48,18 +54,16 @@ Future<void> _turnToNextDate(WidgetTester tester) async {
   await pumpTransition(tester);
 }
 
-/// Goes for [_nextDate] and closes the picker, as each look has people do it.
+/// Goes for [_nextDate] and confirms it, as each look has people do it.
 Future<void> _tryNextDate(WidgetTester tester) async {
   switch (designLanguage) {
     case .material:
       await tester.tap(find.text('${_nextDate.day}'));
       await tester.pump();
-      await tester.tap(find.text('OK'));
-      await pumpTransition(tester);
     case .cupertino:
       await _turnToNextDate(tester);
-      await tapOutside(tester);
   }
+  await _confirm(tester);
 }
 
 void main() {
@@ -103,32 +107,13 @@ void main() {
         },
         outline: (tester, row) async {
           final answers = await _open(tester, firstDate: row.firstDate, lastDate: row.lastDate);
-          await tapOutside(tester);
+          await _confirm(tester);
 
           check(answers).deepEquals([row.startDate]);
         },
         // Material starts with none picked.
         variant: iosOnly,
       );
-
-  Bdd(feature).scenario('flags a picker with no way out').runWidgets(
-    (tester) async {
-      final errors = <Object>[];
-      unawaited(
-        showPlatformDatePicker(
-          context: await pumpForContext(tester),
-          firstDate: _longAgo,
-          lastDate: _nextDate,
-          barrierDismissible: false,
-        ).then<void>(noopValue, onError: errors.add),
-      );
-      await pumpTransition(tester);
-
-      check(errors.single).isA<AssertionError>();
-    },
-    // Material's has buttons.
-    variant: iosOnly,
-  );
 
   final untilUpstream = BddFeature('showPlatformDatePicker, until upstream');
 
