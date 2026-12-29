@@ -17,22 +17,6 @@ typedef _SwapStyle = ({
   Curve reverseCurve,
 });
 
-// Material's own buttons change state over this.
-const _SwapStyle _materialSwapStyle = (
-  duration: kThemeChangeDuration,
-  curve: Curves.fastOutSlowIn,
-  reverseDuration: kThemeChangeDuration,
-  reverseCurve: Curves.fastOutSlowIn,
-);
-
-// CupertinoButton's press and release fades, which it keeps private.
-const _SwapStyle _cupertinoSwapStyle = (
-  duration: Duration(milliseconds: 120),
-  curve: Curves.easeInOutCubicEmphasized,
-  reverseDuration: Duration(milliseconds: 180),
-  reverseCurve: Curves.easeOutCubic,
-);
-
 /// Builds a button that swaps its [content] for each look's spinner, once [isBusy] has lasted [kShortWaitDelay].
 @internal
 class const BusyStateBuilder({
@@ -60,6 +44,22 @@ class const BusyStateBuilder({
 }
 
 class _BusyStateBuilderState() extends State<BusyStateBuilder> with SingleTickerProviderStateMixin {
+  // Material's own buttons change state over this.
+  static const _SwapStyle _materialSwapStyle = (
+    duration: kThemeChangeDuration,
+    curve: Curves.fastOutSlowIn,
+    reverseDuration: kThemeChangeDuration,
+    reverseCurve: Curves.fastOutSlowIn,
+  );
+
+  // CupertinoButton's press and release fades, which it keeps private.
+  static const _SwapStyle _cupertinoSwapStyle = (
+    duration: Duration(milliseconds: 120),
+    curve: Curves.easeInOutCubicEmphasized,
+    reverseDuration: Duration(milliseconds: 180),
+    reverseCurve: Curves.easeOutCubic,
+  );
+
   // 0 shows the content, 1 the spinner.
   late final _swapAnimationController = AnimationController(vsync: this);
   late final _contentSwapAnimation = ReverseAnimation(_swapAnimationController);

@@ -11,9 +11,6 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// cupertino_ui's own, private there. The clip alone leaves jagged corners on the web.
-const _kCardRadius = BorderRadius.all(Radius.circular(10));
-
 /// A section on Cupertino: a card of rows, straight on the page (APPENDIX.md#section-card).
 @internal
 final class const CupertinoSection({
@@ -30,6 +27,9 @@ final class const CupertinoSection({
   final Color? backgroundColor,
   super.key,
 }) extends StatelessWidget {
+  /// cupertino_ui's own, private there. The clip alone leaves jagged corners on the web.
+  static const _kCardRadius = BorderRadius.all(Radius.circular(10));
+
   @override
   Widget build(BuildContext context) => CupertinoFormSection.insetGrouped(
     header: header,

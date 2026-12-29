@@ -9,11 +9,6 @@ import 'package:material_ui/material_ui.dart' show ButtonSegment, SegmentedButto
 import '/src/foundation/platform_widget_base.dart';
 import '/src/interaction/segment_button/platform_segment_button_data.dart';
 
-const _kTooFewChoicesMessage =
-    'Pass at least 2 choices. With 1 there is nothing to switch between.';
-
-const _kSelectedMissingMessage = 'Pass one of the choices as selectedChoice, or null for none.';
-
 /// [SegmentedButton] on Material, [CupertinoSlidingSegmentedControl] on Cupertino.
 ///
 /// Per-platform tuning lives in [materialSegmentButtonData] / [cupertinoSegmentButtonData]. See `APPENDIX.md#field-classification`.
@@ -52,6 +47,12 @@ class const PlatformSegmentButton<T extends Object>({
   super.widgetKey,
   super.key,
 }) extends PlatformWidgetKeyedBase {
+  static const _kTooFewChoicesMessage =
+      'Pass at least 2 choices. With 1 there is nothing to switch between.';
+
+  static const _kSelectedMissingMessage =
+      'Pass one of the choices as selectedChoice, or null for none.';
+
   /// Creates a platform-adaptive segmented button.
   this;
 

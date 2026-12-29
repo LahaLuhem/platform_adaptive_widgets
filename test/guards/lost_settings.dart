@@ -10,6 +10,9 @@ const _oneLook = {'PlatformCloseButton.label, on material': "Material's names it
 
 /// Upstream parameters that don't get the setting of their name, and why.
 const _notPassedOn = {
+  'cupertino_picker_popup.dart: CupertinoDatePicker.backgroundColor':
+      "The popup paints it. The wheel's stops short of its sides "
+      '(https://github.com/flutter/flutter/issues/199245).',
   'platform_button.dart: IconButton.onLongPress': "Material's tooltip takes the long press.",
 };
 

@@ -12,9 +12,6 @@ import '/src/layout/tab_scaffold/platform_tab_scaffold_data.dart';
 import '/src/utils/design_language.dart';
 import '/src/utils/internal/less_motion.dart';
 
-/// The time cupertino_ui gives a tap on the status bar.
-const _kScrollToTopDuration = Duration(milliseconds: 500);
-
 /// `Scaffold` and `NavigationBar` on Material, `CupertinoTabScaffold` and `CupertinoTabBar`
 /// on Cupertino.
 ///
@@ -402,6 +399,9 @@ class const _OpenPage({
   /// The tab's navigator, unless this is its 1st page.
   required final NavigatorState? navigatorToGoBackIn,
 }) {
+  /// The time cupertino_ui gives a tap on the status bar.
+  static const _kScrollToTopDuration = Duration(milliseconds: 500);
+
   /// Has to look for it, since go_router's shell brings navigators of its own.
   factory find(BuildContext context) {
     ScrollController? scrollController;

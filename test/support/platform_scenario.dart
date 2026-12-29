@@ -6,11 +6,12 @@ import 'phone.dart';
 import 'platform_harness.dart';
 
 const _platformColumn = 'platform';
-const _exampleColumn = 'example';
 
 /// Runs a bdd_framework scenario as widget tests on a phone, an example row per platform, since its
 /// runner takes no `variant:`. The scenario's text doubles as its Then.
 extension PlatformScenario on BddScenario {
+  static const _exampleColumn = 'example';
+
   /// Runs [body] on each platform in [variant].
   void runWidgets(WidgetTesterCallback body, {TargetPlatformVariant variant = bothPlatforms}) =>
       _platformRows(variant)

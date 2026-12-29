@@ -20,9 +20,6 @@ const _label = 'Target';
 const _open = 'Open';
 const _other = 'Other';
 
-// Room for a slider or a field, which take whatever width they're given.
-const _width = 300.0;
-
 bool _named(SemanticsData data) =>
     data.label == _label || data.value == _label || data.tooltip == _label;
 
@@ -57,6 +54,9 @@ class _Path({
 });
 
 class const _InBody(final Widget child) extends StatelessWidget {
+  // Room for a slider or a field, which take whatever width they're given.
+  static const _width = 300.0;
+
   @override
   Widget build(BuildContext context) => PlatformScaffold(
     body: Center(

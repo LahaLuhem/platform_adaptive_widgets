@@ -9,10 +9,7 @@ import 'package:material_ui/material_ui.dart'
         OutlineInputBorder,
         UnderlineInputBorder;
 
-import '/src/interaction/internal/error_word.dart';
-
-/// As many lines as a message needs, which M3 allows. Flutter's `null` means 1.
-const _noLineCap = 1 << 20;
+import '/src/utils/internal/missing_words.dart';
 
 /// Whether [inputDecorationThemeData] leaves a field's variant to the package. One that draws any state as
 /// an underline has picked Flutter's own look.
@@ -31,6 +28,9 @@ bool leavesVariantOpen(InputDecorationThemeData inputDecorationThemeData) =>
 /// What the package draws on a Material field's decoration.
 @internal
 extension FieldDecoration on InputDecoration {
+  /// As many lines as a message needs, which M3 allows. Flutter's `null` means 1.
+  static const _noLineCap = 1 << 20;
+
   /// Adds M3's outlined field, the kept supporting line, uncut messages and the error icon, where the
   /// caller and the app's theme leave them open.
   InputDecoration withPackageLook(

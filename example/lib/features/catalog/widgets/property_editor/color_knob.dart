@@ -1,26 +1,26 @@
 import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
-/// [ColorKnob]'s palette: recognisable hues, plus black and white.
-const _swatches = <Color>[
-  Color(0xFF000000), // black
-  Color(0xFFF44336), // red
-  Color(0xFFFF9800), // orange
-  Color(0xFFFFEB3B), // yellow
-  Color(0xFF4CAF50), // green
-  Color(0xFF2196F3), // blue
-  Color(0xFF9C27B0), // purple
-  Color(0xFFFFFFFF), // white
-];
-
-/// A tap-to-select grid of colours, plus a "none" swatch that gives the widget its own back. A grid
-/// rather than a full HSV picker, which would mean another dependency for a demo app.
+/// A grid of colours to tap, plus a "none" swatch that gives the widget its own back. A full colour
+/// picker would be another dependency.
 class const ColorKnob({
   required final String label,
   required final Color? value,
   required final ValueChanged<Color?> onChanged,
   super.key,
 }) extends StatelessWidget {
+  /// Recognisable hues, plus black and white.
+  static const _swatches = <Color>[
+    Color(0xFF000000), // black
+    Color(0xFFF44336), // red
+    Color(0xFFFF9800), // orange
+    Color(0xFFFFEB3B), // yellow
+    Color(0xFF4CAF50), // green
+    Color(0xFF2196F3), // blue
+    Color(0xFF9C27B0), // purple
+    Color(0xFFFFFFFF), // white
+  ];
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: .stretch,

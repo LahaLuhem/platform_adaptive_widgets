@@ -146,9 +146,6 @@ final class const CupertinoDatePickerData({
   final SelectableDayPredicate? selectableDayPredicate,
 
   /// Fills the popup. Left out, white, or dark grey in dark mode.
-  ///
-  /// Known Flutter gap: in a `builder` of your own it only colours the wheel, and stops short of its sides
-  /// ([flutter/flutter#199245](https://github.com/flutter/flutter/issues/199245)).
   final Color? backgroundColor,
 
   /// Whether `onDateTimeChanged` fires mid-scroll or only once the wheel settles.

@@ -9,13 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show CloseButton;
 
 import '/src/foundation/platform_widget_base.dart';
-import '/src/utils/internal/material_localizations_or_english.dart';
-
-/// UIKit's iOS 18 close button.
-const _kCupertinoCloseButtonDiameter = 30.0;
-
-/// As wide as UIKit's X. cupertino_icons has no bold, so it reads lighter.
-const _kCupertinoCloseButtonXmarkSize = 17.7;
+import '/src/utils/internal/missing_words.dart';
 
 /// A round X that closes its route: M3's [CloseButton] on Material, UIKit's iOS 18 close button on Cupertino.
 ///
@@ -38,6 +32,12 @@ class const PlatformCloseButton({
   super.widgetKey,
   super.key,
 }) extends PlatformWidgetKeyedBase {
+  /// UIKit's iOS 18 close button.
+  static const _kCupertinoCloseButtonDiameter = 30.0;
+
+  /// As wide as UIKit's X. cupertino_icons has no bold, so it reads lighter.
+  static const _kCupertinoCloseButtonXmarkSize = 17.7;
+
   /// Creates a platform-adaptive close button.
   this;
 
@@ -56,8 +56,7 @@ class const PlatformCloseButton({
     padding: .zero,
     onPressed: () => Navigator.maybePop(context),
     child: Semantics(
-      // Only Material's word, which cupertino_ui lacks. None of its widgets come along.
-      label: label ?? materialLocalizationsOrEnglish(context).closeButtonLabel,
+      label: label ?? closeWord(context),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: CupertinoDynamicColor.resolve(CupertinoColors.tertiarySystemFill, context),

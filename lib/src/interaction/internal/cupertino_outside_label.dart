@@ -6,9 +6,6 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// SwiftUI's, between a label and its field.
-const _kFieldGap = 8.0;
-
 /// A label in a [CupertinoFormRow]'s prefix, as [PlatformLabelPosition.outside] puts it on Cupertino.
 /// APPENDIX.md#outside-label has its sources.
 @internal
@@ -20,6 +17,9 @@ final class const CupertinoOutsideLabel({
   required final bool isInSection,
   super.key,
 }) extends StatelessWidget {
+  /// SwiftUI's, between a label and its field.
+  static const _kFieldGap = 8.0;
+
   @override
   Widget build(BuildContext context) => Padding(
     // Off a section the row's field has a border, and the row adds no gap before it.

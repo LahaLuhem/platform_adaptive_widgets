@@ -291,12 +291,16 @@ final class DialogsDemoViewModel() extends ViewModel {
       firstDate: DateConstants.min,
       lastDate: Date.now().tryAddDays(365)!,
     );
+    if (picked == null) return;
+
     _selectedDate = picked;
     notifyListeners();
   }
 
   Future<void> onShowTimePickerPressed() async {
     final picked = await showPlatformTimePicker(context: context, initialTime: TimeOfDay.now());
+    if (picked == null) return;
+
     _selectedTime = picked;
     notifyListeners();
   }
