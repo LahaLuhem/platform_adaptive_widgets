@@ -46,6 +46,9 @@ const _kCupertinoIconGap = 8.0;
 ///
 /// Both data records have an `.iconButton` constructor that shrinks the picker to its [leadingIcon].
 ///
+/// Known Flutter gap: VoiceOver calls the area around the wheel "Dismiss" in every language
+/// ([flutter/flutter#199563](https://github.com/flutter/flutter/issues/199563)).
+///
 /// Guidelines: [M3 menus](https://m3.material.io/components/menus/guidelines),
 /// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).
 ///
@@ -191,7 +194,7 @@ final class _MaterialMenuPickerState() extends State<_MaterialMenuPicker> {
     label: widget.labelText == null ? null : Text(widget.labelText!),
     // No typing, which DropdownMenu allows on desktop.
     selectOnly: true,
-    // Opens on the current row. The default matches labels, and two rows can share one.
+    // Opens on the current row. The default matches labels, and 2 rows can share one.
     searchCallback: (_, _) => widget.selectedIndex,
     onSelected: _onSelected,
     dropdownMenuEntries: .generate(

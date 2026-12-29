@@ -33,7 +33,8 @@ class PlatformApp extends PlatformWidgetKeyedBase {
   /// Overrides the device's own locale.
   final Locale? locale;
 
-  /// Where the app's translations come from.
+  /// Where the app's translations come from. Take [GlobalMaterialLocalizations.delegates] from material_ui,
+  /// not the ones by that name in `flutter_localizations`, which the widgets here don't read.
   // Signature matching
   // ignore: avoid-dynamic
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -44,7 +45,7 @@ class PlatformApp extends PlatformWidgetKeyedBase {
   /// Picks a locale from just the top preference.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// Which locales the app actually has translations for.
+  /// Which locales the app has translations for.
   final Iterable<Locale> supportedLocales;
 
   /// Debugging overlay, off by default.
@@ -66,7 +67,7 @@ class PlatformApp extends PlatformWidgetKeyedBase {
   /// Flutter's off.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// What those bindings actually do, on top of Flutter's own.
+  /// What those bindings do, on top of Flutter's own.
   final Map<Type, Action<Intent>>? actions;
 
   /// Turns on state restoration for the whole app.

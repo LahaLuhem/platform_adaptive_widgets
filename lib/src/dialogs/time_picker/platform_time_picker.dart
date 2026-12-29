@@ -25,8 +25,12 @@ import '/src/utils/design_language.dart';
 /// Per-platform tuning lives in [materialTimePickerData] / [cupertinoTimePickerData], the latter shared
 /// with [showPlatformDatePicker] since Cupertino draws both with one widget.
 ///
-/// Known Flutter gap: on Cupertino, nobody can type into the wheel
-/// ([flutter/flutter#146868](https://github.com/flutter/flutter/issues/146868)).
+/// Known Flutter gaps:
+///
+/// - On Cupertino, nobody can type into the wheel
+///   ([flutter/flutter#146868](https://github.com/flutter/flutter/issues/146868)).
+/// - On Cupertino, VoiceOver calls the area around it "Dismiss" in every language
+///   ([flutter/flutter#199563](https://github.com/flutter/flutter/issues/199563)).
 ///
 /// Guidelines: [M3 time pickers](https://m3.material.io/components/time-pickers/guidelines),
 /// [HIG pickers](https://developer.apple.com/design/human-interface-guidelines/pickers#Best-practices).

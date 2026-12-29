@@ -28,6 +28,10 @@ import '/src/utils/design_language.dart';
 ///
 /// For Material's `SnackBarClosedReason`, use `ScaffoldMessenger` itself.
 ///
+/// Known Flutter gap: on Material, the future of a waiting toast never completes if
+/// `ScaffoldMessengerState.clearSnackBars` drops it
+/// ([flutter/flutter#199562](https://github.com/flutter/flutter/issues/199562)).
+///
 /// Guidelines: [M3 snackbar](https://m3.material.io/components/snackbar/guidelines),
 /// [HIG feedback](https://developer.apple.com/design/human-interface-guidelines/feedback#Best-practices).
 Future<void> showPlatformToast({
