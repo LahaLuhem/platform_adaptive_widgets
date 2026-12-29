@@ -91,13 +91,12 @@ Packages for this come in 2 kinds. **Pure-Dart dispatch** renders Flutter's own 
 Cupertino widgets per platform. **Native bridging** embeds real platform UI through platform views
 and method channels. This package is pure Dart.
 
-Bridging gets pixel-exact native chrome, at the cost of platform-view compositing, channel
-round-trips, an OS-version gate, native setup and a dependency that can't be tree-shaken. This
-package uses Flutter's Cupertino instead of UIKit, with no channels, no native setup, and the unused
-platform pruned.
+Bridging is pixel-exact. The price is native setup, a minimum OS version, calls back and forth to
+native code, and a dependency your release build can't drop. This package draws Flutter's own
+Cupertino instead, with no native setup, and release builds drop the platform they're not on.
 
-Want the newest native iOS chrome? Go native. Want a light, prunable adaptive layer over a broad
-widget set? That's this. [pub.dev](https://pub.dev/packages?q=platform+adaptive) lists both kinds.
+For the newest iOS look, go native. For a light layer over a lot of widgets, stay here.
+[pub.dev](https://pub.dev/packages?q=platform+adaptive) lists both kinds.
 
 ---
 
@@ -140,6 +139,10 @@ The same code is Material on an Android phone and Cupertino on an iPhone.
 
 > **Heads up:** iOS and macOS get Cupertino, everything else Material, and the web goes by the
 > browser's OS ([why](./APPENDIX.md#android-ios-only)).
+
+**Translating your app?** Run `flutter pub add material_ui` too, so
+[Flutter's generator](https://docs.flutter.dev/ui/internationalization) picks the translations these
+widgets read. By hand, that's `GlobalMaterialLocalizations.delegates` from material_ui.
 
 ---
 
@@ -330,10 +333,10 @@ so they're deprecated:
 
 ## Customizing per platform
 
-What both platforms share sits on the widget, one source of truth: callbacks, values, controllers,
-and visuals that mean the same on each side, like a tint. What's platform-specific goes in optional
-records, a `MaterialXxxData` for Material and a `CupertinoXxxData` for Cupertino. Most of the time
-you'll touch neither.
+What both platforms share sits on the widget: callbacks, values, controllers, and visuals that mean
+the same on each side, like a tint. What's platform-specific goes in optional records, a
+`MaterialXxxData` for Material and a `CupertinoXxxData` for Cupertino. Most of the time you'll touch
+neither.
 
 ```dart
 PlatformButton.icon(
@@ -351,16 +354,16 @@ PlatformButton.icon(
 
 ## Compile-time platform pruning, verified
 
-The platform you're not on is gone from your release build. Under AOT `designLanguage` is a
-compile-time constant, so the other look's branches are dead code the compiler drops.
+The platform you're not on is gone from your release build. The compiler already knows
+`designLanguage` there, so it drops the other look's branches.
 
 2 CI checks hold it on every PR:
 
-- a **static AST guard** ([`test/guards/aot_pruning.dart`](./test/guards/aot_pruning.dart)) fails on
-  dispatch shapes that defeat pruning, and
-- a **size benchmark** ([`tool/check_size_regression.dart`](./tool/check_size_regression.dart))
-  builds for Android and iOS with `--analyze-size`, and fails if either keeps more of the other look
-  than its budget, or any of its icons.
+- **A guard** ([`test/guards/aot_pruning.dart`](./test/guards/aot_pruning.dart)) fails on code the
+  compiler can't prune.
+- **A size check** ([`tool/check_size_regression.dart`](./tool/check_size_regression.dart)) builds
+  for Android and iOS, and fails if either keeps more of the other look than its budget, or any of
+  its icons.
 
 How it works is in [`APPENDIX.md`](./APPENDIX.md#aot-pruning-rules), the byte counts in
 [`doc/costs.md`](https://github.com/LahaLuhem/platform_adaptive_widgets/blob/master/doc/costs.md).
