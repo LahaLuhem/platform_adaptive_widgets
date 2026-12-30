@@ -109,7 +109,11 @@ final class DefaultTracer._(
 
           return _trace(expression)
               // A `designLanguage` arm only runs where its look draws.
-              .where((value) => value is! _InLook || value.package == packageOf(call.callee))
+              .where(
+                (value) =>
+                    value is! _InLook ||
+                    value.look == looksByUpstreamPackage[packageOf(call.callee)],
+              )
               .where((value) => !value.matches(upstream))
               .map(
                 (value) => (
@@ -254,11 +258,11 @@ final class DefaultTracer._(
   Iterable<_Value> _handOver(Expression body, DartObject handOver) => switch (body) {
     FunctionExpressionInvocation(:final function) => _trace(function),
     SwitchExpression(:final cases) => cases.expand((arm) {
-      final package = upstreamPackages[lookOf(arm.guardedPattern)];
+      final look = lookOf(arm.guardedPattern);
 
-      return package == null
+      return look == null
           ? [_Value.of(handOver)]
-          : _handOver(arm.expression, handOver).map((value) => _InLook(value, package));
+          : _handOver(arm.expression, handOver).map((value) => _InLook(value, look));
     }),
     _ => [_Value.of(handOver)],
   };
@@ -311,8 +315,8 @@ final class const _Constant(final DartObject _object) extends _Value {
   };
 }
 
-/// A value sent only where [package] draws, from its look's `designLanguage` arm.
-final class const _InLook(final _Value _value, final String package) extends _Value {
+/// A value sent only where [look] draws, from its `designLanguage` arm.
+final class const _InLook(final _Value _value, final String look) extends _Value {
   @override
   bool get isNull => _value.isNull;
 
@@ -341,4 +345,4 @@ bool _sameInsets(DartObject ours, DartObject upstream) {
       side(ours, 'bottom') == side(upstream, 'bottom');
 }
 
-bool _isUpstream(Element element) => upstreamPackages.containsValue(packageOf(element));
+bool _isUpstream(Element element) => looksByUpstreamPackage.containsKey(packageOf(element));

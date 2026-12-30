@@ -196,6 +196,14 @@ void main() {
     }
   });
 
+  // cupertino_ui's action sheet fits its actions by itself.
+  Bdd(feature).scenario('takes no more room than its choices').runWidgets((tester) async {
+    unawaited(_show(await pumpForContext(tester)));
+    await pumpTransition(tester);
+
+    check(_top(tester, _save.label)).isGreaterThan(phoneSize.height / 2);
+  }, variant: androidOnly);
+
   Bdd(feature).scenario('refuses fewer than 2 choices').runWidgets((tester) async {
     final context = await pumpForContext(tester);
 

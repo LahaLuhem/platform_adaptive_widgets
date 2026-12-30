@@ -28,9 +28,11 @@ class const PlatformDialogAction({
   @visibleForOverriding
   Widget buildMaterial(BuildContext context) => TextButton(
     onPressed: onPressed == null ? null : () => onPressed!(context),
-    style: actionKind != .delete && actionKind != .discard
-        ? null
-        : MaterialDestructiveTier.plain.buttonStyleOf(Theme.of(context).colorScheme),
+    style: switch (actionKind) {
+      .delete ||
+      .discard => MaterialDestructiveTier.plain.buttonStyleOf(Theme.of(context).colorScheme),
+      .normal || null => null,
+    },
     child: child,
   );
 

@@ -96,6 +96,26 @@ void dataWidgetParityGuard() {
       ).isEmpty;
     });
 
+    test("a look's own setting comes before anything shared", () {
+      check(
+        because:
+            'What stands before the `??` wins, so the setting for this one platform does nothing. '
+            'Swap the 2.',
+        units.expand(
+          (unit) => nodesUnder(unit.ast)
+              .whereType<BinaryExpression>()
+              .where((node) {
+                final right = node.rightOperand;
+
+                return node.operator.lexeme == '??' &&
+                    right is PrefixedIdentifier &&
+                    isLookRecord(right.prefix.staticType);
+              })
+              .map(unit.locate),
+        ),
+      ).isEmpty;
+    });
+
     // DCM's file name rule can't, since most of these files hold a record per look.
     test('a data file is named after a record', () {
       final recordBasenames = _records(units)

@@ -461,8 +461,9 @@ Keep a widget's changing state in a `ValueNotifier`, named `_xxxNotifier`, read 
 Tests split by kind, a folder each under `test/`. The unit and widget tests mirror `lib/src/`.
 
 - **One test file per library,** `part`s included. A file with no behaviour (a typedef, an enum, a
-  plain value) gets none. Neither does a helper whose callers' suites already cover it, or a widget
-  that only passes its settings on, which [a guard](./APPENDIX.md#lost-settings-guard) checks.
+  plain value) gets none. Neither does a helper whose callers' suites already cover it. A widget
+  that only passes its settings on gets 1 scenario, that it works, since
+  [a guard](./APPENDIX.md#lost-settings-guard) checks the settings.
 - **A scenario lives with the library that owns its rule.**
 - **A library too big for one file gets a folder of its name,** one file per behaviour.
 - **A rule several widgets share gets its own file** in the folder over them, like

@@ -56,4 +56,25 @@ void main() {
     final subtitleSemanticsNode = tester.getSemantics(find.text(subtitle));
     check(subtitleSemanticsNode).identicalTo(titleSemanticsNode);
   }, variant: iosOnly);
+
+  Bdd(feature).scenario('draws the notched row only when asked to').runWidgets((tester) async {
+    Future<double> rowHeight({required bool isNotched}) async {
+      await pumpInPlatformScaffold(
+        tester,
+        Column(
+          children: [
+            PlatformListTile(
+              title: const Text('Wi-Fi'),
+              cupertinoListTileData: CupertinoListTileData(isNotched: isNotched),
+            ),
+          ],
+        ),
+      );
+
+      return tester.getSize(find.byType(PlatformListTile)).height;
+    }
+
+    final plainHeight = await rowHeight(isNotched: false);
+    check(await rowHeight(isNotched: true)).isGreaterThan(plainHeight);
+  }, variant: iosOnly);
 }

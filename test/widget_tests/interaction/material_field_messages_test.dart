@@ -134,10 +134,11 @@ void main() {
       }, variant: androidOnly);
 
   Bdd(feature)
-      .scenario("shows an error icon once the app swaps a form field's statesController")
+      .scenario("tells the statesController the app swaps in a form field's states")
       .runWidgets((tester) async {
+        late WidgetStatesController statesController;
         for (var i = 0; i < 2; i++) {
-          final statesController = WidgetStatesController();
+          statesController = WidgetStatesController();
           addTearDown(statesController.dispose);
           await _pump(
             tester,
@@ -152,6 +153,7 @@ void main() {
         }
         await _validate(tester);
 
+        check(statesController.value).contains(WidgetState.error);
         check(_errorIcon.evaluate()).isNotEmpty;
       }, variant: androidOnly);
 
@@ -288,6 +290,30 @@ void main() {
           );
 
           check(_lines(tester, _long).count).equals(2);
+        },
+        variant: androidOnly,
+      );
+
+  Bdd(feature)
+      .scenario('keeps no line under a field that never shows a message')
+      .runOutlineWidgets(
+        examples: {
+          'text field': (
+            without: const PlatformTextField(label: _label),
+            withMessages: const PlatformTextField(label: _label, validity: .valid()),
+          ),
+          'text form field': (
+            without: const PlatformTextFormField(label: _label),
+            withMessages: const PlatformTextFormField(label: _label, validator: _failing),
+          ),
+        },
+        outline: (tester, example) async {
+          await _pump(tester, example.withMessages);
+          final heightWithMessages = _height(tester);
+
+          await _pump(tester, example.without);
+
+          check(_height(tester)).isLessThan(heightWithMessages);
         },
         variant: androidOnly,
       );

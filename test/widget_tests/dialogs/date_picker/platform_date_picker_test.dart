@@ -93,7 +93,11 @@ void main() {
       .scenario('starts on the day nearest today when none is given, as SwiftUI does')
       .runOutlineWidgets<({Date firstDate, Date lastDate, Date startDate})>(
         examples: {
-          'in a range that ends today': (firstDate: _longAgo, lastDate: _today, startDate: _today),
+          'in a range around today': (
+            firstDate: _longAgo,
+            lastDate: _today.tryAddDays(9)!,
+            startDate: _today,
+          ),
           'in one before today': (
             firstDate: _longAgo,
             lastDate: _today.trySubtractDays(9)!,

@@ -97,6 +97,19 @@ void main() {
         check(_isOpen()).isFalse;
       });
 
+  // As M3 asks.
+  Bdd(feature)
+      .scenario("starts the keyboard's focus on its first action")
+      .runWidgets((tester) async {
+        final pressedLabels = <String>[];
+        await _pump(tester, _Page(actions: _actions(pressedLabels)));
+        await _tap(tester, _more);
+
+        await pressKey(tester, .enter);
+
+        check(pressedLabels).deepEquals([_share]);
+      }, variant: androidOnly);
+
   Bdd(feature).scenario('runs a picked action').runWidgets((tester) async {
     final pressedLabels = <String>[];
     await _pump(tester, _Page(actions: _actions(pressedLabels)));

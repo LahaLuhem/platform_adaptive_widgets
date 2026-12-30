@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
+
+const _sharedText = 'Shared';
 
 typedef _Show = Future<void> Function(
   BuildContext context, {
@@ -95,25 +100,25 @@ void main() {
 
   // The refusals above all pass on an assert that refuses every call.
   Bdd(feature)
-      .scenario('takes a shared builder alone, or both platform builders')
+      .scenario("shows a shared builder, or its own platform's")
       .runOutlineWidgets<_Show>(
         examples: _entryPoints,
         outline: (tester, show) async {
           final context = await pumpForContext(tester);
 
-          check(
-            because: 'shared builder',
-            () => show(context, builder: (_) => const SizedBox()),
-          ).returnsNormally();
-          check(
-            because: 'both platform builders',
-            () => show(
+          unawaited(show(context, builder: (_) => const Text(_sharedText)));
+          await pumpTransition(tester);
+          check(find.text(_sharedText).evaluate()).isNotEmpty;
+
+          unawaited(
+            show(
               context,
-              materialBuilder: (_) => const SizedBox(),
-              cupertinoBuilder: (_) => const SizedBox(),
+              materialBuilder: (_) => Text(DesignLanguage.material.name),
+              cupertinoBuilder: (_) => Text(DesignLanguage.cupertino.name),
             ),
-          ).returnsNormally();
+          );
+          await pumpTransition(tester);
+          check(find.text(designLanguage.name).evaluate()).isNotEmpty;
         },
-        variant: androidOnly,
       );
 }

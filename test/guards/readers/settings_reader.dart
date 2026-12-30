@@ -89,9 +89,7 @@ final class SettingsReader(final List<LibSrcUnit> _units) {
   /// The parameters of an upstream call that share a setting's name but don't get it.
   Iterable<FormalParameterElement> _missedBy(ArgumentList argumentList) {
     final callee = calleeOf(argumentList);
-    final look = upstreamPackages.keys.firstWhereOrNull(
-      (look) => upstreamPackages[look] == packageOf(callee),
-    );
+    final look = looksByUpstreamPackage[packageOf(callee)];
     if (callee == null || look == null || callee is MethodElement && !callee.isStatic) {
       return const [];
     }
@@ -164,7 +162,7 @@ final class SettingsReader(final List<LibSrcUnit> _units) {
 
 /// [own] and its records' fields, without the other look's.
 Iterable<VariableElement> _settingsFor(String look, Iterable<VariableElement> own) {
-  final otherLook = upstreamPackages.keys.firstWhere((key) => key != look);
+  final otherLook = halfNamesByLook.keys.firstWhere((key) => key != look);
   bool isOtherLooks(String? name) => name?.toLowerCase().startsWith(otherLook) ?? false;
 
   return <VariableElement>[

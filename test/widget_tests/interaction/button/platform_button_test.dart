@@ -99,7 +99,7 @@ class const _Button(
       actionKind: actionKind,
       isEnabled: isEnabled,
       isBusy: isBusy,
-      icon: const Icon(_icon),
+      icon: const Icon(_icon, semanticLabel: 'Disk'),
       label: _label,
     ),
   };
@@ -231,6 +231,23 @@ void main() {
           }
         },
       );
+
+  // cupertino_ui's own default is large (https://github.com/flutter/flutter/issues/196373).
+  Bdd(feature)
+      .scenario("is medium by default on iOS, like UIKit's and SwiftUI's")
+      .runWidgets((tester) async {
+        await _pump(tester, const _Button(.high));
+        final platformButtonSize = tester.getSize(find.byType(PlatformButton));
+
+        await pumpInPlatformScaffold(
+          tester,
+          const Center(
+            child: CupertinoButton.filled(sizeStyle: .medium, onPressed: noop, child: Text(_label)),
+          ),
+        );
+
+        check(platformButtonSize).equals(tester.getSize(find.byType(CupertinoButton)));
+      }, variant: iosOnly);
 
   Bdd(feature)
       .scenario("draws a destructive action as if the accent were red on iOS, whatever the app's")
@@ -461,19 +478,24 @@ void main() {
 
   Bdd(busyButton)
       .scenario('ignores a press from its first busy frame on')
-      .runOutlineWidgets<Future<void> Function(WidgetTester tester, Finder finder)>(
+      .runOutlineWidgets<
+        ({String gesture, Future<void> Function(WidgetTester tester, Finder finder) press})
+      >(
         examples: {
-          'a tap': (tester, finder) => tester.tap(finder),
-          'a long press': (tester, finder) => tester.longPress(finder),
+          'a tap': (gesture: 'tap', press: (tester, finder) => tester.tap(finder)),
+          'a long press': (
+            gesture: 'long press',
+            press: (tester, finder) => tester.longPress(finder),
+          ),
         },
-        outline: (tester, press) async {
-          var pressCount = 0;
+        outline: (tester, row) async {
+          final gestures = <String>[];
           Future<void> pump({required bool isBusy}) => pumpInPlatformScaffold(
             tester,
             Center(
               child: PlatformButton(
-                onPressed: () => pressCount++,
-                onLongPress: () => pressCount++,
+                onPressed: () => gestures.add('tap'),
+                onLongPress: () => gestures.add('long press'),
                 emphasis: .high,
                 isBusy: isBusy,
                 child: const Text(_label),
@@ -481,13 +503,13 @@ void main() {
             ),
           );
           await pump(isBusy: false);
-          await press(tester, find.byType(PlatformButton));
-          check(because: 'before', pressCount).equals(1);
+          await row.press(tester, find.byType(PlatformButton));
+          check(because: 'before', gestures).deepEquals([row.gesture]);
 
           await pump(isBusy: true);
-          await press(tester, find.byType(PlatformButton));
+          await row.press(tester, find.byType(PlatformButton));
 
-          check(because: 'while busy', pressCount).equals(1);
+          check(because: 'while busy', gestures).deepEquals([row.gesture]);
         },
       );
 

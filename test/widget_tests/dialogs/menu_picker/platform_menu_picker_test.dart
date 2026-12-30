@@ -11,6 +11,7 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '../../../support/support.dart';
 
+const _pickerLabel = 'Pick';
 const _icon = Icons.star;
 const _leadingIcon = Icons.sort;
 
@@ -38,7 +39,7 @@ class const _Picker({
     items: _items(count, first: first),
     currentValue: current,
     leadingIcon: const Icon(_leadingIcon),
-    labelText: 'Pick',
+    labelText: _pickerLabel,
     onSelected: onSelected,
     menuPickerItemTransformer: (item) => MenuPickerItem(
       label: label(item),
@@ -435,6 +436,13 @@ void main() {
         },
       );
 
+  // iOS's is passed on, which a guard checks.
+  Bdd(feature).scenario('shows its label').runWidgets((tester) async {
+    await _pump(tester, const _Picker(count: 3));
+
+    check(find.text(_pickerLabel).evaluate()).isNotEmpty;
+  }, variant: androidOnly);
+
   // 300 is past the cutoff for a page of its own.
   Bdd(feature).scenario('gives a very long list a page of its own').runWidgets((tester) async {
     await _pump(tester, const _Picker(count: 300));
@@ -443,6 +451,7 @@ void main() {
 
     // The page covers the screen the picker sits on.
     check(find.byType(PlatformMenuPicker<int>).evaluate()).isEmpty;
+    check(because: 'its title', find.text(_pickerLabel).evaluate()).isNotEmpty;
   }, variant: iosOnly);
 
   Bdd(feature)

@@ -44,12 +44,6 @@ class _AnimatedRowsState() extends State<AnimatedRows> with TickerProviderStateM
   void didUpdateWidget(AnimatedRows oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.motion != oldWidget.motion) {
-      // A new motion, as on a look switch, has its own animations, so rows start it at rest.
-      _rows
-        ..forEach(_settle)
-        ..removeWhere((row) => row.isLeaving);
-    }
     final oldRows = oldWidget.rows;
     final rows = widget.rows;
     // Ends first, as Flutter matches children. The diff alone pairs unkeyed rows from the end, which

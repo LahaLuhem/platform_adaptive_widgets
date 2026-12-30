@@ -11,6 +11,7 @@ import '../../../support/support.dart';
 
 const _title = 'Discard changes?';
 const _confirm = 'Discard';
+const _message = 'Your edits will be lost.';
 
 enum _Look() {
   plain,
@@ -25,7 +26,7 @@ Future<bool> _show(
 }) => showPlatformConfirm(
   context: context,
   title: _title,
-  message: 'Your edits will be lost.',
+  message: _message,
   confirmLabel: confirmLabel,
   actionKind: actionKind,
 );
@@ -68,6 +69,13 @@ void main() {
     check(await answerFuture).isFalse;
   }, variant: androidOnly);
 
+  Bdd(feature).scenario('shows its message').runWidgets((tester) async {
+    unawaited(_show(await pumpForContext(tester)));
+    await pumpTransition(tester);
+
+    check(find.text(_message).evaluate()).isNotEmpty;
+  }, variant: androidOnly);
+
   Bdd(feature).scenario('puts Cancel before the confirming button').runWidgets((tester) async {
     final context = await pumpForContext(tester);
     unawaited(_show(context));
@@ -104,20 +112,24 @@ void main() {
   Bdd(feature)
       .scenario("shows what confirming does on Material, over the app's own colours")
       .runOutlineWidgets<({PlatformActionKind actionKind, bool isRed})>(
-        // Unlike Cupertino's alert, a delete the person asked for turns red too. A discard takes the
-        // delete's branch.
+        // Unlike Cupertino's alert, a delete the person asked for turns red too.
         examples: {
           'something harmless stays as plain as Cancel': (actionKind: .normal, isRed: false),
           'a delete turns red': (actionKind: .delete, isRed: true),
+          'a discard turns red': (actionKind: .discard, isRed: true),
         },
         outline: (tester, row) async {
           final context = await pumpForContext(tester, materialTheme: pinnedColoursTheme());
           unawaited(_show(context, actionKind: row.actionKind));
           await pumpTransition(tester);
 
+          final cancelArgb = argbOf(labelStyle(tester, 'Cancel'));
           check(
-            argbOf(labelStyle(tester, _confirm)),
-          ).equals(row.isRed ? destructiveArgbOf(context) : argbOf(labelStyle(tester, 'Cancel')));
+            because: 'Cancel is never red',
+            cancelArgb,
+          ).not(.it()..equals(destructiveArgbOf(context)));
+          check(argbOf(labelStyle(tester, _confirm)))
+              .equals(row.isRed ? destructiveArgbOf(context) : cancelArgb);
         },
         variant: androidOnly,
       );

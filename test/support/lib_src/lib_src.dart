@@ -29,8 +29,12 @@ final halfNamesByLook = {
   'cupertino': {lookHalves.cupertino, 'cupertinoBuilder'},
 };
 
-/// Each `DesignLanguage` look's upstream package.
-const upstreamPackages = {'material': 'material_ui', 'cupertino': 'cupertino_ui'};
+/// The `DesignLanguage` look each upstream package draws.
+const looksByUpstreamPackage = {
+  'material_ui': 'material',
+  'cupertino_ui': 'cupertino',
+  'smooth_sheets': 'cupertino',
+};
 
 /// Every Dart file under [root], a folder from the package root.
 Iterable<File> dartFilesUnder(String root) =>

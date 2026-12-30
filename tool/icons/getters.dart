@@ -63,6 +63,8 @@ String _library(
 
   return [
     '// Generated from $tablePath: edit that, then `dart run tool/generate_icons.dart`.',
+    '// A test would only repeat that file, which the icons guard already checks.',
+    '// coverage:ignore-file',
     '',
     if (docImport != null) ...["/// @docImport '$docImport';", 'library;', ''],
     // An empty class would leave these unused.

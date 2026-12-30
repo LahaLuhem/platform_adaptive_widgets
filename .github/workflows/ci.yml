@@ -24,7 +24,7 @@ jobs:
       pull-requests: read
     with:
       coveralls: true
-      min-coverage: 20
+      min-coverage: 95
       coverage-excludes: ""
       ignored-lints:
         deprecated_member_use_from_same_package

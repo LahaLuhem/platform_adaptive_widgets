@@ -81,4 +81,24 @@ void main() {
           check(find.text(_message).evaluate()).isEmpty;
         },
       );
+
+  // Material floats the label over the hint by itself.
+  Bdd(feature)
+      .scenario('shows its hint in the field, or its label without one')
+      .runOutlineWidgets<({String? hintText, String shown})>(
+        examples: const {
+          'a hint': (hintText: 'name@example.com', shown: 'name@example.com'),
+          'no hint': (hintText: null, shown: _label),
+        },
+        outline: (tester, row) async {
+          await pumpInPlatformScaffold(
+            tester,
+            PlatformTextFormField(label: _label, hintText: row.hintText),
+          );
+
+          // Once, so not beside the field as well.
+          check(find.text(row.shown).evaluate()).length.equals(1);
+        },
+        variant: iosOnly,
+      );
 }

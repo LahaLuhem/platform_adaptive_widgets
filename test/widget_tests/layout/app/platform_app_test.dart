@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +9,19 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 import '../../../support/support.dart';
 
 class const _SaveIntent() extends Intent;
+
+const _body = SizedBox.expand();
+
+class _RouterDelegate() extends RouterDelegate<Object> with ChangeNotifier {
+  @override
+  Widget build(BuildContext context) => const PlatformScaffold(body: _body);
+
+  @override
+  Future<bool> popRoute() async => false;
+
+  @override
+  Future<void> setNewRoutePath(Object configuration) => Future.value();
+}
 
 void main() {
   final feature = BddFeature('PlatformApp');
@@ -59,4 +74,14 @@ void main() {
         // The same on both looks, once the bindings arrive.
         variant: androidOnly,
       );
+
+  Bdd(feature).scenario("shows the app's router, and toasts over it").runWidgets((tester) async {
+    final routerDelegate = _RouterDelegate();
+    addTearDown(routerDelegate.dispose);
+    await tester.pumpWidget(PlatformApp.router(routerDelegate: routerDelegate));
+
+    unawaited(showPlatformToast(context: tester.element(find.byWidget(_body)), message: 'Saved'));
+    await pumpTransition(tester);
+    check(find.text('Saved').hitTestable().evaluate()).isNotEmpty;
+  });
 }

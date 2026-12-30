@@ -238,6 +238,9 @@ class const PlatformTextField({
   final TapRegionCallback? onTapOutside,
 
   /// {@macro flutter.widgets.editableText.onTapUpOutside}
+  ///
+  /// Known Flutter gap: never runs on Cupertino
+  /// ([flutter/flutter#199111](https://github.com/flutter/flutter/issues/199111)).
   final TapRegionUpCallback? onTapUpOutside,
 
   // ---- Scrolling / layout ---------------------------------------------------
@@ -452,7 +455,8 @@ class const PlatformTextField({
       onTapOutside: onTapOutside,
       onTapUpOutside: onTapUpOutside == null
           ? null
-          : (event) => onTapUpOutside(event.toPointerUpEvent()),
+          // Never runs until https://github.com/flutter/flutter/issues/199111 is fixed.
+          : (event) => onTapUpOutside(event.toPointerUpEvent()), // coverage:ignore-line
       scrollController: scrollController,
       scrollPhysics: scrollPhysics,
       autofillHints: autofillHints,
@@ -535,6 +539,8 @@ class const PlatformTextField({
   }
 }
 
+// No test can reach it until https://github.com/flutter/flutter/issues/199111 is fixed.
+// coverage:ignore-start
 /// Cupertino's `onTapUpOutside` passes a tap-down event, despite its name.
 extension _PointerEventConversionExtension on PointerDownEvent {
   PointerUpEvent toPointerUpEvent() => PointerUpEvent(
@@ -561,3 +567,4 @@ extension _PointerEventConversionExtension on PointerDownEvent {
     viewId: viewId,
   );
 }
+// coverage:ignore-end
