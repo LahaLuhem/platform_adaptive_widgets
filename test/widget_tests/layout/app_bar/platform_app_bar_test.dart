@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoButton, CupertinoNavigationBarBackButton, CupertinoSheetRoute;
+    show
+        CupertinoButton,
+        CupertinoNavigationBar,
+        CupertinoNavigationBarBackButton,
+        CupertinoSheetRoute;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
@@ -548,6 +552,23 @@ void main() {
 
         check(because: 'a 2nd tap runs nothing', work.starts).equals(1);
       });
+
+  Bdd(appBar).scenario('grows for a large title, and only then').runWidgets((tester) async {
+    Future<double> barHeight({required bool isLarge}) async {
+      await _pump(
+        tester,
+        PlatformAppBar(
+          title: const Text('Title'),
+          cupertinoNavigationBarData: CupertinoNavigationBarData(large: isLarge),
+        ),
+      );
+
+      return tester.getSize(find.byType(CupertinoNavigationBar)).height;
+    }
+
+    final smallHeight = await barHeight(isLarge: false);
+    check(await barHeight(isLarge: true)).isGreaterThan(smallHeight);
+  }, variant: iosOnly);
 
   final untilUpstream = BddFeature('PlatformAppBar, until upstream');
 

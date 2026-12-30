@@ -160,6 +160,47 @@ void main() {
     check(_isShowing()).isFalse;
   }, variant: iosOnly);
 
+  // Material's SnackBar brings its own ways out.
+  Bdd(feature)
+      .scenario('leaves on a tap anywhere on it, and when a screen reader closes it')
+      .runOutlineWidgets<Future<void> Function(WidgetTester tester)>(
+        examples: {
+          'a tap beside its text': (tester) =>
+              tester.tapAt(tester.getRect(find.text(_message)).centerLeft - const Offset(4, 0)),
+          'a screen reader': (tester) async =>
+              tester.semantics.dismiss(find.semantics.byAction(SemanticsAction.dismiss)),
+        },
+        outline: (tester, close) async {
+          // The action keeps it from leaving by itself.
+          _show(await _pumpPage(tester), onUndo: noop);
+          await pumpTransition(tester);
+          check(_isShowing()).isTrue;
+
+          await close(tester);
+          await pumpTransition(tester);
+
+          check(_isShowing()).isFalse;
+        },
+        variant: iosOnly,
+      );
+
+  // Material's future is its SnackBar's own.
+  Bdd(feature).scenario('completes once it has gone').runWidgets((tester) async {
+    var hasCompleted = false;
+    unawaited(
+      showPlatformToast(
+        context: await _pumpPage(tester),
+        message: _message,
+        duration: _duration,
+      ).then((_) => hasCompleted = true),
+    );
+    await pumpTransition(tester);
+    check(because: 'while it shows', hasCompleted).isFalse;
+
+    await pumpThrough(tester, _duration);
+    check(because: 'once gone', hasCompleted).isTrue;
+  }, variant: iosOnly);
+
   // Material's SnackBarAction takes only the first tap by itself.
   Bdd(feature)
       .scenario('runs its action once, however fast it is tapped')

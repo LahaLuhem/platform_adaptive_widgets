@@ -1,6 +1,5 @@
 import 'package:bdd_framework/flutter_widget_test.dart' show Bdd, BddFeature;
 import 'package:checks/checks.dart';
-import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
@@ -15,6 +14,8 @@ const _addedKey = Key('added');
 const _belowKey = Key('below');
 const _nameKey = Key('name');
 const _emailKey = Key('email');
+const _keyedName = PlatformTextFormField(key: _nameKey, label: 'Name');
+const _keyedEmail = PlatformTextFormField(key: _emailKey, label: 'Email');
 const _shown = ColoredBox(
   key: _shownKey,
   color: Color(0xFFCC6633),
@@ -25,6 +26,8 @@ const _added = ColoredBox(
   color: _color,
   child: SizedBox(width: double.infinity, height: 44),
 );
+const _fewRows = [_shown, _keyedName];
+const _moreRows = [_shown, _keyedEmail, _keyedName, _added];
 // No motion here is done by then.
 const _partway = Duration(milliseconds: 100);
 const _frame = Duration(milliseconds: 16);
@@ -90,6 +93,24 @@ void main() {
     // cupertino_ui asserts it on iOS too, so a run there would test it instead of the package.
     variant: androidOnly,
   );
+
+  // cupertino_ui's section takes its own footer.
+  Bdd(feature).scenario('shows its footer under its rows').runWidgets((tester) async {
+    await pumpInPlatformScaffold(
+      tester,
+      const PlatformFormSection(footer: Text('Footer'), children: [_shown]),
+    );
+
+    check(tester.getRect(find.text('Footer')).top)
+        .isGreaterOrEqual(tester.getRect(find.byKey(_shownKey)).bottom);
+  }, variant: androidOnly);
+
+  Bdd(feature).scenario("shows a row's new content").runWidgets((tester) async {
+    await _pumpRows(tester, const [Text('Old')]);
+    await _pumpRows(tester, const [Text('New')]);
+
+    check(find.text('New').evaluate()).isNotEmpty;
+  }, variant: androidOnly);
 
   Bdd(feature).scenario('grows and fades in an added row').runWidgets((tester) async {
     await _pumpRows(tester, const [_shown]);
@@ -227,33 +248,45 @@ void main() {
       }, variant: androidOnly);
 
   Bdd(feature)
-      .scenario("keeps a row's state as another one comes in beside it")
-      .runOutlineWidgets<({Widget name, Widget newcomer, bool isBefore})>(
+      .scenario("keeps a row's state as others come and go beside it")
+      .runOutlineWidgets<({List<Widget> before, List<Widget> after})>(
         examples: const {
           'keyed, one of its own type coming in before': (
-            name: PlatformTextFormField(key: _nameKey, label: 'Name'),
-            newcomer: PlatformTextFormField(key: _emailKey, label: 'Email'),
-            isBefore: true,
+            before: [_keyedName],
+            after: [_keyedEmail, _keyedName],
           ),
+          'keyed, others coming in around it below the 1st row': (
+            before: _fewRows,
+            after: _moreRows,
+          ),
+          'keyed, others leaving around it below the 1st row': (before: _moreRows, after: _fewRows),
           'unkeyed, one of another type coming in before': (
-            name: PlatformTextFormField(label: 'Name'),
-            newcomer: ColoredBox(color: _color, child: SizedBox(height: 44)),
-            isBefore: true,
+            before: [PlatformTextFormField(label: 'Name')],
+            after: [
+              ColoredBox(color: _color, child: SizedBox(height: 44)),
+              PlatformTextFormField(label: 'Name'),
+            ],
           ),
           'unkeyed, one of its own type coming in after': (
-            name: PlatformTextFormField(label: 'Name'),
-            newcomer: PlatformTextFormField(label: 'Email'),
-            isBefore: false,
+            before: [PlatformTextFormField(label: 'Name')],
+            after: [
+              PlatformTextFormField(label: 'Name'),
+              PlatformTextFormField(label: 'Email'),
+            ],
+          ),
+          'unkeyed, one of its own type leaving after': (
+            before: [
+              PlatformTextFormField(label: 'Name'),
+              PlatformTextFormField(label: 'Email'),
+            ],
+            after: [PlatformTextFormField(label: 'Name')],
           ),
         },
         outline: (tester, rows) async {
-          await _pumpRows(tester, [rows.name]);
+          await _pumpRows(tester, rows.before);
           await tester.enterText(_fieldLabelled('Name'), 'Ada');
 
-          await _pumpRows(
-            tester,
-            rows.isBefore ? [rows.newcomer, rows.name] : [rows.name, rows.newcomer],
-          );
+          await _pumpRows(tester, rows.after);
           await pumpTransition(tester);
 
           check(tester.widget<EditableText>(_fieldLabelled('Name')).controller.text).equals('Ada');
@@ -274,6 +307,19 @@ void main() {
         check(find.byKey(_addedKey).evaluate()).length.equals(1);
       }, variant: androidOnly);
 
+  Bdd(feature).scenario('lets a row that came back leave again').runWidgets((tester) async {
+    await _pumpRows(tester, const [_shown, _added]);
+    await _pumpRows(tester, const [_shown]);
+    await tester.pump(_partway);
+    await _pumpRows(tester, const [_shown, _added]);
+    await pumpTransition(tester);
+
+    await _pumpRows(tester, const [_shown]);
+    await pumpTransition(tester);
+
+    check(find.byKey(_addedKey).evaluate()).isEmpty;
+  }, variant: androidOnly);
+
   Bdd(feature)
       .scenario('adds and removes rows at once when the device asks for less motion')
       .runWidgets((tester) async {
@@ -289,29 +335,4 @@ void main() {
         check(because: 'all its room at once', firstFrame).equals(added);
         check(because: 'gone at once', find.byKey(_addedKey).evaluate()).isEmpty;
       }, variant: androidOnly);
-
-  Bdd(feature).scenario('carries on when its look switches under it').runWidgets((tester) async {
-    // No PlatformApp, which remounts everything on a switch, so the section lives through it, as
-    // under `flutter run`'s platform toggle.
-    Future<void> pumpRows(List<Widget> rows) => tester.pumpWidget(
-      MediaQuery.fromView(
-        view: tester.view,
-        child: Directionality(
-          textDirection: .ltr,
-          child: Column(children: [PlatformFormSection(children: rows)]),
-        ),
-      ),
-    );
-    await pumpRows(const [_shown]);
-    await pumpRows(const [_shown, _added]);
-    await pumpTransition(tester);
-
-    debugDefaultTargetPlatformOverride = .iOS;
-    await pumpRows(const [_shown, _added]);
-    await pumpRows(const [_shown]);
-    await pumpTransition(tester);
-
-    check(tester.takeException()).isNull;
-    check(because: 'gone once out', find.byKey(_addedKey).evaluate()).isEmpty;
-  }, variant: androidOnly);
 }

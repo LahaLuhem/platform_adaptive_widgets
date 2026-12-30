@@ -441,7 +441,7 @@ void main() {
       tester,
       PlatformTabScaffold(
         tabDestinations: _tabs(
-          2,
+          3,
           viewBuilder: (index) => _StartReporter(onStart: () => startedIndexes.add(index)),
         ),
       ),

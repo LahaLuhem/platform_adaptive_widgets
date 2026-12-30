@@ -24,7 +24,7 @@ void main() {
             .isGreaterOrEqual(_minContrast);
         check(contrastBetween(platformTheme.primaryColor, platformTheme.primaryContrastingColor))
             .isGreaterOrEqual(_minContrast);
-      }, variant: androidOnly);
+      });
 
   Bdd(feature)
       .scenario('gives the colour the bar is drawn in')

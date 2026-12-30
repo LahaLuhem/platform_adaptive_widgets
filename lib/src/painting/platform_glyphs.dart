@@ -1,4 +1,6 @@
 // Generated from tool/icons/glyphs.dart: edit that, then `dart run tool/generate_icons.dart`.
+// A test would only repeat that file, which the icons guard already checks.
+// coverage:ignore-file
 
 /// @docImport '/src/painting/platform_icons.dart';
 library;

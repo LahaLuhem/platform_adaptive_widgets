@@ -555,10 +555,12 @@ each widget with a `_PlatformXxxData` base:
    drops the override.
 3. **Null by default**: a record leaves every base field null. A default there wins the merge, and
    the flat field does nothing.
-4. **Finds a base**, so an analyzer change or a file move can't leave 1 and 2 passing on nothing.
-5. **Finds fields on every base**, since a new way of declaring them can hide them all, as primary
+4. **A look's own setting wins**: a record's field never stands behind a `??`, base or not, or
+   setting it does nothing.
+5. **Finds a base**, so an analyzer change or a file move can't leave 1 and 2 passing on nothing.
+6. **Finds fields on every base**, since a new way of declaring them can hide them all, as primary
    constructors did.
-6. **A data file is named after a record**, base or not. DCM's own rule only fits a file named after
+7. **A data file is named after a record**, base or not. DCM's own rule only fits a file named after
    its 1st class.
 
 They catch mechanical drift. Which bucket a field belongs in stays a judgement call.
@@ -575,8 +577,9 @@ compiles and does nothing, as a tab's `key` did on Android in 3.0.0.
 2. **One look doesn't read it.**
 3. **An upstream parameter doesn't get the setting of its name.**
 
-So a widget that only passes settings on needs no suite. Values the package works out do, and so
-does a setting upstream takes but ignores.
+So a widget that only passes settings on needs 1 scenario, that it works: this guard only reads the
+code, and a flipped `enabled` gets past it. Values the package works out need their own, and so does
+a setting upstream takes but ignores.
 
 ---
 
@@ -698,7 +701,8 @@ can be null.
   Flutter adds later gets Material until someone moves it.
 - **No runtime override.** One the app could set keeps both looks in every release build
   ([cost](./doc/costs.md#runtime-override)). Debug builds already have Flutter's
-  `debugDefaultTargetPlatformOverride` for previews.
+  `debugDefaultTargetPlatformOverride` for previews, like the example's. `PlatformApp` starts afresh
+  then, so no widget handles its look changing.
 - **No `platforms:` block** in `pubspec.yaml`, so pub.dev reads support off the code, which is every
   platform. A block would only take some away.
 - **Phones are the target, for now.** Desktop only has to work, in one of the 2 looks.

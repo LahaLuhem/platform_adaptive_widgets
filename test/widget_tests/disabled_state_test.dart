@@ -34,7 +34,8 @@ Future<void> _tapIcon(WidgetTester tester) =>
 
 // Opens the picker, then picks the other item if it opened.
 Future<void> _pickOtherWith(WidgetTester tester, Finder opener) async {
-  await tester.tap(opener, warnIfMissed: false);
+  // Material keeps a hidden copy of it.
+  await tester.tap(opener.first, warnIfMissed: false);
   await pumpTransition(tester);
   final other = find.text(_other);
   if (other.evaluate().isNotEmpty) await tester.tap(other.last);
@@ -132,6 +133,8 @@ final _paths = <String, _Path>{
       screen: ({required isEnabled, onUse = noop}) => _InBody(
         PlatformButton(
           onPressed: onUse,
+          // Either callback alone keeps an upstream button on.
+          onLongPress: onUse,
           emphasis: emphasis,
           isEnabled: isEnabled,
           child: const Text(_label),
@@ -315,7 +318,7 @@ final _twinsOnIos = {
   'bar action, icon',
 };
 
-final _iosPaths = _where((name) => !_twinsOnIos.contains(name));
+final _pathsWithoutTwins = _where((name) => !_twinsOnIos.contains(name));
 
 Map<String, _Path> _where(bool Function(String name) keep) =>
     Map.fromEntries(_paths.entries.where((path) => keep(path.key)));
@@ -415,18 +418,21 @@ void main() {
   // Material says it by itself. 'looks disabled' covers the wiring.
   Bdd(disabledState)
       .scenario('tells screen readers it is disabled')
-      .runOutlineWidgets<_Path>(examples: _iosPaths, outline: _saysDisabled, variant: iosOnly);
+      .runOutlineWidgets<_Path>(
+        examples: _pathsWithoutTwins,
+        outline: _saysDisabled,
+        variant: iosOnly,
+      );
 
   // Used enabled first, so a tap that misses can't pass.
   Bdd(disabledState)
       .scenario('ignores a tap while disabled')
       .runOutlineWidgets<_Path>(
-        examples: {..._iosPaths, 'segment': _segment},
+        examples: {..._pathsWithoutTwins, 'segment': _segment},
         outline: (tester, path) async {
           check(because: 'enabled', await _usesOf(tester, path, isEnabled: true)).isGreaterThan(0);
           check(because: 'disabled', await _usesOf(tester, path, isEnabled: false)).equals(0);
         },
-        variant: iosOnly,
       );
 
   Bdd(disabledState)
@@ -456,6 +462,7 @@ void main() {
         examples: {
           ..._where((name) => !_twinsOnIos.contains(name) && !_losesPlaceOnIos.contains(name)),
           'menu picker, too long for a menu': _longMenuPicker,
+          'segment': _segment,
         },
         outline: (tester, path) async {
           await _pump(tester, path, isEnabled: true);
@@ -468,6 +475,10 @@ void main() {
             because: 'it did turn off',
             disabledSemanticsData.flagsCollection.isEnabled,
           ).equals(.isFalse);
+          check(
+            because: 'it did turn back on',
+            reenabledSemanticsNode.getSemanticsData().flagsCollection.isEnabled,
+          ).not(.it()..equals(.isFalse));
           check(because: 'turned off', disabledSemanticsNode).identicalTo(enabledSemanticsNode);
           check(because: 'back on', reenabledSemanticsNode).identicalTo(enabledSemanticsNode);
         },

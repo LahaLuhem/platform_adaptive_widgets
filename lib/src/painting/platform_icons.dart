@@ -1,4 +1,6 @@
 // Generated from tool/icons/pairs.dart: edit that, then `dart run tool/generate_icons.dart`.
+// A test would only repeat that file, which the icons guard already checks.
+// coverage:ignore-file
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart' show IconData;
