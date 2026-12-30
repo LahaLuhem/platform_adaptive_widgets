@@ -12,18 +12,35 @@
 - \[#125\] CupertinoFormSectionData.cardColor, the colour of a form section's card on iOS
 - \[#126\] PlatformLoadingIndicator: a spinner for waits of up to 5 seconds, which a quick load doesn't flash
 - \[#138\] PlatformButton.isBusy, which shows the platform's spinner and ignores taps while its work runs
+- CupertinoSearchBarData.smartDashesType and smartQuotesType
+- PlatformTabScaffold.tabBody, for 1 widget that shows every tab, like go_router's StatefulShellRoute.indexedStack
 
 ### Changed
 - Bumps material\_ui to 1.14.0
 - \[#111\] On Android, PlatformFormSection's rows move on M3's standard springs, and settle sooner
 - \[#123\] On Android, a busy PlatformBarAction.debounced shows M3's loading indicator, not a circle
 - \[#137\] On iOS, a PlatformListTile in a MergeSemantics with its switch reads as disabled only when both are, as on Android
+- A 2nd tap on the open tab of a PlatformTabScaffold scrolls its page to the top. With pages pushed over it, iOS goes back to the tab's first page instead
+- On Android, changing PlatformTabScaffold.selectedIndex opens that tab, as on iOS
+- PlatformTabScaffold.tabBodyBuilder needs an onTabDestinationTap, since only the app can switch those tabs
+- On iOS, the date and time pickers have Cancel and Done. A tap outside before turning the wheel returns null, not the day or time it shows
+- On iOS, the date and time pickers' builder wraps the whole popup, buttons included, not only the wheel
+- On iOS, toasts show one at a time, as on Android, and a swipe up closes one
+- On iOS, showPlatformToast needs a PlatformApp
+- PlatformApp.shortcuts takes any ShortcutActivator, like SingleActivator. shortcuts and actions now add to Flutter's own, so Tab and the arrow keys keep working
+- On Android, a PlatformFormSection with no rows and a PlatformMultiSelectList with no options assert, as on iOS
 
 ### Deprecated
 - \[#114\] showPlatformSheet, showPlatformFullscreenDialog, showPlatformRawDialog and showPlatformRawModalBottomSheet complete at the pop, while the content is still up. Use their open\* twins
 - \[#119\] MenuPickerItem.iconData and PlatformMenuAction.iconData. Use their icon, which takes any widget
 - \[#125\] CupertinoFormSectionData.backgroundColor. Colour the page with PlatformScaffold.backgroundColor, since it shows there now
 - \[#126\] Leaving out PlatformTextField.label, or semanticsLabel on PlatformProgressIndicator and PlatformProgressBar. Pass null to those 2 if the page already says what's loading
+- PlatformSearchBar.smartDashesType and smartQuotesType. Set them on CupertinoSearchBarData, since only the iOS keyboard reads them
+- CupertinoSearchBarData.enableIMEPersonalizedLearning, which only the Android keyboard reads
+- CupertinoDatePickerData.selectableDayPredicate, which never did anything. Pass showPlatformDatePicker's own
+- kDefaultPlatformAcknowledgeOkLabel, since OK is in the app's language now
+- MaterialScaffoldData.kDefaultBottomSheetScrimBuilder. Use Scaffold's own bottomSheetScrimBuilder
+- kDefaultMaterialDialogUseSafeArea, which does nothing
 
 ### Fixed
 - \[#121\] A delete or discard stays red over an app theme's own colours, and a filled one's label is white on iOS
@@ -40,6 +57,21 @@
 - \[#137\] On iOS, a PlatformButton in a disabled PlatformListTile is read on its own, not as part of a dimmed row
 - \[#138\] A primaryAction made with PlatformBarAction.debounced keeps its spinner when its label changes while its work runs, and a 2nd tap no longer runs the work again
 - \[#138\] A busy PlatformBarAction.debounced keeps the keyboard's focus, so a 2nd Enter no longer presses the button that had it before
+- On iOS, PlatformTabScaffold stays on its tab when the app doesn't switch, like for a tab that asks for a login first
+- PlatformTabScaffold.restorationId brings the open tab back
+- PlatformTabScaffold no longer crashes when its last tab goes while it's open
+- On Android, coming back to a tab no longer opens the keyboard again, and a hardware keyboard gets from the tab to the bar
+- On Android, a field above the tabs keeps its focus while the app rebuilds
+- A PlatformScrollbar shows in every tab, and iOS's tap on the status bar scrolls only the open one
+- On iOS, showPlatformDatePicker without an initialDate opens on the day nearest today. A range that ended today failed an assert before
+- On iOS, showPlatformDatePicker never returns a day that selectableDayPredicate blocks
+- On iOS, a toast can be sent from PlatformApp.builder or a navigatorKey's context
+- OK in showPlatformAcknowledge, Close on iOS and the name of Android's error icon are in the app's language
+- On Android, PlatformTheme.primaryColor, barBackgroundColor and selectionHandleColor are the colours the widgets draw in. In a dark theme, primaryColor was nearly black
+- On iOS, PlatformScrollbar's thickness and radius work
+- On desktop, PlatformScrollbar no longer shows next to a 2nd bar of Flutter's
+- On Android, PlatformSegmentButton takes a null selectedChoice without emptySelectionAllowed
+- On Material, PlatformSwitch.mouseCursor follows the switch's state. It always showed the disabled one
 
 ## [3.3.0] - 2026-12-12
 ### Added
