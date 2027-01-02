@@ -1,4 +1,4 @@
-/// @docImport '/app/router/app_router.dart';
+/// @docImport '/app/app.dart';
 library;
 
 import 'package:flutter/widgets.dart';
@@ -7,7 +7,7 @@ import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
 import '/app/root_tab.dart';
 
-/// The `errorBuilder` target for [AppRouter]. Not a tab, so it has no [RootTab] case: unmatched locations
+/// The `errorBuilder` target for [App]. Not a tab, so it has no [RootTab] case: unmatched locations
 /// land here instead of the framework's red error page.
 class const ErrorView({
   /// What go_router tripped on, when it says.

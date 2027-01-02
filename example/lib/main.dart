@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:platform_adaptive_widgets/platform_adaptive_widgets.dart';
 
+import 'app/app.dart';
 import 'app/app_view.dart';
 import 'features/root/views/root_tabs_view.dart';
 
@@ -14,6 +15,7 @@ class const _ExampleApp() extends StatelessWidget {
       title: 'Platform Adaptive Widgets',
       materialAppData: materialAppData,
       cupertinoAppData: cupertinoAppData,
+      localizationsDelegates: App.localizationsDelegates,
       home: const RootTabsView(),
     ),
   );
